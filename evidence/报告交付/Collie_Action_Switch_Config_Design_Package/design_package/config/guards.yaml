@@ -1,0 +1,5265 @@
+document_type: guards
+schema_version: '1.0'
+guard_sets:
+- guard_set_id: G_QUAD_STAND_ENTRY
+  description: QUAD_STAND 入口物理域；原文：由对应姿态过渡 Action 到达。站立目标按允许包络定义，不要求固定单一 q_ref：可按已标定负载档设置参考中心/范围；负载造成的小幅静态姿态偏置，只要机身姿态、角速度、关节余量和支撑稳定满足，就视为正常站立。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_STAND:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_STAND_EXIT
+  description: QUAD_STAND 退出物理域；原文：正常进入滑行/踏步、坐/趴或变形时走各自路由。站立期间持续检查姿态与支撑稳定包络；持续超出恢复阈值时进入异常评估，不直接切换到阻尼或 Passive。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_STAND:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_STAND_STABLE
+  description: QUAD_STAND 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_STAND:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_SIT_ENTRY
+  description: QUAD_SIT 入口物理域；原文：由站立到坐下或趴下到坐下的对应 PD 过渡 Action 到达；坐姿关节目标进入保持范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_SIT:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_SIT_EXIT
+  description: QUAD_SIT 退出物理域；原文：转站立或趴下时，当前坐姿和关节位置处于对应 PD 过渡轨迹的初始范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_SIT:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_SIT_STABLE
+  description: QUAD_SIT 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_SIT:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_LIE_DOWN_ENTRY
+  description: QUAD_LIE_DOWN 入口物理域；原文：由站立到趴下或坐下到趴下的对应 PD 过渡 Action 到达；趴卧姿态进入保持范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_LIE_DOWN:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_LIE_DOWN_EXIT
+  description: QUAD_LIE_DOWN 退出物理域；原文：转站立或坐下时，当前趴卧姿态处于对应 PD 过渡轨迹的初始范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_LIE_DOWN:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_LIE_DOWN_STABLE
+  description: QUAD_LIE_DOWN 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_LIE_DOWN:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_STAND_TO_SIT_PD_ENTRY
+  description: Q_STAND_TO_SIT_PD 入口物理域；原文：源状态为 QUAD_STAND；当前关节姿态落在该过渡轨迹的起始范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_STAND_TO_SIT_PD:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_STAND_TO_SIT_PD_EXIT
+  description: Q_STAND_TO_SIT_PD 退出物理域；原文：坐姿目标关节误差进入阈值，机身姿态和支撑状态连续稳定达到设定保持时间。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_STAND_TO_SIT_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_STAND_TO_SIT_PD_STABLE
+  description: Q_STAND_TO_SIT_PD 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_STAND_TO_SIT_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_SIT_TO_STAND_PD_ENTRY
+  description: Q_SIT_TO_STAND_PD 入口物理域；原文：源状态为 QUAD_SIT；当前关节姿态落在该过渡轨迹的起始范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_SIT_TO_STAND_PD:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_SIT_TO_STAND_PD_EXIT
+  description: Q_SIT_TO_STAND_PD 退出物理域；原文：站立目标关节误差进入阈值，机身姿态和支撑状态连续稳定达到设定保持时间。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_SIT_TO_STAND_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_SIT_TO_STAND_PD_STABLE
+  description: Q_SIT_TO_STAND_PD 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_SIT_TO_STAND_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_STAND_TO_LIE_PD_ENTRY
+  description: Q_STAND_TO_LIE_PD 入口物理域；原文：源状态为 QUAD_STAND；当前姿态位于趴卧轨迹的起始范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_STAND_TO_LIE_PD:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_STAND_TO_LIE_PD_EXIT
+  description: Q_STAND_TO_LIE_PD 退出物理域；原文：趴卧目标姿态到位，机身速度和姿态变化进入趴卧保持范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_STAND_TO_LIE_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_STAND_TO_LIE_PD_STABLE
+  description: Q_STAND_TO_LIE_PD 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_STAND_TO_LIE_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_LIE_TO_STAND_PD_ENTRY
+  description: Q_LIE_TO_STAND_PD 入口物理域；原文：源状态为 QUAD_LIE_DOWN；当前姿态位于直接起身轨迹的起始范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_LIE_TO_STAND_PD:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_LIE_TO_STAND_PD_EXIT
+  description: Q_LIE_TO_STAND_PD 退出物理域；原文：站立目标姿态到位，机身姿态、关节误差和支撑状态连续稳定达到保持时间。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_LIE_TO_STAND_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_LIE_TO_STAND_PD_STABLE
+  description: Q_LIE_TO_STAND_PD 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_LIE_TO_STAND_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_SIT_TO_LIE_PD_ENTRY
+  description: Q_SIT_TO_LIE_PD 入口物理域；原文：源状态为 QUAD_SIT；当前姿态位于坐下→趴下轨迹的起始范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_SIT_TO_LIE_PD:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_SIT_TO_LIE_PD_EXIT
+  description: Q_SIT_TO_LIE_PD 退出物理域；原文：趴卧目标姿态到位，机身姿态和支撑状态稳定。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_SIT_TO_LIE_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_SIT_TO_LIE_PD_STABLE
+  description: Q_SIT_TO_LIE_PD 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_SIT_TO_LIE_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_LIE_TO_SIT_PD_ENTRY
+  description: Q_LIE_TO_SIT_PD 入口物理域；原文：源状态为 QUAD_LIE_DOWN；当前姿态位于趴下→坐下轨迹的起始范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_LIE_TO_SIT_PD:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_LIE_TO_SIT_PD_EXIT
+  description: Q_LIE_TO_SIT_PD 退出物理域；原文：坐姿目标关节误差进入阈值，机身姿态和支撑状态稳定。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_LIE_TO_SIT_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_LIE_TO_SIT_PD_STABLE
+  description: Q_LIE_TO_SIT_PD 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_LIE_TO_SIT_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_ROLLING_ENTRY
+  description: QUAD_ROLLING 入口物理域；原文：从 QUAD_STAND，或从 QUAD_STEPPING 在允许的步态相位/速度范围内接入；当前姿态、轮速和机身速度位于滑行策略可接管范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_ROLLING:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_ROLLING_EXIT
+  description: QUAD_ROLLING 退出物理域；原文：停止请求先使 vx/vy/wz 参考平滑归零；rolling 策略按自身轮腿协调方式减速，包含 yaw 差速轮速收敛。实测机身速度、角速度和轮速进入站定范围并连续稳定后，调用
+    Q_MOVING_TO_STAND_PD 完成统一站定。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_ROLLING:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_ROLLING_STABLE
+  description: QUAD_ROLLING 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_ROLLING:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_STEPPING_ENTRY
+  description: QUAD_STEPPING 入口物理域；原文：从 QUAD_STAND，或从 QUAD_ROLLING 在速度和状态进入踏步策略初始范围后接入；步态从指定可启动相位开始。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_STEPPING:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_STEPPING_EXIT
+  description: QUAD_STEPPING 退出物理域；原文：转滑行时在允许步态相位完成当前周期并进入滑行策略初始范围；转站立时调用 Q_MOVING_TO_STAND_PD，由该 Action 完成相位收尾、落脚和最终站定。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_STEPPING:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_STEPPING_STABLE
+  description: QUAD_STEPPING 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_STEPPING:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_MOVING_TO_STAND_PD_ENTRY
+  description: Q_MOVING_TO_STAND_PD 入口物理域；原文：源状态为 QUAD_ROLLING 或 QUAD_STEPPING。Rolling 分支允许在当前轮腿支撑状态可控时启动；Stepping
+    分支需进入允许退出的步态相位。两种源状态都必须处于该 Action 对应入口包络。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_MOVING_TO_STAND_PD:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_MOVING_TO_STAND_PD_EXIT
+  description: Q_MOVING_TO_STAND_PD 退出物理域；原文：Rolling 分支：将 vx/vy/wz 参考受限归零，收敛轮端差速和轮速，必要时完成当前支撑调整；Stepping 分支：完成当前可退出步态周期并落脚。随后共用末段
+    PD 轨迹收敛到负载档 QUAD_STAND 参考，并通过姿态/角速度/关节误差/支撑稳定窗口。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_MOVING_TO_STAND_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q_MOVING_TO_STAND_PD_STABLE
+  description: Q_MOVING_TO_STAND_PD 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q_MOVING_TO_STAND_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_STAIR_CLIMB_ENTRY
+  description: QUAD_STAIR_CLIMB 入口物理域；原文：从 QUAD_STEPPING 或 QUAD_STAND 的楼梯入口状态进入；机身速度、姿态和首阶落脚状态位于楼梯策略初始范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_STAIR_CLIMB:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_STAIR_CLIMB_EXIT
+  description: QUAD_STAIR_CLIMB 退出物理域；原文：到达梯段顶部/底部并进入平地；足端支撑和机身姿态达到平地步态接管范围。中途暂停需到达稳定踏步状态。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_STAIR_CLIMB:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_STAIR_CLIMB_STABLE
+  description: QUAD_STAIR_CLIMB 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_STAIR_CLIMB:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q2B_TRANSITION_ENTRY
+  description: Q2B_TRANSITION 入口物理域；原文：从 QUAD_STAND 进入；机身速度/角速度和四足支撑处于变形入口包络；变形相关关节/机构处于已验证初态。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q2B_TRANSITION:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q2B_TRANSITION_EXIT
+  description: Q2B_TRANSITION 退出物理域；原文：达到双轮足目标构型；双轮支撑建立，机身姿态/角速度和关键关节状态进入 BIPED_RL_BALANCE_BASE 接管范围并连续稳定。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q2B_TRANSITION:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q2B_TRANSITION_STABLE
+  description: Q2B_TRANSITION 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q2B_TRANSITION:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_RL_BALANCE_BASE_ENTRY
+  description: BIPED_RL_BALANCE_BASE 入口物理域；原文：Q2B 完成后，双轮构型、机身姿态、角速度和关键关节状态进入策略接管范围；以实测状态初始化策略。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_RL_BALANCE_BASE:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_RL_BALANCE_BASE_EXIT
+  description: BIPED_RL_BALANCE_BASE 退出物理域；原文：作为双足下肢平衡基座持续运行；普通停止转零速平衡保持。进入上身动作或牵手模式时不停止基座，只交接上肢/输入资源。B2Q 前需零速且稳定。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_RL_BALANCE_BASE:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_RL_BALANCE_BASE_STABLE
+  description: BIPED_RL_BALANCE_BASE 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_RL_BALANCE_BASE:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_B2Q_TRANSITION_ENTRY
+  description: B2Q_TRANSITION 入口物理域；原文：从 BIPED_RL_BALANCE_BASE 或 BIPED_HAND_GUIDED 的零速平衡态进入；上身 CSV/全身技能/牵手输入已退出，机身姿态和角速度稳定。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:B2Q_TRANSITION:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_B2Q_TRANSITION_EXIT
+  description: B2Q_TRANSITION 退出物理域；原文：四足构型完成，四个支撑端建立，机身姿态和关节位置进入 QUAD_STAND 接管范围并连续稳定。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:B2Q_TRANSITION:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_B2Q_TRANSITION_STABLE
+  description: B2Q_TRANSITION 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:B2Q_TRANSITION:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_BALANCE_CSV_OVERLAY_ENTRY
+  description: BIPED_BALANCE_CSV_OVERLAY 入口物理域；原文：BIPED_RL_BALANCE_BASE 已稳定，默认由 BIPED_HAND_GUIDED 交互上层进入；上肢当前姿态位于
+    CSV 首帧准入范围，或先调用 UPPER_BODY_RETURN_HOME_PD/动作资源准备序列。CSV 关节映射与 owns_mask 无冲突。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_BALANCE_CSV_OVERLAY:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_BALANCE_CSV_OVERLAY_EXIT
+  description: BIPED_BALANCE_CSV_OVERLAY 退出物理域；原文：CSV 到达末帧后，若末态已处于上肢默认 home/hand-guided 接管包络，则直接把上肢控制权交回 BIPED_HAND_GUIDED；否则调用
+    UPPER_BODY_RETURN_HOME_PD，完成后再交回。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_BALANCE_CSV_OVERLAY:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_BALANCE_CSV_OVERLAY_STABLE
+  description: BIPED_BALANCE_CSV_OVERLAY 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_BALANCE_CSV_OVERLAY:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_FULL_BODY_RL_ENTRY
+  description: BIPED_FULL_BODY_RL 入口物理域；原文：从 BIPED_RL_BALANCE_BASE 或 BIPED_HAND_GUIDED 进入；当前姿态/速度位于该技能训练验证的初始状态范围。不满足时调用
+    BIPED_FULLBODY_PREPARE_PD；若不存在该技能对应的准备 profile，则拒绝启动。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_FULL_BODY_RL:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_FULL_BODY_RL_EXIT
+  description: BIPED_FULL_BODY_RL 退出物理域；原文：技能到达声明终态。若下肢/躯干已进入 BIPED_RL_BALANCE_BASE 接管范围则直接交接；否则调用 BIPED_FULLBODY_TO_BALANCE_PD。平衡基座稳定后，上肢若不在
+    home 范围则调用 UPPER_BODY_RETURN_HOME_PD，最后进入 BIPED_HAND_GUIDED。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_FULL_BODY_RL:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_FULL_BODY_RL_STABLE
+  description: BIPED_FULL_BODY_RL 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_FULL_BODY_RL:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_HAND_GUIDED_ENTRY
+  description: BIPED_HAND_GUIDED 入口物理域；原文：BIPED_RL_BALANCE_BASE 已稳定；上肢处于默认 home 姿态或先调用 UPPER_BODY_RETURN_HOME_PD；无
+    CSV/全身 RL/TEACH_DRAG 占用上肢控制权。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_HAND_GUIDED:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_HAND_GUIDED_EXIT
+  description: BIPED_HAND_GUIDED 退出物理域；原文：松手/外力归零或收到停止请求；导纳输出平滑归零，实际速度回到零速平衡范围。作为双足默认交互模式可持续保持，不要求自动退出到纯 BIPED_RL_BALANCE_BASE。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_HAND_GUIDED:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_HAND_GUIDED_STABLE
+  description: BIPED_HAND_GUIDED 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_HAND_GUIDED:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_LEASH_FOLLOW_ENTRY
+  description: QUAD_LEASH_FOLLOW 入口物理域；原文：从 QUAD_ROLLING 或 QUAD_STEPPING 进入；当前运动状态位于牵引随行可接管范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_LEASH_FOLLOW:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_LEASH_FOLLOW_EXIT
+  description: QUAD_LEASH_FOLLOW 退出物理域；原文：松绳/停止请求后牵引参考归零；实际速度满足当前底层移动 Action 的退出范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_LEASH_FOLLOW:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_LEASH_FOLLOW_STABLE
+  description: QUAD_LEASH_FOLLOW 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_LEASH_FOLLOW:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_ACTION_PLAYBACK_ENTRY
+  description: QUAD_ACTION_PLAYBACK 入口物理域；原文：从 QUAD_STAND 或该动作声明的起始姿态进入；当前关节状态落在动作资源允许的初态范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_ACTION_PLAYBACK:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_ACTION_PLAYBACK_EXIT
+  description: QUAD_ACTION_PLAYBACK 退出物理域；原文：动作完成并到达资源声明的末态；需要回安全姿态时执行对应 PD 回位轨迹。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_ACTION_PLAYBACK:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_ACTION_PLAYBACK_STABLE
+  description: QUAD_ACTION_PLAYBACK 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_ACTION_PLAYBACK:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_TEACH_DRAG_ENTRY
+  description: TEACH_DRAG 入口物理域；原文：从稳定姿态进入；当前姿态和支撑状态适合人工拖动。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:TEACH_DRAG:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_TEACH_DRAG_EXIT
+  description: TEACH_DRAG 退出物理域；原文：结束示教时保存轨迹；若是中断/取消且要求恢复默认姿态，调用 UPPER_BODY_RETURN_HOME_PD（仅适用于示教关节为上肢的情况）。正常完成是否保留示教末态由示教任务参数决定。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:TEACH_DRAG:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_TEACH_DRAG_STABLE
+  description: TEACH_DRAG 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:TEACH_DRAG:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_STAND_RECOVERY_PD_ENTRY
+  description: QUAD_STAND_RECOVERY_PD 入口物理域；原文：安全监测分类为 upright_recoverable：机身仍直立、支撑仍可用、驱动和反馈可控，当前 q/dq 与机身状态落在至少一条已验证恢复轨迹的起点包络内。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_STAND_RECOVERY_PD:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_STAND_RECOVERY_PD_EXIT
+  description: QUAD_STAND_RECOVERY_PD 退出物理域；原文：从当前实测 q/dq 出发，收敛到对应负载档 QUAD_STAND 允许包络；姿态、角速度、关节误差、支撑状态和执行器余量连续通过稳定窗口后交给
+    QUAD_STAND。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_STAND_RECOVERY_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_STAND_RECOVERY_PD_STABLE
+  description: QUAD_STAND_RECOVERY_PD 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_STAND_RECOVERY_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_FALL_RECOVERY_ENTRY
+  description: QUAD_FALL_RECOVERY 入口物理域；原文：安全监测确认已跌倒；当前躯干姿态、关节状态、接触/支撑状态位于起身策略训练与验证过的初始状态包络；严重结构/驱动故障已由独立安全链路排除。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_FALL_RECOVERY:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_FALL_RECOVERY_EXIT
+  description: QUAD_FALL_RECOVERY 退出物理域；原文：策略到达站立候选姿态后，仍需通过 QUAD_STAND 的负载相关姿态、角速度、关节误差、支撑稳定和执行器余量稳定窗口，才交给 QUAD_STAND。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_FALL_RECOVERY:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_FALL_RECOVERY_STABLE
+  description: QUAD_FALL_RECOVERY 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_FALL_RECOVERY:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_POSE_ABORT_TO_SUPPORT_PD_ENTRY
+  description: QUAD_POSE_ABORT_TO_SUPPORT_PD 入口物理域；原文：六条站/坐/趴姿态过渡中途出现可恢复异常；当前 q/dq、机身姿态和支撑状态落在该源路径对应 abort profile
+    的可达包络内。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_POSE_ABORT_TO_SUPPORT_PD:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_POSE_ABORT_TO_SUPPORT_PD_EXIT
+  description: QUAD_POSE_ABORT_TO_SUPPORT_PD 退出物理域；原文：到达最近的已验证稳定支撑锚点（QUAD_STAND/QUAD_SIT/QUAD_LIE_DOWN），并满足该锚点的姿态、角速度、关节误差和支撑稳定判据。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_POSE_ABORT_TO_SUPPORT_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_QUAD_POSE_ABORT_TO_SUPPORT_PD_STABLE
+  description: QUAD_POSE_ABORT_TO_SUPPORT_PD 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:QUAD_POSE_ABORT_TO_SUPPORT_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q2B_ABORT_TO_QUAD_STAND_ENTRY
+  description: Q2B_ABORT_TO_QUAD_STAND 入口物理域；原文：Q2B 失败；安全管理器确认当前 phase 属于 source-rollback 可行域，四足源支撑能够重新部署，关键机构未卡死且回退路径无碰撞。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q2B_ABORT_TO_QUAD_STAND:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q2B_ABORT_TO_QUAD_STAND_EXIT
+  description: Q2B_ABORT_TO_QUAD_STAND 退出物理域；原文：按 phase profile 恢复四足构型→把质心/机身状态移回四足支撑可控范围→重建四足支撑→回到 QUAD_STAND 关节允许包络；稳定窗口通过后交接。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q2B_ABORT_TO_QUAD_STAND:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q2B_ABORT_TO_QUAD_STAND_STABLE
+  description: Q2B_ABORT_TO_QUAD_STAND 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q2B_ABORT_TO_QUAD_STAND:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_B2Q_ABORT_TO_BIPED_BALANCE_ENTRY
+  description: B2Q_ABORT_TO_BIPED_BALANCE 入口物理域；原文：B2Q 失败；当前 phase 位于 biped-source rollback 可行域，双轮支撑/平衡可以重建，关键机构可逆且回退无碰撞。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:B2Q_ABORT_TO_BIPED_BALANCE:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_B2Q_ABORT_TO_BIPED_BALANCE_EXIT
+  description: B2Q_ABORT_TO_BIPED_BALANCE 退出物理域；原文：按 phase profile 恢复双轮构型→重建双轮支撑→将机身姿态/角速度和关键关节状态送入 BIPED_RL_BALANCE_BASE
+    接管范围；策略以实测状态重新初始化并稳定后，默认进入 BIPED_HAND_GUIDED。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:B2Q_ABORT_TO_BIPED_BALANCE:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_B2Q_ABORT_TO_BIPED_BALANCE_STABLE
+  description: B2Q_ABORT_TO_BIPED_BALANCE 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:B2Q_ABORT_TO_BIPED_BALANCE:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_DAMPING_SAFE_ENTRY
+  description: DAMPING_SAFE 入口物理域；原文：普通 Action 已被安全链路中止；反馈和驱动输出仍可信，主动阻尼仍可执行。局部上肢异常时优先只接管上肢，保持健康的下肢平衡基座。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:DAMPING_SAFE:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_DAMPING_SAFE_EXIT
+  description: DAMPING_SAFE 退出物理域；原文：不自动恢复普通 Action；仅在故障原因清除、状态重新评估并经明确复位/重新使能后退出。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:DAMPING_SAFE:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_DAMPING_SAFE_STABLE
+  description: DAMPING_SAFE 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:DAMPING_SAFE:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q2B_COMPLETE_TO_BIPED_BALANCE_ENTRY
+  description: Q2B_COMPLETE_TO_BIPED_BALANCE 入口物理域；原文：Q2B 失败且四足源支撑无法可靠恢复，但双轮目标构型和目标支撑仍可安全建立；目标侧恢复路径在验证包络内。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q2B_COMPLETE_TO_BIPED_BALANCE:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q2B_COMPLETE_TO_BIPED_BALANCE_EXIT
+  description: Q2B_COMPLETE_TO_BIPED_BALANCE 退出物理域；原文：完成目标构型和双轮支撑捕获；机身姿态/角速度进入 BIPED_RL_BALANCE_BASE 接管范围，初始化并稳定后进入
+    BIPED_HAND_GUIDED。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q2B_COMPLETE_TO_BIPED_BALANCE:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_Q2B_COMPLETE_TO_BIPED_BALANCE_STABLE
+  description: Q2B_COMPLETE_TO_BIPED_BALANCE 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:Q2B_COMPLETE_TO_BIPED_BALANCE:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_B2Q_COMPLETE_TO_QUAD_STAND_ENTRY
+  description: B2Q_COMPLETE_TO_QUAD_STAND 入口物理域；原文：B2Q 失败且双轮源支撑无法可靠恢复，但四足目标支撑已经可建立或可在验证范围内安全完成。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:B2Q_COMPLETE_TO_QUAD_STAND:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_B2Q_COMPLETE_TO_QUAD_STAND_EXIT
+  description: B2Q_COMPLETE_TO_QUAD_STAND 退出物理域；原文：完成四足构型和四点支撑捕获；机身姿态/角速度和关节状态进入 QUAD_STAND 接管范围并稳定。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:B2Q_COMPLETE_TO_QUAD_STAND:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_B2Q_COMPLETE_TO_QUAD_STAND_STABLE
+  description: B2Q_COMPLETE_TO_QUAD_STAND 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:B2Q_COMPLETE_TO_QUAD_STAND:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_UPPER_BODY_RETURN_HOME_PD_ENTRY
+  description: UPPER_BODY_RETURN_HOME_PD 入口物理域；原文：上肢控制权已释放；外力/阻挡残差低于释放阈值并稳定保持；当前上肢状态位于回位轨迹起点包络。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:UPPER_BODY_RETURN_HOME_PD:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_UPPER_BODY_RETURN_HOME_PD_EXIT
+  description: UPPER_BODY_RETURN_HOME_PD 退出物理域；原文：上肢到达对应形态的 home/hand-guided 默认姿态允许范围，关节误差和速度通过稳定窗口；交还当前形态默认上肢控制器。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:UPPER_BODY_RETURN_HOME_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_UPPER_BODY_RETURN_HOME_PD_STABLE
+  description: UPPER_BODY_RETURN_HOME_PD 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:UPPER_BODY_RETURN_HOME_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_UPPER_BODY_COMPLIANT_HOLD_ENTRY
+  description: BIPED_UPPER_BODY_COMPLIANT_HOLD 入口物理域；原文：CSV/上肢动作执行中检测到持续外力阻挡、跟踪误差异常或用户抵住上肢；下肢平衡仍可维持，驱动反馈可用。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_UPPER_BODY_COMPLIANT_HOLD:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_UPPER_BODY_COMPLIANT_HOLD_EXIT
+  description: BIPED_UPPER_BODY_COMPLIANT_HOLD 退出物理域；原文：外力/残差低于释放阈值并连续保持一段时间；随后按策略选择恢复 CSV（需重规划）或调用 UPPER_BODY_RETURN_HOME_PD。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_UPPER_BODY_COMPLIANT_HOLD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_UPPER_BODY_COMPLIANT_HOLD_STABLE
+  description: BIPED_UPPER_BODY_COMPLIANT_HOLD 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_UPPER_BODY_COMPLIANT_HOLD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_FULLBODY_ABORT_TO_BALANCE_ENTRY
+  description: BIPED_FULLBODY_ABORT_TO_BALANCE 入口物理域；原文：全身 RL 出现异常，但当前姿态/速度仍处于专门验证的恢复包络，且可恢复到平衡基座接管状态。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_FULLBODY_ABORT_TO_BALANCE:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_FULLBODY_ABORT_TO_BALANCE_EXIT
+  description: BIPED_FULLBODY_ABORT_TO_BALANCE 退出物理域；原文：下肢/躯干进入 BIPED_RL_BALANCE_BASE 接管范围并稳定；上肢再按需调用 UPPER_BODY_RETURN_HOME_PD，最终进入
+    BIPED_HAND_GUIDED。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_FULLBODY_ABORT_TO_BALANCE:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_FULLBODY_ABORT_TO_BALANCE_STABLE
+  description: BIPED_FULLBODY_ABORT_TO_BALANCE 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_FULLBODY_ABORT_TO_BALANCE:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_PASSIVE_OUTPUT_ENTRY
+  description: PASSIVE_OUTPUT 入口物理域；原文：反馈/驱动控制不可信，或继续主动输出风险更高；且机械/硬件侧确认进入该被动状态不会造成更大风险。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:PASSIVE_OUTPUT:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_PASSIVE_OUTPUT_EXIT
+  description: PASSIVE_OUTPUT 退出物理域；原文：不自动退出；故障锁存，完成机械检查、驱动自检和人工重新使能后重新建立稳定姿态。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:PASSIVE_OUTPUT:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_PASSIVE_OUTPUT_STABLE
+  description: PASSIVE_OUTPUT 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:PASSIVE_OUTPUT:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_FULLBODY_PREPARE_PD_ENTRY
+  description: BIPED_FULLBODY_PREPARE_PD 入口物理域；原文：BIPED_FULL_BODY_RL 请求启动，但当前姿态未进入该技能初始状态范围；准备轨迹起点仍在该 profile 可达范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_FULLBODY_PREPARE_PD:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_FULLBODY_PREPARE_PD_EXIT
+  description: BIPED_FULLBODY_PREPARE_PD 退出物理域；原文：到达该技能声明的初始状态范围；下肢/躯干仍满足平衡基座安全接管条件，技能 Runner 可从实测状态初始化。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_FULLBODY_PREPARE_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_FULLBODY_PREPARE_PD_STABLE
+  description: BIPED_FULLBODY_PREPARE_PD 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_FULLBODY_PREPARE_PD:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_FULLBODY_TO_BALANCE_ENTRY
+  description: BIPED_FULLBODY_TO_BALANCE 入口物理域；原文：BIPED_FULL_BODY_RL 正常完成，但其终态未进入 BIPED_RL_BALANCE_BASE 的接管范围；终态仍处于该退出
+    profile 可达范围。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_FULLBODY_TO_BALANCE:启动要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_FULLBODY_TO_BALANCE_EXIT
+  description: BIPED_FULLBODY_TO_BALANCE 退出物理域；原文：下肢/躯干姿态、角速度、轮速和关键关节状态进入平衡基座接管范围；基座以实测状态初始化并稳定。
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_FULLBODY_TO_BALANCE:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_BIPED_FULLBODY_TO_BALANCE_STABLE
+  description: BIPED_FULLBODY_TO_BALANCE 稳定/完成判据，待运控结构化冻结
+  expression: null
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Actions.csv:BIPED_FULLBODY_TO_BALANCE:退出要求
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_PROFILE_DIRECT
+  description: 目标首拍兼容且输出连续
+  expression: null
+  status: pending
+  owner: 框架/运控/安全团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: null
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_PROFILE_GATED
+  description: 源输出可保持并等待目标就绪
+  expression: null
+  status: pending
+  owner: 框架/运控/安全团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: null
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_PROFILE_RAMP_CMD
+  description: 目标已准备且 Ramp 只作用于命令参考
+  expression: null
+  status: pending
+  owner: 框架/运控/安全团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: null
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_PROFILE_OVERLAY
+  description: base/overlay scope 不交叠
+  expression: null
+  status: pending
+  owner: 框架/运控/安全团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: null
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_PROFILE_SEQUENCE
+  description: 序列步骤与完成判据齐备
+  expression: null
+  status: pending
+  owner: 框架/运控/安全团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: null
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_PROFILE_RECOVERY
+  description: 安全管理器完成状态分类并授权
+  expression: null
+  status: pending
+  owner: 框架/运控/安全团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: null
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_PROFILE_HARDWARE
+  description: 独立硬件保护触发
+  expression: null
+  status: pending
+  owner: 框架/运控/安全团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: null
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_EDGE_E001
+  description: 站姿、轮速、机身速度满足入口；阈值 pending。
+  expression:
+    op: all
+    predicates:
+    - op: compare
+      signal_id: robot.form
+      comparator: equals
+      unknown_policy: fail_closed
+      value: quad
+    - op: compare
+      signal_id: base.linear_velocity
+      comparator: norm_lte
+      unknown_policy: fail_closed
+      threshold:
+        value: null
+        unit: m/s
+        status: pending
+        owner: 运控团队
+        validation_method: 按本体能力和策略训练/验证域冻结
+        evidence_ref: null
+      metric: norm
+    - op: compare
+      signal_id: wheel.angular_velocity
+      comparator: norm_lte
+      unknown_policy: fail_closed
+      threshold:
+        value: null
+        unit: rad/s
+        status: pending
+        owner: 运控团队
+        validation_method: 按本体能力和策略训练/验证域冻结
+        evidence_ref: null
+      metric: norm
+    - op: compare
+      signal_id: support.confidence
+      comparator: gte
+      unknown_policy: fail_closed
+      threshold:
+        value: null
+        unit: '1'
+        status: pending
+        owner: 运控团队
+        validation_method: 按本体能力和策略训练/验证域冻结
+        evidence_ref: null
+    unknown_policy: fail_closed
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Routes.csv:E001
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_EDGE_E003
+  description: 源模式仍可受控；由站定序列负责减速/收尾；source_mode=R 的含义 UNKNOWN。
+  expression:
+    op: all
+    predicates:
+    - op: compare
+      signal_id: robot.source_mode
+      comparator: in
+      unknown_policy: fail_closed
+      value:
+      - rolling
+      - stepping
+    - op: compare
+      signal_id: control.feedback_valid
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    - op: compare
+      signal_id: ownership.writer_map_valid
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    unknown_policy: fail_closed
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Routes.csv:E003
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_EDGE_E005
+  description: 站立允许包络及稳定窗口通过。
+  expression:
+    op: all
+    predicates:
+    - op: compare
+      signal_id: robot.form
+      comparator: equals
+      unknown_policy: fail_closed
+      value: quad
+    - op: compare
+      signal_id: safety.upright_recoverable
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    - op: compare
+      signal_id: ownership.writer_map_valid
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    unknown_policy: fail_closed
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Routes.csv:E005
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_EDGE_E036
+  description: 四足源构型和支撑稳定满足 Q2B 入口。
+  expression:
+    op: all
+    predicates:
+    - op: compare
+      signal_id: robot.form
+      comparator: equals
+      unknown_policy: fail_closed
+      value: quad
+    - op: compare
+      signal_id: base.linear_velocity
+      comparator: norm_lte
+      unknown_policy: fail_closed
+      threshold:
+        value: null
+        unit: m/s
+        status: pending
+        owner: 运控团队
+        validation_method: 按本体能力和策略训练/验证域冻结
+        evidence_ref: null
+      metric: norm
+    - op: compare
+      signal_id: support.confidence
+      comparator: gte
+      unknown_policy: fail_closed
+      threshold:
+        value: null
+        unit: '1'
+        status: pending
+        owner: 运控团队
+        validation_method: 按本体能力和策略训练/验证域冻结
+        evidence_ref: null
+    unknown_policy: fail_closed
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Routes.csv:E036
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_EDGE_E037
+  description: 双轮支撑、目标平衡入口和完整输出首拍就绪。
+  expression:
+    op: all
+    predicates:
+    - op: compare
+      signal_id: robot.form
+      comparator: equals
+      unknown_policy: fail_closed
+      value: biped
+    - op: compare
+      signal_id: support.confidence
+      comparator: gte
+      unknown_policy: fail_closed
+      threshold:
+        value: null
+        unit: '1'
+        status: pending
+        owner: 运控团队
+        validation_method: 按本体能力和策略训练/验证域冻结
+        evidence_ref: null
+    - op: compare
+      signal_id: ownership.writer_map_valid
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    - op: compare
+      signal_id: resource.first_tick_ready
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    unknown_policy: fail_closed
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Routes.csv:E037
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_EDGE_E041
+  description: 源四足支撑可恢复；phase 与回退域 pending。
+  expression:
+    op: all
+    predicates:
+    - op: compare
+      signal_id: safety.transform_abort_possible
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    - op: compare
+      signal_id: safety.support_rebuild_possible
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    unknown_policy: fail_closed
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Routes.csv:E041
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_EDGE_E042
+  description: 目标双轮支撑可安全完成；源回退不优或不可行。
+  expression:
+    op: all
+    predicates:
+    - op: compare
+      signal_id: safety.target_complete_possible
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    - op: compare
+      signal_id: safety.transform_abort_possible
+      comparator: equals
+      unknown_policy: fail_closed
+      value: false
+    unknown_policy: fail_closed
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Routes.csv:E042
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_EDGE_E056
+  description: CSV 仅从 BASE 直接进入；HAND 退出、牵引关闭、零速平衡、CSV 首帧兼容。
+  expression:
+    op: all
+    predicates:
+    - op: compare
+      signal_id: robot.form
+      comparator: equals
+      unknown_policy: fail_closed
+      value: biped
+    - op: compare
+      signal_id: robot.active_action
+      comparator: equals
+      unknown_policy: fail_closed
+      value: BIPED_RL_BALANCE_BASE
+    - op: compare
+      signal_id: input.hand_guidance_enabled
+      comparator: equals
+      unknown_policy: fail_closed
+      value: false
+    - op: compare
+      signal_id: base.linear_velocity
+      comparator: norm_lte
+      unknown_policy: fail_closed
+      threshold:
+        value: null
+        unit: m/s
+        status: pending
+        owner: 运控团队
+        validation_method: 按本体能力和策略训练/验证域冻结
+        evidence_ref: null
+      metric: norm
+    - op: compare
+      signal_id: resource.csv_asset_valid
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    unknown_policy: fail_closed
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Routes.csv:E056
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_EDGE_E060
+  description: 上肢持续外力阻挡；双足平衡基座仍可控。
+  expression:
+    op: all
+    predicates:
+    - op: compare
+      signal_id: safety.external_force_blocked
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    - op: compare
+      signal_id: control.feedback_valid
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    - op: compare
+      signal_id: ownership.writer_map_valid
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    unknown_policy: fail_closed
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Routes.csv:E060
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_EDGE_E059
+  description: 用户取消；无外力阻挡；轨迹受控停止并捕获实测状态。
+  expression:
+    op: all
+    predicates:
+    - op: compare
+      signal_id: safety.external_force_blocked
+      comparator: equals
+      unknown_policy: fail_closed
+      value: false
+    - op: compare
+      signal_id: resource.csv_asset_valid
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    - op: compare
+      signal_id: ownership.writer_map_valid
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    unknown_policy: fail_closed
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Routes.csv:E059
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_EDGE_E052
+  description: 牵引映射禁用、速度归零；基座完整输出覆盖就绪。
+  expression:
+    op: all
+    predicates:
+    - op: compare
+      signal_id: input.hand_guidance_enabled
+      comparator: equals
+      unknown_policy: fail_closed
+      value: false
+    - op: compare
+      signal_id: base.linear_velocity
+      comparator: norm_lte
+      unknown_policy: fail_closed
+      threshold:
+        value: null
+        unit: m/s
+        status: pending
+        owner: 运控团队
+        validation_method: 按本体能力和策略训练/验证域冻结
+        evidence_ref: null
+      metric: norm
+    - op: compare
+      signal_id: ownership.writer_map_valid
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    unknown_policy: fail_closed
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Routes.csv:E052
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_EDGE_E099
+  description: 故障清除、人工授权、当前形态匹配且实测状态满足目标入口。
+  expression:
+    op: all
+    predicates:
+    - op: compare
+      signal_id: safety.fault_cleared
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    - op: compare
+      signal_id: safety.reset_authorized
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    - op: compare
+      signal_id: robot.form
+      comparator: equals
+      unknown_policy: fail_closed
+      value: quad
+    unknown_policy: fail_closed
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: Routes.csv:E099
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_EDGE_REC05
+  description: 独立硬件保护触发；不等待普通软件准入。
+  expression:
+    op: compare
+    signal_id: safety.hardware_protection_triggered
+    comparator: equals
+    unknown_policy: fail_closed
+    value: true
+  status: pending
+  owner: 运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: RecoveryRules.csv:REC-05
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_REC-01
+  description: REC-01 公共异常规则状态分类条件
+  expression:
+    op: compare
+    signal_id: safety.upright_recoverable
+    comparator: equals
+    unknown_policy: fail_closed
+    value: true
+  status: pending
+  owner: 安全管理器/运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: RecoveryRules.csv:REC-01
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_REC-02
+  description: REC-02 公共异常规则状态分类条件
+  expression:
+    op: compare
+    signal_id: safety.fall_recovery_domain
+    comparator: equals
+    unknown_policy: fail_closed
+    value: true
+  status: pending
+  owner: 安全管理器/运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: RecoveryRules.csv:REC-02
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_REC-03
+  description: REC-03 公共异常规则状态分类条件
+  expression:
+    op: all
+    predicates:
+    - op: compare
+      signal_id: safety.support_rebuild_possible
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    - op: compare
+      signal_id: robot.transform_phase
+      comparator: not_equals
+      unknown_policy: fail_closed
+      value: unknown
+    unknown_policy: fail_closed
+  status: pending
+  owner: 安全管理器/运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: RecoveryRules.csv:REC-03
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_REC-04
+  description: REC-04 公共异常规则状态分类条件
+  expression:
+    op: all
+    predicates:
+    - op: compare
+      signal_id: safety.active_damping_safe
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    - op: compare
+      signal_id: control.feedback_valid
+      comparator: equals
+      unknown_policy: fail_closed
+      value: true
+    unknown_policy: fail_closed
+  status: pending
+  owner: 安全管理器/运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: RecoveryRules.csv:REC-04
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null
+- guard_set_id: G_REC-05
+  description: REC-05 公共异常规则状态分类条件
+  expression:
+    op: compare
+    signal_id: safety.hardware_protection_triggered
+    comparator: equals
+    unknown_policy: fail_closed
+    value: true
+  status: pending
+  owner: 安全管理器/运控团队
+  validation_method: 结构化信号/单位/阈值/持续时间；仿真与 HIL 验证后签收
+  source_ref: RecoveryRules.csv:REC-05
+  unknown_policy: fail_closed
+  temporal_policy:
+    debounce_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按噪声/瞬态故障分布验证
+      evidence_ref: null
+    dwell_ms:
+      value: null
+      unit: ms
+      status: pending
+      owner: 运控团队
+      validation_method: 按策略动态和异常持续时间验证
+      evidence_ref: null
+    hysteresis:
+      value: null
+      unit: signal_unit
+      status: pending
+      owner: 运控团队
+      validation_method: 按进入/退出阈值分离实验冻结
+      evidence_ref: null
+    confidence_min:
+      value: null
+      unit: '1'
+      status: pending
+      owner: 运控团队
+      validation_method: 按估计器置信度标定
+      evidence_ref: null

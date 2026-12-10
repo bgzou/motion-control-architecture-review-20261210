@@ -1,0 +1,267 @@
+BaseConfig:
+  model_type: "BMIMIC"
+
+  use_debug: true
+  dt: 0.02  # 50Hz
+
+  policy:
+    type: "onnx"
+    device: "cpu"
+
+  # obs-action nums will be obtained by urdf
+  obs_nums: 74
+  q_nums: 22
+  action_nums: 22 # 关节指令
+
+  #define the obs sequence
+  seq:
+    [
+      'left_hip_pitch_joint',
+      'left_hip_roll_joint',
+      'left_hip_yaw_joint',
+      'left_knee_joint',
+      'left_ankle_pitch_joint',
+      'left_ankle_roll_joint',
+
+      'right_hip_pitch_joint',
+      'right_hip_roll_joint',
+      'right_hip_yaw_joint',
+      'right_knee_joint',
+      'right_ankle_pitch_joint',
+      'right_ankle_roll_joint',
+
+      'waist_roll_joint',
+      'waist_yaw_joint',
+
+      'left_shoulder_pitch_joint',
+      'left_shoulder_roll_joint',
+      'left_shoulder_yaw_joint',
+      'left_elbow_joint',
+
+      'right_shoulder_pitch_joint',
+      'right_shoulder_roll_joint',
+      'right_shoulder_yaw_joint',
+      'right_elbow_joint',
+    ]
+
+  # define the action sequence
+  action_seq:
+    [
+      'left_hip_pitch_joint',
+      'left_hip_roll_joint',
+      'left_hip_yaw_joint',
+      'left_knee_joint',
+      'left_ankle_pitch_joint',
+      'left_ankle_roll_joint',
+
+      'right_hip_pitch_joint',
+      'right_hip_roll_joint',
+      'right_hip_yaw_joint',
+      'right_knee_joint',
+      'right_ankle_pitch_joint',
+      'right_ankle_roll_joint',
+
+      'waist_roll_joint',
+      'waist_yaw_joint',
+
+      'left_shoulder_pitch_joint',
+      'left_shoulder_roll_joint',
+      'left_shoulder_yaw_joint',
+      'left_elbow_joint',
+
+      'right_shoulder_pitch_joint',
+      'right_shoulder_roll_joint',
+      'right_shoulder_yaw_joint',
+      'right_elbow_joint',
+    ]
+
+  action_scale: [ 
+    0.25, 0.25, 0.25,
+    0.25, 0.25, 0.25,
+    0.25, 0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25, 
+    0.25, 0.25,
+    0.25, 0.25,
+    ]
+
+  imu_roll_offset: 0.00
+  imu_pitch_offset: 0.00
+
+BmimicConfig:
+  infer:
+    frame_stack: 0
+
+  clips:
+    obs_clip: 18.0
+    action_clip: 18.0
+    yaw_diff_clip: 0.1
+
+  obs_scales:
+    ang_vel: 1.0
+    dof_pos: 1.0
+    dof_vel: 0.05
+    actions: 1.0
+    history_actor: 1.0
+    lin_vel: 1.0
+
+  robot:
+    # seq same as action_seq
+    # real params
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    default_dof_pos: [  
+      -0.09, -0.02, -0.02, 0.22, -0.13, 0.0,
+      -0.09, 0.02, 0.02, 0.22, -0.13, 0.0,
+      0.0, 0.0,
+      0.0, 0.18, 0.0, 1.4,
+      0.0, -0.18, 0.0, 1.4,
+    ]
+
+    default_kp: 20
+    default_kd: 1
+  
+  phase:
+    start_count: 0
+    end_count: 0
+
+  action_filter:
+    enable: false
+    cut_off_freq: 10
+    sample_time: 0.02
+  
+  vel_filter:
+    enable: false
+    q_vel_cutoff_freq: [
+      10, 10, 10, 10, 10, 10,
+      10, 10, 10, 10, 10, 10,
+      10, 10,
+      10, 10, 10, 10,
+      10, 10, 10, 10
+    ]
+    q_vel_sample_time: [
+      0.02, 0.02, 0.02, 0.02, 0.02, 0.02,
+      0.02, 0.02, 0.02, 0.02, 0.02, 0.02,
+      0.02, 0.02,
+      0.02, 0.02, 0.02, 0.02,
+      0.02, 0.02, 0.02, 0.02
+    ]
+
+  transition_window_duration: 0.4  # 过渡时间
+  tn_clip: true
+
+  auto_next_actions: false
+  default_next_action: BIPED_BLIND_TERRAIN
+  specific_next_actions: 
+    BIPED_STAND_DEFAULT: [
+      STANDING_TO_LYING_FACE_UP,
+      STANDING_TO_LYING_FACE_DOWN
+    ]
+
+  gravity_guard:
+    enable: false
+    threshold_deg: 45.0
+    count_threshold: 1
+
+  gravity_record:
+    enable: false
+    output_dir: ""
+
+CustomConfigs:
+  - motion_name: "SPINNING_CRESCENT_KICK"
+    imu_roll_offset: 0.01
+    imu_pitch_offset: -0.04
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    interrupt_frame: []
+    interrupt_frame_offset: 10
+
+  - motion_name: "BACKFLIP_SQUAT"
+    imu_roll_offset: 0.00
+    imu_pitch_offset: -0.04
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    interrupt_frame: []
+    interrupt_frame_offset: 10
+
+  - motion_name: "DANCE_LOCKING"
+    imu_roll_offset: 0.00
+    imu_pitch_offset: -0.0
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    interrupt_frame: [250,309,350,487,510,680,720,810]
+    interrupt_frame_offset: 1
+  
+  - motion_name: "BOXING"
+    imu_roll_offset: 0.00
+    imu_pitch_offset: -0.0
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    interrupt_frame: [100,266,420,537]
+    interrupt_frame_offset: 1

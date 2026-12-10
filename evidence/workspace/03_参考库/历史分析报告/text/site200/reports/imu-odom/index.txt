@@ -1,0 +1,330 @@
+跳到正文
+← 所有专题目录IMU 与里程计专题
+搜索完整报告⌘ / Ctrl K
+
+A−17pxA+深色打印
+
+R运行C配置D静态I推断U未知
+查阅 40 条证据
+
+← 返回图表目录
+
+# T1 IMU 与 legged_odom 专题报告
+
+直接获取数据odom原点与重置录包实测
+
+图表速读完整报告展开各章收起各章
+
+## 适用范围
+
+## 1 结论与阅读导航
+
+| 关注点 | 结论 | 阅读位置 || 直接读取里程计 | 订阅 ROS 2 /odom，类型 nav_msgs/msg/Odometry，使用兼容 best_effort 的 QoS | 第 6 节 || 获取完整躯干 IMU | 默认在 RK 同机订阅 iceoryx 的 /aima/hal/imu/torso/state，或增加旁路桥接 | 第 3 节、第 6 节 || 获取低频 IMU 姿态 | 订阅 ROS 2 /torso_imu_orientation；它使用 Odometry 容器，不能替代完整 IMU | 第 5 节 || odom 原点 | 由局部估计器初始化和重置机制管理；已确认建立时机，精确的初始 yaw、高度和对外连续性仍需核实 | 第 7 节 || 累计行驶里程 | /odom 的位置字段不等于累计路程，需要处理静止噪声、有效状态和重置事件后自行累计 | 第 8 节 || 输出频率 | 11 月 3 日历史录包中 odom 约 49.754 Hz，姿态旁路约 9.719 Hz | 第 9 节 || 当前证据边界 | 配置、历史运行与历史录包分别说明不同事实，不代表机器人此刻在线状态 | 第 2 节、第 10 节 |
+
+接入时优先避免三个误读：ROS 消息类型不等于 ROS 2 传输后端；协方差全零不等于零误差；内部估计器 reset 不足以单独证明外部坐标必然归零或必然连续。
+
+## 2 机型范围与证据口径
+
+### 2.1 本机与配置选择
+
+| 项目 | 本专题采用的值 | 证据 || 整机 | T1-2X，硬件 v2d2 | E01 || RK | soc0，RK3576，承载 device_manager、MC 和 legged_odom | E01 || Orin | soc1，承载感知、融合、导航等下游 | E01 || device_manager 配置 | T1 v2d0、v2d1、v2d2 均映射到 t1_v2d0_config.yaml | E02 || legged_odom 配置 | ROBOT_SERIES=T1 或 QD1 选择 legged_odom_qd1.yaml | E03 || 估计参数 | params_legged_odometry_qd1.yaml | E04 || legged_odom 版本 | release-v1.2.1.patch1004，commit 7991c19b，构建时间 2026-10-04 14:34:43 +0800 | E05 |
+
+qd1 和 t1_v2d0 是当前启动链选择的内部兼容配置名，不改变本机 T1-2X、v2d2 的身份。Q1 分支使用 /aima/hal/imu/state，当前 T1 分支使用 /aima/hal/imu/torso/state，两者不能混用。
+
+### 2.2 证据强度
+
+| 口径 | 可以说明什么 | 不能直接说明什么 || 部署配置 | topic、后端选择、目标周期、参数、开关 | 实时吞吐、当前设备是否正常运行 || 历史日志 | 当次启动实际选择、注册类型、收帧、初始化及 reset 事件 | 之后的设备状态、所有输出字段的数值语义 || 历史录包解码 | 该段消息数量、时间戳频率、frame、字段值 | 当前在线表现、动态定位精度 || 二进制静态线索 | 部署包包含相应类型、函数或错误处理线索 | 未追踪完整控制流时的精确算法行为 |
+
+### 2.3 部署入口与运行文件
+
+| 项目 | 机器人路径或取值 | 说明 || PM 应用名 | odom | 由进程管理器启动 || 启动入口 | /robot/software/legged_odom/bin/em_run.sh | T1 选择 qd1 配置 || 可执行文件 | /robot/software/legged_odom/bin/aima-legged_odom-app | 入口脚本检查重复实例 || 参数文件 | /robot/software/legged_odom/bin/cfg/params_legged_odometry_qd1.yaml | 使用包内 T1 参数 || 估计 URDF | /robot/software/legged_odom/bin/urdf/QD1-T1_5-URDF-140mm-0309.urdf | 与 MC 使用的模型不同 || 日志目录 | /robot/persist/log/legged_odom | 脚本覆盖 PM 原先设置的 /robot/persist/log/odom || 轨迹 CSV | /tmp/legged_odom/trajectory.csv | enable_csv=false，当前未启用 || 估计调试流 | enable_debug_stream=false | 不应默认存在有效调试 CSV |
+
+E03，参数、CSV 与模型见 E04；PM 应用映射见 E28。
+
+## 3 IMU 数据来源与输出
+
+### 3.1 总体数据链路
+
+```
+躯干 YQ06 IMU ── CAN-FD can0 ──┐
+                               ▼
+关节执行器 ── CAN-FD ── RK device_manager
+                               ├─ /aima/hal/imu/torso/state ── iceoryx ─┐
+                               └─ /aima/hal/joint/state ───── iceoryx ─┤
+                                                                      ▼
+RK mc ── /aima/mc/common/state ── ROS 2 ─────────────────────── legged_odom
+                                                                      │
+                                                                      └─ ROS 2 输出
+
+头部 BMI08 ── /dev/bmi08_imu ── RK hal_camera
+                               └─ /aima/hal/imu/imu_head
+                                  独立于当前 legged_odom 的躯干 IMU 输入
+```
+
+### 3.2 躯干 IMU
+
+| 项目 | 内容 | 证据 || 硬件识别 | 原极 YQ06，node_id=0xFE7F，即 65151 | E06 || 历史版本字符串 | hardware_version=335678074，software_version=64240933 | E06 || 硬件入口 | device_manager 的 upper_node，can0 | E06 || CAN-FD 参数 | 仲裁 1 Mbps，数据 5 Mbps | E06 || 发布模块 | RK device_manager | E07 || 输出 topic | /aima/hal/imu/torso/state | E07 || 实际消息类型 | sensor_msgs/msg/Imu | E08 || 默认传输 | iceoryx；由 MC_LOW_LEVEL_DEV=false 分支选择 | E02 || 发布周期 | 配置 2 ms，目标 500 Hz | E07 || 历史 frame_id | q1_imu_state，由 T1 的实际收帧日志确认 | E09 || legged_odom 使用情况 | 当前 T1 的主要 IMU 输入 | E04 |
+
+### 3.3 躯干 IMU 消息结构
+
+| 字段 | 类型或维度 | 含义与单位 || header.stamp | 秒与纳秒 | 数据时间戳，参与同步 || header.frame_id | string | 数据所属坐标系，历史值 q1_imu_state || orientation | x、y、z、w | 四元数，无量纲 || orientation_covariance | 9 个 double | 3×3 姿态协方差 || angular_velocity | x、y、z | 接口约定 rad/s || angular_velocity_covariance | 9 个 double | 3×3 角速度协方差 || linear_acceleration | x、y、z | 接口约定 m/s² || linear_acceleration_covariance | 9 个 double | 3×3 加速度协方差 |
+
+imu_linear_acc_includes_gravity=true，即估计器按“输入加速度包含重力”处理。若在桥接或预处理时去除重力，必须同步调整消费端语义，避免重复扣除。E10
+
+aimrt.protocols.sensor.ImuState。它与当前实际注册的 sensor_msgs/msg/Imu 是不同类型，不能因为字段类似就替换。消息类型与传输后端相互独立：ROS 消息可以经由 iceoryx 传输。E08
+
+### 3.4 头部 IMU
+
+| 项目 | 内容 | 证据 || 硬件与设备入口 | BMI08，/dev/bmi08_imu | E12 || 发布模块 | RK hal_camera | E13 || topic | /aima/hal/imu/imu_head | E12 || frame_id | imu_head | E12 || 输出频率 | 配置 100 Hz；历史日志确认按 100 Hz 降采样发布 | E12 || 加计与陀螺 ODR | 各配置 400 Hz | E12 || ROS 2 QoS 配置 | 匹配 (.*/imu_head) 的规则为 reliable、transient_local、keep_last、depth 100 | E12 || 与 legged_odom 的关系 | 不是当前 T1 配置选择的输入 | E04 |
+
+/aima/hal/imu/head/state 与这里的 /aima/hal/imu/imu_head 名称不同，不能视为同一活跃数据流。
+
+## 4 legged_odom 输入与处理过程
+
+### 4.1 三路业务输入
+
+| topic | 消息类型 | 后端 | 用途 || /aima/hal/imu/torso/state | sensor_msgs/msg/Imu | iceoryx | 姿态、角速度、加速度及时间戳 || /aima/hal/joint/state | aimdk_msgs/msg/JointStateArray | iceoryx | 关节运动学、速度及力矩相关触地判断 || /aima/mc/common/state | aimdk_msgs/msg/McCommonState | ROS 2 | 动作门控、初始化、暂停恢复和轮足估计器切换 |
+
+E04
+
+### 4.2 关节状态结构与映射
+
+```
+JointStateArray
+├─ header: MessageHeader
+│  ├─ stamp
+│  ├─ frame_id
+│  ├─ sequence
+│  └─ meas_stamp
+└─ joints[]
+   ├─ name
+   ├─ position
+   ├─ velocity
+   ├─ effort
+   ├─ coil_temp
+   ├─ motor_temp
+   └─ motor_vol
+```
+
+E14
+
+E15
+
+| 消息下标 | 关节名 | 消息下标 | 关节名 || 0 | FL_HIP_ROLL_Joint | 7 | RL_HIP_PITCH_Joint || 1 | FL_HIP_PITCH_Joint | 8 | RL_KNEE_Joint || 2 | FL_KNEE_Joint | 9 | RL_FOOT_Joint || 3 | FR_HIP_ROLL_Joint | 10 | RR_HIP_ROLL_Joint || 4 | FR_HIP_PITCH_Joint | 11 | RR_HIP_PITCH_Joint || 5 | FR_KNEE_Joint | 12 | RR_KNEE_Joint || 6 | RL_HIP_ROLL_Joint | 13 | RR_FOOT_Joint |
+
+[0,1,2,4,5,6,8,9,10,11,12,13,14,15]。消息数组下标、内部槽位和模型关节索引应分别处理；接入时优先使用关节名。E10
+
+### 4.3 MC 动作状态
+
+McCommonState.action_info.current_action.value。E16
+
+| 分组 | 当前配置动作值 || 足式可估计站立状态 | 101、102、112、103、121 || 轮式站立状态 | 300、201、202、203、207、303 || 形态切换 | 10、11、12、20、21、22 || 跌倒 | 1、2、3 || 其他动作状态 | 104、105、106、107、108、109、110、111、113、114、115、116、117、118、119、120、121、122、123、124、204、205、206、208、209、210、301、302、400 |
+
+use_mc_state=false 的注释明确说明 QD1 动作值判断仍使用 MC 状态，因此该开关不等于取消第三路输入。E10
+
+### 4.4 同步与估计参数
+
+| 环节 | 当前设置 | 解释 || IMU 原始发布 | 2 ms | 目标 500 Hz || 关节原始发布 | 1 ms | 目标 1000 Hz || IMU 入缓存 | 100 Hz | 时间戳降采样后的存储目标 || 关节入缓存 | 250 Hz | 时间戳降采样后的存储目标 || 同步阈值 | 0.05 s | IMU 与关节时间配对阈值 || 执行触发 | 匹配数据异步处理 | 不是简单固定频率定时输出 || 估计处理降采样 | 1 | 每份成功匹配数据参与处理 || odom 发布降采样 | 2 | 每两次成功估计发布一次 || IMU 姿态旁路降采样 | 50 | 每 50 条原始 IMU 发布一次 || IMU 滑动平均 | 开启，窗口 2 | 帧数窗口 || 关节滑动平均 | 开启，窗口 1 | 帧数窗口 || 启动零偏标定 | 陀螺仪和加计各 300 帧 | 历史一次启动耗时约 3 s || 静止重标定 | 静止 3 s，最小间隔 600 s | 更新零偏，不应自动等同于原点重置 || 平面假设 | 开启 | 不能由此保证输出 z、roll、pitch 严格为零 || 周期 reset | 关闭 | 不排除其他 reset 路径 || 输出 EMA 平滑 | 关闭 | 参数 alpha 存在，但当前未启用 |
+
+E07E17
+
+### 4.5 足式与轮式使用的数据
+
+E04E25
+
+| 数据 | 足式 | 轮式 | 确认范围 || IMU 四元数 orientation | 使用，参与姿态与坐标变换 | 使用；局部静态路径读取四元数并检查有效性 | 足式配置与运行诊断；轮式静态取数 || IMU 三轴 angular_velocity | 使用，参与机体与足端速度关系和零偏处理 | 使用；局部静态路径读取并检查三轴角速度 | 同上 || IMU 三轴 linear_acceleration | 使用，参与运动预测；按含重力处理 | 尚未确认直接参与轮式计算 | 不把消息中存在的字段自动视为轮式已使用 || 关节 position | 使用，足端正运动学 | 后腿相关路径读取两组关节数组，但尚未完整恢复字段映射 | 轮式不逐项断言数组就是 position 或 velocity || 关节 velocity | 使用，足端相对运动估计 | 与上一行相同；需核对两个数组的类型和用途 | 同上 || 关节 effort | 使用，参与触地判断及足端约束选择 | 尚未确认直接参与轮式计算 | 消息含力矩不等于轮式使用力矩 || 左右轮转动反馈 | 不应当作足式 EKF 的主要行进观测 | 轮相关槽位被读取并参与计算 | 尚未完整对应为轮角位置或轮角速度 || IMU 与关节时间戳 | 同步及估计步长 | 同步及估计步长；有异常 dt 处理 | 两种模式都依赖有效时间基准 || MC current_action.value | 初始化、暂停和恢复门控 | 轮式选择和模式切换 | 生命周期控制，不是位置或速度测量 || 模型及几何关系 | 关节运动学、足端位置和高度约束 | 后腿与轮端几何及运动关系 | 参数或模型，不是独立实时传感器 |
+
+E10 轮式局部取数见 E29。温度、电压、消息协方差虽然存在于接口中，目前没有证据表明它们参与核心估计。
+
+### 4.6 轮式关节取数与解释边界
+
+E15
+
+| 部位 | 静态路径索引 | 历史消息中的候选关节名 || 左后腿 | 6、7、8 | RL_HIP_ROLL_Joint、RL_HIP_PITCH_Joint、RL_KNEE_Joint || 右后腿 | 10、11、12 | RR_HIP_ROLL_Joint、RR_HIP_PITCH_Joint、RR_KNEE_Joint || 两个轮相关槽位 | 9、13 | RL_FOOT_Joint、RR_FOOT_Joint |
+
+## 5 legged_odom 输出与字段语义
+
+### 5.1 输出总表
+
+| topic | 类型 | 后端 | QoS | 当前状态 || /odom | nav_msgs/msg/Odometry | ROS 2 | best_effort，depth 10 | 主里程计输出 || /odom_torso | nav_msgs/msg/Odometry | ROS 2 | best_effort，depth 10 | 历史样本与 odom 语义相同 || /torso_imu_orientation | nav_msgs/msg/Odometry | ROS 2 | best_effort，depth 10 | IMU 姿态旁路 || /upper_body_joint_states | sensor_msgs/msg/JointState | ROS 2 | best_effort，depth 10 | 启动报告配置 50 Hz || /odom/status | std_msgs/msg/UInt8 | ROS 2 | reliable，depth 10 | 生命周期状态 || /tf | tf2_msgs/msg/TFMessage | ROS 2 | reliable，depth 10 | 已注册，发送内容和频率另核 || /odom/trajectory | nav_msgs/msg/Path | ROS 2 | best_effort，depth 10 | 已注册，enable_path=false |
+
+E04
+
+### 5.2 Odometry 字段
+
+| 字段 | 含义 | 单位或解释 || header.stamp | 数据关联时间戳 | 秒与纳秒 || header.frame_id | 位姿参考系 | 历史 odom 与 odom_torso 均为 odom || child_frame_id | 被估计机体坐标系 | 历史均为 base_link || pose.pose.position | 位置 x、y、z | m || pose.pose.orientation | 四元数 x、y、z、w | 无量纲 || pose.covariance[36] | 6×6 位姿协方差 | 历史录包全零，不代表零误差 || twist.twist.linear | 线速度 x、y、z | m/s || twist.twist.angular | 角速度 x、y、z | rad/s || twist.covariance[36] | 6×6 速度协方差 | 历史录包全零，不代表零误差 |
+
+### 5.3 两个容易混淆的输出
+
+/odom_torso 在本次历史样本中与 /odom 完全相同，不能仅凭名字把它当成独立、完整的躯干六自由度真值。
+
+/torso_imu_orientation 虽然类型是 Odometry，历史 frame 为 q1_imu_state、child 为空，位置和速度为零；有效用途是读取 pose.pose.orientation。它不能代替原始 IMU 的角速度和加速度数据，也不应直接视为 odom 到 base_link 的位姿。E18
+
+### 5.4 生命周期状态
+
+| 数值 | 名称 | 含义 || 0 | STANDBY | 待机 || 1 | INITIALIZING | 初始化中 || 2 | INIT_SUCCESS | 初始化成功 || 4 | RUNNING | 正在估计 || 5 | PAUSED | 暂停 || 7 | STARTUP_CALIBRATING | 启动标定中 |
+
+E20
+
+## 6 数据获取方法
+
+### 6.1 机器人终端直接读取里程计
+
+```
+source /opt/ros/humble/setup.bash
+source /robot/software/interface/setup.bash
+
+# 查看实际节点、类型和端点 QoS
+ros2 node list
+ros2 topic list -t
+ros2 topic info /odom --verbose
+
+# 持续获取完整里程计
+ros2 topic echo /odom nav_msgs/msg/Odometry \
+  --qos-reliability best_effort
+```
+
+```
+ros2 topic echo /odom nav_msgs/msg/Odometry \
+  --qos-reliability best_effort --once
+
+ros2 topic echo /odom \
+  --field pose.pose.position \
+  --qos-reliability best_effort
+```
+
+```
+ros2 topic echo /odom_torso nav_msgs/msg/Odometry \
+  --qos-reliability best_effort --once
+
+ros2 topic echo /torso_imu_orientation nav_msgs/msg/Odometry \
+  --qos-reliability best_effort --once
+
+ros2 topic echo /odom/status std_msgs/msg/UInt8 \
+  --qos-reliability reliable --once
+
+ros2 topic hz /odom
+```
+
+legged_odom_node，实际名称和命名空间以 ros2 node list 为准。E04
+
+### 6.2 按需求选择订阅字段
+
+| 需求 | topic | 字段 || 机体位置 | /odom | pose.pose.position || 里程计机体姿态 | /odom | pose.pose.orientation || 线速度 | /odom | twist.twist.linear || 角速度 | /odom | twist.twist.angular || 低频 IMU 姿态 | /torso_imu_orientation | pose.pose.orientation || 估计状态 | /odom/status | data || 上肢关节状态 | /upper_body_joint_states | name、position、velocity、effort || 完整原始 IMU | /aima/hal/imu/torso/state | Imu 消息全字段，默认经 iceoryx 获取 |
+
+### 6.3 获取完整躯干 IMU
+
+| 方式 | 实现方式 | 条件 || RK 同机 AimRT 订阅 | 加载 iceoryx 后端，订阅对应 topic 和 sensor_msgs/msg/Imu 类型 | 可访问相同 iceoryx 运行环境与共享内存 || RK 旁路桥接 | 从 iceoryx 读取，再转为独立 ROS 2 topic，例如 /debug/imu/torso | 需实现并启动桥接模块；该名称是建议，不是现有接口 || 直接 ROS 2 订阅原始 topic | ros2 topic echo /aima/hal/imu/torso/state sensor_msgs/msg/Imu --qos-reliability best_effort | 仅当实际发布后端已经包含 ROS 2 |
+
+MC_LOW_LEVEL_DEV 选择低层后端：false 为 iceoryx，true 为 ROS 2；legged_odom 的输入配置则固定为 iceoryx。因此单独切换该环境变量会造成上下游后端不匹配。仅为采集数据时，应优先使用同机订阅或旁路桥接。E02
+
+### 6.4 数据录制
+
+```
+ros2 bag record -o /tmp/t1_state \
+  /odom \
+  /odom_torso \
+  /torso_imu_orientation \
+  /odom/status \
+  /upper_body_joint_states \
+  /aima/mc/common/state \
+  /tf
+```
+
+E21
+
+### 6.5 SDK 与 App 入口
+
+E22
+
+ros2 service list -t 核对：
+
+| 服务类型 | 请求核心字段 | 响应核心内容 | 用途 || GetImuConfig | imu_port | orientation、att_axis | 查询坐标配置 || GetImuVersion | imu_port | sn、hardware_version、software_version、board_version、production_number | 查询版本 || GetImuAxisCaliResult | imu_port、axis | result | 查询零偏校准结果 || StartImuDriver | timeout | msg | 驱动管理 || SetImuOrientation | imu_port、is_orientation、axis_code | msg | 修改轴向或姿态坐标配置 |
+
+E23
+
+### 6.6 读取不到数据时的检查顺序
+
+| 顺序 | 检查 | 解释 || 1 | ros2 topic list -t、ros2 topic info /odom --verbose | 判断是否发现实际发布端和正确类型 || 2 | ROS 环境、消息包、DDS 网络和实际配置 | PC 无法发现不一定是估计器停机 || 3 | best_effort 兼容性 | reliable 订阅不能直接匹配 best_effort 发布 || 4 | /odom/status 与数据时间戳 | 区分暂停、标定、运行和数据过期 || 5 | legged_odom 日志中的三路输入 | 检查收帧、时间基准和同步失败 || 6 | 原始数据是否走 iceoryx | ROS 2 echo 无消息不等于传感器无数据 |
+
+E24
+
+## 7 odom 原点与重置机制
+
+### 7.1 原点的来源
+
+/odom 应作为本地运动估计参考使用，不能自动当成房间、地图或地理坐标系。
+
+| 维度 | 已知内容 | 仍需核实的细节 || 水平平移参考 | 由本地状态初始化和后续估计建立 | 精确置零公式、输出偏置及模式间衔接 || 高度 z | 估计器配置足端运动学与高度约束 | 初始地面基准及输出高度变换 || roll 与 pitch | 输入 IMU 姿态，开启平面假设 | 完整轴变换及约束落实到输出的方式 || yaw 与水平轴 | 使用 IMU 姿态参与估计 | 是否减初始 yaw、是否保留 IMU 世界参考 || 输出 frame | 历史为 odom → base_link | 与 MC BASELINK、IMU q1_imu_state 的实际关系 |
+
+### 7.2 原点建立时机
+
+```
+收到 IMU 关节及 MC 状态
+    ↓
+MC 动作允许初始化并连续满足门控条件
+    ↓
+完成启动 IMU 零偏标定
+    ↓
+Robot State Init
+    ↓
+INIT_SUCCESS → RUNNING
+```
+
+E20
+
+| 时间 | 事件 || 14:24:20.893 | 站立门控满足，count=10/10，进入 INITIALIZING || 14:24:20.921 | STARTUP_CALIBRATING || 14:24:23.904 | 完成陀螺仪和加计各 300 帧标定，执行 Robot State Init || 14:24:23.912 | RUNNING |
+
+### 7.3 重置事件与连续性
+
+| 事件 | 当前证据 | 使用规则 || 进程启动与初始化 | 日志确认初始化流程 | 新启动视为新估计周期 || 进入 wheel estimator | 日志明确 reset | 核查输出坐标是否变化 || 退出 wheel estimator | 日志明确 reset | 同上 || PAUSED 后恢复站立估计 | 日志明确 resume 后 reset 和重新初始化 | 不默认与暂停前连续 || 同步时间戳跳变 | 部署二进制含轻量 reset 诊断路径 | 作为静态线索，具体条件和历史触发另核 || 定时 reset | 配置关闭 | 不排除以上其他路径 || 静止零偏重标定 | 参数开启 | 不应自动当成原点重置 |
+
+E25
+
+内部 reset 已确认；重置前后对外坐标是否通过偏置拼接保持连续，尚未通过成对动态样本或完整发布实现验证。 因此不能把 reset 一概描述为“输出必回到零”，也不能保证坐标始终连续。上层应记录估计周期，监测状态、时间戳与位姿变化。
+
+### 7.4 地图参考与固定原点
+
+map → odom → base_link 表达地图中的机体位姿；这是一种接入结构，不代表当前快照已经实测存在完整有效的 TF 链。
+
+p−p₀ 仍表达在原 odom 轴向中；如需以起点朝向作为新坐标轴，还需应用初始旋转的逆。
+
+## 8 位移与累计里程
+
+### 8.1 三种量的区别
+
+| 量 | 计算方式 | 含义 || 当前局部位置 | /odom.pose.pose.position | 当前参考系中的位置 || 相对起点净位移 | Δp = p(t) − p(t₀) | 起点到终点的位置变化 || 水平累计路程 | L = Σ sqrt((Δx)² + (Δy)²) | 沿行走路径累计的水平长度 |
+
+### 8.2 累计规则
+
+/odom/status 为 volatile，不保证晚加入的订阅者收到此前的状态事件；它也没有独立 reset 序号。因此仅靠 status 数值不能完整识别全部坐标周期，最好同时记录进程重启、日志事件和数据变化。
+
+## 9 历史录包核验结果
+
+pointcloud/2026_1103_1629/，持续约 45.026 s。以下频率由消息 header 的首尾时间差计算，而非目标配置频率。当前调查对三个 Odometry 话题全部样本执行了 CDR 解码并检查字段长度。E18
+
+| 检查项 | 结果 || /odom | 2230 条，49.7543605 Hz || /odom_torso | 2230 条，49.7543605 Hz || 两者 frame | 全部 frame_id=odom、child_frame_id=base_link || 两者数据关系 | 按序配对的 2230 对解析语义全部相同 || /torso_imu_orientation | 435 条，9.7192109 Hz || 姿态旁路 frame | 全部 frame_id=q1_imu_state、child 为空 || 姿态旁路位置与速度 | 全部为零 || 三个话题的 pose 与 twist covariance | 全部样本均为零 || 原始 /aima/hal/imu/torso/state | metadata 列出，但 0 条消息 |
+
+E19
+
+## 10 已知边界与后续验证项
+
+| 问题 | 当前事实 | 下一步获取证据 || 原始 IMU 有效性 | 主要类型、后端和收帧已确认，现有 bag 无原始消息 | RK 同机记录原始 IMU 与关节 || IMU 轴与世界参考 | 历史 frame 名已知 | 查询实际配置、核对驱动转换，采集多姿态样本 || 时间基准 | 同步依赖 IMU 与关节时间戳 | 核对 epoch、测量时刻和发布时刻，不能混用启动时钟与系统时钟 || 重置后的坐标连续性 | 内部 reset 事件已确认 | 对齐 reset 前后的 odom、status、MC 状态和日志 || TF 输出 | 模块 enable_tf=true，估计参数 enable_tf_publishing=false，日志自报开启且已注册 | 录制 TF，检查父子关系、数值、频率和时间戳 || 模型几何 | odom 用旧命名模型，MC 用 qd1_t2d0 模型，两者存在几何差异 | 绑定各自用途和版本，核对运动学及输出变换 || 本体坐标 | odom 为 base_link，MC 模型根为 BASELINK | 验证体坐标与姿态模式关系，不能仅改标签 || 足端映射 | 参数 foot frame 为 FL_FOOT_Joint、FR_FOOT_Joint | 核对 T1 特殊映射及实际支撑链 || 姿态旁路与里程计朝向 | 两者承担不同用途 | 同步比较动态样本，确认 yaw 基准和转换 || 轮式字段使用 | 已定位四元数、角速度、后腿数组及轮相关槽位读取 | 完整对应 position/velocity，核查加速度与 effort 的直接使用及融合公式 || 协方差 | 历史输出全零 | 确认是否未填充，并用独立参考评估误差 |
+
+E27
+
+## 11 证据索引
+
+/robot/... 是机器人路径；链接中的绝对路径是本地快照路径。
+
+| 编号 | 来源 | 支持内容 || E01 | 本机身份与分析边界 | T1-2X、v2d2、双板身份及快照边界 || E02 | device_manager 启动脚本 | 机型配置与低层后端选择 || E03 | legged_odom 启动脚本 | T1 选择 qd1、日志路径 || E04 | legged_odom T1 配置 | topic、后端、QoS、模块开关 || E05 | legged_odom 构建元数据 | release、commit、构建时间 || E06 | device_manager 历史日志 | YQ06、CAN-FD、节点及版本识别 || E07 | device_manager 发布配置 | IMU 2 ms、关节 1 ms || E08 | legged_odom 历史注册表 | 实际消息类型及传输后端 || E09 | IMU 首帧日志 | q1_imu_state 与接收时间戳 || E10 | T1 估计参数 | 模型、动作列表、标定、缓存和降采样 || E11 | 旁路 IMU protobuf | 与实际 ROS Imu 不同的消息定义 || E12 | 头部 IMU 配置 | BMI08、设备、topic、ODR 和 QoS || E13 | 头部 IMU 运行日志 | 设备打开、100 Hz 降采样 || E14 | JointStateArray、JointState、MessageHeader | 关节消息字段 || E15 | 关节映射日志 | 14 个实际关节、缺失槽位 || E16 | MC 公共状态、动作信息 | action_info.current_action 字段链 || E17 | legged_odom 启动参数报告 | 实际启动配置、缓存与发布设置 || E18 | 11 月 3 日录包元数据、SQLite 录包 | 消息数量和全样本解码来源 || E19 | 已有核对脚本、已有核对结果 | CDR 解码、模型与状态分析 || E20 | 初始化与状态日志 | 标定、初始化和状态数值 || E21 | 现有录包路由配置 | ToF iceoryx、其他话题 ROS 2 || E22 | App reader 开关 | 普通业务关闭 IMU 产测 reader || E23 | GetImuConfig、GetImuVersion、GetImuAxisCaliResult、StartImuDriver、SetImuOrientation | IMU 管理服务定义 || E24 | ROS 环境脚本、开发 DDS profile | 环境和网络约束 || E25 | 轮式切换重置日志 | 进入 wheel estimator 的 reset || E26 | 暂停恢复重置日志 | resume、reset、重新初始化 || E27 | 模型标定与状态详细核查 | MC 与 odom 模型、frame 及标定边界 || E28 | 进程管理器 odom 配置 | PM 应用名、入口与初始日志环境 || E29 | legged_odom 部署程序 | 轮式估计器静态分析目标 || E30 | 轮式静态取数证据 | 程序SHA256、局部指令地址、取数范围与字段映射限制 |
+
+## 流程图
+关闭
+
+缩小放大适合宽度100%
+
+## 证据与原始定位
+关闭
+
+按编号、模块或关键词搜索证据证据类型所有类型R 运行C 配置D 静态I 推断U 未知

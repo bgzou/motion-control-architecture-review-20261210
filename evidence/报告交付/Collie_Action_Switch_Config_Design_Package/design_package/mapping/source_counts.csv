@@ -1,0 +1,11 @@
+﻿source_object,count,source,meaning
+Action,36,data/Actions.csv,源节点数
+Explicit Route,88,data/Routes.csv,显式有向边
+RecoveryRule,5,data/RecoveryRules.csv,运行时公共规则
+Recovery audit expansion,98,build.py / RecoveryRules.csv,审计展开数，不是无条件运行时边
+Candidate edge,186,data/Validation_Report.md,88 + 98
+Profile,7,data/Profiles.csv,七种交接机制
+Dependency,7,data/Dependencies.csv,控制组合关系，不是 Route
+Scenario,8,data/Scenarios.csv,测试/评审路径，不授权执行
+OpenIssue,13,data/OpenIssues.csv,待决问题
+Verified edge,0,data/Validation_Report.md,当前无已验证边

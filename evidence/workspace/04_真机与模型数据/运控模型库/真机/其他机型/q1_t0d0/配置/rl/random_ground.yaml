@@ -1,0 +1,244 @@
+BaseConfig:
+  model_type: "RANDOM_GROUND"
+
+  use_debug: true
+  dt: 0.02  # 50Hz policy, same as sim2sim decimation 20 * 0.001s.
+
+  policy:
+    type: "onnx"
+    device: "cpu"
+    path: "./rl_models/q1_random_ground_v2.4_20260709.onnx"
+
+  obs_nums: 1200
+  q_nums: 22
+  action_nums: 22
+
+  seq:
+    [
+      'left_hip_pitch_joint',
+      'left_hip_roll_joint',
+      'left_hip_yaw_joint',
+      'left_knee_joint',
+      'left_ankle_pitch_joint',
+      'left_ankle_roll_joint',
+
+      'right_hip_pitch_joint',
+      'right_hip_roll_joint',
+      'right_hip_yaw_joint',
+      'right_knee_joint',
+      'right_ankle_pitch_joint',
+      'right_ankle_roll_joint',
+
+      'waist_roll_joint',
+      'waist_yaw_joint',
+
+      'left_shoulder_pitch_joint',
+      'left_shoulder_roll_joint',
+      'left_shoulder_yaw_joint',
+      'left_elbow_joint',
+
+      'right_shoulder_pitch_joint',
+      'right_shoulder_roll_joint',
+      'right_shoulder_yaw_joint',
+      'right_elbow_joint',
+    ]
+
+  action_seq:
+    [
+      'left_hip_pitch_joint',
+      'left_hip_roll_joint',
+      'left_hip_yaw_joint',
+      'left_knee_joint',
+      'left_ankle_pitch_joint',
+      'left_ankle_roll_joint',
+
+      'right_hip_pitch_joint',
+      'right_hip_roll_joint',
+      'right_hip_yaw_joint',
+      'right_knee_joint',
+      'right_ankle_pitch_joint',
+      'right_ankle_roll_joint',
+
+      'waist_roll_joint',
+      'waist_yaw_joint',
+
+      'left_shoulder_pitch_joint',
+      'left_shoulder_roll_joint',
+      'left_shoulder_yaw_joint',
+      'left_elbow_joint',
+
+      'right_shoulder_pitch_joint',
+      'right_shoulder_roll_joint',
+      'right_shoulder_yaw_joint',
+      'right_elbow_joint',
+    ]
+
+  action_scale: [
+    0.3, 0.3, 0.3, 0.3, 0.275, 0.275,
+    0.3, 0.3, 0.3, 0.3, 0.275, 0.275,
+    0.1125, 0.3,
+    0.275, 0.275, 0.275, 0.275,
+    0.275, 0.275, 0.275, 0.275,
+  ]
+
+  imu_roll_offset: 0.00
+  imu_pitch_offset: 0.00
+
+ACConfig:
+  infer:
+    frame_stack: 1
+
+  clips:
+    obs_clip: 100.0
+    action_clip: 100.0
+
+  robot:
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+
+    default_dof_pos: [
+      -0.09, -0.02, -0.02, 0.22, -0.13, 0.0,
+      -0.09, 0.02, 0.02, 0.22, -0.13, 0.0,
+      0.0, 0.0,
+      0.0, 0.18, 0.0, 1.4,
+      0.0, -0.18, 0.0, 1.4,
+    ]
+
+    tau_clip: [
+      100, 100, 100, 100, 100, 100,
+      100, 100, 100, 100, 100, 100,
+      100, 100,
+      100, 100, 100, 100,
+      100, 100, 100, 100,
+    ]
+    default_kp: 30
+    default_kd: 1.5
+
+# InitFor 会加载 WalkConfig；random_ground 不走 AC 滤波路径，仅占位
+WalkConfig:
+  filter:
+    imu_vel_cutoff_freq: 0.0
+    q_vel_cutoff_freq: [
+      0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0,
+      0, 0,
+      0, 0, 0, 0,
+      0, 0, 0, 0,
+    ]
+
+RandomGroundConfig:
+  # Python target_pose: lie -> +1, prone -> -1.
+  # target_joint_pos and target_gravity_b are selected by target_pose_sign.
+  detect_gravity_sign_step: 10
+  target_pose_sign: -1.0
+  obs_history_length: 10
+  use_time_step_input: false
+
+  transition_window_duration: 0.4
+
+  # Keep this action after it reaches the ground pose. Emergency stop still exits immediately.
+  # allow_manual_switch_after_duration: false
+  min_run_duration_s: 1.0
+
+  # Within success_timeout_s, joints and gravity alignment must both pass,
+  # then wait success_hold_duration_s, then switch to success_next_action.
+  success_shoulder_roll_joint_error_threshold: 0.8
+  success_other_joint_error_threshold: 0.4
+  success_gravity_dot_threshold: 0.9
+  success_timeout_s: 10.0
+  success_hold_duration_s: 1.0
+  auto_switch_on_success: true
+  success_next_action: PASSIVE_DEFAULT
+  auto_switch_on_failure: true
+  failure_next_action: DAMPING_DEFAULT
+
+  startup_target_delta_clip: 0.16
+  startup_target_delta_clip_duration_s: 1
+
+  tn_clip: false
+  tn_torque_limit: 10.0
+  tn_big_effort_threshold: 30.0
+
+  action_filter:
+    enable: false
+    steps: 0
+    alpha: 0.2
+
+  robot:
+    # Legacy fallback. Runtime uses lie_target_joint_pos or prone_target_joint_pos below.
+    target_joint_pos: [
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0,
+      0.0, 0.2, 0.0, 1.5708,
+      0.0, -0.2, 0.0, 1.5708,
+    ]
+
+    lie_target_joint_pos: [
+      -0.275, 0.0025, 0.032, 0.1965, 0.022, 0.013,
+      -0.275, -0.0025, -0.032, 0.1965, 0.022, -0.013,
+      0.0, 0.0,
+      0.0805, 0.236, 0.026, 1.4815,
+      0.0805, -0.236, -0.026, 1.4815,
+    ]
+
+    prone_target_joint_pos: [
+      0.14931907504796982, 0.01980502810329199, 0.06449341773986816,
+      0.20271941274404526, 0.04318851977586746, 0.024334199959412217,
+      0.14931907504796982, -0.01980502810329199, -0.06449341773986816,
+      0.20271941274404526, 0.04318851977586746, -0.024334199959412217,
+      0.0, 0.0,
+      -0.011633668094873428, 0.23466121405363083, 0.029355869628489017, 1.4450199007987976,
+      -0.011633668094873428, -0.23466121405363083, -0.029355869628489017, 1.4450199007987976,
+    ]
+
+    lie_target_gravity_b: [-0.988, 0.077, 0.133]
+    prone_target_gravity_b: [0.988, -0.115, -0.099]
+
+    target_joint_vel: [
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0,
+    ]
+
+    # Match sim2sim q1_mc.xml joint ranges. Do not use robot_model.yaml here;
+    # its deployment limits are different from the Mujoco model used by Python.
+    dof_pos_lower_limits: [
+      -3.0543, -0.69813, -1.5708, 0.0, -0.7854, -0.34907,
+      -3.0543, -1.5708, -1.5708, 0.0, -0.7854, -0.34907,
+      -0.2618, -1.5708,
+      -3.1416, -0.087266, -1.5708, -0.87266,
+      -3.1416, -2.7925, -1.5708, -0.87266,
+    ]
+
+    dof_pos_upper_limits: [
+      1.0472, 1.5708, 1.5708, 2.4435, 0.43633, 0.34907,
+      1.0472, 0.69813, 1.5708, 2.4435, 0.43633, 0.34907,
+      0.2618, 1.5708,
+      1.5708, 2.7925, 1.5708, 1.658,
+      1.5708, 0.087266, 1.5708, 1.658,
+    ]
+
+    # Match sim2sim q1_mc.xml motor ctrlrange absolute limits.
+    effort_limits: [
+      36.0, 36.0, 36.0, 36.0, 22.0, 22.0,
+      36.0, 36.0, 36.0, 36.0, 22.0, 22.0,
+      36.0, 36.0,
+      22.0, 22.0, 22.0, 22.0,
+      22.0, 22.0, 22.0, 22.0,
+    ]

@@ -1,0 +1,4133 @@
+[
+  {
+    "lib": "libmc_runner_animation_player.so",
+    "class": "AnimationPlayerController",
+    "classes_in_lib": [
+      "AnimationPlayerController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x8cf34",
+        "size": 420
+      },
+      "ExitCheck": {
+        "addr": "0x8da70",
+        "size": 1036
+      },
+      "Init": {
+        "addr": "0x97a90",
+        "size": 1944
+      },
+      "PreRunOnce": {
+        "addr": "0x95214",
+        "size": 580
+      },
+      "Run": {
+        "addr": "0x956c0",
+        "size": 1168
+      },
+      "Shutdown": {
+        "addr": "0x98290",
+        "size": 4
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "ExitCheck",
+      "Init",
+      "PreRunOnce",
+      "Run",
+      "Shutdown"
+    ],
+    "logs": {
+      "aima::mc::runner::classic::AnimationPlayerController::ExitCheck": [
+        "[AniPlayer] ExitCheck trigger arm_exit_homing: target={} current={}",
+        "[AniPlayer] ExitCheck skip arm homing: target=BIPED_GIMBAL"
+      ],
+      "aima::mc::runner::classic::AnimationPlayerController::Run": [
+        "[AniPlayer] Run error: {}",
+        "[AniPlayer] Run error: unknown exception"
+      ],
+      "aima::mc::runner::classic::AnimationPlayerController::Init": [
+        "AnimationPlayerController::Init: animation data size: {} MB"
+      ],
+      "aima::mc::runner::classic::t1::GravityCompensation::Init": [
+        "[T1Common][GComp] fk ready: urdf={} nq={}",
+        "[T1Common][GComp] disabled: URDF not found: {}",
+        "[T1Common][GComp] disabled: FkPino init failed: {}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm17EEEtlSt5arrayIcLm17EEtlA17_cLc97ELc99ELc116ELc105ELc111ELc110ELc95ELc112ELc101ELc114ELc105ELc111ELc100ELc95ELc109ELc115EEEEEPiEENS7_IXtlNS9_ILm11EEEtlSB_IcLm11EEtlA11_cLc100ELc101ELc102ELc97ELc117ELc108ELc116ELc95ELc107ELc112EEEEEPfEENS7_IXtlSG_tlSH_tlSI_Lc100ELc101ELc102ELc97ELc117ELc108ELc116ELc95ELc107ELc100EEEEESJ_EENS7_IXtlNS9_ILm26EEEtlSB_IcLm26EEtlA26_cLc115ELc119ELc105ELc116ELc99ELc104ELc95ELc115ELc116ELc97ELc114ELc116ELc95ELc115ELc101ELc97ELc114ELc99ELc104ELc95ELc114ELc97ELc116ELc105ELc111EEEEEPdEEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_SK_SL_SQ_EEE": [
+        " fk ready: urdf={} nq={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm5EEEtlSt5arrayIcLm5EEtlA5_cLc110ELc97ELc109ELc101EEEEEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEEENS7_IXtlNS9_ILm3EEEtlSB_IcLm3EEtlA3_cLc107ELc112EEEEEPfEENS7_IXtlSM_tlSN_tlSO_Lc107ELc100EEEEESP_EENS7_IXtlNS9_ILm14EEEtlSB_IcLm14EEtlA14_cLc103ELc114ELc97ELc118ELc105ELc116ELc121ELc95ELc115ELc99ELc97ELc108ELc101EEEEESP_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSL_SQ_SR_SV_EEE": [
+        " fk ready: urdf={} nq={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm10EEEtlSt5arrayIcLm10EEtlA10_cLc97ELc110ELc105ELc109ELc97ELc116ELc105ELc111ELc110EEEEEPiEENS7_IXtlNS9_ILm15EEEtlSB_IcLm15EEtlA15_cLc97ELc110ELc105ELc109ELc97ELc116ELc105ELc111ELc110ELc95ELc116ELc121ELc112ELc101EEEEEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEEENS7_IXtlSA_tlSC_tlSD_Lc114ELc101ELc115ELc111ELc117ELc114ELc99ELc101ELc115EEEEEPSt6vectorIN4aima2mc6runner7classic16animation_player11AniResourceESaISX_EEEEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_SQ_S11_EEE": [
+        " fk ready: urdf={} nq={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm5EEEtlSt5arrayIcLm5EEtlA5_cLc114ELc111ELc108ELc108EEEEEPdEENS7_IXtlNS9_ILm6EEEtlSB_IcLm6EEtlA6_cLc112ELc105ELc116ELc99ELc104EEEEESE_EENS7_IXtlSA_tlSC_tlSD_Lc107ELc110ELc101ELc101EEEEESE_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_SJ_SK_EEE": [
+        " fk ready: urdf={} nq={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm8EEEtlSt5arrayIcLm8EEtlA8_cLc101ELc110ELc97ELc98ELc108ELc101ELc100EEEEEPbEENS7_IXtlNS9_ILm12EEEtlSB_IcLm12EEtlA12_cLc115ELc112ELc101ELc101ELc100ELc95ELc114ELc97ELc100ELc95ELc115EEEEEPN4aima2mc6runner7classic16animation_player6OptionUt0_12HomingConfigUt_EEENS7_IXtlNS9_ILm13EEEtlSB_IcLm13EEtlA13_cLc97ELc99ELc99ELc101ELc108ELc101ELc114ELc97ELc116ELc105ELc111ELc110EEEEEPdEENS7_IXtlNS9_ILm15EEEtlSB_IcLm15EEtlA15_cLc100ELc117ELc114ELc97ELc116ELc105ELc111ELc110ELc95ELc109ELc105ELc110ELc95ELc115EEEEESX_EENS7_IXtlSZ_tlS10_tlS11_Lc100ELc117ELc114ELc97ELc116ELc105ELc111ELc110ELc95ELc109ELc97ELc120ELc95ELc115EEEEESX_EENS7_IXtlNS9_ILm6EEEtlSB_IcLm6EEtlA6_cLc100ELc116ELc95ELc109ELc115EEEEEPiEENS7_IXtlSA_tlSC_tlSD_Lc101ELc112ELc115ELc105ELc108ELc111ELc110EEEEESX_EENS7_IXtlSA_tlSC_tlSD_Lc116ELc97ELc117ELc95ELc109ELc105ELc110EEEEESX_EENS7_IXtlSA_tlSC_tlSD_Lc116ELc97ELc117ELc95ELc109ELc97ELc120EEEEESX_EENS7_IXtlNS9_ILm14EEEtlSB_IcLm14EEtlA14_cLc115ELc101ELc116ELc116ELc108ELc101ELc95ELc102ELc114ELc97ELc109ELc101ELc115EEEEES17_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_ST_SY_S12_S13_S18_S19_S1A_S1B_S1F_EEE": [
+        " fk ready: urdf={} nq={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm12EEEtlSt5arrayIcLm12EEtlA12_cLc100ELc101ELc102ELc97ELc117ELc108ELc116ELc95ELc112ELc111ELc115EEEEEPSt6vectorIfSaIfEEEENS7_IXtlNS9_ILm4EEEtlSB_IcLm4EEtlA4_cLc116ELc97ELc117EEEEESH_EENS7_IXtlNS9_ILm7EEEtlSB_IcLm7EEtlA7_cLc106ELc111ELc105ELc110ELc116ELc115EEEEEPSE_IN4aima2mc6runner7classic16animation_player8AniJointESaISV_EEEENS7_IXtlNS9_ILm6EEEtlSB_IcLm6EEtlA6_cLc101ELc110ELc116ELc101ELc114EEEEEPNSU_6OptionUt0_12HomingConfigEEENS7_IXtlNS9_ILm11EEEtlSB_IcLm11EEtlA11_cLc112ELc114ELc101ELc112ELc108ELc97ELc121ELc105ELc110ELc103EEEEES16_EENS7_IXtlNS9_ILm8EEEtlSB_IcLm8EEtlA8_cLc112ELc117ELc116ELc100ELc111ELc119ELc110EEEEES16_EENS7_IXtlNS9_ILm14EEEtlSB_IcLm14EEtlA14_cLc115ELc119ELc105ELc116ELc99ELc104ELc95ELc109ELc111ELc116ELc105ELc111ELc110EEEEES16_EENS7_IXtlNS9_ILm5EEEtlSB_IcLm5EEtlA5_cLc101ELc120ELc105ELc116EEEEES16_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSI_SM_SZ_S17_S1B_S1F_S1J_S1N_EEE": [
+        " fk ready: urdf={} nq={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm14EEEtlSt5arrayIcLm14EEtlA14_cLc97ELc110ELc105ELc109ELc97ELc116ELc105ELc111ELc110ELc95ELc99ELc102ELc103EEEEEPN4aima2mc6runner7classic16animation_player6OptionUt_EEENS7_IXtlNS9_ILm8EEEtlSB_IcLm8EEtlA8_cLc112ELc108ELc97ELc110ELc110ELc101ELc114EEEEEPNSJ_Ut0_EEENS7_IXtlNS9_ILm5EEEtlSB_IcLm5EEtlA5_cLc104ELc111ELc108ELc100EEEEEPSt6vectorINSI_8AniJointESaISX_EEEENS7_IXtlNS9_ILm10EEEtlSB_IcLm10EEtlA10_cLc97ELc110ELc105ELc109ELc97ELc116ELc105ELc111ELc110EEEEES10_EENS7_IXtlNS9_ILm6EEEtlSB_IcLm6EEtlA6_cLc114ELc105ELc103ELc105ELc100EEEEES10_EENS7_IXtlST_tlSU_tlSV_Lc105ELc100ELc108ELc101EEEEES10_EENS7_IXtlNS9_ILm12EEEtlSB_IcLm12EEtlA12_cLc100ELc101ELc102ELc97ELc117ELc108ELc116ELc95ELc102ELc112ELc115EEEEEPfEENS7_IXtlNS9_ILm13EEEtlSB_IcLm13EEtlA13_cLc103ELc114ELc97ELc118ELc105ELc116ELc121ELc95ELc99ELc111ELc109ELc112EEEEEPSW_INSI_21GravityCompModeConfigESaIS1J_EEEENS7_IXtlNS9_ILm9EEEtlSB_IcLm9EEtlA9_cLc99ELc108ELc105ELc112ELc95ELc116ELc97ELc117EEEEEPSt13unordered_mapINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEfSt4hashIS1X_ESt8equal_toIS1X_ESaISt4pairIKS1X_fEEEEENS7_IXtlS12_tlS13_tlS14_Lc97ELc110ELc105ELc95ELc116ELc97ELc98ELc108ELc101EEEEEPSW_INSI_7AniItemESaIS29_EEEENS7_IXtlNS9_ILm20EEEtlSB_IcLm20EEtlA20_cLc97ELc110ELc105ELc109ELc97ELc116ELc105ELc111ELc110ELc95ELc111ELc118ELc101ELc114ELc114ELc105ELc100ELc101ELc115EEEEEPSW_INSI_21AnimationGainOverrideESaIS2H_EEEEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSM_SS_S11_S15_S19_S1A_S1F_S1N_S28_S2D_S2L_EEE": [
+        " fk ready: urdf={} nq={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm5EEEtlSt5arrayIcLm5EEtlA5_cLc97ELc114ELc101ELc97EEEEEPiEENS7_IXtlNS9_ILm4EEEtlSB_IcLm4EEtlA4_cLc102ELc112ELc115EEEEESE_EENS7_IXtlSA_tlSC_tlSD_Lc112ELc97ELc116ELc104EEEEEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEEEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_SJ_SR_EEE": [
+        " fk ready: urdf={} nq={}"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_custom_upper.so",
+    "class": "CustomUpperController",
+    "classes_in_lib": [
+      "CustomUpperController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x28330",
+        "size": 8
+      },
+      "EnterCheck": {
+        "addr": "0x2b080",
+        "size": 300
+      },
+      "ExitCheck": {
+        "addr": "0x28320",
+        "size": 8
+      },
+      "Init": {
+        "addr": "0x2c060",
+        "size": 3860
+      },
+      "PreRunOnce": {
+        "addr": "0x2b914",
+        "size": 1156
+      },
+      "Run": {
+        "addr": "0x2b1b0",
+        "size": 1892
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "EnterCheck",
+      "ExitCheck",
+      "Init",
+      "PreRunOnce",
+      "Run"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_fall_protection.so",
+    "class": "FallProtectionController",
+    "classes_in_lib": [
+      "FallProtectionController"
+    ],
+    "hooks": {
+      "EnterCheck": {
+        "addr": "0x5d4c0",
+        "size": 484
+      },
+      "ExitCheck": {
+        "addr": "0x59870",
+        "size": 200
+      },
+      "Init": {
+        "addr": "0x5fe10",
+        "size": 3772
+      },
+      "PreRunOnce": {
+        "addr": "0x5e6a4",
+        "size": 280
+      },
+      "Run": {
+        "addr": "0x5e7c0",
+        "size": 4
+      }
+    },
+    "overridden": [
+      "EnterCheck",
+      "ExitCheck",
+      "Init",
+      "PreRunOnce"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_q1_animation_player.so",
+    "class": "AnimationPlayerController",
+    "classes_in_lib": [
+      "AnimationPlayerController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x9d7b4",
+        "size": 708
+      },
+      "EnterCheck": {
+        "addr": "0xc62e0",
+        "size": 564
+      },
+      "ExitCheck": {
+        "addr": "0x9ddb0",
+        "size": 1352
+      },
+      "Init": {
+        "addr": "0xa4b90",
+        "size": 5856
+      },
+      "PreRunOnce": {
+        "addr": "0xa4750",
+        "size": 1000
+      },
+      "Run": {
+        "addr": "0xa2f90",
+        "size": 1236
+      },
+      "Shutdown": {
+        "addr": "0xa62e0",
+        "size": 4
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "EnterCheck",
+      "ExitCheck",
+      "Init",
+      "PreRunOnce",
+      "Run",
+      "Shutdown"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_q1_custom_upper.so",
+    "class": "CustomUpperController",
+    "classes_in_lib": [
+      "CustomUpperController"
+    ],
+    "hooks": {
+      "EnterCheck": {
+        "addr": "0x2b290",
+        "size": 300
+      },
+      "ExitCheck": {
+        "addr": "0x28290",
+        "size": 8
+      },
+      "Init": {
+        "addr": "0x2c3e0",
+        "size": 3860
+      },
+      "PreRunOnce": {
+        "addr": "0x2bc10",
+        "size": 1292
+      },
+      "Run": {
+        "addr": "0x2b3c0",
+        "size": 2128
+      }
+    },
+    "overridden": [
+      "EnterCheck",
+      "ExitCheck",
+      "Init",
+      "PreRunOnce",
+      "Run"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_q1_damping_protection.so",
+    "class": "DampingProtectionController",
+    "classes_in_lib": [
+      "DampingProtectionController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x28680",
+        "size": 60
+      },
+      "EnterCheck": {
+        "addr": "0x2b5e0",
+        "size": 1328
+      },
+      "ExitCheck": {
+        "addr": "0x286c0",
+        "size": 72
+      },
+      "Init": {
+        "addr": "0x2c060",
+        "size": 6436
+      },
+      "PreRunOnce": {
+        "addr": "0x28e70",
+        "size": 36
+      },
+      "Run": {
+        "addr": "0x2bd50",
+        "size": 84
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "EnterCheck",
+      "ExitCheck",
+      "Init",
+      "PreRunOnce",
+      "Run"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_q1_upper_recorder.so",
+    "class": "UpperRecorderController",
+    "classes_in_lib": [
+      "UpperRecorderController"
+    ],
+    "hooks": {
+      "EnterCheck": {
+        "addr": "0x69ee0",
+        "size": 484
+      },
+      "ExitCheck": {
+        "addr": "0x6ed50",
+        "size": 316
+      },
+      "Init": {
+        "addr": "0x706e0",
+        "size": 756
+      },
+      "PreRunOnce": {
+        "addr": "0x6d774",
+        "size": 2904
+      },
+      "Run": {
+        "addr": "0x6f9d0",
+        "size": 44
+      }
+    },
+    "overridden": [
+      "EnterCheck",
+      "ExitCheck",
+      "Init",
+      "PreRunOnce",
+      "Run"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_bi_backbend.so",
+    "class": "QD1_BI_BackbendRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_BI_BackbendRLController"
+    ],
+    "hooks": {
+      "FillJointCommandArray": {
+        "addr": "0x8b570",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x8a370",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x8c2f0",
+        "size": 3824
+      },
+      "PreRunOnce": {
+        "addr": "0x84240",
+        "size": 136
+      },
+      "ReadObservations": {
+        "addr": "0x8b730",
+        "size": 2304
+      },
+      "WriteActions": {
+        "addr": "0x8a5d0",
+        "size": 4000
+      }
+    },
+    "overridden": [
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_bi_dance.so",
+    "class": "QD1_BI_DanceRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_BI_DanceRLController"
+    ],
+    "hooks": {
+      "FillJointCommandArray": {
+        "addr": "0x94270",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x93190",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x96474",
+        "size": 576
+      },
+      "PreRunOnce": {
+        "addr": "0x92ec0",
+        "size": 712
+      },
+      "PredictActions": {
+        "addr": "0x8e040",
+        "size": 964
+      },
+      "ReadObservations": {
+        "addr": "0x94430",
+        "size": 3748
+      },
+      "WriteActions": {
+        "addr": "0x933f0",
+        "size": 3712
+      }
+    },
+    "overridden": [
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_bi_gimbal.so",
+    "class": "BiGimbalRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "BiGimbalRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0xcc2f0",
+        "size": 332
+      },
+      "CalculateDelta": {
+        "addr": "0xc7750",
+        "size": 524
+      },
+      "ExitCheck": {
+        "addr": "0xcdd30",
+        "size": 1316
+      },
+      "FillJointCommandArray": {
+        "addr": "0xd10a0",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xd1260",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xd3e10",
+        "size": 6500
+      },
+      "PreRunOnce": {
+        "addr": "0xcd550",
+        "size": 764
+      },
+      "ReadObservations": {
+        "addr": "0xd2e20",
+        "size": 3368
+      },
+      "Run": {
+        "addr": "0xcc0d0",
+        "size": 536
+      },
+      "WriteActions": {
+        "addr": "0xd14c0",
+        "size": 4184
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "CalculateDelta",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::t1::BiGimbalRLController::ExitCheck": [
+        "[BiGimbalRL] ExitCheck -> Exiting (target={} current={})"
+      ],
+      "aima::mc::runner::rl::t1::BiGimbalRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::t1::BiGimbalRLController::Init": [
+        " (target={} current={})",
+        "[BiGimbalRL] gear_motion load failed: ",
+        "[BiGimbalRL] gear_motion loaded: {} frames ({})",
+        "Read param failed: {}"
+      ],
+      "aima::mc::runner::classic::t1::GravityCompensation::Init": [
+        "[T1Common][GComp] fk ready: urdf={} nq={}",
+        "[T1Common][GComp] disabled: URDF not found: {}",
+        "[T1Common][GComp] disabled: FkPino init failed: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::AfterExit": [
+        "[ACRLController] Releasing session reference: {}"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_bi_lingchuang_mimic.so",
+    "class": "BiLingchuangMimicRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "BiLingchuangMimicRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x65664",
+        "size": 948
+      },
+      "EnterCheck": {
+        "addr": "0x66ea4",
+        "size": 5336
+      },
+      "ExitCheck": {
+        "addr": "0x63ad0",
+        "size": 692
+      },
+      "FillJointCommandArray": {
+        "addr": "0x69f90",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x68ed4",
+        "size": 600
+      },
+      "Init": {
+        "addr": "0x6c600",
+        "size": 412
+      },
+      "InitFor": {
+        "addr": "0x6b660",
+        "size": 68
+      },
+      "PreRunOnce": {
+        "addr": "0x68940",
+        "size": 1428
+      },
+      "PredictActions": {
+        "addr": "0x65200",
+        "size": 1124
+      },
+      "ReadObservations": {
+        "addr": "0x6a150",
+        "size": 4692
+      },
+      "WriteActions": {
+        "addr": "0x69130",
+        "size": 3676
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "EnterCheck",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_bi_loco.so",
+    "class": "QD1_BI_WalkRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_BI_WalkRLController"
+    ],
+    "hooks": {
+      "CalculateDelta": {
+        "addr": "0x898f4",
+        "size": 520
+      },
+      "CheckAlignment": {
+        "addr": "0x88a60",
+        "size": 564
+      },
+      "ExitCheck": {
+        "addr": "0x8da00",
+        "size": 884
+      },
+      "FillJointCommandArray": {
+        "addr": "0x8ee74",
+        "size": 444
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x8dd74",
+        "size": 600
+      },
+      "Init": {
+        "addr": "0x91cf0",
+        "size": 576
+      },
+      "PreRunOnce": {
+        "addr": "0x8f030",
+        "size": 2068
+      },
+      "PredictActions": {
+        "addr": "0x8f844",
+        "size": 688
+      },
+      "ReadObservations": {
+        "addr": "0x90340",
+        "size": 2716
+      },
+      "WriteActions": {
+        "addr": "0x8dfd0",
+        "size": 3748
+      }
+    },
+    "overridden": [
+      "CalculateDelta",
+      "CheckAlignment",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_BI_WalkRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_bi_loco_animation.so",
+    "class": "QD1_BI_AnimationRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_BI_AnimationRLController"
+    ],
+    "hooks": {
+      "CalculateDelta": {
+        "addr": "0x9ad94",
+        "size": 520
+      },
+      "ExitCheck": {
+        "addr": "0x9a090",
+        "size": 352
+      },
+      "FillJointCommandArray": {
+        "addr": "0xa0d94",
+        "size": 336
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x9ff10",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xa2b60",
+        "size": 604
+      },
+      "PreRunOnce": {
+        "addr": "0x9f460",
+        "size": 432
+      },
+      "ReadObservations": {
+        "addr": "0xa0ee4",
+        "size": 3220
+      },
+      "Run": {
+        "addr": "0x99490",
+        "size": 144
+      },
+      "WriteActions": {
+        "addr": "0xa0170",
+        "size": 3108
+      }
+    },
+    "overridden": [
+      "CalculateDelta",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_BI_AnimationRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::QD1_BI_AnimationRLController::Init": [
+        "s joint_name: {}"
+      ],
+      "_ZN3fmt2v86detail12write_paddedILNS0_5align4typeE2ENS0_8appenderEcZNS1_9write_intIS5_cZNS1_9write_intIcS5_jEET0_S8_NS1_13write_int_argIT1_EERKNS0_18basic_format_specsIT_EENS1_10locale_refEEUlS5_E0_EESD_SD_ijRKNSC_IS8_EESA_EUlS5_E_EES8_S8_RKNSC_ISA_EEmOT2_": [
+        "s joint_name: {}"
+      ],
+      "_ZN3fmt2v86detail23parse_replacement_fieldIcRZNS1_10vformat_toIcEEvRNS1_6bufferIT_EENS0_17basic_string_viewIS5_EENS0_17basic_format_argsINS0_20basic_format_contextINSt11conditionalIXsrSt7is_sameINS0_13type_identityIS5_E4typeEcE5valueENS0_8appenderESt20back_insert_iteratorINS4_ISG_EEEE4typeESG_EEEENS1_10locale_refEE14format_handlerEEPKS5_SU_SU_OT0_": [
+        " joint_name: {}"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_bi_loco_height.so",
+    "class": "QD1_BI_WalkHeight_RLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_BI_WalkHeight_RLController"
+    ],
+    "hooks": {
+      "FillJointCommandArray": {
+        "addr": "0x8cb10",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x8b910",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x8d7b0",
+        "size": 3832
+      },
+      "PreRunOnce": {
+        "addr": "0x85850",
+        "size": 72
+      },
+      "ReadObservations": {
+        "addr": "0x8ccd0",
+        "size": 2076
+      },
+      "WriteActions": {
+        "addr": "0x8bb70",
+        "size": 4000
+      }
+    },
+    "overridden": [
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_bi_loco_run.so",
+    "class": "QD1_BI_RunRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_BI_RunRLController"
+    ],
+    "hooks": {
+      "CalculateDelta": {
+        "addr": "0x9aa24",
+        "size": 580
+      },
+      "ExitCheck": {
+        "addr": "0x9f070",
+        "size": 928
+      },
+      "FillJointCommandArray": {
+        "addr": "0xa1200",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xa0110",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xa3090",
+        "size": 576
+      },
+      "PreRunOnce": {
+        "addr": "0x99190",
+        "size": 184
+      },
+      "PredictActions": {
+        "addr": "0x9f5f4",
+        "size": 540
+      },
+      "ReadObservations": {
+        "addr": "0xa13c0",
+        "size": 3136
+      },
+      "WriteActions": {
+        "addr": "0xa0370",
+        "size": 3724
+      }
+    },
+    "overridden": [
+      "CalculateDelta",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_BI_RunRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm11EEEtlSt5arrayIcLm11EEtlA11_cLc99ELc121ELc99ELc108ELc101ELc95ELc116ELc105ELc109ELc101EEEEEPN4aima2mc6runner2rl22QD1_BI_RunRLController6OptionUt_EEENS7_IXtlNS9_ILm10EEEtlSB_IcLm10EEtlA10_cLc111ELc98ELc115ELc95ELc105ELc110ELc100ELc101ELc120EEEEEPNSJ_Ut0_EEENS7_IXtlSA_tlSC_tlSD_Lc111ELc98ELc115ELc95ELc115ELc99ELc97ELc108ELc101ELc115EEEEEPNSJ_Ut1_EEENS7_IXtlNS9_ILm15EEEtlSB_IcLm15EEtlA15_cLc99ELc111ELc109ELc109ELc97ELc110ELc100ELc95ELc115ELc99ELc97ELc108ELc101ELc115EEEEEPNSJ_Ut2_EEENS7_IXtlNS9_ILm7EEEtlSB_IcLm7EEtlA7_cLc102ELc105ELc108ELc116ELc101ELc114EEEEEPNSJ_Ut3_EEENS7_IXtlNS9_ILm5EEEtlSB_IcLm5EEtlA5_cLc111ELc100ELc111ELc109EEEEEPNSJ_Ut4_EEENS7_IXtlNS9_ILm8EEEtlSB_IcLm8EEtlA8_cLc121ELc97ELc119ELc95ELc97ELc99ELc99EEEEEPNSJ_Ut5_EEENS7_IXtlNS9_ILm14EEEtlSB_IcLm14EEtlA14_cLc115ELc116ELc97ELc110ELc100ELc95ELc97ELc99ELc116ELc105ELc111ELc110ELc115EEEEEPSt3setINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt4lessIS1T_ESaIS1T_EEEENS7_IXtlNS9_ILm6EEEtlSB_IcLm6EEtlA6_cLc97ELc99ELc99ELc95ELc120EEEEEPdEENS7_IXtlNS9_ILm4EEEtlSB_IcLm4EEtlA4_cLc118ELc95ELc122EEEEES23_EENS7_IXtlS1E_tlS1F_tlS1G_Lc97ELc99ELc99ELc95ELc121ELc97ELc119EEEEES23_EENS7_IXtlSW_tlSX_tlSY_Lc101ELc120ELc105ELc116ELc95ELc119ELc97ELc105ELc116ELc95ELc115ELc116ELc101ELc112EEEEEPiEENS7_IXtlS1E_tlS1F_tlS1G_Lc98ELc105ELc97ELc115ELc95ELc118ELc120EEEEES23_EENS7_IXtlSN_tlSO_tlSP_Lc98ELc105ELc97ELc115ELc95ELc100ELc121ELc97ELc119EEEEES23_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSM_SS_SV_S11_S17_S1D_S1J_S1Z_S24_S28_S29_S2B_S2C_S2D_EEE": [
+        "[{}.{:0>6}][{}][{}][{}:{} @{}]{}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_bi_loco_wbc.so",
+    "class": "QD1_BI_WBCRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_BI_WBCRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0xaf2e0",
+        "size": 56
+      },
+      "CalculateDelta": {
+        "addr": "0xb1260",
+        "size": 524
+      },
+      "ExitCheck": {
+        "addr": "0xb5730",
+        "size": 1452
+      },
+      "FillJointCommandArray": {
+        "addr": "0xb75e4",
+        "size": 336
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xb5ed0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xb96b0",
+        "size": 5140
+      },
+      "PreRunOnce": {
+        "addr": "0xb5ce0",
+        "size": 496
+      },
+      "PredictActions": {
+        "addr": "0xb6130",
+        "size": 2184
+      },
+      "ReadObservations": {
+        "addr": "0xb8030",
+        "size": 5056
+      },
+      "Run": {
+        "addr": "0xaf320",
+        "size": 144
+      },
+      "WriteActions": {
+        "addr": "0xb69c0",
+        "size": 3108
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "CalculateDelta",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_BI_WBCRLController::ExitCheck": [
+        "QD1_BI_WBCRLController exit wait target steps={} (vx={:.3f}, yaw={:.3f}, min={}, max={})"
+      ],
+      "aima::mc::runner::rl::QD1_BI_WBCRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::QD1_BI_WBCRLController::Init": [
+        "Read param failed: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::AfterExit": [
+        "[ACRLController] Releasing session reference: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_bi_loco_wbcdance.so",
+    "class": "QD1_BI_WBCDanceRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_BI_WBCDanceRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0xa4934",
+        "size": 4
+      },
+      "CalculateDelta": {
+        "addr": "0xa6660",
+        "size": 632
+      },
+      "ExitCheck": {
+        "addr": "0xaacb0",
+        "size": 948
+      },
+      "FillJointCommandArray": {
+        "addr": "0xac134",
+        "size": 1268
+      },
+      "Init": {
+        "addr": "0xaf8c0",
+        "size": 812
+      },
+      "PreRunOnce": {
+        "addr": "0xae430",
+        "size": 992
+      },
+      "ReadObservations": {
+        "addr": "0xab600",
+        "size": 2868
+      },
+      "Run": {
+        "addr": "0xa4940",
+        "size": 144
+      },
+      "WriteActions": {
+        "addr": "0xac630",
+        "size": 3516
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "CalculateDelta",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "Init",
+      "PreRunOnce",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_bi_mimic.so",
+    "class": "BiMimicRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "BiMimicRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0xb4a90",
+        "size": 772
+      },
+      "CalculateDelta": {
+        "addr": "0xafc74",
+        "size": 520
+      },
+      "EnterCheck": {
+        "addr": "0xb4d94",
+        "size": 1220
+      },
+      "ExitCheck": {
+        "addr": "0xb7414",
+        "size": 1996
+      },
+      "FillJointCommandArray": {
+        "addr": "0xb7be0",
+        "size": 1060
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xb8004",
+        "size": 600
+      },
+      "Init": {
+        "addr": "0xbc304",
+        "size": 876
+      },
+      "InitFor": {
+        "addr": "0xbb590",
+        "size": 68
+      },
+      "PreRunOnce": {
+        "addr": "0xb8e90",
+        "size": 2228
+      },
+      "ReadObservations": {
+        "addr": "0xb5804",
+        "size": 4348
+      },
+      "Run": {
+        "addr": "0xadda0",
+        "size": 144
+      },
+      "WriteActions": {
+        "addr": "0xba454",
+        "size": 3712
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "CalculateDelta",
+      "EnterCheck",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::t1::BiMimicRLController::AfterExit": [
+        "[BiMimicRLController] Clear motion state"
+      ],
+      "aima::mc::runner::rl::t1::BiMimicRLController::EnterCheck": [
+        "[BiMimicRLController] Failed to resolve trajectory file: {}"
+      ],
+      "aima::mc::runner::rl::t1::BiMimicRLController::ReadObservations": [
+        "[BiMimicRLController] exit homing finished, allow transition to {}",
+        "[BiMimic] exit homing done: actual=[{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f}] target=[{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f}] max_err={:.3f}@joint{}"
+      ],
+      "aima::mc::runner::rl::t1::BiMimicRLController::ExitCheck": [
+        "ExitCheck: traj finished (frame={}/{}) & no homing -> allow exit, SKIP arm homing (target={} current={})",
+        "ExitCheck: exit homing ready for exit (frame={}/{}) target={} current={}",
+        "ExitCheck: no traj file -> allow exit, SKIP arm homing (target={} current={})",
+        "ExitCheck: begin exit homing (frame={}/{}) target={} current={}"
+      ],
+      "aima::mc::runner::rl::t1::BiMimicRLController::PreRunOnce": [
+        "[PreRunOnce] Trajectory cache hit: {}",
+        "[PreRunOnce] Trajectory cache miss: {}",
+        "[PreRunOnce] Load trajectory file {} consumed time {} ms"
+      ],
+      "aima::mc::runner::rl::t1::BiMimicRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "_ZN4aima2mc6runner6common6detail19CollectTrajectoriesIZNS2_19CollectTrajectoriesERKN2mc3ctx13RunnerContextESt17basic_string_viewIcSt11char_traitsIcEENS5_4data10MotionTypeEEUlRKNSE_13MotionCommandEE_EESt6vectorISt4pairINSt7__cxx1112basic_stringIcSC_SaIcEEESP_ESaISQ_EES9_SD_T_": [
+        "[{}] Collected {} trajectories for preload",
+        "[{}] motion_catalog empty, skip trajectory preload",
+        "[{}] trajectory file not found: name={}, path={}",
+        "Failed to load [{}] trajectory: name={}, err={}"
+      ],
+      "aima::mc::runner::classic::t1::GravityCompensation::Init": [
+        "[T1Common][GComp] fk ready: urdf={} nq={}",
+        "[T1Common][GComp] disabled: URDF not found: {}",
+        "[T1Common][GComp] disabled: FkPino init failed: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::AfterExit": [
+        "[ACRLController] Releasing session reference: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::InitFor": [
+        "Read param failed: {}"
+      ],
+      "aima::mc::runner::rl::RLControllerBase::InitFor": [
+        "Failed to load model '{}'",
+        "Failed to CreatePredictor: type = {}, path = {}",
+        "Unknown predictor type: {}",
+        "Can not find urdf file: {}"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_bi_moonwalk.so",
+    "class": "QD1_BI_MoonwalkRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_BI_MoonwalkRLController"
+    ],
+    "hooks": {
+      "CalculateDelta": {
+        "addr": "0xeb4d0",
+        "size": 524
+      },
+      "ExitCheck": {
+        "addr": "0xf0764",
+        "size": 1492
+      },
+      "FillJointCommandArray": {
+        "addr": "0xf1e80",
+        "size": 1124
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xf22e4",
+        "size": 600
+      },
+      "Init": {
+        "addr": "0xf81e4",
+        "size": 1360
+      },
+      "PreRunOnce": {
+        "addr": "0xf2540",
+        "size": 1932
+      },
+      "PredictActions": {
+        "addr": "0xf3e94",
+        "size": 1656
+      },
+      "ReadObservations": {
+        "addr": "0xf5f90",
+        "size": 3480
+      },
+      "Run": {
+        "addr": "0xe8124",
+        "size": 144
+      },
+      "WriteActions": {
+        "addr": "0xf2ff4",
+        "size": 3744
+      }
+    },
+    "overridden": [
+      "CalculateDelta",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_bi_npz_mimic.so",
+    "class": "BiNpzMimicRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "BiNpzMimicRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x7d040",
+        "size": 868
+      },
+      "EnterCheck": {
+        "addr": "0x7e640",
+        "size": 4624
+      },
+      "ExitCheck": {
+        "addr": "0x7a520",
+        "size": 692
+      },
+      "Init": {
+        "addr": "0x84b24",
+        "size": 416
+      },
+      "InitFor": {
+        "addr": "0x83ab0",
+        "size": 68
+      },
+      "PreRunOnce": {
+        "addr": "0x81f00",
+        "size": 4904
+      },
+      "PredictActions": {
+        "addr": "0x7cbb0",
+        "size": 1160
+      },
+      "ReadObservations": {
+        "addr": "0x7d3a4",
+        "size": 4760
+      },
+      "WriteActions": {
+        "addr": "0x7f850",
+        "size": 4380
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "EnterCheck",
+      "ExitCheck",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_bi_recovery.so",
+    "class": "QD1_BI_RecoveryRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_BI_RecoveryRLController"
+    ],
+    "hooks": {
+      "FillJointCommandArray": {
+        "addr": "0x8c6c0",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x8b590",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x8cb40",
+        "size": 3920
+      },
+      "PreRunOnce": {
+        "addr": "0x87354",
+        "size": 732
+      },
+      "PredictActions": {
+        "addr": "0x8b374",
+        "size": 540
+      },
+      "ReadObservations": {
+        "addr": "0x8aca0",
+        "size": 1260
+      },
+      "WriteActions": {
+        "addr": "0x8b7f0",
+        "size": 3784
+      }
+    },
+    "overridden": [
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_bi_rotate_local.so",
+    "class": "QD1_BI_RotateLocalRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_BI_RotateLocalRLController"
+    ],
+    "hooks": {
+      "FillJointCommandArray": {
+        "addr": "0x87410",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x86214",
+        "size": 600
+      },
+      "Init": {
+        "addr": "0x88920",
+        "size": 4132
+      },
+      "PreRunOnce": {
+        "addr": "0x81210",
+        "size": 72
+      },
+      "ReadObservations": {
+        "addr": "0x87e20",
+        "size": 2108
+      },
+      "WriteActions": {
+        "addr": "0x86470",
+        "size": 3992
+      }
+    },
+    "overridden": [
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_bi_split.so",
+    "class": "BI_SplitRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "BI_SplitRLController"
+    ],
+    "hooks": {
+      "FillJointCommandArray": {
+        "addr": "0x863d0",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x852e0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x876a0",
+        "size": 576
+      },
+      "PreRunOnce": {
+        "addr": "0x7ee20",
+        "size": 60
+      },
+      "ReadObservations": {
+        "addr": "0x82140",
+        "size": 1268
+      },
+      "WriteActions": {
+        "addr": "0x85540",
+        "size": 3724
+      }
+    },
+    "overridden": [
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_bi_terrain.so",
+    "class": "QD1_BI_TerrainRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_BI_TerrainRLController"
+    ],
+    "hooks": {
+      "CalculateDelta": {
+        "addr": "0x88cb4",
+        "size": 520
+      },
+      "CheckAlignment": {
+        "addr": "0x87d30",
+        "size": 564
+      },
+      "FillJointCommandArray": {
+        "addr": "0x8ea30",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x8d8e0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x8f860",
+        "size": 3620
+      },
+      "PreRunOnce": {
+        "addr": "0x8ccb0",
+        "size": 348
+      },
+      "ReadObservations": {
+        "addr": "0x8ebf0",
+        "size": 2476
+      },
+      "WriteActions": {
+        "addr": "0x8db40",
+        "size": 3820
+      }
+    },
+    "overridden": [
+      "CalculateDelta",
+      "CheckAlignment",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_bi_to_quad.so",
+    "class": "QD1_Bi2Quad_TfRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_Bi2Quad_TfRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x97dc4",
+        "size": 472
+      },
+      "ExitCheck": {
+        "addr": "0x97fa0",
+        "size": 956
+      },
+      "FillJointCommandArray": {
+        "addr": "0x9a040",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x98e80",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x9b184",
+        "size": 744
+      },
+      "PreRunOnce": {
+        "addr": "0x91cc0",
+        "size": 72
+      },
+      "PredictActions": {
+        "addr": "0x98360",
+        "size": 548
+      },
+      "ReadObservations": {
+        "addr": "0x971b0",
+        "size": 3092
+      },
+      "WriteActions": {
+        "addr": "0x990e0",
+        "size": 3936
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "CreateRunner": [
+        "6}][{}][{}][{}:{} @{}]{}"
+      ],
+      "aima::mc::runner::rl::QD1_Bi2Quad_TfRLController::AfterExit": [
+        "Start write gravity record file: {}"
+      ],
+      "aima::mc::runner::rl::QD1_Bi2Quad_TfRLController::ExitCheck": [
+        "QD1_Bi2Quad_TfRLController::ExitCheck exit, current_time {}"
+      ],
+      "aima::mc::runner::rl::QD1_Bi2Quad_TfRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::t1::TransformFallCheck::Init": [
+        "[{}] transform gravity record enabled: output_dir={}, frame_count={}",
+        "[{}] load gravity guard failed: {}, guard disabled",
+        "[{}] gravity guard enabled but path empty/not found, guard disabled",
+        "[{}] transform fall check enabled: path={}, threshold_deg={}, count_threshold={}"
+      ],
+      "aima::mc::runner::rl::ACRLController::AfterExit": [
+        "[ACRLController] Releasing session reference: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ],
+      "aima::mc::runner::common::GravityGuard::Init": [
+        "Gravity guard config loaded: threshold_deg={:.2f}, count_threshold={}"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_bi_to_quad_frontflip.so",
+    "class": "QD1_BI2QUAD_Frontflip_RLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_BI2QUAD_Frontflip_RLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x9cf20",
+        "size": 380
+      },
+      "FillJointCommandArray": {
+        "addr": "0x9fc80",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x9eb20",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xa0100",
+        "size": 5180
+      },
+      "PreRunOnce": {
+        "addr": "0x975d0",
+        "size": 80
+      },
+      "PredictActions": {
+        "addr": "0x9dd90",
+        "size": 1168
+      },
+      "ReadObservations": {
+        "addr": "0x9d650",
+        "size": 1612
+      },
+      "WriteActions": {
+        "addr": "0x9ed80",
+        "size": 3836
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_BI2QUAD_Frontflip_RLController::AfterExit": [
+        "Start write gravity record file: {}"
+      ],
+      "aima::mc::runner::rl::QD1_BI2QUAD_Frontflip_RLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::QD1_BI2QUAD_Frontflip_RLController::Init": [
+        "act_logfile_ path: {}",
+        "obs_logfile_ path: {}",
+        "Read param failed: {}"
+      ],
+      "aima::mc::runner::rl::t1::TransformFallCheck::Init": [
+        "[{}] transform gravity record enabled: output_dir={}, frame_count={}",
+        "[{}] load gravity guard failed: {}, guard disabled",
+        "[{}] gravity guard enabled but path empty/not found, guard disabled",
+        "[{}] transform fall check enabled: path={}, threshold_deg={}, count_threshold={}"
+      ],
+      "aima::mc::runner::rl::ACRLController::AfterExit": [
+        "[ACRLController] Releasing session reference: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ],
+      "aima::mc::runner::common::GravityGuard::Init": [
+        "Gravity guard config loaded: threshold_deg={:.2f}, count_threshold={}"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_bi_to_quad_rotate.so",
+    "class": "QD1_Bi2Quad_Rotate_TfRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_Bi2Quad_Rotate_TfRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x9b5b0",
+        "size": 472
+      },
+      "CalcYaw": {
+        "addr": "0x98250",
+        "size": 656
+      },
+      "ExitCheck": {
+        "addr": "0x9b964",
+        "size": 356
+      },
+      "FillJointCommandArray": {
+        "addr": "0x9cc90",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x9bad0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x9f1a0",
+        "size": 764
+      },
+      "PreRunOnce": {
+        "addr": "0x9ce50",
+        "size": 2028
+      },
+      "PredictActions": {
+        "addr": "0x9d640",
+        "size": 664
+      },
+      "ReadObservations": {
+        "addr": "0x9aaa0",
+        "size": 2828
+      },
+      "WriteActions": {
+        "addr": "0x9bd30",
+        "size": 3936
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "CalcYaw",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_Bi2Quad_Rotate_TfRLController::AfterExit": [
+        "Start write gravity record file: {}"
+      ],
+      "aima::mc::runner::rl::QD1_Bi2Quad_Rotate_TfRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::QD1_Bi2Quad_Rotate_TfRLController::Init": [
+        "fully loaded model '{}' from Session Pool (type: {})"
+      ],
+      "aima::mc::runner::rl::t1::TransformFallCheck::Init": [
+        "[{}] transform gravity record enabled: output_dir={}, frame_count={}",
+        "[{}] load gravity guard failed: {}, guard disabled",
+        "[{}] gravity guard enabled but path empty/not found, guard disabled",
+        "[{}] transform fall check enabled: path={}, threshold_deg={}, count_threshold={}"
+      ],
+      "aima::mc::runner::rl::ACRLController::AfterExit": [
+        "[ACRLController] Releasing session reference: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ],
+      "aima::mc::runner::common::GravityGuard::Init": [
+        "Gravity guard config loaded: threshold_deg={:.2f}, count_threshold={}"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_bi_yuzuru.so",
+    "class": "BI_YuzuruRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "BI_YuzuruRLController"
+    ],
+    "hooks": {
+      "FillJointCommandArray": {
+        "addr": "0x911e0",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x90090",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x92ff0",
+        "size": 656
+      },
+      "PreRunOnce": {
+        "addr": "0x8a970",
+        "size": 160
+      },
+      "ReadObservations": {
+        "addr": "0x913a0",
+        "size": 2744
+      },
+      "WriteActions": {
+        "addr": "0x902f0",
+        "size": 3824
+      }
+    },
+    "overridden": [
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_mimic.so",
+    "class": "MimicRLController",
+    "classes_in_lib": [
+      "MimicRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0xb3a80",
+        "size": 824
+      },
+      "ExitCheck": {
+        "addr": "0xb3dc0",
+        "size": 400
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xb90b0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xbe010",
+        "size": 8520
+      },
+      "PreRunOnce": {
+        "addr": "0xbb3e0",
+        "size": 3376
+      },
+      "PredictActions": {
+        "addr": "0xb9734",
+        "size": 2600
+      },
+      "ReadObservations": {
+        "addr": "0xbc110",
+        "size": 7232
+      },
+      "Run": {
+        "addr": "0xb9310",
+        "size": 164
+      },
+      "WriteActions": {
+        "addr": "0xb93b4",
+        "size": 516
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "ExitCheck",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_mimic_linkcraft.so",
+    "class": "LinkcraftMimicRLController",
+    "classes_in_lib": [
+      "LinkcraftMimicRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x84ae0",
+        "size": 36
+      },
+      "EnterCheck": {
+        "addr": "0x84b04",
+        "size": 4688
+      },
+      "ExitCheck": {
+        "addr": "0x80070",
+        "size": 200
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x85d54",
+        "size": 600
+      },
+      "Init": {
+        "addr": "0x88550",
+        "size": 4328
+      },
+      "PreRunOnce": {
+        "addr": "0x86544",
+        "size": 3260
+      },
+      "PredictActions": {
+        "addr": "0x86214",
+        "size": 816
+      },
+      "ReadObservations": {
+        "addr": "0x87200",
+        "size": 4232
+      },
+      "Run": {
+        "addr": "0x85ff0",
+        "size": 172
+      },
+      "WriteActions": {
+        "addr": "0x85fb0",
+        "size": 56
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "EnterCheck",
+      "ExitCheck",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_mimic_v2.so",
+    "class": "MimicV2RLController",
+    "classes_in_lib": [
+      "MimicV2RLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0xb4c30",
+        "size": 824
+      },
+      "ExitCheck": {
+        "addr": "0xb52c4",
+        "size": 404
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xba7d0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xbfae0",
+        "size": 8608
+      },
+      "PreRunOnce": {
+        "addr": "0xbcc60",
+        "size": 3452
+      },
+      "PredictActions": {
+        "addr": "0xbae54",
+        "size": 2824
+      },
+      "ReadObservations": {
+        "addr": "0xbdc50",
+        "size": 7748
+      },
+      "Run": {
+        "addr": "0xbaa30",
+        "size": 164
+      },
+      "WriteActions": {
+        "addr": "0xbaad4",
+        "size": 516
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "ExitCheck",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_blind_terrain.so",
+    "class": "BlindTerrain_RLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "BlindTerrain_RLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0xeb9a0",
+        "size": 140
+      },
+      "ExitCheck": {
+        "addr": "0xf13f0",
+        "size": 684
+      },
+      "FillJointCommandArray": {
+        "addr": "0xf42c4",
+        "size": 144
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xf6080",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xf79b0",
+        "size": 1856
+      },
+      "PreRunOnce": {
+        "addr": "0xf6424",
+        "size": 1936
+      },
+      "PredictActions": {
+        "addr": "0xf4730",
+        "size": 1060
+      },
+      "ReadObservations": {
+        "addr": "0xf2924",
+        "size": 3728
+      },
+      "Run": {
+        "addr": "0xf4354",
+        "size": 308
+      },
+      "WriteActions": {
+        "addr": "0xf5590",
+        "size": 492
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_fold_up.so",
+    "class": "FoldUpRLController",
+    "classes_in_lib": [
+      "FoldUpRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x3d214",
+        "size": 76
+      },
+      "EnterCheck": {
+        "addr": "0x3ffd4",
+        "size": 1824
+      },
+      "ExitCheck": {
+        "addr": "0x3ed70",
+        "size": 320
+      },
+      "Init": {
+        "addr": "0x41cb0",
+        "size": 4716
+      },
+      "PreRunOnce": {
+        "addr": "0x3c0c4",
+        "size": 68
+      },
+      "Run": {
+        "addr": "0x40f30",
+        "size": 100
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "EnterCheck",
+      "ExitCheck",
+      "Init",
+      "PreRunOnce",
+      "Run"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_leave_seat.so",
+    "class": "LeaveSeatRLController",
+    "classes_in_lib": [
+      "LeaveSeatRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x42430",
+        "size": 48
+      },
+      "EnterCheck": {
+        "addr": "0x46a10",
+        "size": 1260
+      },
+      "ExitCheck": {
+        "addr": "0x47310",
+        "size": 1032
+      },
+      "Init": {
+        "addr": "0x48e50",
+        "size": 4456
+      },
+      "PreRunOnce": {
+        "addr": "0x470d4",
+        "size": 572
+      },
+      "Run": {
+        "addr": "0x48b54",
+        "size": 64
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "EnterCheck",
+      "ExitCheck",
+      "Init",
+      "PreRunOnce",
+      "Run"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_lie_down.so",
+    "class": "LieDown_RLController",
+    "classes_in_lib": [
+      "LieDown_RLController",
+      "RandomGroundRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x38780",
+        "size": 60
+      },
+      "EnterCheck": {
+        "addr": "0x3b784",
+        "size": 3340
+      },
+      "ExitCheck": {
+        "addr": "0x3aa00",
+        "size": 676
+      },
+      "Init": {
+        "addr": "0x3d7b0",
+        "size": 1468
+      },
+      "PreRunOnce": {
+        "addr": "0x37350",
+        "size": 436
+      },
+      "Run": {
+        "addr": "0x3d410",
+        "size": 160
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "EnterCheck",
+      "ExitCheck",
+      "Init",
+      "PreRunOnce",
+      "Run"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_lie_down_v2.so",
+    "class": "LieDownV2RLController",
+    "classes_in_lib": [
+      "LieDownV2RLController",
+      "RandomGroundRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x386d0",
+        "size": 60
+      },
+      "EnterCheck": {
+        "addr": "0x3b5f4",
+        "size": 3192
+      },
+      "ExitCheck": {
+        "addr": "0x3a950",
+        "size": 676
+      },
+      "Init": {
+        "addr": "0x3d590",
+        "size": 1468
+      },
+      "PreRunOnce": {
+        "addr": "0x372a0",
+        "size": 436
+      },
+      "Run": {
+        "addr": "0x3d1f0",
+        "size": 160
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "EnterCheck",
+      "ExitCheck",
+      "Init",
+      "PreRunOnce",
+      "Run"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_mimic_opensource.so",
+    "class": "MimicOpensourceRLController",
+    "classes_in_lib": [
+      "MimicOpensourceRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x970a0",
+        "size": 4
+      },
+      "EnterCheck": {
+        "addr": "0x9b480",
+        "size": 4380
+      },
+      "ExitCheck": {
+        "addr": "0x99fd0",
+        "size": 280
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x9c5a0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x9f2b0",
+        "size": 5024
+      },
+      "PreRunOnce": {
+        "addr": "0x9eab0",
+        "size": 1344
+      },
+      "PredictActions": {
+        "addr": "0x9ab60",
+        "size": 1548
+      },
+      "ReadObservations": {
+        "addr": "0x9cb74",
+        "size": 3984
+      },
+      "Run": {
+        "addr": "0x9db04",
+        "size": 144
+      },
+      "WriteActions": {
+        "addr": "0x9c800",
+        "size": 512
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "EnterCheck",
+      "ExitCheck",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_mimic_opensource_v2.so",
+    "class": "MimicOpensourceV2RLController",
+    "classes_in_lib": [
+      "MimicOpensourceV2RLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0xba730",
+        "size": 816
+      },
+      "ExitCheck": {
+        "addr": "0xbaa60",
+        "size": 296
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xbedf0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xc2670",
+        "size": 8936
+      },
+      "PreRunOnce": {
+        "addr": "0xc1a70",
+        "size": 2360
+      },
+      "PredictActions": {
+        "addr": "0xbe7e4",
+        "size": 1540
+      },
+      "ReadObservations": {
+        "addr": "0xbfc10",
+        "size": 3484
+      },
+      "Run": {
+        "addr": "0xc09b0",
+        "size": 168
+      },
+      "WriteActions": {
+        "addr": "0xbf050",
+        "size": 512
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "ExitCheck",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_random_ground.so",
+    "class": "RandomGroundRLController",
+    "classes_in_lib": [
+      "RandomGroundRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x96e80",
+        "size": 12
+      },
+      "ExitCheck": {
+        "addr": "0x8fa90",
+        "size": 316
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x94114",
+        "size": 600
+      },
+      "Init": {
+        "addr": "0x96294",
+        "size": 608
+      },
+      "PreRunOnce": {
+        "addr": "0x94410",
+        "size": 3908
+      },
+      "PredictActions": {
+        "addr": "0x93ac0",
+        "size": 1620
+      },
+      "ReadObservations": {
+        "addr": "0x92ec0",
+        "size": 2636
+      },
+      "Run": {
+        "addr": "0x943b0",
+        "size": 92
+      },
+      "WriteActions": {
+        "addr": "0x94370",
+        "size": 56
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "ExitCheck",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_random_recovery.so",
+    "class": "RandomRecoveryRLController",
+    "classes_in_lib": [
+      "RandomRecoveryRLController"
+    ],
+    "hooks": {
+      "ExitCheck": {
+        "addr": "0x73440",
+        "size": 500
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x74890",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x77a20",
+        "size": 1004
+      },
+      "PreRunOnce": {
+        "addr": "0x75e24",
+        "size": 2532
+      },
+      "PredictActions": {
+        "addr": "0x74cf0",
+        "size": 1164
+      },
+      "ReadObservations": {
+        "addr": "0x75180",
+        "size": 2624
+      },
+      "Run": {
+        "addr": "0x75bc0",
+        "size": 612
+      },
+      "WriteActions": {
+        "addr": "0x74af0",
+        "size": 512
+      }
+    },
+    "overridden": [
+      "ExitCheck",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_stand_up.so",
+    "class": "StandUp_RLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "StandUp_RLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x5b4d4",
+        "size": 68
+      },
+      "EnterCheck": {
+        "addr": "0x5f4c4",
+        "size": 3256
+      },
+      "ExitCheck": {
+        "addr": "0x5b470",
+        "size": 24
+      },
+      "Init": {
+        "addr": "0x61c80",
+        "size": 2152
+      },
+      "PreRunOnce": {
+        "addr": "0x5b490",
+        "size": 68
+      },
+      "Run": {
+        "addr": "0x5b520",
+        "size": 92
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "EnterCheck",
+      "ExitCheck",
+      "Init",
+      "PreRunOnce",
+      "Run"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_take_seat.so",
+    "class": "TakeSeatRLController",
+    "classes_in_lib": [
+      "TakeSeatRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x3b310",
+        "size": 8
+      },
+      "EnterCheck": {
+        "addr": "0x3efd4",
+        "size": 1280
+      },
+      "ExitCheck": {
+        "addr": "0x3bf60",
+        "size": 372
+      },
+      "Init": {
+        "addr": "0x3fcb0",
+        "size": 4020
+      },
+      "PreRunOnce": {
+        "addr": "0x3b2d4",
+        "size": 52
+      },
+      "Run": {
+        "addr": "0x3f850",
+        "size": 420
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "EnterCheck",
+      "ExitCheck",
+      "Init",
+      "PreRunOnce",
+      "Run"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_walk_run.so",
+    "class": "WalkRun_RLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "WalkRun_RLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0xf24d0",
+        "size": 148
+      },
+      "ExitCheck": {
+        "addr": "0xf81f0",
+        "size": 668
+      },
+      "FillJointCommandArray": {
+        "addr": "0xfa9a0",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xfa740",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xfd330",
+        "size": 5772
+      },
+      "PreRunOnce": {
+        "addr": "0xfc664",
+        "size": 2568
+      },
+      "PredictActions": {
+        "addr": "0xfada0",
+        "size": 1032
+      },
+      "ReadObservations": {
+        "addr": "0xf9190",
+        "size": 3772
+      },
+      "Run": {
+        "addr": "0xf09f0",
+        "size": 140
+      },
+      "WriteActions": {
+        "addr": "0xfb1b0",
+        "size": 2672
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_walk_run_default.so",
+    "class": "WalkRunDefault_RLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "WalkRunDefault_RLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0xcd6e0",
+        "size": 64
+      },
+      "ExitCheck": {
+        "addr": "0xd3be4",
+        "size": 656
+      },
+      "FillJointCommandArray": {
+        "addr": "0xd7ea0",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xd6dc0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xd9b20",
+        "size": 1128
+      },
+      "PreRunOnce": {
+        "addr": "0xd81a4",
+        "size": 2020
+      },
+      "PredictActions": {
+        "addr": "0xd6300",
+        "size": 444
+      },
+      "ReadObservations": {
+        "addr": "0xd4450",
+        "size": 2984
+      },
+      "Run": {
+        "addr": "0xd5ee0",
+        "size": 144
+      },
+      "WriteActions": {
+        "addr": "0xd7020",
+        "size": 3704
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_walk_run_lower.so",
+    "class": "WalkRunLower_RLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "WalkRunLower_RLController"
+    ],
+    "hooks": {
+      "ExitCheck": {
+        "addr": "0xb25b0",
+        "size": 332
+      },
+      "FillJointCommandArray": {
+        "addr": "0xb8280",
+        "size": 220
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xb7f10",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xbb564",
+        "size": 1124
+      },
+      "PreRunOnce": {
+        "addr": "0xb8da4",
+        "size": 1952
+      },
+      "PredictActions": {
+        "addr": "0xb7c10",
+        "size": 768
+      },
+      "ReadObservations": {
+        "addr": "0xb9544",
+        "size": 3552
+      },
+      "Run": {
+        "addr": "0xb81b0",
+        "size": 204
+      },
+      "WriteActions": {
+        "addr": "0xb8170",
+        "size": 60
+      }
+    },
+    "overridden": [
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_q1_walk_run_neo.so",
+    "class": "WalkRunNeoRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "WalkRunNeoRLController"
+    ],
+    "hooks": {
+      "ExitCheck": {
+        "addr": "0xcb530",
+        "size": 340
+      },
+      "FillJointCommandArray": {
+        "addr": "0xd3920",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xd2850",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xd5f80",
+        "size": 1124
+      },
+      "PreRunOnce": {
+        "addr": "0xd4674",
+        "size": 1996
+      },
+      "PredictActions": {
+        "addr": "0xd3ae0",
+        "size": 336
+      },
+      "ReadObservations": {
+        "addr": "0xd0f50",
+        "size": 3488
+      },
+      "Run": {
+        "addr": "0xd26d0",
+        "size": 144
+      },
+      "WriteActions": {
+        "addr": "0xd2ab0",
+        "size": 3692
+      }
+    },
+    "overridden": [
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_quad_backflip.so",
+    "class": "QD1_QUAD_BackflipRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD_BackflipRLController"
+    ],
+    "hooks": {
+      "FillJointCommandArray": {
+        "addr": "0x95f40",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x94de0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x963c0",
+        "size": 5256
+      },
+      "PreRunOnce": {
+        "addr": "0x8d760",
+        "size": 64
+      },
+      "PredictActions": {
+        "addr": "0x94100",
+        "size": 996
+      },
+      "ReadObservations": {
+        "addr": "0x93a20",
+        "size": 1516
+      },
+      "WriteActions": {
+        "addr": "0x95040",
+        "size": 3836
+      }
+    },
+    "overridden": [
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_QUAD_BackflipRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::QD1_QUAD_BackflipRLController::Init": [
+        "e={}, is_moving={}, cmd=({},{},{}), x_odom={}, yaw_odom={}",
+        "act_logfile_ path: {}",
+        "obs_logfile_ path: {}",
+        "Read param failed: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_quad_body_adjust.so",
+    "class": "QD1_QUAD_BodyAdjustRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD_BodyAdjustRLController"
+    ],
+    "hooks": {
+      "FillJointCommandArray": {
+        "addr": "0x8c770",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x8b600",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x8d984",
+        "size": 576
+      },
+      "PreRunOnce": {
+        "addr": "0x85bb0",
+        "size": 72
+      },
+      "PredictActions": {
+        "addr": "0x8b3e4",
+        "size": 540
+      },
+      "ReadObservations": {
+        "addr": "0x88c70",
+        "size": 2196
+      },
+      "WriteActions": {
+        "addr": "0x8b860",
+        "size": 3848
+      }
+    },
+    "overridden": [
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_quad_dance.so",
+    "class": "QD1_QUAD_DanceRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD_DanceRLController"
+    ],
+    "hooks": {
+      "ExitCheck": {
+        "addr": "0x91870",
+        "size": 1440
+      },
+      "FillJointCommandArray": {
+        "addr": "0x93234",
+        "size": 444
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x92030",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x942a0",
+        "size": 596
+      },
+      "PreRunOnce": {
+        "addr": "0x8c250",
+        "size": 64
+      },
+      "PredictActions": {
+        "addr": "0x91e10",
+        "size": 540
+      },
+      "ReadObservations": {
+        "addr": "0x910e0",
+        "size": 1932
+      },
+      "WriteActions": {
+        "addr": "0x92290",
+        "size": 4004
+      }
+    },
+    "overridden": [
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_quad_frontflip.so",
+    "class": "QD1_QUAD_FrontflipRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD_FrontflipRLController"
+    ],
+    "hooks": {
+      "FillJointCommandArray": {
+        "addr": "0x95fa0",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x94e40",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x96420",
+        "size": 5256
+      },
+      "PreRunOnce": {
+        "addr": "0x8d7c0",
+        "size": 64
+      },
+      "PredictActions": {
+        "addr": "0x94160",
+        "size": 996
+      },
+      "ReadObservations": {
+        "addr": "0x93a80",
+        "size": 1516
+      },
+      "WriteActions": {
+        "addr": "0x950a0",
+        "size": 3836
+      }
+    },
+    "overridden": [
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_quad_handshake.so",
+    "class": "QD1_Quad_HandshakeRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_Quad_HandshakeRLController"
+    ],
+    "hooks": {
+      "ExitCheck": {
+        "addr": "0x8a7f0",
+        "size": 792
+      },
+      "FillJointCommandArray": {
+        "addr": "0x8c6f4",
+        "size": 444
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x8b360",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x8d170",
+        "size": 4448
+      },
+      "PreRunOnce": {
+        "addr": "0x8c9f4",
+        "size": 1204
+      },
+      "ReadObservations": {
+        "addr": "0x87e90",
+        "size": 1372
+      },
+      "WriteActions": {
+        "addr": "0x8b5c0",
+        "size": 4404
+      }
+    },
+    "overridden": [
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_quad_jump.so",
+    "class": "QD1_Quad_JumpRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_Quad_JumpRLController"
+    ],
+    "hooks": {
+      "CalcYaw": {
+        "addr": "0x883a0",
+        "size": 656
+      },
+      "ExitCheck": {
+        "addr": "0x8b190",
+        "size": 792
+      },
+      "FillJointCommandArray": {
+        "addr": "0x8d140",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x8c050",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x8e400",
+        "size": 656
+      },
+      "PreRunOnce": {
+        "addr": "0x85070",
+        "size": 56
+      },
+      "PredictActions": {
+        "addr": "0x8b5e0",
+        "size": 540
+      },
+      "ReadObservations": {
+        "addr": "0x88630",
+        "size": 1840
+      },
+      "WriteActions": {
+        "addr": "0x8c2b0",
+        "size": 3724
+      }
+    },
+    "overridden": [
+      "CalcYaw",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_quad_loco.so",
+    "class": "QD1_QUAD_WalkRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD_WalkRLController"
+    ],
+    "hooks": {
+      "ApplyYawOdomCompensation": {
+        "addr": "0xa1880",
+        "size": 2504
+      },
+      "CheckAlignment": {
+        "addr": "0xa2434",
+        "size": 584
+      },
+      "ExitCheck": {
+        "addr": "0xa13a0",
+        "size": 944
+      },
+      "FillJointCommandArray": {
+        "addr": "0xa4470",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xa31a0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xa6e30",
+        "size": 992
+      },
+      "PreRunOnce": {
+        "addr": "0xa2680",
+        "size": 1936
+      },
+      "PredictActions": {
+        "addr": "0xa2e10",
+        "size": 912
+      },
+      "ReadObservations": {
+        "addr": "0xa4f30",
+        "size": 3788
+      },
+      "WriteActions": {
+        "addr": "0xa3400",
+        "size": 4208
+      }
+    },
+    "overridden": [
+      "ApplyYawOdomCompensation",
+      "CheckAlignment",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_QUAD_WalkRLController::ApplyYawOdomCompensation": [
+        "[QuadWalkYawOdom] active yaw_ref:{:.3f} yaw:{:.3f} yaw_err:{:.3f} omega_z:{:.3f} target:{:.3f} comp:{:.3f} yaw_before:{:.3f} yaw_after:{:.3f} kp:{:.3f} kd:{:.3f}",
+        "[QuadWalkYawOdom] inactive cmd_x:{:.3f} cmd_y:{:.3f} cmd_yaw:{:.3f} fading_comp:{:.3f}",
+        "[QuadWalkYawOdom] start yaw_ref:{:.3f} cmd_x:{:.3f}"
+      ],
+      "aima::mc::runner::rl::QD1_QUAD_WalkRLController::CheckAlignment": [
+        "{} Eigen data is NOT 16-byte aligned!"
+      ],
+      "aima::mc::runner::rl::QD1_QUAD_WalkRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_quad_loco_reverse.so",
+    "class": "QD1_QUAD_WalkReverseRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD_WalkReverseRLController"
+    ],
+    "hooks": {
+      "ApplyYawOdomCompensation": {
+        "addr": "0x9e7e0",
+        "size": 2440
+      },
+      "CheckAlignment": {
+        "addr": "0x9e0b0",
+        "size": 584
+      },
+      "ExitCheck": {
+        "addr": "0x9e300",
+        "size": 948
+      },
+      "FillJointCommandArray": {
+        "addr": "0xa1250",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x9fc80",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xa3bd0",
+        "size": 992
+      },
+      "PreRunOnce": {
+        "addr": "0x9f260",
+        "size": 1936
+      },
+      "PredictActions": {
+        "addr": "0x9f9f0",
+        "size": 656
+      },
+      "ReadObservations": {
+        "addr": "0xa1d10",
+        "size": 3820
+      },
+      "WriteActions": {
+        "addr": "0x9fee0",
+        "size": 4972
+      }
+    },
+    "overridden": [
+      "ApplyYawOdomCompensation",
+      "CheckAlignment",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_QUAD_WalkReverseRLController::CheckAlignment": [
+        "{} Eigen data is NOT 16-byte aligned!"
+      ],
+      "aima::mc::runner::rl::QD1_QUAD_WalkReverseRLController::ApplyYawOdomCompensation": [
+        "[QuadWalkYawOdom] active yaw_ref:{:.3f} yaw:{:.3f} yaw_err:{:.3f} omega_z:{:.3f} target:{:.3f} comp:{:.3f} yaw_before:{:.3f} yaw_after:{:.3f} kp:{:.3f} kd:{:.3f}",
+        "[QuadWalkYawOdom] inactive cmd_x:{:.3f} cmd_y:{:.3f} cmd_yaw:{:.3f} fading_comp:{:.3f}",
+        "[QuadWalkYawOdom] start yaw_ref:{:.3f} cmd_x:{:.3f}"
+      ],
+      "aima::mc::runner::rl::QD1_QUAD_WalkReverseRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::QD1_QUAD_WalkReverseRLController::ReadObservations": [
+        "[WithOdom] source={}, is_moving={}, cmd=({},{},{}), x_odom={}, yaw_odom={}"
+      ],
+      "aima::mc::runner::rl::QD1_QUAD_WalkReverseRLController::Init": [
+        "from Session Pool (type: {})",
+        " {}, is_moving = {}, cmd=({},{},{}), eps = {}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm8EEEtlSt5arrayIcLm8EEtlA8_cLc100ELc111ELc102ELc95ELc112ELc111ELc115EEEEEPfEENS7_IXtlSA_tlSC_tlSD_Lc100ELc111ELc102ELc95ELc118ELc101ELc108EEEEESE_EENS7_IXtlSA_tlSC_tlSD_Lc108ELc105ELc110ELc95ELc118ELc101ELc108EEEEESE_EENS7_IXtlSA_tlSC_tlSD_Lc97ELc110ELc103ELc95ELc118ELc101ELc108EEEEESE_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_SG_SH_SI_EEE": [
+        "{}.{:0>6}][{}][{}][{}:{} @{}]{}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm18EEEtlSt5arrayIcLm18EEtlA18_cLc115ELc119ELc105ELc116ELc99ELc104ELc95ELc115ELc116ELc97ELc110ELc100ELc95ELc119ELc97ELc108ELc107EEEEEPbEENS7_IXtlNS9_ILm10EEEtlSB_IcLm10EEtlA10_cLc119ELc97ELc108ELc107ELc95ELc109ELc111ELc100ELc101EEEEESE_EENS7_IXtlNS9_ILm20EEEtlSB_IcLm20EEtlA20_cLc115ELc116ELc97ELc110ELc100ELc95ELc99ELc109ELc100ELc95ELc116ELc104ELc114ELc101ELc115ELc104ELc111ELc108ELc100EEEEEPfEEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_SJ_SO_EEE": [
+        "{}.{:0>6}][{}][{}][{}:{} @{}]{}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm30EEEtlSt5arrayIcLm30EEtlA30_cLc119ELc104ELc101ELc101ELc108ELc95ELc115ELc116ELc105ELc102ELc102ELc110ELc101ELc115ELc115ELc95ELc105ELc110ELc99ELc114ELc101ELc97ELc115ELc101ELc95ELc116ELc105ELc109ELc101EEEEEPfEENS7_IXtlNS9_ILm20EEEtlSB_IcLm20EEtlA20_cLc116ELc114ELc97ELc110ELc115ELc105ELc116ELc105ELc111ELc110ELc95ELc100ELc117ELc114ELc97ELc116ELc105ELc111ELc110EEEEESE_EENS7_IXtlNS9_ILm15EEEtlSB_IcLm15EEtlA15_cLc106ELc111ELc105ELc110ELc116ELc95ELc112ELc111ELc115ELc95ELc99ELc108ELc105ELc112EEEEEPbEEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_SJ_SO_EEE": [
+        "{}.{:0>6}][{}][{}][{}:{} @{}]{}"
+      ],
+      "_ZN3rfl7parsing12StructReaderINS_4yaml6ReaderENS2_6WriterEN4aima2mc6runner2rl32QD1_QUAD_WalkReverseRLController6OptionUt3_ENS_10ProcessorsIJEEEE4readERKS3_RKNS3_12YAMLInputVarE": [
+        "{}.{:0>6}][{}][{}][{}:{} @{}]{}"
+      ],
+      "_ZNK3rfl7parsing10ViewReaderINS_4yaml6ReaderENS2_6WriterENS_10NamedTupleIJNS_5FieldIXtlNS_8internal13StringLiteralILm11EEEtlSt5arrayIcLm11EEtlA11_cLc99ELc121ELc99ELc108ELc101ELc95ELc116ELc105ELc109ELc101EEEEEPN4aima2mc6runner2rl32QD1_QUAD_WalkReverseRLController6OptionUt_EEENS6_IXtlNS8_ILm10EEEtlSA_IcLm10EEtlA10_cLc111ELc98ELc115ELc95ELc105ELc110ELc100ELc101ELc120EEEEEPNSI_Ut0_EEENS6_IXtlS9_tlSB_tlSC_Lc111ELc98ELc115ELc95ELc115ELc99ELc97ELc108ELc101ELc115EEEEEPNSI_Ut1_EEENS6_IXtlNS8_ILm15EEEtlSA_IcLm15EEtlA15_cLc99ELc111ELc109ELc109ELc97ELc110ELc100ELc95ELc115ELc99ELc97ELc108ELc101ELc115EEEEEPNSI_Ut2_EEENS6_IXtlNS8_ILm5EEEtlSA_IcLm5EEtlA5_cLc111ELc100ELc111ELc109EEEEEPNSI_Ut3_EEENS6_IXtlNS8_ILm7EEEtlSA_IcLm7EEtlA7_cLc102ELc105ELc108ELc116ELc101ELc114EEEEEPNSI_Ut4_EEENS6_IXtlS11_tlS12_tlS13_Lc119ELc97ELc108ELc107EEEEEPNSI_Ut5_EEENS6_IXtlS17_tlS18_tlS19_Lc99ELc117ELc115ELc116ELc111ELc109EEEEEPNSI_Ut6_EEENS6_IXtlSV_tlSW_tlSX_Lc109ELc97ELc120ELc95ELc99ELc121ELc99ELc108ELc101ELc95ELc116ELc105ELc109ELc101EEEEEPdEENS6_IXtlSV_tlSW_tlSX_Lc109ELc105ELc110ELc95ELc99ELc121ELc99ELc108ELc101ELc95ELc116ELc105ELc109ELc101EEEEES1J_EENS6_IXtlNS8_ILm12EEEtlSA_IcLm12EEtlA12_cLc115ELc116ELc101ELc112ELc95ELc108ELc101ELc110ELc103ELc116ELc104EEEEES1J_EENS6_IXtlNS8_ILm14EEEtlSA_IcLm14EEtlA14_cLc115ELc116ELc97ELc110ELc100ELc95ELc97ELc99ELc116ELc105ELc111ELc110ELc115EEEEEPSt3setINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt4lessIS1Z_ESaIS1Z_EEEENS6_IXtlNS8_ILm6EEEtlSA_IcLm6EEtlA6_cLc97ELc99ELc99ELc95ELc120EEEEES1J_EENS6_IXtlS26_tlS27_tlS28_Lc97ELc99ELc99ELc95ELc121EEEEES1J_EENS6_IXtlNS8_ILm8EEEtlSA_IcLm8EEtlA8_cLc97ELc99ELc99ELc95ELc121ELc97ELc119EEEEES1J_EENS6_IXtlS9_tlSB_tlSC_Lc97ELc99ELc99ELc95ELc115ELc116ELc101ELc112ELc95ELc120EEEEES1J_EENS6_IXtlS9_tlSB_tlSC_Lc97ELc99ELc99ELc95ELc115ELc116ELc101ELc112ELc95ELc121EEEEES1J_EENS6_IXtlNS8_ILm13EEEtlSA_IcLm13EEtlA13_cLc97ELc99ELc99ELc95ELc115ELc116ELc101ELc112ELc95ELc121ELc97ELc119EEEEES1J_EEEEENS_10ProcessorsIJEEEE4readILm3EEEvRKSt17basic_string_viewIcS1X_ERKNS3_12YAMLInputVarE": [
+        "{}.{:0>6}][{}][{}][{}:{} @{}]{}"
+      ],
+      "_ZNK3rfl7parsing10ViewReaderINS_4yaml6ReaderENS2_6WriterENS_10NamedTupleIJNS_5FieldIXtlNS_8internal13StringLiteralILm11EEEtlSt5arrayIcLm11EEtlA11_cLc99ELc121ELc99ELc108ELc101ELc95ELc116ELc105ELc109ELc101EEEEEPN4aima2mc6runner2rl32QD1_QUAD_WalkReverseRLController6OptionUt_EEENS6_IXtlNS8_ILm10EEEtlSA_IcLm10EEtlA10_cLc111ELc98ELc115ELc95ELc105ELc110ELc100ELc101ELc120EEEEEPNSI_Ut0_EEENS6_IXtlS9_tlSB_tlSC_Lc111ELc98ELc115ELc95ELc115ELc99ELc97ELc108ELc101ELc115EEEEEPNSI_Ut1_EEENS6_IXtlNS8_ILm15EEEtlSA_IcLm15EEtlA15_cLc99ELc111ELc109ELc109ELc97ELc110ELc100ELc95ELc115ELc99ELc97ELc108ELc101ELc115EEEEEPNSI_Ut2_EEENS6_IXtlNS8_ILm5EEEtlSA_IcLm5EEtlA5_cLc111ELc100ELc111ELc109EEEEEPNSI_Ut3_EEENS6_IXtlNS8_ILm7EEEtlSA_IcLm7EEtlA7_cLc102ELc105ELc108ELc116ELc101ELc114EEEEEPNSI_Ut4_EEENS6_IXtlS11_tlS12_tlS13_Lc119ELc97ELc108ELc107EEEEEPNSI_Ut5_EEENS6_IXtlS17_tlS18_tlS19_Lc99ELc117ELc115ELc116ELc111ELc109EEEEEPNSI_Ut6_EEENS6_IXtlSV_tlSW_tlSX_Lc109ELc97ELc120ELc95ELc99ELc121ELc99ELc108ELc101ELc95ELc116ELc105ELc109ELc101EEEEEPdEENS6_IXtlSV_tlSW_tlSX_Lc109ELc105ELc110ELc95ELc99ELc121ELc99ELc108ELc101ELc95ELc116ELc105ELc109ELc101EEEEES1J_EENS6_IXtlNS8_ILm12EEEtlSA_IcLm12EEtlA12_cLc115ELc116ELc101ELc112ELc95ELc108ELc101ELc110ELc103ELc116ELc104EEEEES1J_EENS6_IXtlNS8_ILm14EEEtlSA_IcLm14EEtlA14_cLc115ELc116ELc97ELc110ELc100ELc95ELc97ELc99ELc116ELc105ELc111ELc110ELc115EEEEEPSt3setINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt4lessIS1Z_ESaIS1Z_EEEENS6_IXtlNS8_ILm6EEEtlSA_IcLm6EEtlA6_cLc97ELc99ELc99ELc95ELc120EEEEES1J_EENS6_IXtlS26_tlS27_tlS28_Lc97ELc99ELc99ELc95ELc121EEEEES1J_EENS6_IXtlNS8_ILm8EEEtlSA_IcLm8EEtlA8_cLc97ELc99ELc99ELc95ELc121ELc97ELc119EEEEES1J_EENS6_IXtlS9_tlSB_tlSC_Lc97ELc99ELc99ELc95ELc115ELc116ELc101ELc112ELc95ELc120EEEEES1J_EENS6_IXtlS9_tlSB_tlSC_Lc97ELc99ELc99ELc95ELc115ELc116ELc101ELc112ELc95ELc121EEEEES1J_EENS6_IXtlNS8_ILm13EEEtlSA_IcLm13EEtlA13_cLc97ELc99ELc99ELc95ELc115ELc116ELc101ELc112ELc95ELc121ELc97ELc119EEEEES1J_EEEEENS_10ProcessorsIJEEEE4readILm1EEEvRKSt17basic_string_viewIcS1X_ERKNS3_12YAMLInputVarE": [
+        "{}.{:0>6}][{}][{}][{}:{} @{}]{}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm11EEEtlSt5arrayIcLm11EEtlA11_cLc99ELc121ELc99ELc108ELc101ELc95ELc116ELc105ELc109ELc101EEEEEPN4aima2mc6runner2rl32QD1_QUAD_WalkReverseRLController6OptionUt_EEENS7_IXtlNS9_ILm10EEEtlSB_IcLm10EEtlA10_cLc111ELc98ELc115ELc95ELc105ELc110ELc100ELc101ELc120EEEEEPNSJ_Ut0_EEENS7_IXtlSA_tlSC_tlSD_Lc111ELc98ELc115ELc95ELc115ELc99ELc97ELc108ELc101ELc115EEEEEPNSJ_Ut1_EEENS7_IXtlNS9_ILm15EEEtlSB_IcLm15EEtlA15_cLc99ELc111ELc109ELc109ELc97ELc110ELc100ELc95ELc115ELc99ELc97ELc108ELc101ELc115EEEEEPNSJ_Ut2_EEENS7_IXtlNS9_ILm5EEEtlSB_IcLm5EEtlA5_cLc111ELc100ELc111ELc109EEEEEPNSJ_Ut3_EEENS7_IXtlNS9_ILm7EEEtlSB_IcLm7EEtlA7_cLc102ELc105ELc108ELc116ELc101ELc114EEEEEPNSJ_Ut4_EEENS7_IXtlS12_tlS13_tlS14_Lc119ELc97ELc108ELc107EEEEEPNSJ_Ut5_EEENS7_IXtlS18_tlS19_tlS1A_Lc99ELc117ELc115ELc116ELc111ELc109EEEEEPNSJ_Ut6_EEENS7_IXtlSW_tlSX_tlSY_Lc109ELc97ELc120ELc95ELc99ELc121ELc99ELc108ELc101ELc95ELc116ELc105ELc109ELc101EEEEEPdEENS7_IXtlSW_tlSX_tlSY_Lc109ELc105ELc110ELc95ELc99ELc121ELc99ELc108ELc101ELc95ELc116ELc105ELc109ELc101EEEEES1K_EENS7_IXtlNS9_ILm12EEEtlSB_IcLm12EEtlA12_cLc115ELc116ELc101ELc112ELc95ELc108ELc101ELc110ELc103ELc116ELc104EEEEES1K_EENS7_IXtlNS9_ILm14EEEtlSB_IcLm14EEtlA14_cLc115ELc116ELc97ELc110ELc100ELc95ELc97ELc99ELc116ELc105ELc111ELc110ELc115EEEEEPSt3setINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt4lessIS20_ESaIS20_EEEENS7_IXtlNS9_ILm6EEEtlSB_IcLm6EEtlA6_cLc97ELc99ELc99ELc95ELc120EEEEES1K_EENS7_IXtlS27_tlS28_tlS29_Lc97ELc99ELc99ELc95ELc121EEEEES1K_EENS7_IXtlNS9_ILm8EEEtlSB_IcLm8EEtlA8_cLc97ELc99ELc99ELc95ELc121ELc97ELc119EEEEES1K_EENS7_IXtlSA_tlSC_tlSD_Lc97ELc99ELc99ELc95ELc115ELc116ELc101ELc112ELc95ELc120EEEEES1K_EENS7_IXtlSA_tlSC_tlSD_Lc97ELc99ELc99ELc95ELc115ELc116ELc101ELc112ELc95ELc121EEEEES1K_EENS7_IXtlNS9_ILm13EEEtlSB_IcLm13EEtlA13_cLc97ELc99ELc99ELc95ELc115ELc116ELc101ELc112ELc95ELc121ELc97ELc119EEEEES1K_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSM_SS_SV_S11_S17_S1D_S1G_S1J_S1L_S1M_S1Q_S26_S2A_S2B_S2F_S2G_S2H_S2L_EEE": [
+        "{}.{:0>6}][{}][{}][{}:{} @{}]{}",
+        "6}][{}][{}][{}:{} @{}]{}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm11EEEtlSt5arrayIcLm11EEtlA11_cLc97ELc99ELc116ELc105ELc118ELc97ELc116ELc105ELc111ELc110EEEEEPSt6vectorIfSaIfEEEENS7_IXtlNS9_ILm13EEEtlSB_IcLm13EEtlA13_cLc112ELc111ELc108ELc105ELc99ELc121ELc95ELc115ELc99ELc97ELc108ELc101EEEEEPfEENS7_IXtlNS9_ILm16EEEtlSB_IcLm16EEtlA16_cLc119ELc104ELc101ELc101ELc108ELc95ELc114ELc101ELc102ELc95ELc115ELc99ELc97ELc108ELc101EEEEESM_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSI_SN_SR_EEE": [
+        "{}.{:0>6}][{}][{}][{}:{} @{}]{}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm7EEEtlSt5arrayIcLm7EEtlA7_cLc101ELc110ELc97ELc98ELc108ELc101EEEEEPbEENS7_IXtlNS9_ILm10EEEtlSB_IcLm10EEtlA10_cLc106ELc111ELc105ELc110ELc116ELc95ELc115ELc101ELc113EEEEEPSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaISP_EEEENS7_IXtlSG_tlSH_tlSI_Lc106ELc111ELc105ELc110ELc116ELc95ELc112ELc111ELc115EEEEEPSJ_IfSaIfEEEEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_ST_SX_EEE": [
+        "{}.{:0>6}][{}][{}][{}:{} @{}]{}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm7EEEtlSt5arrayIcLm7EEtlA7_cLc101ELc110ELc97ELc98ELc108ELc101EEEEEPbEENS7_IXtlNS9_ILm9EEEtlSB_IcLm9EEtlA9_cLc118ELc101ELc108ELc111ELc99ELc105ELc116ELc121EEEEEPdEENS7_IXtlNS9_ILm13EEEtlSB_IcLm13EEtlA13_cLc97ELc99ELc99ELc101ELc108ELc101ELc114ELc97ELc116ELc105ELc111ELc110EEEEESJ_EENS7_IXtlNS9_ILm3EEEtlSB_IcLm3EEtlA3_cLc100ELc116EEEEEPiEENS7_IXtlNS9_ILm15EEEtlSB_IcLm15EEtlA15_cLc99ELc117ELc115ELc116ELc111ELc109ELc95ELc112ELc108ELc97ELc110ELc110ELc101ELc114EEEEEPN4aima2mc6runner2rl14ACRLController8ACConfigUt3_Ut_EEEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_SK_SO_ST_S16_EEE": [
+        "{}.{:0>6}][{}][{}][{}:{} @{}]{}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm6EEEtlSt5arrayIcLm6EEtlA6_cLc105ELc110ELc102ELc101ELc114EEEEEPN4aima2mc6runner2rl14ACRLController8ACConfigUt_EEENS7_IXtlSA_tlSC_tlSD_Lc99ELc108ELc105ELc112ELc115EEEEEPNSJ_Ut0_EEENS7_IXtlNS9_ILm10EEEtlSB_IcLm10EEtlA10_cLc114ELc101ELc100ELc117ELc99ELc116ELc105ELc111ELc110EEEEEPNSJ_Ut1_EEENS7_IXtlNS9_ILm7EEEtlSB_IcLm7EEtlA7_cLc97ELc99ELc116ELc105ELc111ELc110EEEEEPNSJ_Ut2_EEENS7_IXtlNS9_ILm8EEEtlSB_IcLm8EEtlA8_cLc112ELc108ELc97ELc110ELc110ELc101ELc114EEEEEPNSJ_Ut3_EEENS7_IXtlSA_tlSC_tlSD_Lc114ELc111ELc98ELc111ELc116EEEEEPNSJ_Ut4_EEENS7_IXtlNS9_ILm12EEEtlSB_IcLm12EEtlA12_cLc100ELc105ELc115ELc97ELc98ELc108ELc101ELc95ELc97ELc114ELc109EEEEEPbEENS7_IXtlNS9_ILm14EEEtlSB_IcLm14EEtlA14_cLc100ELc105ELc115ELc97ELc98ELc108ELc101ELc95ELc117ELc112ELc112ELc101ELc114EEEEES1E_EENS7_IXtlS1G_tlS1H_tlS1I_Lc117ELc115ELc101ELc95ELc99ELc104ELc101ELc115ELc116ELc95ELc105ELc109ELc117EEEEES1E_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSM_SP_SV_S11_S17_S1A_S1F_S1J_S1K_EEE": [
+        "{}.{:0>6}][{}][{}][{}:{} @{}]{}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm5EEEtlSt5arrayIcLm5EEtlA5_cLc116ELc121ELc112ELc101EEEEEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEEENS7_IXtlSA_tlSC_tlSD_Lc112ELc97ELc116ELc104EEEEESK_EENS7_IXtlNS9_ILm7EEEtlSB_IcLm7EEtlA7_cLc100ELc101ELc118ELc105ELc99ELc101EEEEESK_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSL_SM_SQ_EEE": [
+        "{}.{:0>6}][{}][{}][{}:{} @{}]{}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm11EEEtlSt5arrayIcLm11EEtlA11_cLc109ELc111ELc100ELc101ELc108ELc95ELc116ELc121ELc112ELc101EEEEEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEEENS7_IXtlNS9_ILm10EEEtlSB_IcLm10EEtlA10_cLc117ELc115ELc101ELc95ELc100ELc101ELc98ELc117ELc103EEEEEPbEENS7_IXtlNS9_ILm3EEEtlSB_IcLm3EEtlA3_cLc100ELc116EEEEEPfEENS7_IXtlNS9_ILm12EEEtlSB_IcLm12EEtlA12_cLc97ELc99ELc116ELc105ELc111ELc110ELc95ELc110ELc117ELc109ELc115EEEEEPiEENS7_IXtlNS9_ILm9EEEtlSB_IcLm9EEtlA9_cLc111ELc98ELc115ELc95ELc110ELc117ELc109ELc115EEEEESZ_EENS7_IXtlNS9_ILm7EEEtlSB_IcLm7EEtlA7_cLc113ELc95ELc110ELc117ELc109ELc115EEEEESZ_EENS7_IXtlS15_tlS16_tlS17_Lc112ELc111ELc108ELc105ELc99ELc121EEEEEPN4aima2mc6runner2rl16RLControllerBase10BaseConfigUt_EEENS7_IXtlNS9_ILm13EEEtlSB_IcLm13EEtlA13_cLc97ELc99ELc116ELc105ELc111ELc110ELc95ELc115ELc99ELc97ELc108ELc101EEEEEPSt6vectorIfSaIfEEEENS7_IXtlNS9_ILm16EEEtlSB_IcLm16EEtlA16_cLc105ELc109ELc117ELc95ELc114ELc111ELc108ELc108ELc95ELc111ELc102ELc102ELc115ELc101ELc116EEEEESU_EENS7_IXtlNS9_ILm17EEEtlSB_IcLm17EEtlA17_cLc105ELc109ELc117ELc95ELc112ELc105ELc116ELc99ELc104ELc95ELc111ELc102ELc102ELc115ELc101ELc116EEEEESU_EENS7_IXtlSW_tlSX_tlSY_Lc106ELc111ELc105ELc110ELc116ELc115ELc95ELc110ELc97ELc109ELc101EEEEEPS1L_ISJ_SaISJ_EEEENS7_IXtlNS9_ILm4EEEtlSB_IcLm4EEtlA4_cLc115ELc101ELc113EEEEES20_EENS7_IXtlSA_tlSC_tlSD_Lc97ELc99ELc116ELc105ELc111ELc110ELc95ELc115ELc101ELc113EEEEES20_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSL_SQ_SV_S10_S14_S18_S1H_S1P_S1T_S1X_S21_S25_S26_EEE": [
+        "{}.{:0>6}][{}][{}][{}:{} @{}]{}"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_quad_loco_run.so",
+    "class": "QD1_QUAD_RunRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD_RunRLController"
+    ],
+    "hooks": {
+      "ApplyYawOdomCompensation": {
+        "addr": "0xa4750",
+        "size": 2396
+      },
+      "ExitCheck": {
+        "addr": "0xa4424",
+        "size": 804
+      },
+      "FillJointCommandArray": {
+        "addr": "0xa6830",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xa5560",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xa9190",
+        "size": 992
+      },
+      "PreRunOnce": {
+        "addr": "0xa50b0",
+        "size": 652
+      },
+      "PredictActions": {
+        "addr": "0xa5340",
+        "size": 540
+      },
+      "ReadObservations": {
+        "addr": "0xa72f0",
+        "size": 3720
+      },
+      "WriteActions": {
+        "addr": "0xa57c0",
+        "size": 4208
+      }
+    },
+    "overridden": [
+      "ApplyYawOdomCompensation",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_QUAD_RunRLController::ApplyYawOdomCompensation": [
+        "[QuadRunYawOdom] active yaw_ref:{:.3f} yaw:{:.3f} yaw_err:{:.3f} omega_z:{:.3f} target:{:.3f} comp:{:.3f} yaw_before:{:.3f} yaw_after:{:.3f} kp:{:.3f} kd:{:.3f}",
+        "[QuadRunYawOdom] inactive cmd_x:{:.3f} cmd_y:{:.3f} cmd_yaw:{:.3f} fading_comp:{:.3f}",
+        "[QuadRunYawOdom] start yaw_ref:{:.3f} cmd_x:{:.3f} cmd_y:{:.3f}"
+      ],
+      "aima::mc::runner::rl::QD1_QUAD_RunRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_quad_loco_terrain.so",
+    "class": "QD1_QUAD_WalkTerrainRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD_WalkTerrainRLController"
+    ],
+    "hooks": {
+      "ApplyYawOdomCompensation": {
+        "addr": "0xa1d70",
+        "size": 2400
+      },
+      "ExitCheck": {
+        "addr": "0xa1a44",
+        "size": 804
+      },
+      "FillJointCommandArray": {
+        "addr": "0xa3f60",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xa2c80",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xa6aa0",
+        "size": 992
+      },
+      "PreRunOnce": {
+        "addr": "0xa26d0",
+        "size": 660
+      },
+      "PredictActions": {
+        "addr": "0xa2964",
+        "size": 792
+      },
+      "ReadObservations": {
+        "addr": "0xa4a20",
+        "size": 4144
+      },
+      "WriteActions": {
+        "addr": "0xa2ee0",
+        "size": 4220
+      }
+    },
+    "overridden": [
+      "ApplyYawOdomCompensation",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_QUAD_WalkTerrainRLController::ApplyYawOdomCompensation": [
+        "[QuadTerrainYawOdom] active yaw_ref:{:.3f} yaw:{:.3f} yaw_err:{:.3f} omega_z:{:.3f} target:{:.3f} comp:{:.3f} yaw_before:{:.3f} yaw_after:{:.3f} kp:{:.3f} kd:{:.3f}",
+        "[QuadTerrainYawOdom] inactive cmd_x:{:.3f} cmd_y:{:.3f} cmd_yaw:{:.3f} fading_comp:{:.3f}",
+        "[QuadTerrainYawOdom] start yaw_ref:{:.3f} cmd_x:{:.3f} cmd_y:{:.3f}"
+      ],
+      "aima::mc::runner::rl::QD1_QUAD_WalkTerrainRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::QD1_QUAD_WalkTerrainRLController::ReadObservations": [
+        "before x = {}, reset raw_x to {} due to deadband"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_quad_mimic.so",
+    "class": "QuadMimicRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QuadMimicRLController",
+      "QuadMotionRLController"
+    ],
+    "hooks": {
+      "ExitCheck": {
+        "addr": "0xa1674",
+        "size": 1816
+      },
+      "Init": {
+        "addr": "0xa3c00",
+        "size": 4160
+      },
+      "PreRunOnce": {
+        "addr": "0xa1d90",
+        "size": 2032
+      },
+      "PredictActions": {
+        "addr": "0xa2580",
+        "size": 540
+      },
+      "ReadObservations": {
+        "addr": "0x9ea80",
+        "size": 1652
+      },
+      "WriteActions": {
+        "addr": "0xa27a0",
+        "size": 4516
+      }
+    },
+    "overridden": [
+      "ExitCheck",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::t1::QuadMimicRLController::ExitCheck": [
+        "QuadMimicRLController exit: trajectory finished, {} -> {}",
+        "QuadMimicRLController exit check, exit_active_: {}, default_xyzrpy_: {}, x_cmd_: {}, y_cmd_: {}, z_cmd_: {}, roll_cmd_: {}, pitch_cmd_: {}, yaw_cmd_: {}"
+      ],
+      "aima::mc::runner::rl::t1::QuadMimicRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::t1::QuadMimicRLController::Init": [
+        "Read param failed: {}"
+      ],
+      "_ZN4aima2mc6runner6common6detail19CollectTrajectoriesIZNS2_19CollectTrajectoriesERKN2mc3ctx13RunnerContextESt17basic_string_viewIcSt11char_traitsIcEENS5_4data10MotionTypeEEUlRKNSE_13MotionCommandEE_EESt6vectorISt4pairINSt7__cxx1112basic_stringIcSC_SaIcEEESP_ESaISQ_EES9_SD_T_": [
+        "[{}] Collected {} trajectories for preload",
+        "[{}] motion_catalog empty, skip trajectory preload",
+        "[{}] trajectory file not found: name={}, path={}",
+        "Failed to load [{}] trajectory: name={}, err={}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_quad_pleasure.so",
+    "class": "QD1_QUAD_PleasureRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD_PleasureRLController"
+    ],
+    "hooks": {
+      "ExitCheck": {
+        "addr": "0x947f0",
+        "size": 1532
+      },
+      "FillJointCommandArray": {
+        "addr": "0x961a0",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x94df0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x97bc0",
+        "size": 992
+      },
+      "PreRunOnce": {
+        "addr": "0x8e9c0",
+        "size": 92
+      },
+      "ReadObservations": {
+        "addr": "0x91c10",
+        "size": 1732
+      },
+      "WriteActions": {
+        "addr": "0x95050",
+        "size": 4432
+      }
+    },
+    "overridden": [
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_quad_pride.so",
+    "class": "QD1_QUAD_PrideRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD_PrideRLController"
+    ],
+    "hooks": {
+      "ExitCheck": {
+        "addr": "0x94660",
+        "size": 1628
+      },
+      "FillJointCommandArray": {
+        "addr": "0x96090",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x94cc0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x976d0",
+        "size": 3984
+      },
+      "PreRunOnce": {
+        "addr": "0x96250",
+        "size": 1840
+      },
+      "PredictActions": {
+        "addr": "0x96980",
+        "size": 540
+      },
+      "ReadObservations": {
+        "addr": "0x91840",
+        "size": 1500
+      },
+      "WriteActions": {
+        "addr": "0x94f20",
+        "size": 4464
+      }
+    },
+    "overridden": [
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_quad_pushup.so",
+    "class": "QD1_QUAD_PushUpRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD_PushUpRLController"
+    ],
+    "hooks": {
+      "ExitCheck": {
+        "addr": "0x8bd00",
+        "size": 820
+      },
+      "FillJointCommandArray": {
+        "addr": "0x8d570",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x8c250",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x8e680",
+        "size": 576
+      },
+      "PreRunOnce": {
+        "addr": "0x866f0",
+        "size": 56
+      },
+      "PredictActions": {
+        "addr": "0x8c034",
+        "size": 540
+      },
+      "ReadObservations": {
+        "addr": "0x897c0",
+        "size": 1408
+      },
+      "WriteActions": {
+        "addr": "0x8c4b0",
+        "size": 4284
+      }
+    },
+    "overridden": [
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_quad_recovery.so",
+    "class": "QD1_Quad_RecoveryRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_Quad_RecoveryRLController"
+    ],
+    "hooks": {
+      "ExitCheck": {
+        "addr": "0x96744",
+        "size": 1564
+      },
+      "FillJointCommandArray": {
+        "addr": "0x98ea0",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x97d50",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x99320",
+        "size": 3696
+      },
+      "PreRunOnce": {
+        "addr": "0x97560",
+        "size": 964
+      },
+      "PredictActions": {
+        "addr": "0x97a20",
+        "size": 812
+      },
+      "ReadObservations": {
+        "addr": "0x96d60",
+        "size": 2044
+      },
+      "WriteActions": {
+        "addr": "0x97fb0",
+        "size": 3820
+      }
+    },
+    "overridden": [
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_Quad_RecoveryRLController::ReadObservations": [
+        "[RecoveryRL] ExitCheck: norm={:.3f} < threshold={:.3f}, stable for {:.3f}s, exit"
+      ],
+      "aima::mc::runner::rl::QD1_Quad_RecoveryRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::QD1_Quad_RecoveryRLController::Init": [
+        "Read param failed: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_quad_step.so",
+    "class": "QD1_QUAD_StepRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD_StepRLController"
+    ],
+    "hooks": {
+      "ExitCheck": {
+        "addr": "0x99750",
+        "size": 2988
+      },
+      "FillJointCommandArray": {
+        "addr": "0x98ec0",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x97be4",
+        "size": 600
+      },
+      "Init": {
+        "addr": "0x9b9b0",
+        "size": 6588
+      },
+      "PreRunOnce": {
+        "addr": "0x97210",
+        "size": 1564
+      },
+      "PredictActions": {
+        "addr": "0x97830",
+        "size": 948
+      },
+      "ReadObservations": {
+        "addr": "0x93930",
+        "size": 1880
+      },
+      "Run": {
+        "addr": "0x9ad90",
+        "size": 88
+      },
+      "WriteActions": {
+        "addr": "0x97e40",
+        "size": 4220
+      }
+    },
+    "overridden": [
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_QUAD_StepRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::QD1_QUAD_StepRLController::ExitCheck": [
+        "ExitCheck stage1: settled OK, freeze CPG to stand, wait feet down. target={} step={} elapsed={:.2f}s |omega|={:.3f}",
+        "ExitCheck initially stable, quick quit quad_step, target={} step={}",
+        "ExitCheck stage1 blocking: step={} elapsed={:.2f}s |omega|={:.3f}(ok={}) min_step_done={}",
+        "ExitCheck stage2: freeze-settle timeout({:.2f}s), release anyway. target={} front_diff={:.3f} back_diff={:.3f} |omega|={:.3f}"
+      ],
+      "aima::mc::runner::rl::QD1_QUAD_StepRLController::Init": [
+        "Failed to load urdf file: {}",
+        "[ACRLController] Model '{}' is PRESET type",
+        "Read param failed: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_quad_stretch.so",
+    "class": "QD1_QUAD_StretchRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD_StretchRLController"
+    ],
+    "hooks": {
+      "ExitCheck": {
+        "addr": "0x896f0",
+        "size": 1564
+      },
+      "FillJointCommandArray": {
+        "addr": "0x8b3d4",
+        "size": 444
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x8a020",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x8c4b0",
+        "size": 576
+      },
+      "PreRunOnce": {
+        "addr": "0x84800",
+        "size": 72
+      },
+      "PredictActions": {
+        "addr": "0x89e04",
+        "size": 540
+      },
+      "ReadObservations": {
+        "addr": "0x88ae0",
+        "size": 3080
+      },
+      "WriteActions": {
+        "addr": "0x8a280",
+        "size": 4436
+      }
+    },
+    "overridden": [
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_quad_to_bi.so",
+    "class": "QD1_Quad2Bi_TfRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_Quad2Bi_TfRLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x98e90",
+        "size": 472
+      },
+      "CalcYaw": {
+        "addr": "0x95ba0",
+        "size": 656
+      },
+      "ExitCheck": {
+        "addr": "0x991a0",
+        "size": 760
+      },
+      "FillJointCommandArray": {
+        "addr": "0x9b250",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x9a0b0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x9c3b0",
+        "size": 744
+      },
+      "PreRunOnce": {
+        "addr": "0x926b0",
+        "size": 72
+      },
+      "PredictActions": {
+        "addr": "0x99590",
+        "size": 548
+      },
+      "ReadObservations": {
+        "addr": "0x983f0",
+        "size": 2720
+      },
+      "WriteActions": {
+        "addr": "0x9a310",
+        "size": 3900
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "CalcYaw",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_Quad2Bi_TfRLController::AfterExit": [
+        "Start write gravity record file: {}"
+      ],
+      "aima::mc::runner::rl::QD1_Quad2Bi_TfRLController::ExitCheck": [
+        "QD1_Quad2Bi_TfRLController::ExitCheck exit, current_time {}"
+      ],
+      "aima::mc::runner::rl::QD1_Quad2Bi_TfRLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::QD1_Quad2Bi_TfRLController::Init": [
+        "[ACRLController] No inference source available (session and predictor are both null)"
+      ],
+      "aima::mc::runner::rl::t1::TransformFallCheck::Init": [
+        "[{}] transform gravity record enabled: output_dir={}, frame_count={}",
+        "[{}] load gravity guard failed: {}, guard disabled",
+        "[{}] gravity guard enabled but path empty/not found, guard disabled",
+        "[{}] transform fall check enabled: path={}, threshold_deg={}, count_threshold={}"
+      ],
+      "aima::mc::runner::rl::ACRLController::AfterExit": [
+        "[ACRLController] Releasing session reference: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ],
+      "aima::mc::runner::common::GravityGuard::Init": [
+        "Gravity guard config loaded: threshold_deg={:.2f}, count_threshold={}"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_quad_to_bi_frontflip.so",
+    "class": "QD1_QUAD2BI_Frontflip_RLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD2BI_Frontflip_RLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0xa10b0",
+        "size": 380
+      },
+      "FillJointCommandArray": {
+        "addr": "0xa34f4",
+        "size": 444
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xa21c0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xa4270",
+        "size": 5124
+      },
+      "PreRunOnce": {
+        "addr": "0x9b860",
+        "size": 80
+      },
+      "PredictActions": {
+        "addr": "0xa1fa4",
+        "size": 540
+      },
+      "ReadObservations": {
+        "addr": "0xa18e0",
+        "size": 1492
+      },
+      "WriteActions": {
+        "addr": "0xa2420",
+        "size": 4308
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_QUAD2BI_Frontflip_RLController::AfterExit": [
+        "Start write gravity record file: {}"
+      ],
+      "aima::mc::runner::rl::QD1_QUAD2BI_Frontflip_RLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::QD1_QUAD2BI_Frontflip_RLController::Init": [
+        "{}' is PRESET type",
+        "act_logfile_ path: {}",
+        "obs_logfile_ path: {}",
+        "Read param failed: {}"
+      ],
+      "aima::mc::runner::rl::t1::TransformFallCheck::Init": [
+        "[{}] transform gravity record enabled: output_dir={}, frame_count={}",
+        "[{}] load gravity guard failed: {}, guard disabled",
+        "[{}] gravity guard enabled but path empty/not found, guard disabled",
+        "[{}] transform fall check enabled: path={}, threshold_deg={}, count_threshold={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm8EEEtlSt5arrayIcLm8EEtlA8_cLc100ELc111ELc102ELc95ELc112ELc111ELc115EEEEEPfEENS7_IXtlSA_tlSC_tlSD_Lc100ELc111ELc102ELc95ELc118ELc101ELc108EEEEESE_EENS7_IXtlSA_tlSC_tlSD_Lc108ELc105ELc110ELc95ELc118ELc101ELc108EEEEESE_EENS7_IXtlSA_tlSC_tlSD_Lc97ELc110ELc103ELc95ELc118ELc101ELc108EEEEESE_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_SG_SH_SI_EEE": [
+        "}, threshold_deg={}, count_threshold={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm10EEEtlSt5arrayIcLm10EEtlA10_cLc105ELc109ELc117ELc95ELc111ELc109ELc101ELc103ELc97EEEEEPiEENS7_IXtlSA_tlSC_tlSD_Lc105ELc109ELc117ELc95ELc101ELc117ELc108ELc101ELc114EEEEESE_EENS7_IXtlNS9_ILm4EEEtlSB_IcLm4EEtlA4_cLc112ELc111ELc115EEEEESE_EENS7_IXtlSH_tlSI_tlSJ_Lc118ELc101ELc108EEEEESE_EENS7_IXtlNS9_ILm7EEEtlSB_IcLm7EEtlA7_cLc97ELc99ELc116ELc105ELc111ELc110EEEEESE_EENS7_IXtlNS9_ILm6EEEtlSB_IcLm6EEtlA6_cLc112ELc104ELc97ELc115ELc101EEEEESE_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_SG_SK_SL_SP_ST_EEE": [
+        "}, threshold_deg={}, count_threshold={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm18EEEtlSt5arrayIcLm18EEtlA18_cLc115ELc119ELc105ELc116ELc99ELc104ELc95ELc115ELc116ELc97ELc110ELc100ELc95ELc119ELc97ELc108ELc107EEEEEPbEENS7_IXtlNS9_ILm10EEEtlSB_IcLm10EEtlA10_cLc119ELc97ELc108ELc107ELc95ELc109ELc111ELc100ELc101EEEEESE_EENS7_IXtlNS9_ILm20EEEtlSB_IcLm20EEtlA20_cLc115ELc116ELc97ELc110ELc100ELc95ELc99ELc109ELc100ELc95ELc116ELc104ELc114ELc101ELc115ELc104ELc111ELc108ELc100EEEEEPfEEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_SJ_SO_EEE": [
+        "}, threshold_deg={}, count_threshold={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm30EEEtlSt5arrayIcLm30EEtlA30_cLc119ELc104ELc101ELc101ELc108ELc95ELc115ELc116ELc105ELc102ELc102ELc110ELc101ELc115ELc115ELc95ELc105ELc110ELc99ELc114ELc101ELc97ELc115ELc101ELc95ELc116ELc105ELc109ELc101EEEEEPfEENS7_IXtlNS9_ILm20EEEtlSB_IcLm20EEtlA20_cLc116ELc114ELc97ELc110ELc115ELc105ELc116ELc105ELc111ELc110ELc95ELc100ELc117ELc114ELc97ELc116ELc105ELc111ELc110EEEEESE_EENS7_IXtlNS9_ILm15EEEtlSB_IcLm15EEtlA15_cLc106ELc111ELc105ELc110ELc116ELc95ELc112ELc111ELc115ELc95ELc99ELc108ELc105ELc112EEEEEPbEEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_SJ_SO_EEE": [
+        "}, threshold_deg={}, count_threshold={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm7EEEtlSt5arrayIcLm7EEtlA7_cLc101ELc110ELc97ELc98ELc108ELc101EEEEEPbEENS7_IXtlNS9_ILm5EEEtlSB_IcLm5EEtlA5_cLc112ELc97ELc116ELc104EEEEEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEEENS7_IXtlNS9_ILm14EEEtlSB_IcLm14EEtlA14_cLc116ELc104ELc114ELc101ELc115ELc104ELc111ELc108ELc100ELc95ELc100ELc101ELc103EEEEEPfEENS7_IXtlNS9_ILm16EEEtlSB_IcLm16EEtlA16_cLc99ELc111ELc117ELc110ELc116ELc95ELc116ELc104ELc114ELc101ELc115ELc104ELc111ELc108ELc100EEEEEPmEEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_SQ_SV_S10_EEE": [
+        "}, threshold_deg={}, count_threshold={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm11EEEtlSt5arrayIcLm11EEtlA11_cLc99ELc121ELc99ELc108ELc101ELc95ELc116ELc105ELc109ELc101EEEEEPN4aima2mc6runner2rl34QD1_QUAD2BI_Frontflip_RLController6OptionUt_EEENS7_IXtlNS9_ILm10EEEtlSB_IcLm10EEtlA10_cLc111ELc98ELc115ELc95ELc105ELc110ELc100ELc101ELc120EEEEEPNSJ_Ut0_EEENS7_IXtlSA_tlSC_tlSD_Lc111ELc98ELc115ELc95ELc115ELc99ELc97ELc108ELc101ELc115EEEEEPNSJ_Ut1_EEENS7_IXtlNS9_ILm7EEEtlSB_IcLm7EEtlA7_cLc102ELc105ELc108ELc116ELc101ELc114EEEEEPNSJ_Ut2_EEENS7_IXtlNS9_ILm5EEEtlSB_IcLm5EEtlA5_cLc119ELc97ELc108ELc107EEEEEPNSJ_Ut3_EEENS7_IXtlSW_tlSX_tlSY_Lc99ELc117ELc115ELc116ELc111ELc109EEEEEPNSJ_Ut4_EEENS7_IXtlNS9_ILm15EEEtlSB_IcLm15EEtlA15_cLc109ELc97ELc120ELc95ELc99ELc121ELc99ELc108ELc101ELc95ELc116ELc105ELc109ELc101EEEEEPdEENS7_IXtlNS9_ILm14EEEtlSB_IcLm14EEtlA14_cLc115ELc116ELc97ELc110ELc100ELc95ELc97ELc99ELc116ELc105ELc111ELc110ELc115EEEEEPSt3setINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt4lessIS1P_ESaIS1P_EEEENS7_IXtlNS9_ILm4EEEtlSB_IcLm4EEtlA4_cLc97ELc99ELc99EEEEES1E_EENS7_IXtlSA_tlSC_tlSD_Lc114ELc101ELc99ELc111ELc114ELc100ELc95ELc108ELc111ELc103EEEEEPbEENS7_IXtlNS9_ILm12EEEtlSB_IcLm12EEtlA12_cLc101ELc120ELc112ELc111ELc114ELc116ELc95ELc112ELc97ELc116ELc104EEEEEPS1P_EENS7_IXtlSN_tlSO_tlSP_Lc116ELc97ELc117ELc95ELc108ELc105ELc109ELc105ELc116EEEEEPSt6vectorIfSaIfEEEENS7_IXtlNS9_ILm20EEEtlSB_IcLm20EEtlA20_cLc97ELc117ELc116ELc111ELc95ELc115ELc119ELc105ELc116ELc99ELc104ELc95ELc116ELc105ELc109ELc101ELc111ELc117ELc116EEEEEPfEENS7_IXtlSN_tlSO_tlSP_Lc102ELc108ELc105ELc112ELc95ELc116ELc105ELc109ELc101EEEEES2F_EENS7_IXtlNS9_ILm18EEEtlSB_IcLm18EEtlA18_cLc97ELc117ELc116ELc111ELc95ELc110ELc101ELc120ELc116ELc95ELc97ELc99ELc116ELc105ELc111ELc110ELc115EEEEES20_EENS7_IXtlS2C_tlS2D_tlS2E_Lc100ELc101ELc102ELc97ELc117ELc108ELc116ELc95ELc110ELc101ELc120ELc116ELc95ELc97ELc99ELc116ELc105ELc111ELc110EEEEES25_EENS7_IXtlS1G_tlS1H_tlS1I_Lc103ELc114ELc97ELc118ELc105ELc116ELc121ELc95ELc103ELc117ELc97ELc114ELc100EEEEEPNSG_6common18GravityGuardConfigEEENS7_IXtlS1B_tlS1C_tlS1D_Lc103ELc114ELc97ELc118ELc105ELc116ELc121ELc95ELc114ELc101ELc99ELc111ELc114ELc100EEEEEPNS2N_19GravityRecordConfigEEEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSM_SS_SV_S11_S17_S1A_S1F_S1V_S1Z_S21_S26_S2B_S2G_S2H_S2L_S2M_S2Q_S2T_EEE": [
+        "}, threshold_deg={}, count_threshold={}",
+        "shold_deg={}, count_threshold={}"
+      ],
+      "aima::mc::runner::rl::ACRLController::AfterExit": [
+        "[ACRLController] Releasing session reference: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm11EEEtlSt5arrayIcLm11EEtlA11_cLc97ELc99ELc116ELc105ELc118ELc97ELc116ELc105ELc111ELc110EEEEEPSt6vectorIfSaIfEEEENS7_IXtlNS9_ILm13EEEtlSB_IcLm13EEtlA13_cLc112ELc111ELc108ELc105ELc99ELc121ELc95ELc115ELc99ELc97ELc108ELc101EEEEEPfEENS7_IXtlNS9_ILm16EEEtlSB_IcLm16EEtlA16_cLc119ELc104ELc101ELc101ELc108ELc95ELc114ELc101ELc102ELc95ELc115ELc99ELc97ELc108ELc101EEEEESM_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSI_SN_SR_EEE": [
+        "}, threshold_deg={}, count_threshold={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm7EEEtlSt5arrayIcLm7EEtlA7_cLc101ELc110ELc97ELc98ELc108ELc101EEEEEPbEENS7_IXtlNS9_ILm10EEEtlSB_IcLm10EEtlA10_cLc106ELc111ELc105ELc110ELc116ELc95ELc115ELc101ELc113EEEEEPSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaISP_EEEENS7_IXtlSG_tlSH_tlSI_Lc106ELc111ELc105ELc110ELc116ELc95ELc112ELc111ELc115EEEEEPSJ_IfSaIfEEEEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_ST_SX_EEE": [
+        "}, threshold_deg={}, count_threshold={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm7EEEtlSt5arrayIcLm7EEtlA7_cLc101ELc110ELc97ELc98ELc108ELc101EEEEEPbEENS7_IXtlNS9_ILm9EEEtlSB_IcLm9EEtlA9_cLc118ELc101ELc108ELc111ELc99ELc105ELc116ELc121EEEEEPdEENS7_IXtlNS9_ILm13EEEtlSB_IcLm13EEtlA13_cLc97ELc99ELc99ELc101ELc108ELc101ELc114ELc97ELc116ELc105ELc111ELc110EEEEESJ_EENS7_IXtlNS9_ILm3EEEtlSB_IcLm3EEtlA3_cLc100ELc116EEEEEPiEENS7_IXtlNS9_ILm15EEEtlSB_IcLm15EEtlA15_cLc99ELc117ELc115ELc116ELc111ELc109ELc95ELc112ELc108ELc97ELc110ELc110ELc101ELc114EEEEEPN4aima2mc6runner2rl14ACRLController8ACConfigUt3_Ut_EEEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSF_SK_SO_ST_S16_EEE": [
+        "}, threshold_deg={}, count_threshold={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm6EEEtlSt5arrayIcLm6EEtlA6_cLc105ELc110ELc102ELc101ELc114EEEEEPN4aima2mc6runner2rl14ACRLController8ACConfigUt_EEENS7_IXtlSA_tlSC_tlSD_Lc99ELc108ELc105ELc112ELc115EEEEEPNSJ_Ut0_EEENS7_IXtlNS9_ILm10EEEtlSB_IcLm10EEtlA10_cLc114ELc101ELc100ELc117ELc99ELc116ELc105ELc111ELc110EEEEEPNSJ_Ut1_EEENS7_IXtlNS9_ILm7EEEtlSB_IcLm7EEtlA7_cLc97ELc99ELc116ELc105ELc111ELc110EEEEEPNSJ_Ut2_EEENS7_IXtlNS9_ILm8EEEtlSB_IcLm8EEtlA8_cLc112ELc108ELc97ELc110ELc110ELc101ELc114EEEEEPNSJ_Ut3_EEENS7_IXtlSA_tlSC_tlSD_Lc114ELc111ELc98ELc111ELc116EEEEEPNSJ_Ut4_EEENS7_IXtlNS9_ILm12EEEtlSB_IcLm12EEtlA12_cLc100ELc105ELc115ELc97ELc98ELc108ELc101ELc95ELc97ELc114ELc109EEEEEPbEENS7_IXtlNS9_ILm14EEEtlSB_IcLm14EEtlA14_cLc100ELc105ELc115ELc97ELc98ELc108ELc101ELc95ELc117ELc112ELc112ELc101ELc114EEEEES1E_EENS7_IXtlS1G_tlS1H_tlS1I_Lc117ELc115ELc101ELc95ELc99ELc104ELc101ELc115ELc116ELc95ELc105ELc109ELc117EEEEES1E_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSM_SP_SV_S11_S17_S1A_S1F_S1J_S1K_EEE": [
+        "}, threshold_deg={}, count_threshold={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm5EEEtlSt5arrayIcLm5EEtlA5_cLc116ELc121ELc112ELc101EEEEEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEEENS7_IXtlSA_tlSC_tlSD_Lc112ELc97ELc116ELc104EEEEESK_EENS7_IXtlNS9_ILm7EEEtlSB_IcLm7EEtlA7_cLc100ELc101ELc118ELc105ELc99ELc101EEEEESK_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSL_SM_SQ_EEE": [
+        "}, threshold_deg={}, count_threshold={}"
+      ],
+      "_ZN3rfl7parsing16NamedTupleParserINS_4yaml6ReaderENS2_6WriterELb0ELb0ENS_10ProcessorsIJEEEJNS_5FieldIXtlNS_8internal13StringLiteralILm11EEEtlSt5arrayIcLm11EEtlA11_cLc109ELc111ELc100ELc101ELc108ELc95ELc116ELc121ELc112ELc101EEEEEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEEENS7_IXtlNS9_ILm10EEEtlSB_IcLm10EEtlA10_cLc117ELc115ELc101ELc95ELc100ELc101ELc98ELc117ELc103EEEEEPbEENS7_IXtlNS9_ILm3EEEtlSB_IcLm3EEtlA3_cLc100ELc116EEEEEPfEENS7_IXtlNS9_ILm12EEEtlSB_IcLm12EEtlA12_cLc97ELc99ELc116ELc105ELc111ELc110ELc95ELc110ELc117ELc109ELc115EEEEEPiEENS7_IXtlNS9_ILm9EEEtlSB_IcLm9EEtlA9_cLc111ELc98ELc115ELc95ELc110ELc117ELc109ELc115EEEEESZ_EENS7_IXtlNS9_ILm7EEEtlSB_IcLm7EEtlA7_cLc113ELc95ELc110ELc117ELc109ELc115EEEEESZ_EENS7_IXtlS15_tlS16_tlS17_Lc112ELc111ELc108ELc105ELc99ELc121EEEEEPN4aima2mc6runner2rl16RLControllerBase10BaseConfigUt_EEENS7_IXtlNS9_ILm13EEEtlSB_IcLm13EEtlA13_cLc97ELc99ELc116ELc105ELc111ELc110ELc95ELc115ELc99ELc97ELc108ELc101EEEEEPSt6vectorIfSaIfEEEENS7_IXtlNS9_ILm16EEEtlSB_IcLm16EEtlA16_cLc105ELc109ELc117ELc95ELc114ELc111ELc108ELc108ELc95ELc111ELc102ELc102ELc115ELc101ELc116EEEEESU_EENS7_IXtlNS9_ILm17EEEtlSB_IcLm17EEtlA17_cLc105ELc109ELc117ELc95ELc112ELc105ELc116ELc99ELc104ELc95ELc111ELc102ELc102ELc115ELc101ELc116EEEEESU_EENS7_IXtlSW_tlSX_tlSY_Lc106ELc111ELc105ELc110ELc116ELc115ELc95ELc110ELc97ELc109ELc101EEEEEPS1L_ISJ_SaISJ_EEEENS7_IXtlNS9_ILm4EEEtlSB_IcLm4EEtlA4_cLc115ELc101ELc113EEEEES20_EENS7_IXtlSA_tlSC_tlSD_Lc97ELc99ELc116ELc105ELc111ELc110ELc95ELc115ELc101ELc113EEEEES20_EEEE11read_objectERKS3_RKNS3_15YAMLInputObjectEPNS_10NamedTupleIJSL_SQ_SV_S10_S14_S18_S1H_S1P_S1T_S1X_S21_S25_S26_EEE": [
+        "}, threshold_deg={}, count_threshold={}"
+      ],
+      "aima::mc::runner::common::GravityGuard::Init": [
+        "Gravity guard config loaded: threshold_deg={:.2f}, count_threshold={}"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_quad_to_bi_rotate.so",
+    "class": "QD1_Quad2Bi_Rotate_RLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_Quad2Bi_Rotate_RLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0x9a3d0",
+        "size": 472
+      },
+      "CalcYaw": {
+        "addr": "0x96f90",
+        "size": 656
+      },
+      "ExitCheck": {
+        "addr": "0x9a6e0",
+        "size": 748
+      },
+      "FillJointCommandArray": {
+        "addr": "0x9c8d0",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x9b5e0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0x9da30",
+        "size": 768
+      },
+      "PreRunOnce": {
+        "addr": "0x97220",
+        "size": 84
+      },
+      "PredictActions": {
+        "addr": "0x9aac0",
+        "size": 548
+      },
+      "ReadObservations": {
+        "addr": "0x99890",
+        "size": 2876
+      },
+      "WriteActions": {
+        "addr": "0x9b840",
+        "size": 4232
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "CalcYaw",
+      "ExitCheck",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::QD1_Quad2Bi_Rotate_RLController::AfterExit": [
+        "Start write gravity record file: {}"
+      ],
+      "aima::mc::runner::rl::QD1_Quad2Bi_Rotate_RLController::ExitCheck": [
+        "QD1_Quad2Bi_Rotate_RLController::ExitCheck exit, current_time {}"
+      ],
+      "aima::mc::runner::rl::QD1_Quad2Bi_Rotate_RLController::WriteActions": [
+        "action_mapping_index_ not contains joint_name: {}"
+      ],
+      "aima::mc::runner::rl::t1::TransformFallCheck::Init": [
+        "[{}] transform gravity record enabled: output_dir={}, frame_count={}",
+        "[{}] load gravity guard failed: {}, guard disabled",
+        "[{}] gravity guard enabled but path empty/not found, guard disabled",
+        "[{}] transform fall check enabled: path={}, threshold_deg={}, count_threshold={}"
+      ],
+      "aima::mc::runner::rl::ACRLController::AfterExit": [
+        "[ACRLController] Releasing session reference: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ],
+      "aima::mc::runner::common::GravityGuard::Init": [
+        "Gravity guard config loaded: threshold_deg={:.2f}, count_threshold={}"
+      ]
+    }
+  },
+  {
+    "lib": "libmc_runner_rl_quad_twist.so",
+    "class": "QD1_QUAD_TwistRLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "QD1_QUAD_TwistRLController"
+    ],
+    "hooks": {
+      "FillJointCommandArray": {
+        "addr": "0x89c10",
+        "size": 440
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0x88a04",
+        "size": 600
+      },
+      "Init": {
+        "addr": "0x8b790",
+        "size": 992
+      },
+      "PreRunOnce": {
+        "addr": "0x82c20",
+        "size": 96
+      },
+      "ReadObservations": {
+        "addr": "0x85d40",
+        "size": 1600
+      },
+      "WriteActions": {
+        "addr": "0x88c60",
+        "size": 4016
+      }
+    },
+    "overridden": [
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "ReadObservations",
+      "WriteActions"
+    ],
+    "logs": {}
+  },
+  {
+    "lib": "libmc_runner_rl_whole_body_controller.so",
+    "class": "WBC_RLController",
+    "classes_in_lib": [
+      "ACRLController",
+      "WBC_RLController"
+    ],
+    "hooks": {
+      "AfterExit": {
+        "addr": "0xb1ca0",
+        "size": 284
+      },
+      "FillJointCommandArray": {
+        "addr": "0xb2130",
+        "size": 220
+      },
+      "GetCurrentJointPosVel": {
+        "addr": "0xb1dc0",
+        "size": 604
+      },
+      "Init": {
+        "addr": "0xb5640",
+        "size": 1072
+      },
+      "PreRunOnce": {
+        "addr": "0xb2f54",
+        "size": 1912
+      },
+      "PredictActions": {
+        "addr": "0xb2210",
+        "size": 760
+      },
+      "ReadObservations": {
+        "addr": "0xb36d0",
+        "size": 3624
+      },
+      "Run": {
+        "addr": "0xb2060",
+        "size": 204
+      },
+      "WriteActions": {
+        "addr": "0xb2020",
+        "size": 60
+      }
+    },
+    "overridden": [
+      "AfterExit",
+      "FillJointCommandArray",
+      "GetCurrentJointPosVel",
+      "Init",
+      "PreRunOnce",
+      "PredictActions",
+      "ReadObservations",
+      "Run",
+      "WriteActions"
+    ],
+    "logs": {
+      "aima::mc::runner::rl::q1::WBC_RLController::PreRunOnce": [
+        "cpg_.q_: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::AfterExit": [
+        "[ACRLController] Releasing session reference: {}"
+      ],
+      "aima::mc::runner::rl::ACRLController::PredictActions": [
+        "[ACRLController] Inference failed in PredictActions"
+      ]
+    }
+  }
+]

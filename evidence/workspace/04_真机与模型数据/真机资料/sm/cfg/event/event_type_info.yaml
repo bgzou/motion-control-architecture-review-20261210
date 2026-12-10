@@ -1,0 +1,12 @@
+Event:
+  event_type_id: 1
+  description: 一般的事件记录，比如系统发生的某个特定动作或状态变化。可能需要说明它是用来记录事件发生的次数或者事件本身的信息
+Counter:
+  event_type_id: 2
+  description: 通常用来表示累积的数值，比如计数器，每次事件发生就增加。可能需要强调它的递增特性，适用于统计总数，比如请求次数、错误次数等。
+Gauge:
+  event_type_id: 3
+  description: 用来测量瞬时值的，比如当前的温度、内存使用量，可以上升或下降。需要说明它是反映当前状态的，而不是累积的。
+Boolean:
+  event_type_id: 4
+  description: 布尔类型，表示两种状态，比如真或假，开启或关闭。需要明确它用于二元状态的情况。

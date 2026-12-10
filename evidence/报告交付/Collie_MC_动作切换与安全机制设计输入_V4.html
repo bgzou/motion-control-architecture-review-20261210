@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Collie 运控动作切换与安全机制设计输入</title>
+<style>
+:root{
+ --ink:#203448;--muted:#62788a;--nav:#142b3d;--teal:#167c78;--blue:#326c8d;
+ --line:#d8e2e9;--paper:#fff;--bg:#f1f5f7;--soft:#edf4f6;--soft2:#f7fafb;
+ --amber:#9b713b;--amberbg:#fbf6ed;--red:#a34f58;--redbg:#fbf0f1;--green:#39755e
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.78 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",Arial,sans-serif}
+.layout{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+nav{position:sticky;top:0;height:100vh;overflow:auto;background:var(--nav);padding:27px 17px;color:#dce8ef}
+.navtitle{font-size:15px;font-weight:800;line-height:1.55;padding:0 10px 17px;border-bottom:1px solid #355065}
+.navtitle small{display:block;font-size:10px;color:#9bb3c3;font-weight:500;letter-spacing:.13em;margin-top:5px}
+.navlabel{margin:21px 10px 7px;color:#86a4b8;font-size:10px;letter-spacing:.16em}
+nav a{display:block;text-decoration:none;color:#d4e1e9;font-size:12px;padding:7px 10px;border-radius:6px;margin:2px 0;line-height:1.5}
+nav a:hover{background:#27465d;color:#fff}
+main{width:100%;max-width:1500px;margin:auto;padding:18px 34px 68px;min-width:0}
+.hero{background:linear-gradient(120deg,#172e43,#20516a 65%,#187c78);color:#fff;border-radius:15px;padding:38px 41px 31px;margin:4px 0 20px;box-shadow:0 12px 30px #18364c18}
+.eyebrow{font-size:10px;letter-spacing:.2em;color:#a8ded6;font-weight:800}
+h1{font-size:33px;line-height:1.42;margin:17px 0 12px;letter-spacing:-.02em}
+.hero p{max-width:980px;color:#d8e8ee;font-size:14px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:21px}
+.meta span{font-size:10px;border:1px solid #ffffff50;border-radius:20px;padding:4px 10px;color:#e0edf2}
+.hero-note{margin-top:22px;border-top:1px solid #ffffff35;padding-top:15px;color:#d5e8ed;font-size:12px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:26px 29px 32px;margin:17px 0;box-shadow:0 3px 15px #173b5608;scroll-margin-top:12px}
+.kicker{font-size:10px;letter-spacing:.17em;color:var(--teal);font-weight:800}
+h2{font-size:22px;line-height:1.45;margin:5px 0 9px;color:#17364d;border-bottom:1px solid var(--line);padding-bottom:10px}
+h3{font-size:16px;color:#1e4a60;margin:27px 0 10px;padding-left:11px;border-left:4px solid var(--teal);line-height:1.5}
+h4{font-size:13.5px;color:#2c5a70;margin:18px 0 7px}
+p{margin:9px 0}
+.lead{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+.note{padding:12px 15px;background:var(--soft);border-left:4px solid var(--blue);border-radius:0 7px 7px 0;margin:15px 0;font-size:12px}
+.note.warn{background:var(--amberbg);border-color:#b58b4e}
+.note.danger{background:var(--redbg);border-color:var(--red)}
+.note strong{color:#214d64}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.card{border:1px solid var(--line);border-radius:8px;padding:13px 14px;background:#fff}
+.card h4{margin:0 0 6px}
+.card p{font-size:11.7px;color:#536b7b;margin:4px 0}
+.card ul{font-size:11.7px;margin:6px 0;padding-left:18px}
+.num{font-size:10px;color:var(--teal);font-weight:800;letter-spacing:.12em}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:13px 0 19px}
+table{width:100%;border-collapse:collapse;min-width:740px;font-size:11.5px;line-height:1.65}
+th{background:#edf3f6;color:#315267;text-align:left;font-weight:800;padding:9px 10px;white-space:nowrap;border-bottom:1px solid #cfdae1}
+td{padding:8px 10px;border-bottom:1px solid #e6edf1;vertical-align:top}
+tr:nth-child(even) td{background:#fbfcfd}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;color:#2b596c}
+ul,ol{padding-left:21px}
+li{margin:4px 0}
+svg{width:100%;height:auto;display:block}
+.diagram{border:1px solid var(--line);border-radius:8px;padding:13px;background:#fbfdfe;margin:15px 0 19px}
+.diagram figcaption{font-size:10.5px;color:var(--muted);margin-top:7px;text-align:center}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#172c3e;color:#e1edf3;padding:14px 16px;border-radius:8px;font:11px/1.7 Consolas,Monaco,monospace;margin:12px 0}
+.tag{font-size:9.5px;padding:2px 6px;border-radius:4px;background:#eef5f5;color:#3b7371;border:1px solid #d7e6e4;white-space:nowrap}
+.ref{font-size:10.5px;color:#637b8c}
+a{color:#236d87}
+.footer{font-size:10.5px;color:#6a7d8c;text-align:center;padding:18px}
+@media(max-width:900px){.layout{display:block}nav{position:relative;height:auto;max-height:none}main{padding:11px}.grid2,.grid3{grid-template-columns:1fr}.hero{padding:27px 22px}h1{font-size:26px}section{padding:20px 16px}}
+@media print{
+ @page{size:A4;margin:13mm}
+ body{background:#fff;font-size:10pt}.layout{display:block}nav{display:none}main{max-width:none;padding:0}
+ .hero,section{box-shadow:none}.hero{border-radius:0;margin:0 0 10px;padding:22px}
+ section{border:0;border-top:1px solid #bbb;border-radius:0;padding:14px 0;margin:8px 0}
+ h2,h3,h4{break-after:avoid}.tablewrap,.card,.diagram{break-inside:avoid}
+ a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+ <div class="navtitle">COLLIE · MOTION CONTROL<small>SWITCHING & SAFETY DESIGN INPUT</small></div>
+ <div class="navlabel">报告结构</div>
+ <a href="#scope">01｜目的与边界</a>
+ <a href="#concept">02｜基本概念与职责边界</a>
+ <a href="#transition">03｜动作切换方式</a>
+ <a href="#admission">04｜准入、退出与完成判据</a>
+ <a href="#chain">05｜中间动作与多阶段切换</a>
+ <a href="#overlay">06｜RL 平衡 + 上身 CSV 覆写</a>
+ <a href="#safety">07｜安全设计输入</a>
+ <a href="#examples">08｜安全设计示例</a>
+ <a href="#handoff">09｜架构设计输入与验收</a>
+ <a href="#evidence">10｜T1 Pro 参考依据</a>
+</nav>
+<main>
+<header class="hero">
+ <div class="eyebrow">COLLIE MOTION CONTROL · DESIGN INPUT</div>
+ <h1>运控动作切换与安全机制<br>设计输入报告</h1>
+ <p>面向软件架构设计的运控需求输入。定义动作切换的基本方式、源动作退出与目标动作准入要求、中间动作的设计约束，以及运行安全监测和指令输出保护所需的参数类别。具体策略算法、参数数值和真机执行方式由运控、本体、驱动及软件架构团队在各自职责范围内确定。</p>
+ <div class="meta">
+  <span>版本：V4.0</span><span>日期：2026-11-27</span><span>对象：运控 / 软件架构 / 本体 / 驱动团队</span><span>性质：设计输入，不是软件架构实现方案</span>
+ </div>
+ <div class="hero-note"><b>设计范围：</b>动作切换回答“如何从 A 到 B”；准入与退出回答“什么时候允许开始或结束”；安全机制回答“运行期间出现风险时如何监测和处理”。三者需要协同，但不能合并为同一套判据。</div>
+</header>
+
+<section id="scope">
+ <div class="kicker">01 / PURPOSE & SCOPE</div>
+ <h2>目的与边界</h2>
+ <p class="lead">本报告描述运控领域需要软件架构支持的能力和配置输入，不规定软件模块、类、线程、RPC 或内部状态机的具体实现。</p>
+ <div class="grid2">
+  <div class="card">
+   <div class="num">运控领域提供</div>
+   <h4>动作行为与控制约束</h4>
+   <ul>
+    <li>动作及策略的类型、控制关节范围和适用形态。</li>
+    <li>源动作退出条件、目标动作准入条件和完成判据。</li>
+    <li>是否需要中间动作，以及中间动作的初态、末态和失败去向。</li>
+    <li>安全监测所需的物理阈值、动作限制和场景专用判据。</li>
+   </ul>
+  </div>
+  <div class="card">
+   <div class="num">软件架构需要支持</div>
+   <h4>通用配置与执行能力</h4>
+   <ul>
+    <li>表达直接交接、平滑交接和经中间动作交接。</li>
+    <li>按动作和切换关系配置准入、退出、超时及失败处理。</li>
+    <li>支持动作控制范围声明，避免不同动作争用同一关节。</li>
+    <li>接入独立安全监测，并在执行输出前提供统一保护。</li>
+   </ul>
+  </div>
+ </div>
+ <div class="note warn"><strong>参数归属：</strong>本报告给出参数类别、判据示例和配置层级，不将 T1 Pro 的数值直接作为 Collie 阈值。具体数值应由运控团队结合本体质量、关节能力、控制频率、传感器性能和实机测试确定。</div>
+</section>
+
+<section id="concept">
+ <div class="kicker">02 / TERMS & RESPONSIBILITY</div>
+ <h2>基本概念与职责边界</h2>
+ <div class="tablewrap"><table>
+  <thead><tr><th>术语</th><th>本文定义</th><th>例子</th></tr></thead>
+  <tbody>
+   <tr><td>动作 Action</td><td>上层可请求和观察的运控行为。</td><td>四足移动、双轮平衡、站立、挥手。</td></tr>
+   <tr><td>策略 Strategy</td><td>实现动作的控制方法或策略资产。</td><td>RL、WBC、位置控制器、轨迹跟踪器。</td></tr>
+   <tr><td>过渡动作 Transition Action</td><td>仅为完成 A 到 B 的状态转换而执行的临时动作，可以由传统控制、轨迹或专用 RL 策略实现。</td><td>减速站定、姿态调整、四足转双轮策略。</td></tr>
+   <tr><td>叠加动作 Overlay</td><td>主动作持续运行时，另一个动作只控制指定关节子集。</td><td>下身 RL 维持平衡，上身 CSV 控制手臂。</td></tr>
+   <tr><td>准入 / 退出</td><td>动作切换的行为条件：目标是否可以开始，源动作何时可以交出控制权。</td><td>速度已降低、达到指定步态相位、上身到达准备姿态。</td></tr>
+   <tr><td>安全监测</td><td>独立于普通动作切换、持续检查机器人状态与控制输出的风险机制。</td><td>跌倒、过流、反馈超时、关节越限、输出异常。</td></tr>
+  </tbody>
+ </table></div>
+ <h3>准入与安全的边界</h3>
+ <div class="grid2">
+  <div class="card">
+   <h4>动作准入 / 退出：面向动作语义</h4>
+   <p>判断本次动作切换是否具备执行条件。例如：四足移动是否已减速到可站定状态；上身是否到达 CSV 第一帧附近的准备姿态；目标策略是否已准备好接收当前状态。</p>
+   <p><b>触发时机：</b>动作请求时、切换阶段边界或动作完成时。</p>
+  </div>
+  <div class="card">
+   <h4>安全监测：面向运行风险</h4>
+   <p>判断机器人是否仍处于可接受的安全工作范围。例如：机身是否失稳、关节是否越限、传感器是否超时、策略输出是否出现非法值。</p>
+   <p><b>触发时机：</b>运行期间持续执行，不依赖是否正在发生动作切换。</p>
+  </div>
+ </div>
+ <div class="note"><strong>判据可以读取相同的传感器，但用途不同。</strong>例如“机身倾角”可以作为某个动作的启动姿态要求，也可以作为跌倒监测输入。前者决定该动作能否开始；后者在动作运行期间持续判断风险，不能用一次准入检查代替持续监测。</div>
+</section>
+
+<section id="transition">
+ <div class="kicker">03 / TRANSITION METHODS</div>
+ <h2>动作切换方式</h2>
+ <p class="lead">建议以三种方式描述动作之间的交接。它们是切换关系的表达方式，不是三套固定控制算法；具体策略可按场景选择或组合。</p>
+ <div class="grid3">
+  <div class="card">
+   <div class="num">方式 01</div>
+   <h4>直接交接</h4>
+   <p>源动作满足退出条件后，将控制权交给目标动作。目标动作从交接时的实测状态初始化并开始运行。</p>
+   <p><b>适用：</b>动作输出兼容、初末状态接近，或本身不要求连续过渡的场景。</p>
+  </div>
+  <div class="card">
+   <div class="num">方式 02</div>
+   <h4>平滑交接</h4>
+   <p>目标动作接管后，从交接状态逐步进入目标参考状态或目标控制强度，限制交接期间的位置、速度或力矩变化。</p>
+   <p><b>适用：</b>控制器切换、站立与移动切换、上身轨迹进入或退出。</p>
+  </div>
+  <div class="card">
+   <div class="num">方式 03</div>
+   <h4>经中间动作交接</h4>
+   <p>A 不直接交给 B，而是先执行明确的临时动作 C；C 达到末态后，再将控制权交给 B。</p>
+   <p><b>适用：</b>需要先减速、站定、调整姿态、改变支撑或改变机器人形态的场景。</p>
+  </div>
+ </div>
+ <h3>每种方式需要配置的内容</h3>
+ <div class="tablewrap"><table>
+  <thead><tr><th>方式</th><th>必需配置</th><th>需要明确的限制</th></tr></thead>
+  <tbody>
+   <tr><td>直接交接</td><td>源动作退出条件；目标动作准入条件；交接时使用的实测状态；目标策略的观测和历史初始化要求；等待超时；失败去向。</td><td>只有当目标动作能够从当前状态启动，且首拍输出不会造成不可接受的跳变时才适用。策略加载完成不等于可以接管。</td></tr>
+   <tr><td>平滑交接</td><td>平滑起点；目标参考值；平滑对象（关节位置、速度、增益、命令或其他控制量）；作用关节范围；持续时间或变化率；结束判据。</td><td>不能默认对两个 RL 策略的原始输出做线性插值。只有物理含义、单位、关节映射和控制模式兼容的量才可以直接平滑。</td></tr>
+   <tr><td>经中间动作交接</td><td>中间动作标识；中间动作使用的策略/轨迹；控制关节范围；进入条件；目标末态；退出判据；最大执行时间；失败和中止后的去向；后继动作。</td><td>C 必须是可识别、可观测、可验收的动作阶段，不能只是隐藏的等待时间。若有多个中间阶段，应逐段声明，不应依赖框架猜测插入。</td></tr>
+  </tbody>
+ </table></div>
+ <h3>平滑交接的配置对象</h3>
+ <p>平滑不等同于“把 A、B 两个模型混合”。更常见的做法是让目标动作从当前实测状态起步，逐步进入目标动作的参考值；具体平滑哪些控制量，由两侧控制方式决定。</p>
+ <div class="tablewrap"><table>
+  <thead><tr><th>配置项</th><th>说明</th><th>例子</th></tr></thead>
+  <tbody>
+   <tr><td>起始参考</td><td>平滑开始时使用的状态或参考值。</td><td>交接瞬间的实测关节角、速度；上身当前姿态。</td></tr>
+   <tr><td>目标参考</td><td>平滑结束时希望到达的参考值。</td><td>目标策略默认姿态、站立姿态、CSV 首帧。</td></tr>
+   <tr><td>平滑对象</td><td>明确哪些量需要变化连续。</td><td>关节目标、控制增益、速度命令、重力补偿量。</td></tr>
+   <tr><td>作用范围</td><td>平滑作用于哪些关节或控制通道。</td><td>仅手臂关节；腿部继续由平衡策略控制。</td></tr>
+   <tr><td>时长 / 变化率</td><td>控制进入速度，并设置完成或超时条件。</td><td>按帧数、秒数或每周期最大变化量配置。</td></tr>
+   <tr><td>结束判据</td><td>确认平滑完成，而非仅计时结束。</td><td>参考误差达到阈值并保持指定时间。</td></tr>
+  </tbody>
+ </table></div>
+ <div class="note warn"><strong>适用性原则：</strong>如果 A 与 B 的输出维度、关节映射、控制模式或物理含义不同，应采用状态交接或中间动作，不应直接混合原始输出。跨形态切换尤其需要单独的过渡设计。</div>
+</section>
+
+<section id="admission">
+ <div class="kicker">04 / ENTRY & EXIT CONDITIONS</div>
+ <h2>准入、退出与完成判据</h2>
+ <p class="lead">每条动作切换关系都应分别描述源动作退出、目标动作准入和切换完成。条件可以来自状态、相位、接触、轨迹或资源，不要求所有动作使用同一套判据。</p>
+ <h3>条件类别与可配置参数</h3>
+ <div class="tablewrap"><table>
+  <thead><tr><th>条件类别</th><th>可用状态量 / 事件</th><th>常见配置项</th><th>典型用途</th></tr></thead>
+  <tbody>
+   <tr><td>运动状态</td><td>机身线速度、角速度、轮速、速度命令、加速度</td><td>允许速度范围、连续满足时间、最大等待时间</td><td>移动转停止、低速转高速、形态转换前站定。</td></tr>
+   <tr><td>步态 / 接触状态</td><td>步态相位、支撑脚集合、足端位置、轮地接触状态</td><td>允许退出相位、足端偏差阈值、稳定帧数、最小动作周期</td><td>步态退出、踏步桥接、落足确认。</td></tr>
+   <tr><td>姿态状态</td><td>IMU roll/pitch、机身高度、关节姿态、目标姿态误差</td><td>允许姿态范围、位置误差、姿态稳定时间</td><td>站立准入、动作起始姿态、上身 CSV 准备姿态。</td></tr>
+   <tr><td>关节状态</td><td>关节位置、速度、目标位置、控制模式</td><td>关节误差、速度范围、目标差值、控制模式兼容性</td><td>位控交接、RL 首拍初始化、手臂轨迹起始。</td></tr>
+   <tr><td>资源与数据</td><td>策略加载、CSV 解析、传感器有效性、观测历史</td><td>资源就绪标志、数据有效期、历史初始化方式</td><td>策略启动、动作播放、传感器依赖动作。</td></tr>
+   <tr><td>动作进度</td><td>轨迹时间、动作相位、完成事件、外部取消请求</td><td>最小执行时间、完成帧、超时、是否允许中断</td><td>表演动作、跳跃、形态过渡策略。</td></tr>
+  </tbody>
+ </table></div>
+ <h3>退出判据示例：按控制方式选择</h3>
+ <div class="grid2">
+  <div class="card">
+   <h4>例 1｜WBC 移动策略退出</h4>
+   <p>不建议仅在速度命令归零时立即退出。可根据当前实际速度和角速度确定等待时间，并在等待结束后确认机身运动进入允许范围。</p>
+   <p><b>可配置：</b>最小等待步数、最大等待步数、速度归一化范围、实际速度阈值、退出超时。</p>
+   <p class="ref">T1 参考：`bi_wbc_run.yaml` 使用速度相关的退出等待步数；最小与最大等待步数分别配置。</p>
+  </div>
+  <div class="card">
+   <h4>例 2｜步态策略退出</h4>
+   <p>在合适的步态相位退出，并检查足端是否回到允许的支撑区域；若足端仍处于摆动或偏差过大，则继续等待。</p>
+   <p><b>可配置：</b>足端位置差、前后足差、最小步态周期、连续稳定时间、最大等待时间。</p>
+   <p class="ref">T1 参考：`quad_step.yaml` 使用足端差值、稳定保持时间和最小踏步时间判据。</p>
+  </div>
+  <div class="card">
+   <h4>例 3｜位控动作退出</h4>
+   <p>检查当前关节位置与目标位置之间的误差；误差进入阈值后允许退出。若在限定时间内未到位，则报告退出超时，按该切换关系定义后续处理。</p>
+   <p><b>可配置：</b>参与计算的关节集合、位置误差阈值、稳定保持时间、退出超时。</p>
+   <p class="ref">T1 参考：`quad_stand_default.yaml` 提供 `exit_position_threshold` 与 `exit_timeout`。</p>
+  </div>
+  <div class="card">
+   <h4>例 4｜一次性轨迹动作退出</h4>
+   <p>正常完成时检查轨迹进度和末帧状态；中断时检查当前姿态是否允许转入返回动作。不能把播放计时结束直接等同于返回动作已稳定。</p>
+   <p><b>可配置：</b>轨迹完成事件、末帧保持方式、返回目标、返回平滑时长、取消条件。</p>
+   <p class="ref">T1 参考：模仿/表演动作具有轨迹资源绑定、完成状态和返回默认动作的配置语义。</p>
+  </div>
+ </div>
+
+ <div class="note">
+  <strong>T1 Pro 参数形式示例（仅用于说明判据如何配置，不作为 Collie 阈值）：</strong>
+  <ul>
+   <li><b>WBC 退出等待：</b>配置最小/最大等待步数 20/100；控制周期为 10 ms 时，对应约 0.2–1.0 s，并根据当前线速度和角速度归一化值插值。该等待用于给运动状态收尾，不能替代实际速度或稳定状态检查。</li>
+   <li><b>四足步态桥：</b>配置前足差、后足差和足端相对默认位置差；示例阈值为 0.05 m，站立进入路径另有 0.08 m 阈值；稳定保持 0.1 s，最小步态时间 0.9 s，等待超时 5 s。</li>
+   <li><b>四足位控站立：</b>配置关节位置误差阈值 0.2 rad、退出超时 2.0 s，以及目标进入平滑时长 0.5 s。</li>
+  </ul>
+  <span class="ref">对应 T1 配置：`bi_wbc_run.yaml`、`quad_step.yaml`、`quad_stand_default.yaml`。这些数值与 T1 本体、周期和控制器相关，不应直接复制到 Collie。</span>
+ </div>
+ <h3>目标动作准入示例</h3>
+ <div class="tablewrap"><table>
+  <thead><tr><th>目标动作</th><th>准入条件示例</th><th>拒绝或等待的典型原因</th></tr></thead>
+  <tbody>
+   <tr><td>移动策略</td><td>目标策略和观测资源就绪；关节反馈有效；当前姿态位于策略训练/验证过的初态范围；所需关节控制权可用。</td><td>初态偏差过大、IMU 无效、策略资源未就绪、关节已被其他动作占用。</td></tr>
+   <tr><td>双轮平衡策略</td><td>双轮形态已建立；机身处于目标策略可接管的姿态和速度范围；轮和关节状态有效；目标策略输入历史已初始化。</td><td>形态未完成、角速度过大、接触状态不符、策略输入历史不可用。</td></tr>
+   <tr><td>一次性表演动作</td><td>当前主动作允许该类表演；动作资源已加载；指定关节处于可进入姿态；动作范围与主动作控制范围无冲突。</td><td>当前处于阻尼/恢复动作、资源缺失、关节初态不匹配、控制权冲突。</td></tr>
+   <tr><td>形态过渡策略</td><td>源形态和源动作符合指定入口；速度和姿态满足过渡策略的初始条件；所需执行器和传感器可用。</td><td>源动作仍在高速运动、初始姿态不符合、机构状态不允许、关键反馈缺失。</td></tr>
+  </tbody>
+ </table></div>
+ <h3>切换结果需要区分</h3>
+ <div class="tablewrap"><table>
+  <thead><tr><th>结果</th><th>含义</th><th>上层可据此执行的行为</th></tr></thead>
+  <tbody>
+   <tr><td>请求受理</td><td>请求格式有效，切换关系存在；不代表已经开始执行。</td><td>展示切换处理中。</td></tr>
+   <tr><td>源动作可退出</td><td>源动作满足退出判据，控制权可以交接。</td><td>进入目标动作或中间动作阶段。</td></tr>
+   <tr><td>目标动作已接管</td><td>目标动作已经开始输出；不代表机器人已稳定。</td><td>继续观察目标状态。</td></tr>
+   <tr><td>切换完成 / 稳定就绪</td><td>目标动作满足完成和稳定判据。</td><td>允许上层发起依赖该状态的后续任务。</td></tr>
+   <tr><td>拒绝 / 超时 / 中止</td><td>条件不满足、等待超时或切换被中断。</td><td>按该切换关系定义保持源动作、执行返回动作或转入安全处理。</td></tr>
+  </tbody>
+ </table></div>
+ <div class="note"><strong>关键要求：</strong>动作已启动、动作已完成、目标状态稳定和允许下一任务启动是不同语义。对形态切换、动态平衡和一次性技能，应提供独立的稳定就绪判据，而不只依赖当前动作名称。</div>
+</section>
+
+<section id="chain">
+ <div class="kicker">05 / INTERMEDIATE ACTION</div>
+ <h2>中间动作与多阶段切换设计</h2>
+ <p class="lead">当 A 无法直接进入 B，或直接交接的初态不满足 B 的要求时，应将中间阶段作为明确的动作 C 描述。C 可以是传统控制、轨迹、已有策略，也可以是专门训练的短时 RL 策略。</p>
+ <figure class="diagram">
+  <svg viewBox="0 0 1020 260" role="img" aria-label="A经过中间动作C切换到B">
+   <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#65869a" stroke-width="1.4"/></marker></defs>
+   <g font-family="Microsoft YaHei,Arial" text-anchor="middle">
+    <rect x="20" y="65" width="170" height="76" rx="9" fill="#eaf2f6" stroke="#8da9ba"/><text x="105" y="94" font-size="17" font-weight="bold" fill="#24475d">动作 A</text><text x="105" y="117" font-size="11" fill="#557084">源动作持续运行</text>
+    <path d="M190 103 H245" stroke="#65869a" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="250" y="48" width="250" height="110" rx="9" fill="#f8f2e8" stroke="#c3a16d"/><text x="375" y="78" font-size="17" font-weight="bold" fill="#76562d">过渡动作 C</text><text x="375" y="102" font-size="11" fill="#8a6b42">独立入口条件 / 控制范围</text><text x="375" y="121" font-size="11" fill="#8a6b42">参考轨迹或策略 / 末态判据</text><text x="375" y="140" font-size="11" fill="#8a6b42">超时与失败去向</text>
+    <path d="M500 103 H555" stroke="#65869a" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="560" y="65" width="170" height="76" rx="9" fill="#eaf2f6" stroke="#8da9ba"/><text x="645" y="94" font-size="17" font-weight="bold" fill="#24475d">动作 B</text><text x="645" y="117" font-size="11" fill="#557084">目标策略接管</text>
+    <path d="M730 103 H785" stroke="#65869a" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="790" y="65" width="205" height="76" rx="9" fill="#e7f3ef" stroke="#72a18f"/><text x="892" y="94" font-size="15" font-weight="bold" fill="#285b49">稳定就绪</text><text x="892" y="117" font-size="11" fill="#55766a">满足后续任务条件</text>
+    <path d="M375 158 V190 H890 V145" fill="none" stroke="#b16a70" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <rect x="270" y="193" width="210" height="44" rx="7" fill="#fbf0f1" stroke="#c58b91"/><text x="375" y="220" font-size="12" font-weight="bold" fill="#82434a">C 失败 / 超时 / 被中止</text>
+    <path d="M270 215 H120 V145" fill="none" stroke="#b16a70" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+    <text x="590" y="219" font-size="11" fill="#82434a">转入预先定义的失败去向：安全保持、恢复动作或安全接管</text>
+   </g>
+  </svg>
+  <figcaption>图 1｜中间动作是显式的行为阶段，不是隐含等待，也不代表一定需要新训练一个策略。</figcaption>
+ </figure>
+ <h3>中间动作 C 的设计内容</h3>
+ <div class="tablewrap"><table>
+  <thead><tr><th>设计项</th><th>需要明确的内容</th><th>说明</th></tr></thead>
+  <tbody>
+   <tr><td>动作目的</td><td>C 要把机器人从什么状态带到什么状态。</td><td>例如从移动状态减速并站定；从四足支撑姿态转为双轮平衡可接管姿态。</td></tr>
+   <tr><td>进入条件</td><td>A 的退出条件、允许的初始姿态/速度、传感器和执行器状态。</td><td>不能只检查 A 已停止输出，还要确认 C 的初态在其适用范围内。</td></tr>
+   <tr><td>控制方式</td><td>位置控制、WBC、轨迹跟踪、已有步态策略或专用 RL 策略。</td><td>按物理过程选择；C 不要求一定是单独模型。</td></tr>
+   <tr><td>控制范围</td><td>C 控制哪些关节、轮、舵机或其他执行器。</td><td>明确与其他仍在运行的动作是否存在关节重叠。</td></tr>
+   <tr><td>目标末态</td><td>期望姿态、关节状态、速度、接触/支撑状态或策略相位。</td><td>应给出 B 能够接管的状态范围，而不是只给一个期望动作时长。</td></tr>
+   <tr><td>退出判据</td><td>相位完成、轨迹到位、姿态误差、速度范围、接触建立和稳定保持时间。</td><td>允许由多个条件组合；必要时同时设置最大执行时间。</td></tr>
+   <tr><td>失败处理</td><td>超时、反馈失效、状态偏离、人工取消时的处理方式。</td><td>是否返回 A、进入恢复动作或交给安全链路，必须按物理可行性确定。</td></tr>
+   <tr><td>后继关系</td><td>C 完成后进入 B，或进入下一个明确的中间动作。</td><td>多阶段路径应逐段定义，不允许隐式插入未声明动作。</td></tr>
+  </tbody>
+ </table></div>
+ <h3>典型场景：四足移动切换到双轮平衡</h3>
+ <p>该场景可拆为“减速与站定—形态转换—双轮稳定—目标移动”几个阶段。具体阶段是否合并为一个过渡动作，由运控策略资产决定；但每个阶段的入口、末态和失败去向必须明确。</p>
+ <div class="tablewrap"><table>
+  <thead><tr><th>阶段</th><th>动作关系</th><th>入口要求</th><th>完成 / 退出判据</th><th>需要配置的重点</th></tr></thead>
+  <tbody>
+   <tr><td>阶段 0</td><td>四足移动 A → 四足站定 C1</td><td>收到形态切换请求；当前四足移动策略允许减速退出。</td><td>速度进入站定范围；步态到达可退出相位；足端支撑状态满足要求。</td><td>减速限制、退出相位、足端稳定阈值、最大等待时间。</td></tr>
+   <tr><td>阶段 1</td><td>四足站定 C1 → 形态过渡 C2</td><td>四足姿态、关节和机构位置处于变形策略允许的初态；关键反馈有效。</td><td>过渡策略达到末相位；末态姿态和机构状态满足目标形态要求。</td><td>过渡策略/轨迹、相位定义、执行器联动、形态专属包络检查。</td></tr>
+   <tr><td>阶段 2</td><td>形态过渡 C2 → 双轮平衡 C3</td><td>双轮形态建立；目标策略所需状态估计和观测输入可用。</td><td>双轮平衡策略接管并连续满足姿态、角速度和轮速稳定条件。</td><td>首拍初始化、目标姿态对齐、增益/参考渐入、状态估计切换。</td></tr>
+   <tr><td>阶段 3</td><td>双轮平衡 C3 → 双轮移动 B</td><td>平衡策略已达到稳定就绪；运动命令有效。</td><td>目标移动策略接管，速度响应与平衡状态保持正常。</td><td>命令渐入、速度限制、切换后观测补偿或估计器稳定等待。</td></tr>
+  </tbody>
+ </table></div>
+ <div class="note warn"><strong>设计重点：</strong>形态过渡策略完成，不等于目标移动策略已经可以接收非零速度命令。应将“形态完成”“平衡策略接管”“平衡稳定”“允许移动”定义为不同的阶段结果。</div>
+ <h3>中间动作的常见类型</h3>
+ <div class="grid3">
+  <div class="card"><h4>稳定姿态动作</h4><p>将机器人带到明确的标准姿态，适合站立、蹲伏、手臂归位或等待状态。</p></div>
+  <div class="card"><h4>步态 / 运动桥接</h4><p>完成减速、步态周期收尾、足端落位或轮速归零，适合移动策略之间切换。</p></div>
+  <div class="card"><h4>轨迹或专用策略</h4><p>处理姿态或接触关系变化，适合形态转换、跳跃前后状态衔接等复杂过程。</p></div>
+ </div>
+</section>
+
+<section id="overlay">
+ <div class="kicker">06 / TYPICAL CASE · OVERLAY</div>
+ <h2>典型场景：RL 平衡控制 + 上身 CSV 覆写</h2>
+ <p class="lead">该场景不是简单的“全身模型 A 切换到全身模型 B”，而是主动作持续运行、上身动作在指定关节范围内叠加。设计重点是控制范围、进入姿态、关节控制权和退出后的无冲击归还。</p>
+ <figure class="diagram">
+  <svg viewBox="0 0 1000 255" role="img" aria-label="下身RL平衡和上身CSV动作叠加">
+   <defs><marker id="arr4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#65869a" stroke-width="1.4"/></marker></defs>
+   <g font-family="Microsoft YaHei,Arial" text-anchor="middle">
+    <rect x="25" y="28" width="250" height="78" rx="9" fill="#eaf2f6" stroke="#8da9ba"/><text x="150" y="56" font-size="15" font-weight="bold" fill="#24475d">主动作：RL 平衡策略</text><text x="150" y="79" font-size="11" fill="#557084">持续运行 · 下身 / 平衡相关关节</text><text x="150" y="94" font-size="10" fill="#557084">维持机身姿态与动态稳定</text>
+    <rect x="25" y="145" width="250" height="78" rx="9" fill="#f8f2e8" stroke="#c3a16d"/><text x="150" y="173" font-size="15" font-weight="bold" fill="#76562d">叠加动作：上身 CSV</text><text x="150" y="196" font-size="11" fill="#8a6b42">指定上身关节 · 按时间播放</text><text x="150" y="211" font-size="10" fill="#8a6b42">挥手 / 指向 / 姿态表演</text>
+    <path d="M275 67 H350 V115 H410" stroke="#65869a" stroke-width="2" fill="none" marker-end="url(#arr4)"/>
+    <path d="M275 184 H350 V145 H410" stroke="#b18b55" stroke-width="2" fill="none" marker-end="url(#arr4)"/>
+    <rect x="415" y="78" width="220" height="105" rx="9" fill="#edf4f6" stroke="#8da9ba"/><text x="525" y="106" font-size="14" font-weight="bold" fill="#24475d">关节范围与控制权约束</text><text x="525" y="131" font-size="11" fill="#557084">下身 / 上身关节集合</text><text x="525" y="150" font-size="11" fill="#557084">冲突检查 · 命令有效性</text><text x="525" y="168" font-size="10" fill="#557084">每个关节只有一个有效命令源</text>
+    <path d="M635 130 H690" stroke="#65869a" stroke-width="2" marker-end="url(#arr4)"/>
+    <rect x="695" y="78" width="275" height="105" rx="9" fill="#e7f3ef" stroke="#72a18f"/><text x="832" y="106" font-size="14" font-weight="bold" fill="#285b49">统一输出保护</text><text x="832" y="131" font-size="11" fill="#55766a">限位 / 变化率 / 有效期 / 输出检查</text><text x="832" y="150" font-size="11" fill="#55766a">通过后下发关节控制</text><text x="832" y="168" font-size="10" fill="#55766a">安全监测独立并行运行</text>
+    <text x="500" y="245" font-size="11" fill="#63788a">主动作不因上身 CSV 播放而退出；叠加动作结束后需明确恢复上身关节控制权。</text>
+   </g>
+  </svg>
+  <figcaption>图 2｜主动作与上身叠加动作分别声明控制范围，最终统一进入输出保护。</figcaption>
+ </figure>
+ <h3>动作准入：CSV 播放前需要满足什么</h3>
+ <ol>
+  <li><b>主动作已稳定：</b>RL 平衡策略已经接管并达到稳定就绪状态；不能仅凭策略已加载或动作名称判断。可检查机身姿态、角速度、轮速/支撑状态及稳定保持时间。</li>
+  <li><b>上身进入准备状态：</b>上身关节处于 CSV 第一帧允许的初态范围。若当前姿态与第一帧差异较大，应先执行上身准备姿态动作，或采用从实测姿态到 CSV 第一帧的平滑进入。</li>
+  <li><b>CSV 资源与映射有效：</b>轨迹文件已解析，关节名称和顺序匹配，单位、采样频率、帧数和时间基准明确，轨迹值在允许范围内。</li>
+  <li><b>控制范围无冲突：</b>明确 RL 主策略与 CSV 分别控制哪些关节。若 RL 策略也输出手臂关节，需要明确这些输出是否被屏蔽，以及退出时如何恢复。</li>
+  <li><b>平衡策略能够承受上身动作：</b>上身动作的幅度、速度和质量分布变化必须处于平衡策略已验证的范围；必要时限制动作范围或让平衡策略使用实际上身状态作为观测。</li>
+ </ol>
+ <h3>进入方式：直接交接还是平滑交接</h3>
+ <div class="grid2">
+  <div class="card">
+   <h4>直接进入</h4>
+   <p>适用于当前上身关节位置、速度与 CSV 第一帧足够接近，控制模式和增益兼容，且首帧不会造成明显目标跳变的情况。</p>
+   <p><b>需要检查：</b>首帧位置差、速度差、控制增益、力矩余量及关节映射。</p>
+  </div>
+  <div class="card">
+   <h4>平滑进入</h4>
+   <p>适用于当前姿态与 CSV 第一帧存在可控差异的情况。先以当前实测姿态为起点，将上身关节目标平滑引导到 CSV 起始帧，再开始正常播放。</p>
+   <p><b>需要配置：</b>起始姿态、CSV 首帧、平滑时长/变化率、参与关节和进入完成判据。</p>
+  </div>
+ </div>
+ <div class="note warn"><strong>标准姿态要求：</strong>不一定要求所有 CSV 动作都从同一个固定站姿开始，但每条轨迹必须声明自己的允许初态。若多个动作希望共用统一的上身准备姿态，可以定义公共的 Upper-Ready 姿态作为中间动作；不应假设任意当前姿态都能直接播放任意 CSV。</div>
+ <h3>运行与退出设计</h3>
+ <div class="tablewrap"><table>
+  <thead><tr><th>阶段</th><th>需要明确的设计</th><th>建议判据 / 处理</th></tr></thead>
+  <tbody>
+   <tr><td>播放中</td><td>CSV 播放频率、时间戳、关节范围、插值方式、轨迹结束类型。</td><td>检查数据有效期、关节位置/速度/力矩限制；主 RL 平衡策略持续运行。</td></tr>
+   <tr><td>正常结束</td><td>末帧是保持、回默认姿态，还是进入另一个上身动作。</td><td>不能留下无人负责的上身关节；必须定义末帧保持或返回动作。</td></tr>
+   <tr><td>返回默认姿态</td><td>从 CSV 末态回到上身默认姿态的轨迹或平滑规则。</td><td>检查当前末态与默认姿态的差异，按位置误差和稳定时间确认完成。</td></tr>
+   <tr><td>控制权归还</td><td>上身关节恢复由谁控制，以及主策略是否需要同步当前上身状态。</td><td>归还前确保两侧参考值连续；必要时先锚定或重置策略历史，避免目标跳变。</td></tr>
+   <tr><td>中途取消</td><td>取消后是保持、返回默认姿态还是转入其他动作。</td><td>按当前姿态和主动作稳定性选择；不得直接释放关节控制权造成输出空窗。</td></tr>
+   <tr><td>平衡状态变差</td><td>主策略稳定性下降时，上身动作是否继续。</td><td>可中断 CSV，执行已定义的上身回收或保持动作；严重失稳交由安全链路处理。</td></tr>
+  </tbody>
+ </table></div>
+ <h3>可参考的 T1 Pro 设计事实</h3>
+ <ul>
+  <li>T1 的上肢动画资源使用 CSV，并可声明动作类型，例如柔性播放、刚性播放或保持末帧。</li>
+  <li>T1 的双足模仿路径记录了手臂通过 smoothstep 返回 `default_dof_pos`，同时腿部策略继续运行。</li>
+  <li>T1 的动画播放使用独立执行组；其配置还存在动作白名单，部分安全/恢复动作不允许叠加预设上肢动作。</li>
+ </ul>
+ <p class="ref">参考：`raw/docs/t1_three_links.md` 的 B3、E3.3；具体证据链接见本报告第 10 节。以上用于说明可采用的动作组织方式，不代表 Collie 已确定相同线程周期或控制参数。</p>
+</section>
+
+<section id="safety">
+ <div class="kicker">07 / SAFETY DESIGN INPUT</div>
+ <h2>安全设计输入</h2>
+ <p class="lead">安全设计分为独立运行的安全监测链路、下发指令前的轻量输出保护，以及特定动作阶段的专用安全判据。三者职责不同，不能只依赖策略自身判断安全。</p>
+ <h3>7.1 独立运行的安全监测链路</h3>
+ <p>安全监测应持续运行，不依赖当前 RL/WBC/位控策略是否正常推理。它读取机器人状态、当前动作/形态和控制健康信息，判断是否需要告警、限制动作、停止普通控制或触发安全接管。</p>
+ <div class="diagram">
+  <svg viewBox="0 0 1000 220" role="img" aria-label="独立安全监测链路">
+   <defs><marker id="arr5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#65869a" stroke-width="1.4"/></marker></defs>
+   <g font-family="Microsoft YaHei,Arial" text-anchor="middle">
+    <rect x="15" y="25" width="205" height="72" rx="8" fill="#eaf2f6" stroke="#8da9ba"/><text x="117" y="52" font-size="14" font-weight="bold" fill="#24475d">状态与健康输入</text><text x="117" y="75" font-size="10.5" fill="#557084">IMU / 关节 / 驱动 / 接触 / 命令</text>
+    <path d="M220 61 H260" stroke="#65869a" stroke-width="2" marker-end="url(#arr5)"/>
+    <rect x="265" y="25" width="205" height="72" rx="8" fill="#edf4f6" stroke="#8da9ba"/><text x="367" y="52" font-size="14" font-weight="bold" fill="#24475d">持续安全监测</text><text x="367" y="75" font-size="10.5" fill="#557084">按当前形态 / 动作 / 阶段选用规则</text>
+    <path d="M470 61 H510" stroke="#65869a" stroke-width="2" marker-end="url(#arr5)"/>
+    <rect x="515" y="25" width="205" height="72" rx="8" fill="#f8f2e8" stroke="#c3a16d"/><text x="617" y="52" font-size="14" font-weight="bold" fill="#76562d">风险分级与处置</text><text x="617" y="75" font-size="10.5" fill="#8a6b42">告警 / 限制 / 停止 / 安全接管</text>
+    <path d="M720 61 H760" stroke="#65869a" stroke-width="2" marker-end="url(#arr5)"/>
+    <rect x="765" y="25" width="220" height="72" rx="8" fill="#fbf0f1" stroke="#c58b91"/><text x="875" y="52" font-size="14" font-weight="bold" fill="#82434a">普通动作控制之外</text><text x="875" y="75" font-size="10.5" fill="#9a5a60">请求安全动作 / 输出覆盖 / 锁存</text>
+    <rect x="120" y="135" width="760" height="54" rx="8" fill="#f7fafb" stroke="#9eb1bd"/><text x="500" y="157" font-size="12" font-weight="bold" fill="#315267">硬件急停与驱动器内部保护保持独立</text><text x="500" y="176" font-size="10.5" fill="#63788a">软件安全监测不能替代电机驱动限流、过温、硬件急停及机构保护</text>
+    <path d="M875 97 V120 H500 V135" fill="none" stroke="#b16a70" stroke-width="1.5" stroke-dasharray="5 4"/>
+   </g>
+  </svg>
+  <figcaption>图 3｜安全监测链路独立运行；其处置结果可以覆盖普通动作，但不依赖普通策略的退出流程。</figcaption>
+ </div>
+ <h4>安全监测需要覆盖的项目</h4>
+ <div class="tablewrap"><table>
+  <thead><tr><th>安全项</th><th>监测输入</th><th>需要支持的参数类别</th><th>适用范围</th></tr></thead>
+  <tbody>
+   <tr><td>关节 / 轮物理边界</td><td>关节位置、速度、轮速、驱动器反馈。</td><td>软/硬位置限位、速度上限、峰值与持续力矩/电流、温度阈值、持续时间。</td><td>全局硬件边界；可按关节组和形态增加更严格限制。</td></tr>
+   <tr><td>机身姿态与跌倒</td><td>IMU 姿态、角速度、重力方向、机身高度。</td><td>倾角阈值、角速度阈值、连续帧数、软/硬阈值、恢复迟滞。</td><td>形态级和动作级；四足与双轮直立应采用不同参考轴和阈值。</td></tr>
+   <tr><td>支撑 / 接触 / 腾空</td><td>足端接触、足端相对躯干位置、轮速、接触估计。</td><td>支撑组合、接触丢失时间、足端位置范围、滑移判据、确认帧数。</td><td>按四足、轮足、双轮及具体动作配置。</td></tr>
+   <tr><td>反馈与总线健康</td><td>IMU、关节反馈、驱动状态、EtherCAT/通信状态、时间戳。</td><td>最大数据年龄、超时阈值、连续丢帧数、总线错误计数。</td><td>全局基础规则；传感器依赖更强的动作可增加专用要求。</td></tr>
+   <tr><td>策略与命令健康</td><td>推理耗时、输出数组、命令时间戳、速度/姿态命令。</td><td>推理看门狗、NaN/Inf 检查、命令 TTL、输入范围、输出跳变阈值。</td><td>全局基础规则；可按策略周期配置时限。</td></tr>
+   <tr><td>执行器负载与热状态</td><td>电机电流、力矩估计、温度、驱动器故障码。</td><td>峰值阈值、持续阈值、温度降额点、冷却恢复阈值。</td><td>全局与关节组级；高动态动作可使用更严格的动作级限制。</td></tr>
+   <tr><td>外部风险输入</td><td>避障、禁行区、急停、任务取消或外部安全事件。</td><td>优先级、有效期、触发范围、保持时间、复位条件。</td><td>系统级输入；安全事件优先于普通速度和动作请求。</td></tr>
+  </tbody>
+ </table></div>
+
+ <div class="note">
+  <strong>T1 Pro 安全参数形式示例（仅说明分形态、分通道配置，不作为 Collie 阈值）：</strong>
+  <ul>
+   <li><b>姿态通道：</b>四足和双足分别配置姿态偏差阈值，示例为 60°、连续 3 次命中。</li>
+   <li><b>角速度辅助通道：</b>角速度阈值示例为 6 rad/s，同时要求姿态偏差超过 48°软阈值，连续 3 次命中。</li>
+   <li><b>双足足端几何通道：</b>使用足端相对躯干位置识别异常，示例条件包括水平偏移超过 0.8 m 或竖直方向低于 0.4 m，连续 20 次命中。</li>
+   <li><b>反馈超时：</b>IMU 与关节反馈超时示例均为 10 ms。</li>
+  </ul>
+  <span class="ref">对应 T1 配置：`security_guard.yaml`。T1 的监测动作名单也按形态分别配置，说明安全规则需要与当前形态和动作关联。</span>
+ </div>
+ <h3>7.2 安全参数是否需要随当前策略变化</h3>
+ <p><b>需要随当前运行上下文选择安全配置，但安全监测链路本身不应随策略启停。</b>建议采用“全局基础限制 + 形态配置 + 动作配置 + 过渡阶段配置”的分层参数组织。</p>
+ <div class="tablewrap"><table>
+  <thead><tr><th>配置层级</th><th>主要作用</th><th>示例</th></tr></thead>
+  <tbody>
+   <tr><td>全局基础</td><td>任何动作都必须遵守的基础约束。</td><td>驱动器硬限位、非法数值、反馈超时、输出有效期、硬件急停。</td></tr>
+   <tr><td>形态级</td><td>根据机器人当前物理形态选择不同的姿态和接触判据。</td><td>四足以 z 轴为上方向；双轮直立以机身前向轴为竖直参考。</td></tr>
+   <tr><td>动作级</td><td>针对特定动作增加更严格的限制或监测项目。</td><td>奔跑增加速度/冲击限制；上身表演限制手臂速度和姿态范围。</td></tr>
+   <tr><td>过渡阶段级</td><td>在形态变化或特殊轨迹执行期间使用专用判据。</td><td>Q2B/B2Q 重力包络、接触顺序、舵机位置与相位检查。</td></tr>
+  </tbody>
+ </table></div>
+ <div class="note warn"><strong>配置生效规则：</strong>全局硬件和基础安全限制始终生效；形态、动作和过渡配置根据当前运行状态选择。更具体的配置可以收紧限制，但不能放宽硬件硬限位。A→C→B 过程中，应同时保留全局限制和当前阶段专用规则，不能在切换瞬间出现安全规则空窗。</div>
+ <h4>每条安全规则建议支持的参数结构</h4>
+ <div class="tablewrap"><table>
+  <thead><tr><th>参数类别</th><th>含义</th><th>示例</th></tr></thead>
+  <tbody>
+   <tr><td>监测对象</td><td>监测哪些信号、关节、动作和形态。</td><td>指定关节组、IMU 轴、当前动作白名单。</td></tr>
+   <tr><td>触发阈值</td><td>什么范围构成异常。</td><td>位置/速度/倾角/电流/温度上限。</td></tr>
+   <tr><td>持续条件</td><td>异常持续多久或连续多少帧才触发。</td><td>连续命中次数、最短持续时间。</td></tr>
+   <tr><td>恢复阈值</td><td>解除异常所需的范围，通常与触发阈值分开。</td><td>姿态回到较小角度并稳定一段时间。</td></tr>
+   <tr><td>数据有效性</td><td>输入数据允许的最大延迟或缺失时长。</td><td>IMU/关节数据超时、命令 TTL。</td></tr>
+   <tr><td>风险等级与响应</td><td>异常发生后执行什么处理。</td><td>告警、拒绝新动作、限幅、受控停止、安全动作、硬件急停。</td></tr>
+   <tr><td>复位规则</td><td>自动恢复还是需要人工确认。</td><td>故障清除、重新自检、人工复位、重新使能。</td></tr>
+  </tbody>
+ </table></div>
+ <h3>7.3 下发指令前的轻量安全输出层</h3>
+ <p>建议在所有策略和动作输出汇合后、进入驱动接口前设置统一的轻量输出保护。该层不承担复杂状态估计或策略决策，只做确定性、低延迟的命令检查和必要限幅。</p>
+ <div class="diagram">
+  <svg viewBox="0 0 1000 190" role="img" aria-label="输出安全适配层">
+   <defs><marker id="arr6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#65869a" stroke-width="1.4"/></marker></defs>
+   <g font-family="Microsoft YaHei,Arial" text-anchor="middle">
+    <rect x="18" y="38" width="205" height="70" rx="8" fill="#eaf2f6" stroke="#8da9ba"/><text x="120" y="65" font-size="14" font-weight="bold" fill="#24475d">策略 / 动作输出</text><text x="120" y="87" font-size="10.5" fill="#557084">RL / WBC / 位控 / CSV</text>
+    <path d="M223 73 H265" stroke="#65869a" stroke-width="2" marker-end="url(#arr6)"/>
+    <rect x="270" y="25" width="300" height="96" rx="8" fill="#edf4f6" stroke="#8da9ba"/><text x="420" y="51" font-size="14" font-weight="bold" fill="#24475d">轻量安全输出检查</text><text x="420" y="74" font-size="10.5" fill="#557084">数值有效 · 关节映射 · 控制权</text><text x="420" y="92" font-size="10.5" fill="#557084">物理限幅 · 变化率 · 命令有效期</text><text x="420" y="109" font-size="10" fill="#557084">按当前安全配置检查</text>
+    <path d="M570 58 H635" stroke="#65869a" stroke-width="2" marker-end="url(#arr6)"/><text x="603" y="47" font-size="10" fill="#39755e">通过</text>
+    <rect x="640" y="25" width="150" height="66" rx="8" fill="#e7f3ef" stroke="#72a18f"/><text x="715" y="52" font-size="13" font-weight="bold" fill="#285b49">驱动接口</text><text x="715" y="73" font-size="10" fill="#55766a">执行命令</text>
+    <path d="M420 121 V148 H640" stroke="#b16a70" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#arr6)"/>
+    <rect x="645" y="126" width="145" height="43" rx="7" fill="#fbf0f1" stroke="#c58b91"/><text x="717" y="152" font-size="11" font-weight="bold" fill="#82434a">拒绝 / 限幅 / 上报</text>
+    <path d="M790 147 H835" stroke="#b16a70" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr6)"/>
+    <rect x="840" y="126" width="145" height="43" rx="7" fill="#fbf0f1" stroke="#c58b91"/><text x="912" y="152" font-size="11" font-weight="bold" fill="#82434a">安全处置链路</text>
+   </g>
+  </svg>
+  <figcaption>图 4｜输出保护应位于所有普通控制输出的汇合处；复杂故障判断由独立安全监测完成。</figcaption>
+ </div>
+ <h4>输出保护建议检查的项目</h4>
+ <div class="grid2">
+  <div class="card"><h4>命令格式与有效性</h4><p>数组长度、关节顺序、时间戳、有效期、NaN/Inf、控制模式和必需字段是否正确。</p></div>
+  <div class="card"><h4>物理边界</h4><p>位置、速度、力矩、电流、kp/kd 等是否在驱动与当前动作允许范围内。</p></div>
+  <div class="card"><h4>变化率</h4><p>与上一周期输出相比，位置目标、速度目标或力矩是否出现不允许的突变。</p></div>
+  <div class="card"><h4>关节控制权</h4><p>是否有两个动作同时写同一关节；未声明的关节是否被动作修改。</p></div>
+ </div>
+ <p><b>输出层应保持“薄”：</b>不在这里运行复杂跌倒识别、正向运动学或策略恢复逻辑；不在这里决定 A 应该切到哪个动作。发现普通输出错误时，可拒绝该帧、执行明确配置的限幅并通知安全监测；达到严重故障条件时，由安全监测发起安全接管。驱动器自身的电流、温度和硬件限位保护仍需保留。</p>
+</section>
+
+<section id="examples">
+ <div class="kicker">08 / SAFETY EXAMPLES</div>
+ <h2>安全设计示例</h2>
+ <p class="lead">以下示例说明不同层级的安全规则如何组合。参数数值仅在有 T1 证据时作为参考事实列出，不作为 Collie 推荐阈值。</p>
+ <h3>示例 A｜四足与双轮直立采用不同的姿态安全参数</h3>
+ <p>同一个“倾角”在不同形态下参考轴不同，安全监测不应使用一套固定参考姿态。可为每种形态定义参考方向、角度阈值、角速度辅助阈值、连续确认帧数和恢复迟滞。</p>
+ <div class="tablewrap"><table>
+  <thead><tr><th>配置对象</th><th>四足示例</th><th>双轮直立示例</th></tr></thead>
+  <tbody>
+   <tr><td>姿态参考</td><td>机身正常站立时的上方向。</td><td>双轮直立时的机身竖直参考方向。</td></tr>
+   <tr><td>主判据</td><td>当前重力方向相对四足站立参考的偏差。</td><td>当前重力方向相对双轮直立参考的偏差。</td></tr>
+   <tr><td>辅助判据</td><td>角速度、足端/躯干相对位置、支撑状态。</td><td>角速度、脚部相对躯干位置、轮速或支撑状态。</td></tr>
+   <tr><td>配置差异</td><td>可按四足站立、移动、跳跃等动作配置监测范围。</td><td>可按双轮站立、平衡移动和特殊动作配置监测范围。</td></tr>
+  </tbody>
+ </table></div>
+ <p class="ref">T1 参考：`security_guard.yaml` 分别配置 biped / quadruped 监测动作名单和姿态阈值，并提供角速度辅助判据与双足足端相对躯干检查。具体数值不迁移。</p>
+ <h3>示例 B｜四足转双轮的形态过渡包络</h3>
+ <p>形态过渡期间，普通四足或双轮跌倒判据可能无法准确描述中间姿态。可为过渡策略单独配置随相位变化的参考包络，例如重力方向、机身姿态、关键关节位置、腰部机构位置和支撑状态。</p>
+ <div class="grid2">
+  <div class="card"><h4>过渡期间监测</h4><ul><li>当前相位是否处于允许区间。</li><li>重力方向与该相位参考包络的偏差。</li><li>关键关节和机构位置是否与过渡阶段相符。</li><li>接触/支撑变化是否符合预期。</li></ul></div>
+  <div class="card"><h4>异常处理</h4><ul><li>轻度偏差：按策略定义暂停推进或限制动作。</li><li>包络持续超限：中止当前过渡。</li><li>可控状态：进入经过验证的回退动作。</li><li>无法确认安全：由安全监测触发安全接管。</li></ul></div>
+ </div>
+ <p class="ref">T1 参考：`quad_to_bi_run.yaml` 配置 `gravity_guard`，按录制的重力参考数据检查偏差，并设置阈值和连续确认次数。其具体阈值只代表 T1 对应配置。</p>
+ <h3>示例 C｜RL 平衡期间执行上身 CSV 动作</h3>
+ <p>该场景除普通跌倒监测外，还需要动作级安全限制：上身关节位置/速度/力矩范围、CSV 数据有效期、动作允许的最大幅度，以及上身运动对平衡策略的影响范围。</p>
+ <ul>
+  <li>当上身 CSV 超出动作级关节范围时，输出保护拒绝异常帧并通知安全监测。</li>
+  <li>当 CSV 数据超时，不允许无限期重复发送过期命令；应按该动作定义的保持、返回或取消方式处理。</li>
+  <li>当主平衡状态下降到动作准入范围之外时，停止继续推进上身轨迹；严重失稳由独立安全监测接管。</li>
+  <li>上身动作结束后，只有在上身控制目标与接管方参考状态连续时，才归还关节控制权。</li>
+ </ul>
+ <h3>安全响应等级与恢复</h3>
+ <div class="tablewrap"><table>
+  <thead><tr><th>等级</th><th>含义</th><th>示例响应</th><th>恢复要求</th></tr></thead>
+  <tbody>
+   <tr><td>提示 / 记录</td><td>状态接近限制但尚未要求中断动作。</td><td>记录、上报、提示上层降低动作强度。</td><td>持续监测；不自动改变动作所有权。</td></tr>
+   <tr><td>动作限制</td><td>当前动作仍可运行，但需要收紧命令范围。</td><td>限速、限制上身动作幅度、拒绝新动作请求。</td><td>状态恢复到解除阈值并满足保持时间。</td></tr>
+   <tr><td>受控停止 / 安全动作</td><td>继续普通动作存在风险，但仍有可控执行条件。</td><td>停止轨迹、减速、回到已验证的保护姿态。</td><td>确认姿态与执行器状态后，按许可流程恢复。</td></tr>
+   <tr><td>故障锁存 / 硬件急停</td><td>严重故障或无法保证软件控制安全。</td><td>锁存故障；由驱动/硬件急停链路执行规定动作。</td><td>排除故障、人工确认、自检和重新使能。</td></tr>
+  </tbody>
+ </table></div>
+ <div class="note danger"><strong>安全动作必须按状态定义：</strong>阻尼、保持当前位置、受控减速、回到站姿和驱动断能的物理后果不同。双轮直立、四足支撑、腾空和已经跌倒时不一定适用同一种安全动作。每种形态及故障等级都需要由运控、本体和驱动团队确认安全去向。</div>
+</section>
+
+<section id="handoff">
+ <div class="kicker">09 / ARCHITECTURE INPUT & ACCEPTANCE</div>
+ <h2>交付给软件架构团队的设计输入</h2>
+ <p class="lead">以下是需要架构方案能够承载的配置内容，不规定最终 YAML 文件名、类结构或运行时实现。</p>
+ <h3>建议具备的配置对象</h3>
+ <div class="tablewrap"><table>
+  <thead><tr><th>配置对象</th><th>需要表达的内容</th><th>主要提供方</th></tr></thead>
+  <tbody>
+   <tr><td>Action Contract</td><td>动作 ID、动作类别、适用形态、控制关节范围、输入依赖、允许初态、退出/完成事件。</td><td>运控</td></tr>
+   <tr><td>Transition Definition</td><td>源动作、目标动作、切换方式、源退出条件、目标准入条件、超时和失败去向。</td><td>运控定义需求；架构定义配置表达</td></tr>
+   <tr><td>Transition Stage</td><td>中间动作 C 的控制方式、作用范围、初末态、阶段判据、后继动作和失败去向。</td><td>运控</td></tr>
+   <tr><td>Blend / Ramp Profile</td><td>平滑对象、起点、目标、关节范围、变化率/时长和完成判据。</td><td>运控给出目标；架构支持配置</td></tr>
+   <tr><td>Safety Profile</td><td>适用形态/动作/阶段、监测信号、阈值、持续条件、恢复条件、故障等级和响应。</td><td>运控 / 本体 / 驱动 / 安全</td></tr>
+   <tr><td>Output Limit Profile</td><td>关节映射、位置/速度/力矩/增益限制、命令有效期和变化率限制。</td><td>本体 / 驱动 / 运控</td></tr>
+  </tbody>
+ </table></div>
+ <h3>建议验收的典型场景</h3>
+ <div class="tablewrap"><table>
+  <thead><tr><th>场景</th><th>验收重点</th></tr></thead>
+  <tbody>
+   <tr><td>移动 → 站定</td><td>源动作按运动状态和步态判据退出；目标站定动作到位；超时有明确处理。</td></tr>
+   <tr><td>策略 A → 策略 B</td><td>目标策略从当前实测状态正确初始化；首拍输出连续；控制权唯一。</td></tr>
+   <tr><td>A → C → B</td><td>每个中间阶段均有进入、退出、超时和失败判据；无隐式阶段、无输出空窗、无双写。</td></tr>
+   <tr><td>四足 → 双轮</td><td>过渡入口、专用包络、目标形态建立、平衡接管和稳定就绪分别可观测。</td></tr>
+   <tr><td>RL 平衡 + 上身 CSV</td><td>主策略持续运行；上身关节范围独立；初态匹配；播放、取消、结束和归还控制权均无明显跳变。</td></tr>
+   <tr><td>安全链路</td><td>姿态异常、反馈超时、命令过期、非法输出、过流/过温及急停均有对应检测和响应。</td></tr>
+   <tr><td>安全配置切换</td><td>形态、动作和过渡阶段变化时，安全规则连续生效；全局硬限制不被覆盖或放宽。</td></tr>
+  </tbody>
+ </table></div>
+ <div class="note"><strong>职责边界：</strong>运控团队提供动作初末态、控制范围、判据和安全阈值；软件架构团队设计统一的配置承载、切换执行、状态反馈和安全接入方式；本体与驱动团队确认物理限制、执行器保护及故障后的可行处置。三方共同完成仿真、回放和真机验证。</div>
+</section>
+
+<section id="evidence">
+ <div class="kicker">10 / T1 PRO REFERENCE</div>
+ <h2>T1 Pro 参考依据与适用边界</h2>
+ <p class="lead">本节列出用于形成上述设计输入的 T1 Pro 配置和分析材料。T1 的实现事实与 Collie 的设计建议分开表述；T1 数值仅用于说明参数形式和判据类型。</p>
+ <div class="tablewrap"><table>
+  <thead><tr><th>T1 Pro 资料</th><th>可确认的设计事实</th><th>对 Collie 设计输入的参考</th></tr></thead>
+  <tbody>
+   <tr><td><a href="https://github.com/bgzou/t1-mc-config-switch-design-20261125/blob/main/raw/t1/config/rl/bi_wbc_run.yaml" target="_blank" rel="noopener">bi_wbc_run.yaml</a></td><td>WBC 退出等待可按速度相关范围配置；配置中存在 `transition_frames`，以及切换后短时关闭里程计补偿的参数。</td><td>退出等待、目标进入平滑和切换后状态估计处理应分别表达。</td></tr>
+   <tr><td><a href="https://github.com/bgzou/t1-mc-config-switch-design-20261125/blob/main/raw/t1/config/rl/quad_step.yaml" target="_blank" rel="noopener">quad_step.yaml</a></td><td>步态桥使用足端差值、稳定保持时间、最小步态时间和 settle timeout 等判据。</td><td>步态退出应支持足端/支撑状态条件，而不只是固定延时。</td></tr>
+   <tr><td><a href="https://github.com/bgzou/t1-mc-config-switch-design-20261125/blob/main/raw/t1/config/classic/quad_stand_default.yaml" target="_blank" rel="noopener">quad_stand_default.yaml</a></td><td>位控动作配置位置退出误差阈值、退出超时和过渡时长。</td><td>不同控制器可以使用不同类型的退出判据。</td></tr>
+   <tr><td><a href="https://github.com/bgzou/t1-mc-config-switch-design-20261125/blob/main/raw/t1/config/rl/quad_to_bi_run.yaml" target="_blank" rel="noopener">quad_to_bi_run.yaml</a></td><td>形态过渡策略配置重力参考数据、偏差阈值和连续确认次数。</td><td>形态变化阶段应支持专用的参考包络检查。</td></tr>
+   <tr><td><a href="https://github.com/bgzou/t1-mc-config-switch-design-20261125/blob/main/raw/t1/config/security_guard.yaml" target="_blank" rel="noopener">security_guard.yaml</a></td><td>安全监测按双足/四足分别配置监测动作、姿态判据、角速度辅助判据、足端相对位置和反馈超时。</td><td>安全监测持续运行，但规则可随形态和动作选择。</td></tr>
+   <tr><td><a href="https://github.com/bgzou/t1-mc-config-switch-design-20261125/blob/main/raw/t1/config/action_state.yaml" target="_blank" rel="noopener">action_state.yaml</a></td><td>存在动作准入姿态检查、跌倒/腾空检查开关和安全动作配置。</td><td>动作准入检查与持续安全监测需要分别表达。</td></tr>
+   <tr><td><a href="https://github.com/bgzou/t1-mc-config-switch-design-20261125/blob/main/raw/docs/t1_three_links.md" target="_blank" rel="noopener">t1_three_links.md</a></td><td>记录形态切换、中间阶段、上身 CSV/动画、双足模仿中手臂平滑回默认姿态，以及动作白名单等设计事实。</td><td>参考中间动作、上身 Overlay 的控制范围、结束返回和准入限制。</td></tr>
+   <tr><td><a href="https://github.com/bgzou/t1-mc-config-switch-design-20261125/blob/main/raw/docs/t1_safety_design.md" target="_blank" rel="noopener">t1_safety_design.md</a></td><td>记录驱动限制、命令超时、动作准入、姿态监测、感知安全和系统级故障处置等层次。</td><td>安全设计应覆盖独立监测、输出保护和硬件/系统安全，不应只依赖跌倒检测。</td></tr>
+  </tbody>
+ </table></div>
+ <div class="note warn"><strong>证据边界：</strong>T1 配置可以证明相关参数和机制存在，但不能据此推断其内部所有算法细节，也不能证明某项机制适用于 Collie 当前本体。Collie 应根据自身关节拓扑、控制频率、传感器和策略训练范围重新确定阈值，并通过仿真与真机测试验收。</div>
+</section>
+
+<div class="footer">Collie Motion Control · 运控动作切换与安全机制设计输入 · V4.0 · 2026-11-27</div>
+</main>
+</div>
+</body>
+</html>

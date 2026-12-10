@@ -1,0 +1,88 @@
+ADU:
+  id: 48
+  name: ADU
+  description: 通用智能域控
+PDU:
+  id: 50
+  name: PDU
+  description: 驱动控制相关
+MDU:
+  id: 52
+  name: MDU
+  description: 运控区域控制器
+HDU:
+  id: 53
+  name: HDU
+  description: 头部控制器相关
+task_engine:
+  id: 80
+  name: task_engine
+  description: 任务系统
+hds:
+  id: 81
+  name: hds
+  description: 健康管理HDS
+mm:
+  id: 82
+  name: mm
+  description: 地图管理
+ota:
+  id: 83
+  name: ota
+  description: OTA
+em:
+  id: 84
+  name: em
+  description: 进程管理
+sm:
+  id: 85
+  name: sm
+  description: 系统状态管理模块
+media:
+  id: 86
+  name: media
+  description: 多媒体
+framework:
+  id: 87
+  name: framework
+  description: 基础功能模块，框架类
+rc:
+  id: 88
+  name: rc
+  description: 遥控器模块
+hal:
+  id: 89
+  name: hal
+  description: 嵌入式驱动模块
+perception:
+  id: 96
+  name: perception
+  description: 感知模块
+slam:
+  id: 97
+  name: slam
+  description: SLAM模块
+planning:
+  id: 98
+  name: planning
+  description: 规控及导航
+mc:
+  id: 99
+  name: mc
+  description: 运控
+speech:
+  id: 100
+  name: speech
+  description: 语音模块
+slam_vieo:
+  id: 102
+  name: slam_vieo
+  description: 高精导航
+skills:
+  id: 112
+  name: skills
+  description: 技能模块
+embodied:
+  id: 113
+  name: embodied
+  description: 具身框架模块

@@ -1,0 +1,343 @@
+BaseConfig:
+  model_type: "BMIMIC"
+
+  use_debug: true
+  dt: 0.02  # 50Hz
+
+  policy:
+    type: "onnx"
+    device: "cpu"
+
+  # obs-action nums will be obtained by urdf
+  obs_nums: 72
+  q_nums: 22
+  action_nums: 22 # 关节指令
+
+  #define the obs sequence
+  seq:
+    [
+      'left_hip_pitch_joint',
+      'left_hip_roll_joint',
+      'left_hip_yaw_joint',
+      'left_knee_joint',
+      'left_ankle_pitch_joint',
+      'left_ankle_roll_joint',
+
+      'right_hip_pitch_joint',
+      'right_hip_roll_joint',
+      'right_hip_yaw_joint',
+      'right_knee_joint',
+      'right_ankle_pitch_joint',
+      'right_ankle_roll_joint',
+
+      'waist_roll_joint',
+      'waist_yaw_joint',
+
+      'left_shoulder_pitch_joint',
+      'left_shoulder_roll_joint',
+      'left_shoulder_yaw_joint',
+      'left_elbow_joint',
+
+      'right_shoulder_pitch_joint',
+      'right_shoulder_roll_joint',
+      'right_shoulder_yaw_joint',
+      'right_elbow_joint',
+    ]
+
+  # define the action sequence
+  action_seq:
+    [
+      'left_hip_pitch_joint',
+      'left_hip_roll_joint',
+      'left_hip_yaw_joint',
+      'left_knee_joint',
+      'left_ankle_pitch_joint',
+      'left_ankle_roll_joint',
+
+      'right_hip_pitch_joint',
+      'right_hip_roll_joint',
+      'right_hip_yaw_joint',
+      'right_knee_joint',
+      'right_ankle_pitch_joint',
+      'right_ankle_roll_joint',
+
+      'waist_roll_joint',
+      'waist_yaw_joint',
+
+      'left_shoulder_pitch_joint',
+      'left_shoulder_roll_joint',
+      'left_shoulder_yaw_joint',
+      'left_elbow_joint',
+
+      'right_shoulder_pitch_joint',
+      'right_shoulder_roll_joint',
+      'right_shoulder_yaw_joint',
+      'right_elbow_joint',
+    ]
+
+  action_scale: [ 
+    0.25, 0.25, 0.25,
+    0.25, 0.25, 0.25,
+    0.25, 0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25, 
+    0.25, 0.25,
+    0.25, 0.25,
+    ]
+
+  imu_roll_offset: 0.00
+  imu_pitch_offset: 0.00
+
+BmimicConfig:
+  infer:
+    frame_stack: 0
+
+  clips:
+    obs_clip: 18.0
+    action_clip: 18.0
+
+  obs_scales:
+    ang_vel: 1.0
+    dof_pos: 1.0
+    dof_vel: 0.05
+    actions: 1.0
+    history_actor: 1.0
+    lin_vel: 1.0
+
+  robot:
+    # seq same as action_seq
+    # real params
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    default_dof_pos: [  
+      -0.09, -0.02, -0.02, 0.22, -0.13, 0.0,
+      -0.09, 0.02, 0.02, 0.22, -0.13, 0.0,
+      0.0, 0.0,
+      0.0, 0.18, 0.0, 1.4,
+      0.0, -0.18, 0.0, 1.4,
+    ]
+
+    default_kp: 20
+    default_kd: 1
+  
+  phase:
+    start_count: 0
+    end_count: 0
+
+  action_filter:
+    enable: false
+    cut_off_freq: 10
+    sample_time: 0.02
+  
+  vel_filter:
+    enable: false
+    q_vel_cutoff_freq: [
+      10, 10, 10, 10, 10, 10,
+      10, 10, 10, 10, 10, 10,
+      10, 10,
+      10, 10, 10, 10,
+      10, 10, 10, 10
+    ]
+    q_vel_sample_time: [
+      0.02, 0.02, 0.02, 0.02, 0.02, 0.02,
+      0.02, 0.02, 0.02, 0.02, 0.02, 0.02,
+      0.02, 0.02,
+      0.02, 0.02, 0.02, 0.02,
+      0.02, 0.02, 0.02, 0.02
+    ]
+
+  interrupt_velocity:                  # 动作指令中断后的恢复阶段关节速度保护
+    settle_max_velocity: 3.0           # rad/s，进入保护监测前允许的最大关节速度上限
+    settle_rms_velocity: 1.0           # rad/s，进入保护监测前允许的关节速度均方根上限
+    high_max_velocity: 8.0             # rad/s，保护监测生效后的最大关节速度触发阈值
+    high_rms_velocity: 3.0             # rad/s，保护监测生效后的关节速度均方根触发阈值
+    hard_max_velocity: 15.0            # rad/s，任一关节达到该阈值时立即触发保护
+    settle_ticks: 3                    # 最大值和均方根连续低于稳定阈值的控制周期数
+    high_velocity_ticks: 2             # 最大值和均方根连续达到高速阈值的控制周期数
+
+  transition_window_duration: 0.4  # 过渡时间
+  tn_clip: true
+
+  auto_next_actions: true
+  default_next_action: BIPED_WALK_RUN
+  specific_next_actions: 
+    BIPED_STAND_DEFAULT: [
+      STANDING_TO_LYING_FACE_UP,
+      STANDING_TO_LYING_FACE_DOWN
+    ]
+
+  gravity_guard:
+    enable: true
+    threshold_deg: 30.0
+    count_threshold: 1
+
+  gravity_record:
+    enable: false
+    output_dir: ""
+
+CustomConfigs:
+  - motion_name: "SPINNING_CRESCENT_KICK"
+    imu_roll_offset: 0.01
+    imu_pitch_offset: -0.04
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    interrupt_frame: []
+    interrupt_frame_offset: 10
+
+  - motion_name: "BACKFLIP_SQUAT"
+    imu_roll_offset: 0.00
+    imu_pitch_offset: -0.04
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    interrupt_frame: []
+    interrupt_frame_offset: 10
+
+  - motion_name: "DANCE_LOCKING"
+    imu_roll_offset: 0.00
+    imu_pitch_offset: -0.0
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    interrupt_frame: [250,309,350,487,510,680,720,810]
+    interrupt_frame_offset: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_danceLocking_v1.0_20260401.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.6   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.5    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      skip_frame:
+        start: 25
+        end: 25
+  
+  - motion_name: "BOXING"
+    imu_roll_offset: 0.00
+    imu_pitch_offset: -0.0
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    interrupt_frame: [100,266,420,537]
+    interrupt_frame_offset: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_boxing_v2.0_20260330.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.6   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.5    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      skip_frame:
+        start: 25
+        end: 25
+
+  - motion_name: "INTRO_POSE7"
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_introPose7_v4.0_20260422.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.6   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.5    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      skip_frame:
+        start: 25
+        end: 25
+
+  - motion_name: "INTRO_POSE1"
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_introPose1_v2.0_20260327.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.6   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.5    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      skip_frame:
+        start: 25
+        end: 25
+
+  - motion_name: "LYING_FACE_DOWN_TO_STANDING"
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_lyingFaceDownToStanding_v3.0_20260404.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.6   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.5    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      skip_frame:
+        start: 25
+        end: 25

@@ -1,0 +1,252 @@
+resident_actions:
+  security_guard:
+    runners:
+      - name: security_guard_q1
+    period_ms: 10
+    priority: 0
+    cpu_affinity: []
+    start_delay_ms: 0
+
+transition_actions:
+  PASSIVE_DEFAULT: # 零力矩急停
+    - runners:
+        - name: passive_default
+      period_ms: 10
+      priority: 0
+      cpu_affinity: []
+
+  DAMPING_DEFAULT: # 阻尼急停
+    - runners:
+        - name: q1_damping_protection
+          cfg_path: "./classic/damping_protection.yaml"
+      period_ms: 2
+      priority: 0
+      cpu_affinity: []
+
+  ##################### 双足位控站立 #####################
+  BIPED_STAND_DEFAULT:
+    - runners:
+        - name: q1_stand_default
+          cfg_path: "./classic/biped_stand_default.yaml"
+      period_ms: 10
+      priority: 0
+      cpu_affinity: []
+
+  ##################### MoveToDefaultPos #####################
+  LYING_DEFAULT:
+    - runners:
+        - name: q1_stand_default
+          cfg_path: "./classic/biped_stand_default.yaml"
+      period_ms: 10
+      priority: 0
+      cpu_affinity: []
+  
+  ##################### 站立到躺下 #####################
+  LIE_FACE_UP:
+    - runners:
+        - name: rl_q1_lie_down_v2
+          cfg_path: "./rl/mimic_opensource_v2_config.yaml"
+      period_ms: 20
+      priority: 0
+      cpu_affinity: []
+
+  ##################### 站立到趴下 #####################
+  LIE_FACE_DOWN:
+    - runners:
+        - name: rl_q1_lie_down
+          cfg_path: "./rl/mimic_config.yaml"
+      period_ms: 20
+      priority: 0
+      cpu_affinity: []
+  
+  ##################### 站起 #####################
+  STAND_UP:
+    - runners:
+        - name: rl_q1_stand_up
+          cfg_path: "./rl/stand_up.yaml"
+      period_ms: 20
+      priority: 0
+      cpu_affinity: []
+
+  # ##################### 趴下到站立 #####################
+  # STAND_UP_FACE_DOWN:
+  #   - runners:
+  #       - name: rl_q1_face_down_stand_up
+  #         cfg_path: "./rl/mimic_config.yaml"
+  #     period_ms: 20
+  #     priority: 0
+  #     cpu_affinity: []
+
+  # ##################### 仰躺到站立 #####################
+  # STAND_UP_FACE_UP:
+  #   - runners:
+  #       - name: rl_q1_face_up_stand_up
+  #         cfg_path: "./rl/mimic_opensource_config.yaml"
+  #     period_ms: 20
+  #     priority: 0
+  #     cpu_affinity: []
+
+  ##################### 折叠收储 #####################
+  # STORE_DEFAULT:
+  #   - runners:
+  #       - name: rl_q1_store_default
+  #         cfg_path: "./classic/storeup_default.yaml"
+  #     period_ms: 10
+  #     priority: 0
+  #     cpu_affinity: []
+
+  ##################### 走跑模式 #####################
+  BIPED_WALK_RUN:
+    - runners:
+        - name: rl_q1_walk_run
+          cfg_path: "./rl/walk_run.yaml"
+      period_ms: 20
+      priority: 0
+      cpu_affinity: []
+
+  #################### 走跑模式, 全模型控制 ###############
+  BIPED_WALK_RUN_DEFAULT:
+    - runners:
+        - name: rl_q1_walk_run_default
+          cfg_path: "./rl/walk_run_default.yaml"
+      period_ms: 20
+      priority: 0
+      cpu_affinity: []
+  
+  ##################### 全身控制和上肢动画 #####################
+  BIPED_WHOLE_BODY_CTRL:
+    - runners:
+        - name: rl_whole_body_controller
+          cfg_path: "./rl/whole_body_control.yaml"
+      period_ms: 10
+      priority: 0
+      cpu_affinity: []
+    - runners:
+        - name: q1_animation_player
+          cfg_path: "./classic/animation_player.yaml"
+      period_ms: 2
+      priority: 0
+      cpu_affinity: []
+
+  ##################### 全身控制和上肢录制 #####################
+  BIPED_RECORD_UPPER:
+    - runners:
+        - name: rl_whole_body_controller
+          cfg_path: "./rl/whole_body_control.yaml"
+      period_ms: 10
+      priority: 0
+      cpu_affinity: []
+    - runners:
+        - name: q1_upper_recorder
+          cfg_path: "./classic/upper_recorder.yaml"
+      period_ms: 8
+      priority: 0
+      cpu_affinity: []
+
+  ##################### 全身控制和二开上肢控制 #####################
+  BIPED_CUSTOM_UPPER:
+    - runners:
+        - name: rl_q1_walk_run_lower
+          cfg_path: "./rl/walk_run_lower.yaml"
+      period_ms: 20
+      priority: 0
+      cpu_affinity: []
+    - runners:
+        - name: q1_custom_upper
+          cfg_path: "./classic/custom_upper.yaml"
+      period_ms: 10
+      priority: 0
+      cpu_affinity: []
+
+  ##################### 双足盲走地形模式 #####################
+  BIPED_BLIND_TERRAIN:
+    - runners:
+        - name: rl_q1_blind_terrain
+          cfg_path: "./rl/blind_terrain.yaml"
+      period_ms: 20
+      priority: 0
+      cpu_affinity: []
+
+  ##################### 模仿动作 #####################
+  MIMIC:
+    - runners:
+        - name: rl_mimic
+          cfg_path: "./rl/mimic_config.yaml"
+      period_ms: 20
+      priority: 0
+      cpu_affinity: []
+  
+  ##################### 模仿动作-v2 #####################
+  MIMIC_V2:
+    - runners:
+        - name: rl_mimic_v2
+          cfg_path: "./rl/mimic_v2_config.yaml"
+      period_ms: 20
+      priority: 0
+      cpu_affinity: []
+  
+  ##################### 模仿动作-灵创 #####################
+  MIMIC_LINKCRAFT:
+    - runners:
+        - name: rl_mimic_linkcraft
+          cfg_path: "./rl/mimic_config_linkcraft.yaml"
+      period_ms: 20
+      priority: 0
+      cpu_affinity: []
+
+  ##################### 开源模仿 #####################
+  MIMIC_OPENSOURCE:
+    - runners:
+        - name: rl_q1_mimic_opensource
+          cfg_path: "./rl/mimic_opensource_config.yaml"
+      period_ms: 20
+      priority: 0
+      cpu_affinity: []
+
+  MIMIC_OPENSOURCE_V2:
+    - runners:
+        - name: rl_q1_mimic_opensource_v2
+          cfg_path: "./rl/mimic_opensource_v2_config.yaml"
+      period_ms: 20
+      priority: 0
+      cpu_affinity: []
+
+  ##################### 折叠 #####################
+  STORE_DEFAULT:
+    - runners:
+        - name: rl_q1_fold_up
+          cfg_path: "./rl/fold_up.yaml"
+      period_ms: 20
+      priority: 0
+      cpu_affinity: []
+  
+  ##################### 任意姿态倒地到地面姿态 #####################
+  BIPED_GROUND_POSE:
+    - runners:
+        - name: rl_q1_random_ground
+          cfg_path: "./rl/random_ground.yaml"
+      period_ms: 20
+      priority: 0
+      cpu_affinity: []
+
+  ###################################### test action ##################################################
+  TEST_PLATFORM:
+    - runners:
+        - name: passive_default
+      period_ms: 10
+      priority: 0
+      cpu_affinity: []
+
+  TRAJECTORY_GENERATOR:
+    - runners:
+        - name: passive_default
+      period_ms: 10
+      priority: 0
+      cpu_affinity: []
+
+  TEST_FOURIER:
+    - runners:
+        - name: passive_default
+      period_ms: 10
+      priority: 0
+      cpu_affinity: []

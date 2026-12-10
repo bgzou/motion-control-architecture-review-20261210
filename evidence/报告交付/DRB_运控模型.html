@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Collie 运控模型技术方案与 PPT 设计稿｜2026-12-08</title>
+<style>
+:root{
+  --bg:#f4f6f9; --paper:#ffffff; --ink:#172235; --muted:#5c697a; --line:#d8e0ea;
+  --blue:#174ea6; --blue2:#0f3d82; --bluebg:#eef5ff; --green:#17643b; --greenbg:#ebf7f0;
+  --amber:#8b5a00; --amberbg:#fff5dd; --red:#a12a2a; --redbg:#fff1ef; --gray:#5b6472; --graybg:#f2f4f7;
+  --shadow:0 8px 28px rgba(23,34,53,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px;line-height:1.6}
+a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{width:min(1240px,calc(100% - 36px));margin:0 auto;padding:26px 0 64px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.hero{margin:18px 0 20px;padding:30px 34px 24px;background:linear-gradient(135deg,#fff 0%,#f8fbff 100%);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--blue);text-transform:uppercase}
+h1{font-size:36px;line-height:1.15;margin:10px 0 12px;letter-spacing:-.03em}
+.lead{max-width:980px;font-size:17px;color:#334258;margin:0}
+.note{margin-top:14px;color:var(--muted);font-size:13px}
+.section{margin-top:24px;padding:24px 26px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.section h2{margin:0 0 14px;font-size:24px;line-height:1.2;letter-spacing:-.02em}
+.section .sub{margin:-2px 0 16px;color:var(--muted);font-size:14px}
+.slide{background:#fff;border:1px solid #cad7ea;border-radius:24px;box-shadow:0 14px 40px rgba(22,40,72,.08);padding:22px;overflow:hidden}
+.slide-inner{aspect-ratio:16/9;background:linear-gradient(180deg,#fff 0%,#fbfdff 100%);border:1px solid #dbe4f0;border-radius:20px;padding:18px 18px 14px;display:grid;grid-template-rows:auto auto auto auto;gap:10px}
+.slide-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid #e8eef7;padding-bottom:8px}
+.slide-title{font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.03em;color:#10253f;margin:0}
+.slide-sub{margin-top:4px;font-size:11px;color:#58708f}
+.slide-metrics{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.metric{min-width:84px;padding:8px 10px;border:1px solid #dbe4f0;border-radius:12px;background:#f8fbff}
+.metric b{display:block;font-size:16px;line-height:1.1;color:#163f7a}
+.metric span{display:block;font-size:10px;color:#64758b;margin-top:3px}
+.row-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:#183454;letter-spacing:.02em;margin-bottom:6px}
+.row-title .n{width:20px;height:20px;border-radius:999px;background:#e9f2ff;color:var(--blue);display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+.top-grid{display:grid;grid-template-columns:1.18fr 1fr 1fr;gap:10px}
+.card{border:1px solid #dbe4f0;border-radius:14px;background:#fff;padding:10px 11px}
+.card h3{margin:0 0 6px;font-size:13px;line-height:1.2;color:#163456}
+.card .hint{margin:-2px 0 6px;font-size:10px;color:#7a8698}
+.stack{display:grid;gap:6px}
+.mini{border:1px solid #e5ebf4;border-radius:10px;padding:6px 7px;background:#fbfcfe}
+.mini b{display:block;font-size:11px;line-height:1.2;color:#132f52}
+.mini p{margin:2px 0 0;font-size:10px;line-height:1.35;color:#5c697a}
+.mini .scene{margin-top:3px;color:#305281}
+.pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:700;border:1px solid transparent}
+.p-green{background:var(--greenbg);color:var(--green);border-color:#cde8d7}
+.p-amber{background:var(--amberbg);color:var(--amber);border-color:#ead8ad}
+.p-gray{background:var(--graybg);color:var(--gray);border-color:#e0e4ea}
+.p-blue{background:var(--bluebg);color:var(--blue);border-color:#d8e8ff}
+.mid-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.strategy{border:1px solid #dbe4f0;border-radius:12px;padding:8px 9px;background:#fcfdff}
+.strategy h4{margin:0 0 5px;font-size:12px;line-height:1.2;color:#173a65;display:flex;justify-content:space-between;gap:8px}
+.strategy h4 em{font-style:normal;font-size:10px;color:#6b7787;font-weight:600}
+.strategy ul{margin:0;padding-left:12px;font-size:10px;color:#4f5d71;line-height:1.35}
+.strategy li{margin:2px 0}
+.strategy .why{margin-top:4px;padding-top:4px;border-top:1px dashed #e1e7ef;font-size:10px;color:#2e4f82}
+.competitive-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.comp{border:1px solid #dbe4f0;border-radius:12px;padding:8px 9px;background:#fcfdff}
+.comp h4{margin:0 0 4px;font-size:12px;line-height:1.2;color:#173a65}
+.comp dl{margin:0;display:grid;grid-template-columns:44px 1fr;gap:2px 8px;font-size:10px;line-height:1.35}
+.comp dt{font-weight:800;color:#5a6a7d}
+.comp dd{margin:0;color:#445166}
+.table-wrap{border:1px solid #dbe4f0;border-radius:14px;overflow:hidden;background:#fff}
+table{width:100%;border-collapse:collapse}
+.slide-table th{background:#f3f7fc;color:#17365a;font-size:10px;font-weight:800;padding:6px 7px;border-bottom:1px solid #dbe4f0;border-right:1px solid #e6edf6;text-align:left;vertical-align:top}
+.slide-table td{font-size:10px;color:#435164;padding:6px 7px;border-bottom:1px solid #e7edf5;border-right:1px solid #eef3f8;vertical-align:top;line-height:1.35}
+.slide-table tr:last-child td{border-bottom:none}
+.slide-table th:last-child,.slide-table td:last-child{border-right:none}
+.slide-table td b{color:#17365a}
+.badge{display:inline-flex;padding:1px 6px;border-radius:999px;font-size:9px;font-weight:800;border:1px solid transparent;margin-left:4px}
+.b-deployed{background:var(--greenbg);color:var(--green);border-color:#cde8d7}
+.b-trained{background:var(--amberbg);color:var(--amber);border-color:#ead8ad}
+.b-plan{background:var(--graybg);color:var(--gray);border-color:#dde2e9}
+.legend{margin-top:6px;font-size:10px;color:#6f7d90;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.callout{margin-top:14px;padding:12px 14px;border-radius:12px;background:#f7faff;border:1px solid #dfe9f7;color:#294566;font-size:13px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.panel h3{margin:0 0 8px;font-size:18px;line-height:1.25}
+.panel p,.panel li{font-size:13px;color:#49566a}
+.panel ul{margin:0;padding-left:18px}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:4px 8px;font-size:13px;line-height:1.45}
+.kv b{color:#17365a}
+.smalltable th,.smalltable td{padding:10px 11px;border-bottom:1px solid var(--line);border-right:1px solid #edf1f5;vertical-align:top;text-align:left;font-size:13px}
+.smalltable th{background:#f6f9fc;color:#17365a;font-weight:800}
+.smalltable tr:last-child td{border-bottom:none}.smalltable th:last-child,.smalltable td:last-child{border-right:none}
+.footnote{margin-top:12px;font-size:12px;color:var(--muted)}
+hr.sep{border:none;border-top:1px solid var(--line);margin:18px 0}
+@media (max-width:1080px){
+  .top-grid,.mid-grid,.competitive-grid,.grid-2,.grid-3{grid-template-columns:1fr}
+  .box-grid{grid-template-columns:1fr}
+  .slide-inner{aspect-ratio:auto;height:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline">
+    <div class="tag">Collie / AS2-W Motion Model Technical Scheme</div>
+    <div class="tag">single-file HTML · offline ready · 2026-12-08</div>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow">technical scheme + ppt layout mockup</div>
+    <h1>先把技术分类讲清，再把 Collie 的当前选择与后续路线映射进去</h1>
+    <p class="lead">本版按你给的四行逻辑重做排版：第一行讲技术分类，第二行映射到 Collie 当前实现与后续路线，第三行讲下一步竞争力，第四行用统一规格表收口。页面最上方直接给出 16:9 PPT 设计稿，下面再补充详细解释，方便你一边讲技术方案，一边直接照着做 PPT。</p>
+    <div class="note">分类口径已修正：<b>轨迹回放 / CSV 参考跟踪</b>不再作为“控制器范式”，而归入<b>混合 / 分层控制里的参考资产</b>；<b>单帧 MLP、历史编码器、感知融合、Latent MoE</b>归入“学习策略网络构型”；<b>历史堆叠、相位条件、非对称 Actor–Critic、Teacher–Student、模仿学习</b>归入“观测组织与训练方法”。</div>
+  </div>
+
+  <section class="section">
+    <h2>一页 PPT 视觉设计稿｜按“四行结构”直接复用</h2>
+    <p class="sub">下面这块就是一页 16:9 的技术方案页雏形。你可以直接照这个层次和文本块去做 PPT：上半部分讲选型逻辑，中间映射到 Collie，底部收口竞争力与规格进展。</p>
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div>
+            <div class="slide-title">Collie 运控模型技术方案：当前选择与后续路线</div>
+            <div class="slide-sub">思路：先分清控制器范式、网络构型、观测/训练方法，再映射到当前已实现策略和下一步要补的能力</div>
+          </div>
+          <div class="slide-metrics">
+            <div class="metric"><b>16 轴</b><span>12 腿 + 4 轮</span></div>
+            <div class="metric"><b>50 Hz</b><span>现役策略统一周期</span></div>
+            <div class="metric"><b>5 个</b><span>当前已落地核心策略</span></div>
+            <div class="metric"><b>3 条线</b><span>下一步竞争力方向</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="row-title"><span class="n">1</span><span>技术分类：控制器范式、学习策略网络构型、观测组织与训练方法</span></div>
+          <div class="top-grid">
+            <div class="card">
+              <h3>控制器范式</h3>
+              <div class="hint">先决定动作由哪类控制器实现，再决定是否需要学习策略</div>
+              <div class="stack">
+                <div class="mini">
+                  <b>模型控制</b>
+                  <p>显式目标 + 约束求解，适合基础保持、保护态、受控起落、轮部解析速度。</p>
+                  <p class="scene">Collie 场景：站定、阻尼、停机、轮部解析控制、可验证的慢降动作。</p>
+                </div>
+                <div class="mini">
+                  <b>学习策略</b>
+                  <p>观测 → 动作映射，处理高维接触协调，适合平地移动、双足滑行、摔倒恢复、复杂地形。</p>
+                  <p class="scene">Collie 场景：平地轮足移动、双足滑行平衡、跌倒恢复。</p>
+                </div>
+                <div class="mini">
+                  <b>混合控制</b>
+                  <p>把 RL 与解析控制或参考跟踪分区/分层组合；CSV 轨迹在这里是参考资产，不单独算一种控制器。</p>
+                  <p class="scene">Collie 场景：下肢 RL + 上肢 CSV 表演；腿部 RL + 轮部解析速度。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>学习策略网络构型</h3>
+              <div class="hint">这些是 Actor / Policy 的结构形式，不和训练方法混用</div>
+              <div class="stack">
+                <div class="mini"><b>前馈 MLP</b><p>推理轻、部署简单。适合起身、落地、恢复、平地基线。</p></div>
+                <div class="mini"><b>历史编码器 + Actor</b><p>把短时历史压缩成 latent，适合双足平衡、复杂接触和地形估计。</p></div>
+                <div class="mini"><b>感知融合网络</b><p>把双目/高度图与本体状态融合，用于楼梯、越障和视觉地形通过。</p></div>
+                <div class="mini"><b>Latent MoE / 多专家</b><p>专家在表示层分工，统一 Actor 输出，适合多地形共享表示和技能压缩。</p></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>观测组织与训练方法</h3>
+              <div class="hint">单拍/历史/相位是观测组织；A2C/PPO/Teacher-Student 是训练组织</div>
+              <div class="stack">
+                <div class="mini"><b>单拍本体观测</b><p>当前状态 + 命令，链路最直接；适合基线模型和轻量策略。</p></div>
+                <div class="mini"><b>历史堆叠 / 历史编码</b><p>用 5–10 帧历史建模接触与滞后；适合双足滑行、复杂地形。</p></div>
+                <div class="mini"><b>相位 / 进度条件</b><p>给起身、落地、动作表演提供时序参考，不等于必须使用 RNN。</p></div>
+                <div class="mini"><b>非对称 Actor–Critic</b><p>Critic 用特权信息，Actor 只保留可部署观测；适合地形与视觉策略。</p></div>
+                <div class="mini"><b>Teacher–Student / CTS</b><p>先用特权 teacher 建上界，再蒸馏到可部署 student；适合地形、MoE 和感知。</p></div>
+                <div class="mini"><b>模仿学习 / 运动先验</b><p>适合全身动作表演和拟人/拟兽动作风格生成。</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="row-title"><span class="n">2</span><span>映射到 Collie：当前选择与后续路线</span></div>
+          <div class="mid-grid">
+            <div class="card">
+              <h3>当前已实现 / 已落地的核心策略</h3>
+              <div class="hint">把“范式 / 网络构型 / 观测组织 / 训练方法”映射到已有策略</div>
+              <div class="box-grid">
+                <div class="strategy">
+                  <h4>L1 平地轮足移动 <em>已部署</em></h4>
+                  <ul>
+                    <li>范式：学习策略</li>
+                    <li>构型：前馈 MLP</li>
+                    <li>观测：单拍本体 + 命令 + 上一拍动作</li>
+                    <li>训练：PPO；部署侧有 parity / sim2sim / audit</li>
+                  </ul>
+                  <div class="why">为什么这样选：平地移动的核心是低时延与稳定部署，先用轻量前馈网络打稳基线。</div>
+                </div>
+                <div class="strategy">
+                  <h4>L4 双足滑行 / 平衡 <em>已部署</em></h4>
+                  <ul>
+                    <li>范式：学习策略</li>
+                    <li>构型：历史编码器 + Actor</li>
+                    <li>观测：短时历史本体状态</li>
+                    <li>训练：PPO；以双足稳定和平衡裕量为重点</li>
+                  </ul>
+                  <div class="why">为什么这样选：双足滑行对接触滞后和姿态变化更敏感，显式利用历史比纯单拍更稳。</div>
+                </div>
+                <div class="strategy">
+                  <h4>M1 起身 <em>已部署</em></h4>
+                  <ul>
+                    <li>范式：学习策略 / 受控姿态转换</li>
+                    <li>构型：当前按轻量前馈 MLP 归类</li>
+                    <li>观测：以当前本体状态为主；是否含显式相位/历史待补证</li>
+                    <li>训练：独立策略，单独验收与回滚</li>
+                  </ul>
+                  <div class="why">为什么这样写：先不强行说成“纯单帧”，但可以确认它不是复杂历史编码器；下一版证据补全后再细化。</div>
+                </div>
+                <div class="strategy">
+                  <h4>M2 落地 <em>已部署</em></h4>
+                  <ul>
+                    <li>范式：学习策略 / 受控姿态转换</li>
+                    <li>构型：当前按轻量前馈 MLP 归类</li>
+                    <li>观测：以当前本体与接触条件为主；是否含进度条件待补证</li>
+                    <li>训练：独立策略，聚焦慢降与接触确认</li>
+                  </ul>
+                  <div class="why">为什么这样选：落地的失败模式与平地/滑行不同，独立权重更容易做接触与冲击验收。</div>
+                </div>
+                <div class="strategy">
+                  <h4>R1 摔倒恢复 <em>已训 / 局部真机验证</em></h4>
+                  <ul>
+                    <li>范式：学习策略</li>
+                    <li>构型：轻量前馈 MLP</li>
+                    <li>观测：单拍本体观测</li>
+                    <li>训练：独立恢复策略</li>
+                  </ul>
+                  <div class="why">为什么这样选：恢复姿态分布与正常移动差异大，必须独立建模；当前趴姿恢复已过，仰卧翻身仍在优化。</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>后续要补的策略 / 能力路线</h3>
+              <div class="hint">这里讲“下一步大概率怎么做、为什么这样做”，而不是宣称已经实现</div>
+              <div class="box-grid">
+                <div class="strategy">
+                  <h4>视觉越障 / 楼梯 <em>待建</em></h4>
+                  <ul>
+                    <li>范式：学习策略 + 感知前端</li>
+                    <li>构型：双目高度图 + 本体历史融合 Actor</li>
+                    <li>观测：双目几何 + 本体历史 + 落点辅助</li>
+                    <li>训练：先盲走上界，再做 Teacher–Student / 非对称 Actor–Critic</li>
+                  </ul>
+                  <div class="why">为什么这样做：参考 DreamWaQ 路线，先用本体历史吃掉可盲走场景，再让视觉解决必须预见的地形与边沿。</div>
+                </div>
+                <div class="strategy">
+                  <h4>MoE 多地形统一策略 <em>待建</em></h4>
+                  <ul>
+                    <li>范式：学习策略</li>
+                    <li>构型：Latent MoE + Shared Actor</li>
+                    <li>观测：本体历史 + 地形/命令条件</li>
+                    <li>训练：参考 CTS + RoboGauge，配 sim2sim 评分卡</li>
+                  </ul>
+                  <div class="why">为什么这样做：不是为了“大模型”，而是为了减少多地形多权重的维护成本，同时量化上机前筛选。</div>
+                </div>
+                <div class="strategy">
+                  <h4>全身动作表演 <em>待建</em></h4>
+                  <ul>
+                    <li>范式：混合控制</li>
+                    <li>构型：下肢平衡策略 + 上肢动作先验 / 模仿策略</li>
+                    <li>观测：本体状态 + 动作条件 / motion latent</li>
+                    <li>训练：参考 BeyondMimic 路线，模仿学习 + 可能的 residual RL</li>
+                  </ul>
+                  <div class="why">为什么这样做：动作表演需要“会动”之外的风格一致性，适合用动作先验；下肢稳定和上肢风格不必由一个网络全包。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="row-title"><span class="n">3</span><span>下一步竞争力：三个方向各自的技术点、创新点与核心方案</span></div>
+          <div class="competitive-grid">
+            <div class="comp">
+              <h4>感知运控：先盲走，再视觉补全</h4>
+              <dl>
+                <dt>技术点</dt><dd>CENet / 本体历史编码、双目高度图、盲走上界 + 视觉补全。</dd>
+                <dt>竞争力</dt><dd>先用轮足平台把可盲走地形吃掉，再让视觉只处理“必须预见”的台阶、沟壑、边沿。</dd>
+                <dt>方案</dt><dd>L2 先做无视觉地形 through；L3 再做双目几何 + 本体融合。</dd>
+                <dt>结果形态</dt><dd>得到“哪些地形不必上相机、哪些必须上相机”的清晰边界。</dd>
+              </dl>
+            </div>
+            <div class="comp">
+              <h4>落点 / 接触评分：让楼梯与踏步更可解释</h4>
+              <dl>
+                <dt>技术点</dt><dd>预测下一次接触区域，评估支撑面积、边缘距离与置信度。</dd>
+                <dt>竞争力</dt><dd>把“踩哪、能不能撑住”变成可计算信号，用于减速、切换滚动/踏步和停车。</dd>
+                <dt>方案</dt><dd>先做 teacher 辅助头，再逐步蒸馏到可部署感知策略。</dd>
+                <dt>结果形态</dt><dd>楼梯/越障失败可归因为接触预测、地形感知或控制执行，而不是只看视频复盘。</dd>
+              </dl>
+            </div>
+            <div class="comp">
+              <h4>Latent MoE + 评分卡：统一技能并量化筛选</h4>
+              <dl>
+                <dt>技术点</dt><dd>多专家在 latent 层分工，统一 Actor 输出；配 sim2sim 评分卡。</dd>
+                <dt>竞争力</dt><dd>减少多地形多模型带来的切换和维护成本；上机前先量化排序，不靠拍脑袋试模型。</dd>
+                <dt>方案</dt><dd>先 8 专家起步，聚焦平地 / 坡地 / 楼梯 / 双足滑行等移动技能。</dd>
+                <dt>结果形态</dt><dd>形成“一个统一移动策略 + 一套上机前评分机制”的演进路线。</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="row-title"><span class="n">4</span><span>总结表：把重点策略按统一规格收口，进展栏位可继续补充</span></div>
+          <div class="table-wrap">
+            <table class="slide-table">
+              <thead>
+                <tr>
+                  <th style="width:14%">策略</th>
+                  <th style="width:14%">控制器范式</th>
+                  <th style="width:16%">网络构型</th>
+                  <th style="width:17%">观测组织</th>
+                  <th style="width:16%">训练方法</th>
+                  <th style="width:9%">频率 / 规模</th>
+                  <th>进展描述</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>L1 平地移动</b><span class="badge b-deployed">已部署</span></td>
+                  <td>学习策略</td>
+                  <td>前馈 MLP</td>
+                  <td>单拍本体 + 命令 + 上一拍动作</td>
+                  <td>PPO；离线 parity / sim2sim / audit</td>
+                  <td>50 Hz；57→16；约 19.6 万参</td>
+                  <td>四合一主链已成形；离线链通过，真机运动进展可继续补充。</td>
+                </tr>
+                <tr>
+                  <td><b>L4 双足滑行</b><span class="badge b-deployed">已部署</span></td>
+                  <td>学习策略</td>
+                  <td>历史编码器 + Actor</td>
+                  <td>短时历史本体状态</td>
+                  <td>PPO</td>
+                  <td>50 Hz；规模沿用现役部署合同</td>
+                  <td>作为双足轮式基线已进入现役策略集合；后续可继续补实机表现。</td>
+                </tr>
+                <tr>
+                  <td><b>M1 起身</b><span class="badge b-deployed">已部署</span></td>
+                  <td>学习策略 / 姿态转换</td>
+                  <td>轻量前馈 MLP（暂定口径）</td>
+                  <td>以当前本体状态为主；显式时序待补证</td>
+                  <td>独立策略训练</td>
+                  <td>50 Hz；约 19.4 万参（反推）</td>
+                  <td>已进入现役部署；建议下一版把是否存在相位/缓存合同补证后再定更细口径。</td>
+                </tr>
+                <tr>
+                  <td><b>M2 落地</b><span class="badge b-deployed">已部署</span></td>
+                  <td>学习策略 / 姿态转换</td>
+                  <td>轻量前馈 MLP（暂定口径）</td>
+                  <td>当前本体 + 接触条件；显式时序待补证</td>
+                  <td>独立策略训练</td>
+                  <td>50 Hz；约 19.4 万参（反推）</td>
+                  <td>已进入现役部署；聚焦慢降与接触确认，进展栏位可后续补充真机描述。</td>
+                </tr>
+                <tr>
+                  <td><b>R1 恢复</b><span class="badge b-trained">已训</span></td>
+                  <td>学习策略</td>
+                  <td>轻量前馈 MLP</td>
+                  <td>单拍本体观测</td>
+                  <td>PPO / 独立恢复训练</td>
+                  <td>50 Hz；42→12；161 KB</td>
+                  <td>趴姿恢复测试通过，当前重点是仰卧翻身优化；不能写成任意姿态全部通过。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="legend"><span>注：上表只收纳当前已实现的重点策略，便于一页 PPT 扫读；L2/L3、MoE、多地形和全身动作表演放在第二行“后续路线”中说明。</span><span>状态口径：已部署 / 已训 / 待建</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout"><b>这页 PPT 的建议讲法：</b>先用第一行把“分类口径”讲清，再用第二行说明 Collie 不是把所有动作都做成同一种网络，而是按场景选择范式与结构；第三行讲未来的技术差异化；第四行用统一表格证明当前已经做到了什么。</div>
+  </section>
+
+  <section class="section">
+    <h2>技术解释｜为什么这样分、为什么这样映射</h2>
+    <p class="sub">这一部分是给你写正文、备份页或口播用的。重点不是再堆信息，而是避免技术概念混层。</p>
+    <div class="grid-3">
+      <div class="panel">
+        <h3>1）控制器范式：先回答“谁负责产生动作”</h3>
+        <ul>
+          <li><b>模型控制</b>：解析或优化式控制器直接根据状态、目标与约束产生动作。适合基础保持、站定、保护与可验证的受控动作。</li>
+          <li><b>学习策略</b>：策略网络直接输出腿部或腿轮目标。适合高维接触协调，如平地移动、双足滑行、跌倒恢复。</li>
+          <li><b>混合控制</b>：不同身体部位或变量使用不同控制器。比如腿部 RL + 轮部解析控制，下肢 RL + 上肢 CSV 参考跟踪。</li>
+        </ul>
+        <p class="footnote">这里不再把“轨迹回放 / CSV”单独算作一种控制器范式，它本质上是混合控制里的参考资产或上层动作来源。</p>
+      </div>
+      <div class="panel">
+        <h3>2）网络构型：只讨论学习策略内部长什么样</h3>
+        <ul>
+          <li><b>前馈 MLP</b>：轻量，适合作为当前部署基线。</li>
+          <li><b>历史编码器 + Actor</b>：保留时序但不必引入复杂递归部署。</li>
+          <li><b>感知融合网络</b>：视觉 / 高度图与本体状态联合编码，用于楼梯与越障。</li>
+          <li><b>Latent MoE</b>：让不同专家在表示层分工，Actor 输出仍保持统一。</li>
+        </ul>
+        <p class="footnote">相位、历史堆叠、Teacher–Student 都不在这个层级，它们属于观测组织或训练方法。</p>
+      </div>
+      <div class="panel">
+        <h3>3）观测组织与训练方法：回答“信息从哪里来、怎么学出来”</h3>
+        <ul>
+          <li><b>观测组织</b>：单拍本体、历史堆叠 / 编码、相位 / 进度条件、视觉特征融合。</li>
+          <li><b>训练方法</b>：PPO 等 RL、非对称 Actor–Critic、Teacher–Student / CTS、模仿学习与动作先验。</li>
+          <li><b>工程意义</b>：同样都是 MLP，观测组织和训练方法不同，部署效果可能完全不同。</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="sep">
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>关于 M1 / M2：为什么本版不再把它们写死成“纯单帧 MLP”</h3>
+        <div class="kv">
+          <b>当前判断</b><div>可以保守归类为“轻量前馈策略 + 独立姿态转换模型”，因为没有看到它们需要像 L4 那样显式的历史编码器结构。</div>
+          <b>不写死的原因</b><div>你提出了合理质疑：起身、落地这种姿态转换动作很可能依赖进度条件、内部缓存、上一拍动作或状态机节拍。若证据未完全闭合，不应过度简化成“纯单帧”。</div>
+          <b>PPT 写法</b><div>建议写成“轻量前馈策略（显式时序条件待补证）”，比直接写“单帧 MLP”更稳妥，也不影响领导理解整体路线。</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>为什么当前实现没有急着走“大一统模型”</h3>
+        <ul>
+          <li>平地移动、双足滑行、起身/落地、跌倒恢复的失败模式和验收口径明显不同。</li>
+          <li>先用独立策略把每一类能力做稳，便于单独对拍、回滚、审计和实机归因。</li>
+          <li>未来统一主要发生在“移动类策略”内部，即平地 / 地形 / 楼梯 / 双足滑行，通过 Latent MoE 或共享表示统一；安全、起身、落地、恢复不宜一开始就强行合并。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>可直接搬到 PPT 的文本块</h2>
+    <p class="sub">下面这些标题句、支撑句和短说明，都是为了让你直接复制到 PPT 文本框里。</p>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>页标题</h3>
+        <p><b>Collie 运控模型技术方案：当前选择与后续路线</b></p>
+        <p>先分清控制器范式、网络构型和训练组织，再映射到当前策略实现与下一步能力扩展。</p>
+      </div>
+      <div class="panel">
+        <h3>第一行总述</h3>
+        <p><b>控制器范式按任务选，网络构型按信息选，观测组织与训练方法决定性能上界。</b></p>
+        <p>模型控制负责可验证的基础动作，学习策略负责高维接触协调，混合控制负责把移动与表演、腿部与轮部有机组合。</p>
+      </div>
+      <div class="panel">
+        <h3>第二行总述</h3>
+        <p><b>当前优先把平地、双足滑行、起身/落地、恢复做稳；后续扩到视觉越障、MoE 多地形和全身动作表演。</b></p>
+      </div>
+      <div class="panel">
+        <h3>第三行总述</h3>
+        <p><b>下一步竞争力来自三点：先盲走后视觉、把落点变成可计算量、用 Latent MoE 统一移动技能并配评分卡筛选。</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>补充说明与本版边界</h2>
+    <ul>
+      <li>本版优先服务于“一页技术方案 PPT”，因此把正文组织成 4 行结构；更细的参数与证据可以继续在备份页补充。</li>
+      <li>当前重点策略表只保留你最关心的 5 个：L1、L4、M1、M2、R1。你后续可在“进展描述”列继续补实机结果。</li>
+      <li>本版对 M1 / M2 使用更保守口径：<b>轻量前馈策略（显式时序条件待补证）</b>，避免在证据未闭合时把它们写死成纯单帧。</li>
+      <li>外部参考只用于“后续路线”的设计锚点：DreamWaQ / 轮式地形盲走，CTS + RoboGauge / MoE 多地形，BeyondMimic / 全身动作表演；本页不把它们写成当前已实现能力。</li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,124 @@
+T1 Pro 实验报告
+
+# 实验三：运控架构与控制流程
+
+SDK提交 a46030001300提交日期 2026-10-08 UTC核对日期 2026-11-06下载分析依据 JSON
+
+SDK控制的核心是“当前动作 + 当前速度源”。
+
+## 任务如何协调相机控制与机身运动？
+
+task_engine协调两条并行链路：相机侧经RK的insta360服务发送录像、跟踪与变焦命令；机身侧由Orin跟随／轨迹算法生成速度，再经MC仲裁、当前Action控制器和电机执行。SDK也能直接请求MC动作或持续下发速度。下面按层级呈现这张完整流程图。
+
+[IMG ../plots/control_architecture/sdk-control-architecture.drawio.svg?v=a82d0ca97fff 运控与运镜的六层流程：左侧为层级，右侧为跨层连接的相机与机身控制链路]
+运控与运镜的六层流程：左侧为层级，右侧为跨层连接的相机与机身控制链路 · 点击可放大，SVG中保留可编辑图数据
+
+| 层级 | 负责什么 | 依据与可确认范围 || 应用与任务层 | App、语音或SDK提出需求；task_engine创建与仲裁任务，通过Worker／Skill协调相机和机身。SDK也能直调MC。 | SDK提供Service／Topic；task_engine内部编排与运镜阶段由真机记录补充。 || 运镜编排与规划 | 相机侧安排开录、跟踪、变焦与停止；机身侧根据人物、障碍、地图和里程计处理跟随或固定轨迹，生成速度。 | Orin跟随／导航及拍摄任务来自真机信息；公开SDK未提供完整的感知和轨迹规划源码。 || 命令与动作管理 | 速度按输入源仲裁；动作按有向转换规则执行，并检查当前姿态及行为。 | SDK：SetMcInputSource、SetMcAction及状态查询。 || Runner / Controller | 当前Action选择控制器，加载相应经典控制配置或ONNX策略；结合速度目标与本体反馈生成输出。 | Action与控制器之间的精确绑定来自部署的action_setting.yaml及控制配置。 || 设备与执行层 | Insta相机／云台执行镜头操作；机身由HAL、device_manager和CAN-FD驱动执行关节与轮目标。 | SDK公开关节命令及状态；相机服务、BLE链路和CAN-FD初始化可在部署记录核对。 || 状态反馈与闭环 | MC与关节／IMU反馈返回控制器；legged_odom输出odom／tf供规划更新；相机控制应答回到任务层。 | SDK可查询Action及实际速度源。相机应答和真实镜头倍率变化需分开确认，现有记录未形成完整倍率回读。 |
+
+### 感知到运动的闭环
+
+pnc来源，但规划算法不同。
+
+### 运控内部的闭环
+
+轨迹点通过规划器变成速度目标；变焦请求通过相机服务变成镜头操作。这两条链路共同完成运镜，实际倍率的反馈缺口在实验二模块四继续分析。
+
+dt=0.01 s，即100 Hz；MC配置中的关节命令发布为200 Hz、公共状态发布为50 Hz。这些不是同一个循环，也不能代替每段rosbag的实测速率。
+
+接口说明 本地副本；动作状态定义 本地副本；关节命令定义 本地副本。真机依据：部署配置及路径清单、相机、CAN-FD、里程计及拍摄任务链路摘录。
+
+## 速度下发流程与来源
+
+[IMG ../plots/control_architecture/sdk-velocity-flow.drawio.svg?v=94d64975fa48 速度下发流程：各来源提交速度，经MC仲裁后交给当前Action控制器执行]
+速度下发流程：各来源提交速度，经MC仲裁后交给当前Action控制器执行 · 点击可放大，SVG中保留可编辑图数据
+
+| 速度来源 | 触发条件／使用场景 | 本机优先级／超时 | 说明与核验范围 || rc实体遥控器 | 遥控模块进入控制状态后，操作者拨动摇杆，产生前后、侧移及转向请求。 | 801000 ms | SDK及本机配置确认；本批视频窗口未捕获该名称。 || app_proxyApp遥控代理 | App遥控页面等入口向机器人发送连续速度消息时，由App代理转为ROS2速度话题。 | 901000 ms | App遥控代理通道；与app_proxy_t_mode分别统计。 || interaction交互移动任务 | 语音、App或其他业务入口创建普通移动／转向任务，例如“前进2米”“后退”“向右转90度”。 | 801000 ms | 普通移动任务有实测；语音启动跟随／运镜后可改由pnc产生速度。 || pnc规划与算法闭环 | 跟随／导航算法接管运动，或运镜任务启动人物定距、转圈轨迹、希区柯克往返轨迹时。 | 801000 ms | 本批跟随、定距、转圈及希区柯克均有记录。 || vrVR遥操作 | VR遥操作通道启用，并由VR侧生成、持续提交机身速度时。 | 701000 ms | SDK及本机配置确认；本批未验证VR控制。 || app_proxy_t_modeApp的T-mode专用来源 | App提交速度消息，且把source明确标记为app_proxy_t_mode时。 | 901000 ms | 有App消息及非零速度实测；具体前端操作入口尚未确认。 || insta360Insta专用运动桥 | 保留实现中，Insta配件协议的robot_mode使能，且MC进入BIPED_GIMBAL（303）时打开MotionBridge；桥再接收机身速度／上肢控制数据。 | 901000 ms | 门控来自静态实现；本批未捕获此来源。配件robot_mode不同于开发模式。 || coreon_fusion感知修正／避障通道 | 上游速度进入Coreon Fusion，且相应功能／来源通道允许处理与输出时。它可以正常转发，也可按障碍和安全条件修正速度。 | 特殊优先分支不列普通配置值 | 有实测及MC特殊优先分支；出现该来源不等于正在遇障。 || 自定义名称（如node）SDK二次开发 | 开发者调用SetMcInputSource注册自定义名称后，程序开始持续发布同名来源的速度消息。 | 动态设置示例80／1000 ms | 名称、优先级和超时可自定；不能复用系统保留名。 |
+
+## 先切换Action，再由动作选择控制器与模型
+
+不能把SDK理解为任意两个ONNX权重之间的直接热切换接口。SDK请求一个已定义Action；MC根据有向转换图、当前姿态和行为，决定接受、拒绝，或经过中间动作到达目标。不同方向的路径可能不同。
+
+[IMG ../plots/control_architecture/sdk-action-switch.drawio.svg?v=cc8a96dd67e6 参照模块一的六层切换流程：任务门禁、客户端路径、MC校验、Runner与模型、执行、反馈]
+参照模块一的六层切换流程：任务门禁、客户端路径、MC校验、Runner与模型、执行、反馈 · 点击可放大，SVG中保留可编辑图数据
+模型切换六层流程.drawio。
+
+存在黑白名单语义；实际黑名单、MC转换图和helper跳过集合分属不同层。
+
+CommonState.reason明确定义白名单失败7与黑名单失败21。本机T1任务配置与拒绝日志进一步证实了技能级黑名单。公开SDK没有给出可枚举的T1白名单内容，也未证明每次直接调用SetMcAction都经过同一套任务门禁。
+
+### 黑白名单具体在哪一层？
+
+| 机制与所在层 | 检查对象与规则 | 已确认内容与边界 || SDK公共响应：白名单 | reason=7，REASON_NO_WHITELIST，动作不在白名单。 | 确认协议有此语义。检查了当前SDK快照及保留T1任务配置，未定位权威名单内容、判定函数或独立触发样本；不能据一个枚举断言所有MC请求都做授权白名单校验。 || T1任务／技能层：实际黑名单 | 每个候选skill的action_black_list与当前／前一个Action比较。命中则该技能不能执行；候选技能全部被拦截时任务无法继续。 | reason=21的消息源码注释明确“前动作在黑名单中”。名单列的是动作状态，不是禁止加载的ONNX文件名、哈希或用户账号。本机配置及运行日志均有证据。 || T1技能层：允许起始状态列表 | 部分技能另有current_action_list，明确匹配的当前Action。例如坐下动作有从PASSIVE_DEFAULT（被动模式）进入的专门技能。 | 这是配置可见的正向状态条件；未找到它与REASON_NO_WHITELIST的源码对应关系，不能把二者直接认定为同一套授权白名单。不同技能可能有不同例外。 || MC层：有向允许转换图 | 当前Action → 允许的后继；缺少规则返回-1001。可理解为“状态转换的允许表”。 | 允许边与权限白名单不同。服务端还检查动作定义、姿态和行为；SDK helper声明复现action_ruler.yaml的请求边，本机规则含更多中间动作。 || 客户端helper：跳过集合 | _SKIP_ACTIONS含13项，在BFS搜索时限制把这些动作作为普通中间节点。 | 它不是执行黑名单：目标直接匹配优先于skip；自动后继优先于skip；DEFAULT／WBC两个桥接动作也有例外。同一个名字可既在skip集合中，又是合法目标。 || 动作／模型绑定 | 命名Action → 执行组与Runner（运行器）→ 控制配置 → 经典控制器或策略模型。 | 本次未找到以ONNX文件名或哈希为对象的“模型黑白名单”。这也不表示支持任意权重热切换；SDK文档明确SetMcMotion当前不解析外部model / resource路径。 |
+
+CommonState原因定义，第37、52行 本地副本；helper规则及算法，第76–288、437–499行 本地副本。本机依据：T1姿态／模式技能与黑名单、MC有向转换配置、真实黑名单拒绝摘录。
+
+t1_mode_switch（模式切换黑名单）：PASSIVE_DEFAULT（被动模式）、DAMPING_DEFAULT（阻尼模式）、STORE_DEFAULT（折叠收储）、STAND_UP（站起）、QUADRUPED_RECOVERY（倒地四足站起）、QUADRUPED_GET_DOWN_DEFAULT（四足趴下）、QUADRUPED_SIT_DOWN_DEFAULT（四足坐下）、LYING_DEFAULT（躺姿）、LIE_FACE_DOWN（躺下-俯卧）、LIE_FACE_UP（躺下-仰躺）、BIPED_SIT_DOWN（坐下）、BIPED_RECOVERY（倒地两足站起）、QUADRUPED_TO_BIPED（四足切换两足形态-常规）、QUADRUPED_TO_BIPED_ROTATE（四足切换两足形态-带旋转）、QUADRUPED_TO_BIPED_FRONTFLIP（四足切换双足形态-前空翻）、BIPED_TO_QUADRUPED（两足切换四足形态-常规）、BIPED_TO_QUADRUPED_ROTATE（两足切换四足形态-旋转）、BIPED_TO_QUADRUPED_FRONTFLIP（两足切换四足形态-前空翻）。
+
+不能扩展为所有入口、所有动作的统一黑名单。例如恢复动作自身必须允许进入恢复状态；普通模式技能在恢复过程中被拒绝，不代表恢复Action不能执行。
+
+_SKIP_ACTIONS（路径跳过集合）：BIPED_LOCOMOTION_ANIMATION（双足动画控制模式）、BIPED_LOCOMOTION_WBC（双足全身控制模式）、BIPED_STAND_DEFAULT（两足站立模式）、BIPED_TO_QUADRUPED（两足切换四足形态-常规）、PASSIVE_DEFAULT（被动模式）、QUADRUPED_GET_DOWN_DEFAULT（四足趴下）、QUADRUPED_LOCOMOTION_BACKFLIP（四足后空翻）、QUADRUPED_LOCOMOTION_DEFAULT（四足行走/奔跑模式）、QUADRUPED_LOCOMOTION_RUN（四足奔跑模式）、QUADRUPED_LOCOMOTION_TERRAIN（四足越障行走模式）、QUADRUPED_RECOVERY（倒地四足站起）、QUADRUPED_SIT_DOWN_DEFAULT（四足坐下）、QUADRUPED_TO_BIPED（四足切换两足形态-常规）。
+
+PASSIVE_DEFAULT（被动模式）请求QUADRUPED_RECOVERY（倒地四足站起），虽恢复动作在skip集合中，仍可作为最终目标规划到；从BIPED_LOCOMOTION_RUN（双足奔跑模式）到BIPED_LOCOMOTION_TERRAIN（两足越障行走模式），则经BIPED_LOCOMOTION_WBC（双足全身控制模式）桥接。
+
+### 触发切换与允许切换，要分别判断
+
+| 触发来源 | 发生什么 | 可以确认到哪一步 || 显式SDK／App／遥控／语音需求 | 上层提出动作或模式请求；SDK可直接调用SetMcAction。 | 公开McTaskSource定义APP、RC、SDK_RPC、TASK_ENGINE和MC_INTERNAL等来源。服务的source实际是字符串，来源标识本身不等于权限或速度优先级。 || 任务阶段变化 | 任务选择技能，准备当前形态、目标Action和后续业务。 | 本机task_engine（任务引擎）配置含任务并行／覆盖／拒绝策略；技能还可有电量、形态、障碍、当前动作和中断条件。这些条件按具体任务配置，不能全部套用到直接MC调用。 || 转换Runner结束 | 形态转换或后空翻结束后自动进入默认后继。 | helper有6组自动后继映射；它等待预期后继，避免在变形过程中再次下发桥接动作。若目标本身就是变形Action，目标优先分支仍等待该Action。 || 恢复拦截／恢复结束 | 站立请求可先进入恢复；恢复完成再经STEP继续原请求或默认后继。 | 本机日志与配置确认。跌倒保护、提出起身请求、进入恢复、物理恢复成功是不同事件，详见模块四。 || 环境／速度变化 | 是否由楼梯识别、速度阈值自动选择TERRAIN，需要独立的决策链路。 | 本次SDK中未确认该自动链路。连续速度改变不自动等于Action改变，不能仅由轮速或姿态变化推断“切模型”。 |
+
+### 本机模式请求的具体目标与条件
+
+| 任务模式 | 四足技能的目标Action | 双足技能的目标Action | 本机技能字段 || 室内 4001 | QUADRUPED_LOCOMOTION_DEFAULT（四足行走/奔跑模式） | BIPED_LOCOMOTION_WBC（双足全身控制模式） | lowest_battery=1 || 户外 4002 | QUADRUPED_LOCOMOTION_TERRAIN（四足越障行走模式） | 所列相关技能请求BIPED_LOCOMOTION_RUN（双足奔跑模式） | lowest_battery=5 || 超能力 4003 | QUADRUPED_LOCOMOTION_RUN（四足奔跑模式） | BIPED_LOCOMOTION_RUN（双足奔跑模式） | lowest_battery=30 |
+
+t1_mode_switch黑名单。表中电量值保留配置原值；这些是该部署的任务技能条件，不是SDK协议强制常量，也未由本次审计独立测定阈值比较边界。双足户外配置不能写成“必切双足越野模型”。
+
+animation_id=100有三个四足候选技能，日志逐个报告当前PASSIVE_DEFAULT（被动模式）命中action_black_list，随后记录三个技能全部被拦截。它证明了运行中的状态黑名单检查；不是ONNX权重授权失败，也没有证明当时返回的reason一定为21。
+
+### MC接受请求，还要满足哪些条件？
+
+response.header.code；框架成功后，再看下表的response.state.value。这些是MC服务端的条件分类，公开SDK没有给出各项判断的内核执行顺序。state.reason=7/21与下表负数业务值也属于不同字段，不能混为一种错误。
+
+| 条件 | 业务值 | 解释与边界 || 当前与目标动作已定义 | -1002 / -1003 | 分别是当前Action与目标Action未定义；数字枚举存在不独立保证具体固件具备对应执行配置。 || 存在当前→目标的转换规则 | -1001 | 有向图受当前状态限制；可通过合法中间动作到达。helper本地无路径时尚未调用本步MC服务。 || 当前姿态允许进入目标 | -1004 | SDK只公开“姿态不具备能力”的拒绝语义；本机STEP稳定闸门、恢复判据见模块四，不能推广为统一姿态阈值。 || 目标行为已定义且兼容当前行为 | -1005 / -1006 | 动作名合法与运行行为能交接是两项条件；公开SDK没有全部动作对的动态可切换判据。 || 频率与来源有效 | -10001 / -10002 | 文档要求请求频率不超过500 ms一次；空来源不响应。helper默认最小间隔0.5 s，不能据此推断可同时无冲突地运行多个请求者。 || 请求已接受，开始切换 | 1 | 之后仍要轮询当前Action与状态。文档列出-1007切换超时但标为“不支持”，不要把它当作已保证的服务端超时报错；helper另有本地超时。 |
+
+### helper源码中的准确执行顺序
+
+检查参数、取消信号与服务可用性。默认等待服务5 s，设置服务调用3 s；先调用GetMcAction。同名目标若status!=IDLE直接成功，同名但IDLE则失败。
+
+规划最短可执行请求路径。本版helper含35个规则起点、130条声明有向边；每个搜索节点再附加3个全局目标。DAMPING与QUAD_LIE_DOWN先按特殊分支回PASSIVE，这不等于每个普通跨模式请求都先急停。
+
+按源码分支顺序筛选候选。候选就是目标 → 保留；否则命中自动后继 → 记录“请求动作、等待动作”；否则是DEFAULT／WBC桥接或不在skip集合 → 保留；其余跳过。BFS无路径在本地返回NO_TRANSITION_PATH，与服务端返回-1001是两种不同失败。
+
+逐步下发并检查响应。helper写入来源与action_desc；仅header.code==0且state.value==1视为设置成功。该业务值表示开始切换，不表示机器人已到位。任一步设置失败便退出，没有自动清黑名单或强制切换。
+
+等待每一步的预期动作。默认0.5 s轮询，实际可受服务调用耗时影响；动作名匹配且状态不为IDLE即可继续下一步。默认总切换等待预算20 s；set_mc_action.py示例覆盖为30 s。计时在路径规划之后开始，服务等待和初次查询不在该预算内，故不能当作严格端到端时限。
+
+核验业务完成。helper不读取switch_ready，也不区分RUNNING与TRANSITION。持续运动业务宜再确认目标运行与就绪、姿态；一次性动作则观察其执行完成与自动后继。helper失败或超时本身也不是发给MC的取消／回退命令。
+
+helper第309–499、596–654行 本地副本；调用示例第172–185行 本地副本；动作触发源枚举 本地副本；任务仲裁配置。下载本次分层审计、名单及来源行号。
+
+### 查询SDK示例支持的请求路径
+
+当前Action目标Action交换起点与目标
+
+双足快跑 → 双足越野四足越野 → 双足WBC双足越野 → 四足快跑被动 → 双足恢复
+
+枚举存在、helper能搜索到、服务端接受、真机完成，是四个不同结论。例如消息与接口文档有BIPED_RECOVERY（倒地两足站起），但当前helper没有从PASSIVE到它的路径；MIMIC另有动作播放入口；本机BIPED_LOCOMOTION_WBCDANCE（双足全身控制舞蹈）也不在该helper图中。示例缺失不能直接推出机器人不支持。
+
+| Action | ONNX配置名 | 用途 || QUADRUPED_LOCOMOTION_DEFAULT（四足行走/奔跑模式） | t2_quad_walk_0902.onnx（默认四足走跑策略模型） | 默认四足走跑 || QUADRUPED_LOCOMOTION_TERRAIN（四足越障行走模式） | t2_quad_terrain_push_0926.onnx（四足越野策略模型） | 四足越野 || BIPED_LOCOMOTION_DEFAULT（两足行走/奔跑模式） | lift0514_swing.onnx（默认双足策略模型） | 默认双足 || BIPED_LOCOMOTION_RUN（双足奔跑模式） | t2_bifast_0730.onnx（双足快速移动策略模型） | 双足快速移动 || BIPED_LOCOMOTION_TERRAIN（两足越障行走模式） | terrain0313.onnx（双足越野策略模型） | 双足越野 || BIPED_LOCOMOTION_WBC（双足全身控制模式） | wbcterrain2026092602.onnx（双足全身控制策略模型） | 双足全身控制 || QUADRUPED_TO_BIPED_ROTATE（四足切换两足形态-带旋转） | t2_quad2bi_yaw_6837.onnx（四足转双足并旋转策略模型） | 四足转双足并旋转 || BIPED_TO_QUADRUPED_ROTATE（两足切换四足形态-旋转） | t15_bi2quad_rotate_v1.1_terrain.onnx（双足转四足并旋转策略模型） | 双足转四足并旋转 |
+
+SetMcMotion虽然定义了相关资源字段，当前SDK文档明确服务端尚不解析model / resource外部路径；不能据此宣称可任意加载、互切ONNX文件。
+
+打开第42段同步回放 →。名义起点为2026-10-28 15:58:17.853，北京时间；手机与机器人时钟差未独立标定。
+
+| MC实际状态 | 视频相对时间 | 配置映射模型 || QUADRUPED_LOCOMOTION_TERRAIN（四足越障行走模式） | 0.000–2.689 s | t2_quad_terrain_push_0926.onnx（四足越野策略模型） || QUADRUPED_LOCOMOTION_STEP（四足踏步模式） | 2.689–2.710 s | t2_quad_walk_lite_0713.onnx（四足踏步稳定策略模型） || QUADRUPED_LOCOMOTION_DEFAULT（四足行走/奔跑模式） | 2.710–2.755 s | t2_quad_walk_0902.onnx（默认四足走跑策略模型） || QUADRUPED_TO_BIPED_ROTATE（四足切换两足形态-带旋转） | 2.755–7.168 s | t2_quad2bi_yaw_6837.onnx（四足转双足并旋转策略模型） || BIPED_LOCOMOTION_WBC（双足全身控制模式） | 7.168–17.468 s | wbcterrain2026092602.onnx（双足全身控制策略模型） |
+
+自动切换helper 本地副本；Action枚举 本地副本；Action反馈 本地副本；业务错误码与Motion边界 本地副本。离线路径：完整结果JSON。
+
+## 不同倒地姿态如何恢复站立？
+
+当前IMU、关节状态与历史观测持续调整关节动作，使机器人从侧倒、仰倒等姿态起身；每个控制周期都根据实际反馈重新计算。MC校验请求后进入恢复动作，站立请求在需要时也会先转入恢复；确认站稳后再切回正常运动。
+
+[IMG ../plots/control_architecture/sdk-recovery-flow.drawio.svg?v=055d98b9fae9 跌倒恢复主线：读取姿态 → 进入恢复 → 模型闭环起身 → 站稳后切换动作]
+跌倒恢复主线：读取姿态 → 进入恢复 → 模型闭环起身 → 站稳后切换动作 · 点击可放大，SVG中保留可编辑图数据
+
+| 恢复动作 | 对应模型 | 恢复后的切换 || QUADRUPED_RECOVERY（倒地四足站起） | t1_quad_recovery_v2.0_0814.onnx（四足恢复策略模型） | 四足恢复 → STEP稳定过渡 → 原请求目标或默认四足；本批有实测。 || BIPED_RECOVERY（倒地两足站起） | t15_bi_recovery_v1.2_0402.onnx（双足恢复策略模型） | 配置后继为双足WBC；当前SDK helper未覆盖该目标路径，本批未找到实际进入记录。 |
+
+“任意姿态”的验证范围：本批确认了4次大角度侧倒／翻倒恢复，尚不能推广到所有初始姿态、载荷和地形组合。双足恢复目前只有接口与配置依据。查看实测依据。

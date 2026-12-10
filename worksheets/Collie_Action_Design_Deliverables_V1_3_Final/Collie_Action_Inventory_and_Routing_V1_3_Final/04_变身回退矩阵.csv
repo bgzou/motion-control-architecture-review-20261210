@@ -1,0 +1,12 @@
+excel_row,"values in original column order, starting at A"
+1,方向,逻辑Phase,当前物理状态/支撑状态,首选路径,可调用Action序列,成功判据,不可行时的下一步,设计说明
+2,Q2B,P0 源姿态确认,机构尚未动作；四足站立稳定。,取消启动，保持源姿态。,无需回退 Action；保持 QUAD_STAND。,四足支撑和 QUAD_STAND 稳定窗口持续满足。,源姿态本身异常则 QUAD_STAND_RECOVERY_PD / 安全链路。,这属于变身前取消，不是回退。
+3,Q2B,P1 源侧预备,预备姿态/质心调整，四足支撑仍完整。,源侧回退。,Q2B_ABORT_TO_QUAD_STAND：冻结推进→按当前 q/dq 回到四足预备姿态→恢复 QUAD_STAND。,四足构型恢复；支撑和机身状态稳定。,若机构故障使源姿态不可达，评估 Q2B_COMPLETE_TO_BIPED_BALANCE。,先用 PD/WBC 评估，不默认训练 RL。
+4,Q2B,P2 支撑/质心转移,部分支撑或机构构型已改变；需判断四足源支撑能否重新部署。,源侧可恢复则 ABORT；否则评估目标侧。,源支撑可重建→Q2B_ABORT_TO_QUAD_STAND：恢复源支撑→质心移回→恢复四足构型。,四足支撑重建，进入 QUAD_STAND 接管范围。,源侧不可恢复但双轮目标可建立→Q2B_COMPLETE_TO_BIPED_BALANCE；两者均不可行→安全终端。,这是最关键的 phase；需定义哪些支撑点仍承载、哪些机构可逆。
+5,Q2B,P3 目标支撑捕获,双轮目标支撑正在建立，四足源支撑可能不完整。,比较回源和向前完成的可行性。,源侧可恢复→Q2B_ABORT_TO_QUAD_STAND；否则目标侧可完成→Q2B_COMPLETE_TO_BIPED_BALANCE。,最终只进入一个稳定构型：QUAD_STAND 或 BIPED_RL_BALANCE_BASE。,两侧均不可验证→DAMPING_SAFE/PASSIVE_OUTPUT。,强行回源可能更危险；不能固定规定永远回源。
+6,Q2B,P4 目标稳定,双轮构型已建立，平衡基座可接管。,完成 Q2B，不再调用 Q2B_ABORT。,BIPED_RL_BALANCE_BASE 初始化并稳定→BIPED_HAND_GUIDED。,双轮平衡稳定窗口通过。,后续异常按双足安全链路处理。,Q2B 失败边界在目标策略正式接管前结束。
+7,B2Q,P0 源姿态确认,双轮平衡稳定、零速，四足机构尚未动作。,取消启动，保持双轮平衡。,保持 BIPED_RL_BALANCE_BASE；默认交互可为 BIPED_HAND_GUIDED。,双轮平衡稳定窗口持续满足。,双轮平衡本身异常则走双足安全链路。,上肢 CSV/全身 RL/TEACH_DRAG 应在此阶段前退出。
+8,B2Q,P1 双足预备,双轮源支撑仍完整，机构刚开始展开。,源侧回退。,B2Q_ABORT_TO_BIPED_BALANCE：停止展开→恢复双轮构型→重建平衡。,双轮构型恢复；平衡基座从实测状态初始化并稳定。,双轮回退不可行但四足目标支撑可建立→B2Q_COMPLETE_TO_QUAD_STAND。,平衡基座可预加载，但不能与 abort Runner 双写。
+9,B2Q,P2 四足支撑展开,四足支撑正在建立；双轮源支撑可能仍可恢复。,根据源/目标支撑可行性选择方向。,双轮可恢复→B2Q_ABORT_TO_BIPED_BALANCE；否则四足目标可完成→B2Q_COMPLETE_TO_QUAD_STAND。,进入 BIPED_RL_BALANCE_BASE 或 QUAD_STAND 的稳定接管范围。,两种支撑都不可靠→DAMPING_SAFE/PASSIVE_OUTPUT。,逐 phase 验证接触顺序、质心转移和机构锁止状态。
+10,B2Q,P3 四足承载接管,四足支撑已承载较大载荷，双轮回退可能更危险。,通常优先完成四足；只有双轮源支撑仍可靠且更安全时才回退。,目标可完成→B2Q_COMPLETE_TO_QUAD_STAND；源侧可恢复且更安全→B2Q_ABORT_TO_BIPED_BALANCE。,四点支撑和 QUAD_STAND 稳定窗口通过。,两条路径均不可行→DAMPING_SAFE/PASSIVE_OUTPUT。,phase 边界必须由实机支撑状态验证，不能只按时间比例。
+11,B2Q,P4 目标稳定,四足构型和支撑已建立。,完成 B2Q，交给 QUAD_STAND。,QUAD_STAND。,四足站立稳定窗口通过。,接管失败→QUAD_STAND_RECOVERY_PD 或 DAMPING_SAFE。,不再调用 B2Q_ABORT。

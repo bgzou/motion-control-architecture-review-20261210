@@ -1,0 +1,155 @@
+T1 Pro 实验报告
+
+
+
+
+# 四足恢复起立 · 15:30:51
+
+关注第 12.502 秒
+
+定位回放 →
+
+拍摄日期 2026-10-28对齐起点 15:30:51.898系统模式 开发者模式时间依据 已校准，约 ±0.12 s时长 / 倍速 21.13 s / 1×
+
+## 画面与实时反馈
+
+IMG_2147.MOV
+
+播放−1 帧+1 帧视频进度0.000 / 21.133 s
+
+MC 状态被动模式
+
+任务 Worker并行任务分行显示
+
+当前任务无运行中运动任务
+
+Worker 状态读取任务记录
+
+
+
+### 实时反馈
+
+15:30:51.898
+
+#### 左前肢 FL
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 右前肢 FR
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 左后肢 RL
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 右后肢 RR
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 左右轮反馈力矩 N·m
+
+左轮 RL —右轮 RR —
+
+#### 左右轮速 rad/s · 反馈 / 目标
+
+左轮 RL — / —右轮 RR — / —
+
+当前 MC 状态PASSIVE_DEFAULT
+
+调用模型（配置映射）读取配置映射
+
+控制器 / 切换就绪读取控制器状态
+
+快速定位12.502 s · MC 状态反馈：四足恢复8.213 s · 四足起立 → 默认四足（AnimationTask） 启动12.498 s · MC 控制器切换完成：四足恢复12.502 s · MC 状态反馈：四足恢复
+
+## 关节力矩与左右轮速
+
+全采样 · 未平滑 · 19613 个反馈样本
+
+双足形态（自身视角）：左前肢为右臂；右前肢为左臂；左后肢为右腿；右后肢为左腿。图中保留原通道名，左右轮也沿用 RL / RR 通道命名。
+
+播放曲线同步进度0.000 s被动模式
+
+红线跟随当前视频帧移入读取数值，单击定位视频；图例可开关曲线实线：反馈 · 虚线：目标
+
+### 左前肢 FL
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG ../plots/IMG_2147/01.png 左前肢 FL全采样曲线预览]
+
+### 右前肢 FR
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG ../plots/IMG_2147/02.png 右前肢 FR全采样曲线预览]
+
+### 左右轮反馈力矩
+N·m
+
+左轮 RL—右轮 RR—
+
+[IMG ../plots/IMG_2147/03.png 左右轮反馈力矩全采样曲线预览]
+
+### 左后肢 RL
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG ../plots/IMG_2147/04.png 左后肢 RL全采样曲线预览]
+
+### 右后肢 RR
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG ../plots/IMG_2147/05.png 右后肢 RR全采样曲线预览]
+
+### 左右轮速
+rad/s
+
+左轮 RL反馈—左轮 RL目标—右轮 RR反馈—右轮 RR目标—
+
+[IMG ../plots/IMG_2147/06.png 左右轮速全采样曲线预览]
+
+## 这段视频发生了什么
+
+下载本段依据 JSON ↓
+
+01 / 任务记录
+### 本段匹配 1 项任务
+
+02 / MC 状态
+### 被动模式 → 四足恢复 → 四足踏步过渡 → 四足起立
+
+03 / 日志与对齐
+### 已校准，约 ±0.12 s
+
+| 视频时间 | 机器人时钟 | 来源层 | 记录内容 | 文件与行号 || 0.000s | 15:30:51.898 | MCAP | 录制起点 MC 状态：被动模式查看原始记录/aima/mc/common/state → action_info.action_desc = PASSIVE_DEFAULT<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/bag/aimrtbag_20261028_153002/aimrtbag_20261028_153002.mcap | aimrtbag_20261028_153002.mcap || 8.213s | 15:31:00.111 | Worker | 四足起立 → 默认四足（AnimationTask） 启动查看原始记录[2026-10-28 15:31:00.111386][Info][4660][worker.cpp:44] [trace:tr_play_animation_1793172660110_12] [Worker] task=AnimationTask started, task_priority=70, resource_priority=70<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610281651/orin/persist/log/task_engine/task_engine.log_6 | task_engine.log_6:24948 || 12.498s | 15:31:04.395 | MC | MC 控制器切换完成：四足恢复查看原始记录[2026-10-28 15:31:04.395932][Info][5621][action_manager.cc:536] 🔁🔁🔁 id: 0, Transition action from 🟥[PASSIVE_DEFAULT]🟥 to 🟩[QUADRUPED_RECOVERY]🟩 finished ...<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/log/mc/mc.log_4 | mc.log_4:277571 || 12.502s | 15:31:04.400 | MCAP | MC 状态反馈：四足恢复查看原始记录/aima/mc/common/state → action_info.action_desc = QUADRUPED_RECOVERY<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/bag/aimrtbag_20261028_153002/aimrtbag_20261028_153002.mcap | aimrtbag_20261028_153002.mcap || 15.859s | 15:31:07.757 | MC | MC 控制器切换完成：四足踏步过渡查看原始记录[2026-10-28 15:31:07.757068][Info][5621][action_manager.cc:536] 🔁🔁🔁 id: 0, Transition action from 🟥[QUADRUPED_RECOVERY]🟥 to 🟩[QUADRUPED_LOCOMOTION_STEP]🟩 finished ...<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/log/mc/mc.log_4 | mc.log_4:278529 || 15.861s | 15:31:07.759 | MCAP | MC 状态反馈：四足踏步过渡查看原始记录/aima/mc/common/state → action_info.action_desc = QUADRUPED_LOCOMOTION_STEP<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/bag/aimrtbag_20261028_153002/aimrtbag_20261028_153002.mcap | aimrtbag_20261028_153002.mcap || 15.868s | 15:31:07.766 | MC | MC 控制器切换完成：四足起立查看原始记录[2026-10-28 15:31:07.766386][Info][5621][action_manager.cc:536] 🔁🔁🔁 id: 0, Transition action from 🟥[QUADRUPED_LOCOMOTION_STEP]🟥 to 🟩[QUADRUPED_STAND_DEFAULT]🟩 finished ...<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/log/mc/mc.log_4 | mc.log_4:278538 || 15.883s | 15:31:07.780 | MCAP | MC 状态反馈：四足起立查看原始记录/aima/mc/common/state → action_info.action_desc = QUADRUPED_STAND_DEFAULT<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/bag/aimrtbag_20261028_153002/aimrtbag_20261028_153002.mcap | aimrtbag_20261028_153002.mcap || 17.926s | 15:31:09.824 | MC | MC 控制器切换完成：默认四足查看原始记录[2026-10-28 15:31:09.824256][Info][5621][action_manager.cc:536] 🔁🔁🔁 id: 0, Transition action from 🟥[QUADRUPED_STAND_DEFAULT]🟥 to 🟩[QUADRUPED_LOCOMOTION_DEFAULT]🟩 finished ...<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/log/mc/mc.log_4 | mc.log_4:278979 || 17.941s | 15:31:09.838 | MCAP | MC 状态反馈：默认四足查看原始记录/aima/mc/common/state → action_info.action_desc = QUADRUPED_LOCOMOTION_DEFAULT<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/bag/aimrtbag_20261028_153002/aimrtbag_20261028_153002.mcap | aimrtbag_20261028_153002.mcap || 18.500s | 15:31:10.397 | Worker | 四足起立 → 默认四足（AnimationTask） Worker 返回查看原始记录[2026-10-28 15:31:10.397587][Info][4660][worker.cpp:55] [trace:tr_play_animation_1793172660110_12] [Worker] task=AnimationTask completed<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610281651/orin/persist/log/task_engine/task_engine.log_6 | task_engine.log_6:24999 |
+
+## 实验一视频列表 87 段
+
+下载命名列表 JSON ↓
+
+搜索视频拍摄日期全部日期2026-10-272026-10-282026-10-302026-11-02内容分类全部内容目标跟随拍摄动作形态切换移动与转向保护与恢复动作交互状态记录87 / 87 段
+
+| 内容名称 / 原文件 | 对齐起点 / 时长 | 模式 / MC 状态 | 任务与日志 | 时间依据 | 查看 |

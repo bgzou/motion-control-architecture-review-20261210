@@ -1,0 +1,9 @@
+1:
+  diag_code: 5566277615617
+  diag_code_hex: '0x51000000001'
+  module_id: 81
+  report_module: 健康管理HDS
+  rule: TestEvent.TestAttribute1@i > -10.0 && TestGauge.TestGaugeV2@d < 5.0
+  duration_ms: 500
+  check: ✅ 全部字段合法
+  description: 测试使用

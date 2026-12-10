@@ -1,0 +1,9 @@
+{
+  "case_id": "BAD-07",
+  "mutation": "ownership_overlap",
+  "bad_fragment": {
+    "description": "overlay_scope 与 base_scope 包含同一 joint"
+  },
+  "expected_error": "ASW-O001",
+  "expected_behavior": "配置拒绝加载或请求拒绝；不允许降级放行。"
+}

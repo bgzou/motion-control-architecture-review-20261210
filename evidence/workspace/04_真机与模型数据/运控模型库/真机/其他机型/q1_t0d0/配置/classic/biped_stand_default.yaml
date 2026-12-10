@@ -1,0 +1,66 @@
+step_time: 0.01
+duration_time: 3.0
+phase_duration_time: 2.0
+
+action_seq: [
+  'left_hip_pitch_joint',
+  'left_hip_roll_joint',
+  'left_hip_yaw_joint',
+  'left_knee_joint',
+  'left_ankle_pitch_joint',
+  'left_ankle_roll_joint',
+
+  'right_hip_pitch_joint',
+  'right_hip_roll_joint',
+  'right_hip_yaw_joint',
+  'right_knee_joint',
+  'right_ankle_pitch_joint',
+  'right_ankle_roll_joint',
+
+  'waist_roll_joint',
+  'waist_yaw_joint',
+
+  'left_shoulder_pitch_joint',
+  'left_shoulder_roll_joint',
+  'left_shoulder_yaw_joint',
+  'left_elbow_joint',
+
+  'right_shoulder_pitch_joint',
+  'right_shoulder_roll_joint',
+  'right_shoulder_yaw_joint',
+  'right_elbow_joint',
+]
+
+
+phase_joint_pos:
+  - name: left_shoulder_roll_joint
+    position: 0.8
+  - name: right_shoulder_roll_joint
+    position: -0.8
+
+default_pos : [
+  -0.09, -0.02, -0.02, 0.22, -0.13, 0.0,
+  -0.09, 0.02, 0.02, 0.22, -0.13, 0.0,
+  0.0,   0.0,
+  0.0,   0.18, 0.0, 1.4,
+  0.0,   -0.18, 0.0, 1.4,
+]
+
+kps: [
+  80.0, 80.0, 80.0, 80.0, 90.0, 80.0,
+  80.0, 80.0, 80.0, 80.0, 90.0, 80.0,
+  100.0, 50.0,
+  20.0, 20.0, 20.0, 20.0,
+  20.0, 20.0, 20.0, 20.0,
+]
+
+kds: [
+  3.0, 3.0, 3.0, 3.0, 3.0, 3.0,
+  3.0, 3.0, 3.0, 3.0, 3.0, 3.0,
+  3.0, 3.0,
+  3.0, 3.0, 3.0, 3.0,
+  3.0, 3.0, 3.0, 3.0,
+]
+
+
+traj_fold2default_path: "./classic/storeup/q1_fold2default_v2.csv"

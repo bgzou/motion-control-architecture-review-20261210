@@ -1,0 +1,204 @@
+# Q1 人形移动配置文件（双足逻辑：左/右为先转再前进）
+# 支持前后左右、原地转向、后转；参数可按人形步态与实机调优
+
+# 前进移动配置
+forward:
+  velocity: 0.5      # 前进速度 (m/s)
+  duration_factor: 1.0  # 持续时间因子 (相对于步数的倍数)
+  step_duration: 0.5   # 每步基础持续时间 (秒)
+  distance_duration: 0.4
+  duration_cap_factor: 1.0
+  step_distance_m: 0.20   # 每步实测步间距(米)，走X步时按里程计换算目标距离
+
+# 后退移动配置
+backward:
+  velocity: -0.5     # 后退速度 (m/s)
+  duration_factor: 1.0  # 持续时间因子 (相对于步数的倍数)
+  step_duration: 0.5   # 每步基础持续时间 (秒)
+  distance_duration: 0.5
+  duration_cap_factor: 1.0
+  step_distance_m: 0.13   # 每步实测步间距(米)
+
+# 左移配置
+left:
+  velocity: 0.4      # 左移速度 (m/s)
+  duration_factor: 1.0  # 持续时间因子 (相对于步数的倍数)
+  step_duration: 0.5   # 每步基础持续时间 (秒)
+  distance_duration: 0.9
+  duration_cap_factor: 1.0
+
+# 右移配置
+right:
+  velocity: -0.4     # 右移速度 (m/s)
+  duration_factor: 1.0  # 持续时间因子 (相对于步数的倍数)
+  step_duration: 0.5   # 每步基础持续时间 (秒)
+  distance_duration: 0.9
+  duration_cap_factor: 1.0
+
+# 左转配置
+turn_left:
+  velocity: 0.5     # 左转速度 (rad/s)
+  duration_factor: 2.5  # 持续时间因子 (相对于步数的倍数)
+  step_duration: 0.5   # 每步基础持续时间 (秒)
+
+# 右转配置
+turn_right:
+  velocity: -0.5     # 右转速度 (rad/s)
+  duration_factor: 3.0  # 持续时间因子 (相对于步数的倍数)
+  step_duration: 0.5   # 每步基础持续时间 (秒)
+
+# 后转配置（左转step个180°）
+turn_around:
+  velocity: -0.5     # 左转角速度 (rad/s)
+  duration_factor: 8.0  # 持续时间因子 (相对于步数的倍数)
+  step_duration: 1.0   # 每步基础持续时间 (秒)
+
+# 停止行走配置（当前仅用于占位）
+stop_walk:
+  velocity: 0     # 停止（m/s 或 rad/s）
+  duration_factor: 1.0
+  step_duration: 0.5
+
+# 室内模式配置（BIPED_QUIET_WALK）
+indoor:
+  forward:
+    velocity: 0.5
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0
+    step_distance_m: 0.20   # 室内前进实测步间距(米)
+  backward:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0
+    step_distance_m: 0.13   # 室内后退实测步间距(米)
+  left:
+    velocity: 0.4
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: -0.4
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 0.5
+    duration_factor: 2.5
+    step_duration: 0.5
+  turn_right:
+    velocity: -0.5
+    duration_factor: 3.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -0.5
+    duration_factor: 8.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+# 户外模式配置（BIPED_BLIND_TERRAIN）
+outdoor:
+  forward:
+    velocity: 0.6
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0
+    step_distance_m: 0.15   # 室外前进实测步间距(米)
+  backward:
+    velocity: -0.6
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0
+    step_distance_m: 0.13   # 室外后退实测步间距(米)
+  left:
+    velocity: 0.4
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: -0.4
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 1.6
+    duration_factor: 2.5
+    step_duration: 0.5
+  turn_right:
+    velocity: -1.6
+    duration_factor: 3.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -1.6
+    duration_factor: 8.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+# 超能模式配置（BIPED_RUN）
+superpower:
+  forward:
+    velocity: 0.6
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0
+    step_distance_m: 0.27   # 超能前进实测步间距(米)
+  backward:
+    velocity: -0.6
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0
+    step_distance_m: 0.158  # 超能后退实测步间距(米)
+  left:
+    velocity: 0.4
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: -0.4
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 1.6
+    duration_factor: 2.5
+    step_duration: 0.5
+  turn_right:
+    velocity: -1.6
+    duration_factor: 3.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -1.6
+    duration_factor: 8.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+# 通用配置
+common:
+  publish_interval: 0.01    # 发布消息间隔 (秒)
+  zero_duration: 0.5        # 发送零速度持续时间 (秒)
+  timeout: 2.0              # 操作超时时间 (秒)
+  turn_step_gain: 3.0       # 转向步数增益：向左/右转时将 step 乘以此倍数，使机器人多走几步
+  enable_wake_turn_around: false  # 是否启用唤醒后转向
+  stop_overshoot_compensation_mm: 0  # 前进里程计提前停补偿（毫米），0 表示不补偿

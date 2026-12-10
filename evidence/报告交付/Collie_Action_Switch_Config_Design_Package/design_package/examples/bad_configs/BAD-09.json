@@ -1,0 +1,9 @@
+{
+  "case_id": "BAD-09",
+  "mutation": "pending_as_default",
+  "bad_fragment": {
+    "description": "timeout.pending.value 被写为 0 并启用"
+  },
+  "expected_error": "ASW-V002",
+  "expected_behavior": "配置拒绝加载或请求拒绝；不允许降级放行。"
+}

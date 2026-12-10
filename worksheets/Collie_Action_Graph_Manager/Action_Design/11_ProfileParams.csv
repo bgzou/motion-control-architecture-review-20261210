@@ -1,0 +1,34 @@
+excel_row,"values in original column order, starting at A"
+1,profile_id,param_name,param_type,unit,required,fixed_value,safety_critical,description,status
+2,DIRECT,continuity_guard_set_id,GuardSetRef,,true,,true,输出连续性/交接边界条件集,pending
+3,DIRECT,target_first_tick_timeout,PendingValue,ms,true,,true,目标首拍超时,pending
+4,DIRECT,atomic_commit_required,boolean,,true,true,true,同一控制周期原子提交,pending
+5,DIRECT,stabilize_guard_set_id,GuardSetRef,,true,,true,目标稳定窗口条件集,pending
+6,GATED,wait_timeout,PendingValue,ms,true,,true,源退出/目标准入等待超时,pending
+7,GATED,target_first_tick_timeout,PendingValue,ms,true,,true,目标首拍超时,pending
+8,GATED,source_hold_policy,enum,,true,keep_source_writer,true,等待期间源 writer 保持,pending
+9,GATED,stabilize_guard_set_id,GuardSetRef,,true,,true,目标稳定窗口条件集,pending
+10,RAMP_CMD,command_rate_limit,PendingValue,m/s^2,true,,true,速度命令变化率上限,pending
+11,RAMP_CMD,command_acceleration_limit,PendingValue,m/s^2,true,,true,加速度上限,pending
+12,RAMP_CMD,command_jerk_limit,PendingValue,m/s^3,true,,true,jerk 上限,pending
+13,RAMP_CMD,ramp_domain,enum,,true,command_reference_only,false,只作用于命令参考,pending
+14,RAMP_CMD,target_first_tick_timeout,PendingValue,ms,true,,true,目标首拍超时,pending
+15,OVERLAY,base_action_id,ActionRef,,true,,false,持续运行的基座 Action,pending
+16,OVERLAY,base_scope_ref,ScopeRef,,true,,true,基座 scope,pending
+17,OVERLAY,overlay_scope_ref,ScopeRef,,true,,true,overlay scope,pending
+18,OVERLAY,scope_non_overlap_guard_set_id,GuardSetRef,,true,,true,scope 不交叠条件集,pending
+19,OVERLAY,overlay_first_tick_timeout,PendingValue,ms,true,,true,overlay 首拍超时,pending
+20,OVERLAY,release_policy,enum,,true,,true,return_to_anchor / release_overlay_keep_base,pending
+21,SEQUENCE,sequence_id,SequenceRef,,true,,true,序列 ID,pending
+22,SEQUENCE,step_timeout,PendingValue,ms,true,,true,每步骤超时,pending
+23,SEQUENCE,source_hold_until_step,string,,true,,true,源保持到哪个步骤,pending
+24,SEQUENCE,abort_sequence_ref,SequenceRef,,false,,false,中止序列,pending
+25,RECOVERY,recovery_rule_ref,RecoveryRuleRef,,true,,true,恢复规则引用,pending
+26,RECOVERY,selection_policy_ref,string,,true,RECOVERY_SELECTION_V1,true,恢复选择策略,pending
+27,RECOVERY,authorization_guard_set_id,GuardSetRef,,true,,true,恢复授权条件集,pending
+28,RECOVERY,max_attempts,PendingValue,count,true,,true,最大尝试次数,pending
+29,RECOVERY,recovery_timeout,PendingValue,ms,true,,true,恢复总超时,pending
+30,HARDWARE,trigger_signal_id,SignalRef,,true,,true,硬件保护触发信号,pending
+31,HARDWARE,hardware_response_ref,string,,true,,true,驱动器保护响应引用,pending
+32,HARDWARE,hardware_response_deadline,PendingValue,ms,true,,true,硬件响应时限,pending
+33,HARDWARE,software_admission_bypass,boolean,,true,true,true,旁路普通准入,pending

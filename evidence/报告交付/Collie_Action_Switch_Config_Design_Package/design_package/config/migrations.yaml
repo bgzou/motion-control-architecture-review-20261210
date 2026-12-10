@@ -1,0 +1,42 @@
+document_type: migrations
+schema_version: '1.0'
+schema_migrations:
+- from: '1.0'
+  to: '1.1'
+  policy: minor additive fields only; major change for incompatible semantics
+t1_adapter:
+  mode: one_way_mapping_and_report
+  direct_runtime_load: false
+  mapping_file: mapping/t1_migration.csv
+  unknown_field_policy: emit UNKNOWN; never silently drop
+  threshold_policy: do not copy T1 numeric thresholds/topology into Collie
+deprecation_policy:
+  legacy_fields_readonly_for_one_release: true
+  field_removal_requires: migration report + owner approval + no remaining references
+  review_status_promotion: manual sign-off only
+compatibility:
+  schema_version: '1.0'
+  config_version: 0.1.0-design
+  framework_contract_version:
+    value: null
+    unit: version
+    status: pending
+    owner: 框架团队
+    validation_method: roboparty_deploy hook contract 版本冻结
+    evidence_ref: null
+  robot_capability_ref:
+    value: null
+    unit: ref
+    status: pending
+    owner: 本体/运控团队
+    validation_method: 形态/关节/驱动能力声明冻结
+    evidence_ref: null
+  mismatch: reject
+runtime_reload_policy:
+  runtime_config_immutable: true
+  v1_hot_reload: forbidden
+  future_allowlist:
+  - display_name
+  - non_runtime_notes
+  safety_or_control_fields_hot_reload: false
+  reload_requires_new_config_version_and_epoch: true

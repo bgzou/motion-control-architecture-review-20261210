@@ -1,0 +1,246 @@
+BaseConfig:
+  model_type: "Walk"
+  dt: 0.02
+  policy:
+    type: "onnx"
+    device: "cpu"
+    path: "./rl_models/q1_walkrun_neo.onnx"
+  obs_nums: 77
+  q_nums: 22
+  action_nums: 22
+  seq: [
+    left_hip_pitch_joint, 
+    left_hip_roll_joint,
+    left_hip_yaw_joint,
+    left_knee_joint,
+    left_ankle_pitch_joint,
+    left_ankle_roll_joint,
+
+    right_hip_pitch_joint,
+    right_hip_roll_joint,
+    right_hip_yaw_joint,
+    right_knee_joint,
+    right_ankle_pitch_joint,
+    right_ankle_roll_joint,
+
+    waist_roll_joint,
+    waist_yaw_joint,
+
+    left_shoulder_pitch_joint,
+    left_shoulder_roll_joint,
+    left_shoulder_yaw_joint,
+    left_elbow_joint,
+
+    right_shoulder_pitch_joint,
+    right_shoulder_roll_joint,
+    right_shoulder_yaw_joint,
+    right_elbow_joint
+  ]
+
+  action_seq: [
+    left_hip_pitch_joint,
+    left_hip_roll_joint,
+    left_hip_yaw_joint,
+    left_knee_joint,
+    left_ankle_pitch_joint,
+    left_ankle_roll_joint,
+
+    right_hip_pitch_joint,
+    right_hip_roll_joint, 
+    right_hip_yaw_joint, 
+    right_knee_joint, 
+    right_ankle_pitch_joint, 
+    right_ankle_roll_joint,
+
+    waist_roll_joint,
+    waist_yaw_joint,
+
+    left_shoulder_pitch_joint, 
+    left_shoulder_roll_joint,
+    left_shoulder_yaw_joint,
+    left_elbow_joint,
+
+    right_shoulder_pitch_joint, 
+    right_shoulder_roll_joint,
+    right_shoulder_yaw_joint, 
+    right_elbow_joint
+  ]
+
+  action_scale: [
+    0.225, 0.225, 0.225, 0.225, 0.275, 0.5,
+    0.225, 0.225, 0.225, 0.225, 0.275, 0.5,
+    0.225, 0.1125, 
+    0.275, 1.0, 1.0, 0.275, 
+    0.275, 1.0, 1.0, 0.275
+  ]
+
+  imu_roll_offset: 0.0
+  imu_pitch_offset: 0.0
+
+ACConfig:
+  infer:
+    frame_stack: 5
+  clips:
+    obs_clip: 18.0
+    action_clip: 18.0
+  reduction:
+    wheel_reduction: 1.0
+    hip_reduction: 1.0
+  robot:
+    kps: [
+      40, 40, 40, 40, 20, 10, 
+      40, 40, 40, 40, 20, 10, 
+      40, 80, 
+      20, 20, 20, 20, 
+      20, 20, 20, 20
+    ]
+    kds: [
+      1, 1, 1, 1, 1, 1, 
+      1, 1, 1, 1, 1, 1, 
+      2, 2, 
+      2, 2, 2, 2, 
+      2, 2, 2, 2
+    ]
+    default_dof_pos: [
+      -0.34, -0.1005, -0.1143, 0.6982, -0.3582, 0.0820, 
+      -0.34, 0.1005, 0.1143, 0.6982, -0.3582, -0.0820,
+      0.0, 0.0, 
+      0.0, 0.25, 0.0, 0.8, 
+      0.0, -0.25, 0.0, 0.8
+    ]
+    default_kp: 20
+    default_kd: 1
+
+WalkConfig:
+  obs_index:
+    imu_omega: 0
+    gravity: 3
+    command: 6
+    cpg_time: 9
+    cpg_beta: 10
+    pos: 11
+    vel: 33
+    action: 55
+    cpg: 73
+
+  obs_scales:
+    dof_pos: 1.0
+    dof_vel: 0.05
+    lin_vel: 2.0
+    ang_vel: 1.0
+
+  command_scales:
+    cmd_x_min: -0.5
+    cmd_x_max: 1.2
+    cmd_x_forward_bias_scale: 1.0
+    cmd_x_backward_bias_scale: 1.0
+
+    cmd_y_min: -0.5
+    cmd_y_max: 0.5
+    cmd_y_forward_bias_scale: 1.0
+    cmd_y_backward_bias_scale: 1.0
+
+    cmd_yaw_scale: 2.5
+    cmd_yaw_left_bias_scale: 1.0
+    cmd_yaw_right_bias_scale: 1.0
+
+    cmd_x_threshold_zeroing: 0.1
+    cmd_y_threshold_zeroing: 0.3
+    cmd_yaw_threshold_zeroing: 0.3
+
+    yaw_vel_cmd_max: 2.0
+    yaw_vel_cmd_min: 0.2       # 转向限幅的最小上限 (rad/s)，不强制产生转向
+    left_yaw_decay_coef: 0.5   # 按水平速度大小降低左转上限，系数越小衰减越弱
+    right_yaw_decay_coef: 0.5  # 与左转一致
+
+  filter:
+    imu_vel_cutoff_freq: 100
+    q_vel_cutoff_freq: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+
+  stand_actions: []
+  acc_x: 0.4
+  acc_y: 0.4
+  acc_yaw: 1.0
+  dec_x: 2.0
+  dec_y: 2.0
+  dec_yaw: 3.0
+
+  custom:
+    transition_window_duration: 0.0
+
+  yaw_drift_correction:
+    enable: true                # 启用航向漂移纠偏
+    stationary_threshold: 0.1   # 平滑后的水平速度低于此值时不纠偏
+    yaw_cmd_threshold: 0.001    # 原始 yaw 指令超过此值时由操作者控制
+    forward:
+      kp: 1.6                  # 前进时比例增益
+      kd: 0.1                   # 前进时微分增益
+      max_correction: 0.32      # 前进时最大纠偏角速度 (rad/s)
+    backward:
+      kp: 1.6                  # 后退时比例增益
+      kd: 0.1                   # 后退时微分增益
+      max_correction: 0.38      # 后退时最大纠偏角速度 (rad/s)
+    start_correct_threshold: 0.02  # 小误差渐进纠偏阈值 (rad)
+    log_enable: false           # 是否输出纠偏调试日志
+    log_interval: 50            # 纠偏日志周期（帧）
+
+  cpg_settings:
+    near_zero_motion: 0.1
+    # 站立保持范围宽于收步范围，减少轻微倾斜和收步后的重复启步。
+    euler_stand_x_abs: 0.12
+    euler_stand_y_min: -0.12
+    euler_stand_y_max: 0.15
+    euler_need_stand_x_abs: 0.05
+    euler_need_stand_y_min: -0.10
+    euler_need_stand_y_max: 0.100
+    move_cmd_min: -0.01
+    move_cmd_max: 0.01
+
+  foot_align:
+    enable: true
+    balance:
+      forward_walk_to_stand: 0.03
+      backward_walk_to_stand: -0.02
+      left_walk_to_stand: 0.03
+      right_walk_to_stand: -0.03
+      forward_stand_to_walk: 0.045
+      backward_stand_to_walk: -0.03
+      left_stand_to_walk: 0.05
+      right_stand_to_walk: -0.05
+    alignment:
+      x_walk_to_stand: 0.025  # 收步要求双脚前后差不超过 2.5 cm
+      x_stand_to_walk: 0.035  # 站立时前后差超过 3.5 cm 触发调整踏步
+      y_min_walk_to_stand: 0.15
+      y_max_walk_to_stand: 0.23
+      y_min_stand_to_walk: 0.13
+      y_max_stand_to_walk: 0.25
+
+  auto_transition:
+    enable: true
+    zero_velocity_command_duration_s: 2.0
+    next_action: "BIPED_WALK_RUN"
+
+  risk_protection:
+    enable: true
+    start_delta_deg: 15.0
+    full_delta_deg: 40.0
+    max_protection_weight: 0.83
+    omega_start_rad_s: 1.0
+    omega_full_rad_s: 3.0
+    joints:
+      - name: "left_shoulder_pitch_joint"
+        position: -1.45
+      - name: "left_shoulder_roll_joint"
+        position: 0.4
+      - name: "left_shoulder_yaw_joint"
+        position: -0.02
+      - name: "left_elbow_joint"
+        position: 0.50
+      - name: "right_shoulder_pitch_joint"
+        position: -1.45
+      - name: "right_shoulder_roll_joint"
+        position: -0.4
+      - name: "right_shoulder_yaw_joint"
+        position: -0.04
+      - name: "right_elbow_joint"
+        position: 0.50

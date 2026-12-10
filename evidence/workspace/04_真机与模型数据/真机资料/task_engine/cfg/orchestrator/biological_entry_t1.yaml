@@ -1,0 +1,225 @@
+name: BiologicalEntry_T1
+description: T1 生物识别产品流程：发起录入后等待结果或超时，再清理
+robot_type: T1
+speech_mode: nlg
+steps:
+  - name: BioStartAndWait
+    timeout: 310
+    critical: true
+    sequential_actions:
+      # 1. 发起生物录入
+      - type: call
+        name: StartBiologicalEntry
+        service: biological.start
+        params:
+          stage: biological
+          trigger: true
+        retry_count: 1
+        retry_delay: 1000
+        failure_goto_step: BioStop
+      # 2. 等待检测到指定返回(任意一个即退出)，超时也退出
+      - type: wait_loop
+        name: WaitBiologicalResult
+        wait_loop_timeout: 300
+        wait_loop_check_interval_ms: 200
+        retry_count: 1
+        success_goto_step: BioStop
+        failure_goto_step: BioStop
+        reaction_rules:
+          - match:
+              bio.stage: "face"
+              bio.state: "finish"
+            once: true
+            exit: true
+          - match:
+              bio.stage: "finish"
+              bio.state: "regist_error"
+            once: true
+            exit: true
+
+  - name: BioStop
+    timeout: 10
+    critical: true
+    sequential_actions:
+      - type: call
+        name: StopBiologicalEntry
+        service: biological.stop
+        params:
+          stage: biological
+          trigger: false
+        retry_count: 1
+      - type: case_switch
+        name: BiologicalEntryOutcome
+        case_variable: bio.success
+        case_branches:
+          - case_value: "true"
+            actions:
+              - type: return
+                name: ReturnSuccess
+                success: true
+          - case_value: "false"
+            actions:
+              - type: return
+                name: ReturnFailure
+                success: false
+        case_default_actions:
+          - type: return
+            name: ReturnFailureDefault
+            success: false
+            
+#   - name: BioStart
+#     timeout: 10
+#     critical: true
+#     sequential_actions:
+#       - type: call
+#         name: StartBiologicalEntry
+#         service: biological.start
+#         params:
+#           stage: biological
+#           trigger: true
+#         retry_count: 1
+#         retry_delay: 1000
+#         failure_goto_step: BioStop
+#
+#   - name: BioWaitFaceDoing
+#     # 启动录入后，8 秒内等待人脸阶段进入录入中状态。
+#     timeout: 10
+#     critical: false
+#     sequential_actions:
+#       - type: wait_loop
+#         name: WaitFaceBiologicalDoing
+#         wait_loop_timeout: 8
+#         wait_loop_check_interval_ms: 200
+#         retry_count: 1
+#         success_goto_step: BioWait
+#         failure_goto_step: BioFaceTimeoutReminder
+#         reaction_rules:
+#           - match:
+#               bio.stage: "face"
+#               bio.state: "doing"
+#             once: true
+#             exit: true
+#
+#   - name: BioFaceTimeoutReminder
+#     # 8 秒内未进入人脸录入时提醒一次，提醒后继续等待最终录入结果。
+#     timeout: 15
+#     critical: false
+#     sequential_actions:
+#       - type: parallel
+#         name: FaceEntryReminder
+#         parallel_actions:
+#           - type: light
+#             name: WhiteConstantLight
+#             light:
+#               r: 255
+#               g: 255
+#               b: 255
+#               period: 0
+#               mode: 255
+#               system_control: true
+#           - type: emoticon
+#             name: CalmEmoticon
+#             emoticon_id: 3001
+#             emoticon_loop: 1
+#           - type: motion
+#             name: TalkMotion
+#             motion_name: "QUAD_MIMIC_TALK_TWO"
+#             duration_ms: 3000
+#           - type: tts
+#             name: FaceEntryReminderVoice
+#             playback_policy: wait
+#             wait_for_completion: true
+#             playback_timeout_ms: 30000
+#             tts:
+#               text: 请看向我，我们开始录入人脸信息啦
+#       - type: goto_step
+#         name: ContinueBiologicalEntry
+#         goto_step_name: BioWait
+#
+#   - name: BioWait
+#     timeout: 130
+#     critical: true
+#     sequential_actions:
+#       - type: wait_loop
+#         name: WaitBiologicalState
+#         wait_loop_timeout: 120
+#         wait_loop_check_interval_ms: 200
+#         retry_count: 1
+#         success_goto_step: BioStop
+#         failure_goto_step: BioTimeoutVoice
+#         reaction_rules:
+#           # 成功：云端上报终态且成功（stage=finish 或 upload+finish）。
+#           - match:
+#               bio.terminal: "true"
+#               bio.success: "true"
+#             once: true
+#             actions:
+#               - type: tts
+#                 name: BiologicalEntrySuccess
+#                 playback_policy: wait
+#                 wait_for_completion: true
+#                 playback_timeout_ms: 30000
+#                 tts:
+#                   text: 太好啦，我们认识啦。以后见到你，我一定能认出你！
+#           # 失败：云端上报终态但未成功
+#           - match:
+#               bio.terminal: "true"
+#               bio.success: "false"
+#             once: true
+#             actions:
+#               - type: tts
+#                 name: BiologicalEntryFailed
+#                 playback_policy: wait
+#                 wait_for_completion: true
+#                 playback_timeout_ms: 30000
+#                 tts:
+#                   text: 这次没有完成录入，我们下次再试试吧
+#           - match:
+#               bio.terminal: "true"
+#             exit: true
+#
+#   - name: BioTimeoutVoice
+#     # wait_loop 超时（300s 未收到终态）：补一句失败话术，再走 BioStop 清理。
+#     timeout: 35
+#     critical: false
+#     sequential_actions:
+#       - type: tts
+#         name: BiologicalEntryTimeout
+#         playback_policy: wait
+#         wait_for_completion: true
+#         playback_timeout_ms: 30000
+#         tts:
+#           text: 这次没有完成录入，我们下次再试试吧
+#       - type: goto_step
+#         name: GotoBioStop
+#         goto_step_name: BioStop
+#
+#   - name: BioStop
+#     timeout: 10
+#     critical: true
+#     sequential_actions:
+#       - type: call
+#         name: StopBiologicalEntry
+#         service: biological.stop
+#         params:
+#           stage: biological
+#           trigger: false
+#         retry_count: 1
+#       - type: case_switch
+#         name: BiologicalEntryOutcome
+#         case_variable: bio.success
+#         case_branches:
+#           - case_value: "true"
+#             actions:
+#               - type: return
+#                 name: ReturnSuccess
+#                 success: true
+#           - case_value: "false"
+#             actions:
+#               - type: return
+#                 name: ReturnFailure
+#                 success: false
+#         case_default_actions:
+#           - type: return
+#             name: ReturnFailureDefault
+#             success: false

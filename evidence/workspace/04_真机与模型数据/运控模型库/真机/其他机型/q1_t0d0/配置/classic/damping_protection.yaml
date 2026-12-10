@@ -1,0 +1,3 @@
+DampingProtectionControllerConfig:
+  damping_default_config: "./classic/damping_default.yaml"
+  fall_protection_config: "./classic/fall_protection.yaml"

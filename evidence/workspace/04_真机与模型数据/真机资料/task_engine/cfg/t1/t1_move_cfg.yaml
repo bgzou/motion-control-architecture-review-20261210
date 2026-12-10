@@ -1,0 +1,265 @@
+# T1 移动配置文件
+# interaction 下发给 MC 的速度为实际速度：线速度 m/s，角速度 rad/s。
+# 后转按需求固定为顺时针 180 度，因此 turn_around 使用负角速度。
+
+biped_indoor:
+  forward:
+    velocity: 0.5
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0  # 持续时间上限系数，< 1.0 可缩短运动时间
+  backward:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0  # 持续时间上限系数，< 1.0 可缩短运动时间
+  left:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 0.5
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_right:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+biped_outdoor:
+  forward:
+    velocity: 1.2
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0  # 持续时间上限系数，< 1.0 可缩短运动时间
+  backward:
+    velocity: -1.2
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0  # 持续时间上限系数，< 1.0 可缩短运动时间
+  left:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 1.0708
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_right:
+    velocity: -1.0708
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -1.0708
+    duration_factor: 1.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+biped_superpower:
+  forward:
+    velocity: 2.5
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0
+  backward:
+    velocity: -2.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0
+  left:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 1.0944
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_right:
+    velocity: -1.0944
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -1.0944
+    duration_factor: 1.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+quadruped_indoor:
+  forward:
+    velocity: 0.5
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0
+  backward:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0
+  left:
+    velocity: 0.3
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: -0.3
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 0.7854
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_right:
+    velocity: -0.7854
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+quadruped_outdoor:
+  forward:
+    velocity: 1.2
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0
+  backward:
+    velocity: -1.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0
+  left:
+    velocity: 0.3
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: -0.3
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 0.7854
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_right:
+    velocity: -0.7854
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+quadruped_superpower:
+  forward:
+    velocity: 2.5
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0
+  backward:
+    velocity: -1.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0
+  left:
+    velocity: 0.3
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: -0.3
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 0.7854
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_right:
+    velocity: -0.7854
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+common:
+
+  publish_interval: 0.01    # 发布消息间隔 (秒)
+  zero_duration: 0.5        # 发送零速度持续时间 (秒)
+  timeout: 2.0              # 操作超时时间 (秒)
+  enable_wake_follow_refine: false
+  enable_wake_turn_around_biped: true       # 人形被唤醒时是否支持转向
+  enable_wake_turn_around_quadruped: false   # 狗形被唤醒时是否支持转向
+

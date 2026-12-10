@@ -1,0 +1,179 @@
+# T1 内置动作列表（双足形态）
+# 包含以 BIPED_LOCOMOTION_WBC 执行的内置上肢动作，通过 CSV 路径加载。
+
+# ─── 本文件使用的黑名单锚点 ─────────────────────────────────────────────────
+
+action_black_lists:
+  t1_biped_upper_body: &t1_biped_upper_body_black_list
+    - PASSIVE_DEFAULT
+    - DAMPING_DEFAULT
+    - STORE_DEFAULT
+    - STAND_UP
+    - LYING_DEFAULT
+    - LIE_FACE_DOWN
+    - LIE_FACE_UP
+    - BIPED_SIT_DOWN
+    - BIPED_RECOVERY
+    - QUADRUPED_TO_BIPED
+    - QUADRUPED_TO_BIPED_ROTATE
+    - QUADRUPED_TO_BIPED_FRONTFLIP
+    - BIPED_TO_QUADRUPED
+    - BIPED_TO_QUADRUPED_ROTATE
+    - BIPED_TO_QUADRUPED_FRONTFLIP
+
+# ─── 内置动作共有默认值 ─────────────────────────────────────────────────────
+defaults:
+  skill_lowest_battery: 5
+  obstacle_check: true
+  safety_check_param:
+    height: 1.0
+    radius: 0.3
+    quad_directions: [15, 30]
+    quad_servo_angle: [0, 90]
+    biped_direction: 15
+    timeout_ms: 1000
+
+# ─── 内置动作列表 ───────────────────────────────────────────────────────────
+motions:
+  - animation_id: 3062    # 切菜
+    min_post_process_signal: 100
+    animation_name: "chopping"
+    animation_name_zh: "切菜"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/t1_motion/切菜_1786617566_9.csv"
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3063    # 投降
+    min_post_process_signal: 100
+    animation_name: "surrender"
+    animation_name_zh: "投降"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/t1_motion/投降_1786615215_8.csv"
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3064    # 敲门
+    min_post_process_signal: 100
+    animation_name: "knock_door"
+    animation_name_zh: "敲门"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/t1_motion/敲门_1786615325_8.csv"
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3065    # 摇铃
+    min_post_process_signal: 100
+    animation_name: "ring_bell"
+    animation_name_zh: "摇铃"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/t1_motion/摇铃_1786617340_7.csv"
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3066    # 打羽毛球
+    min_post_process_signal: 100
+    animation_name: "badminton"
+    animation_name_zh: "打羽毛球"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/t1_motion/打羽毛球_1786615707_12.csv"
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3067    # 打鼓
+    min_post_process_signal: 100
+    animation_name: "drumming"
+    animation_name_zh: "打鼓"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/t1_motion/打鼓_1786615916_8.csv"
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3068    # 敲锣
+    min_post_process_signal: 100
+    animation_name: "knock_gong"
+    animation_name_zh: "敲锣"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/t1_motion/敲锣_1786616280_7.csv"
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3069    # 指挥
+    min_post_process_signal: 100
+    animation_name: "conducting"
+    animation_name_zh: "指挥"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/t1_motion/指挥_1786616951_11.csv"
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3070    # 打电话
+    min_post_process_signal: 100
+    animation_name: "phone_call"
+    animation_name_zh: "打电话"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/t1_motion/打电话_1786616724_9.csv"
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3071    # 跳舞/做操
+    min_post_process_signal: 100
+    animation_name: "dancing"
+    animation_name_zh: "跳舞"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/t1_motion/跳舞_1786617520_12.csv"
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3072    # 拳击/打拳
+    min_post_process_signal: 100
+    animation_name: "boxing"
+    animation_name_zh: "拳击"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/t1_motion/拳击_1786617169_10.csv"
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list

@@ -1,0 +1,511 @@
+# Q1 上肢动作列表
+# 包含以 BIPED_WHOLE_BODY_CTRL 执行的上肢（upper_body）交互与表情动作。
+# 字段说明参见 cfg/q1/motions.yaml 文件头注释。
+
+# ─── 本文件使用的黑名单锚点 ─────────────────────────────────────────────────
+
+action_black_lists:
+  q1_upper_body: &q1_upper_body_black_list
+    - PASSIVE_DEFAULT
+    - DAMPING_DEFAULT
+    - STORE_DEFAULT
+    - STAND_UP
+    - BIPED_RECOVERY
+    - LYING_DEFAULT
+    - LIE_FACE_DOWN
+    - LIE_FACE_UP
+    - BIPED_SIT_DOWN
+
+# ─── 上肢动作共有默认值 ─────────────────────────────────────────────────────
+# skill 未显式配置 lowest_battery 时使用 skill_lowest_battery（默认 5%）。
+# 对于内部/系统级动作（如打断 id=0），需显式覆盖。
+defaults:
+  skill_lowest_battery: 5
+  obstacle_check: true   # 设为 true 且配置了 safety_check_param 时，仲裁阶段会对此类动作执行障碍物检测
+  safety_check_param:
+    height: 1.0      # 单位：米
+    obstacle_range: 0.4  # 障碍物检查距离，单位：米
+    radius: 0.7      # 防跌落检测半径，单位：米
+    quad_directions: [15, 30]
+    quad_servo_angle: [0, 90]
+    biped_direction: 15
+    timeout_ms: 1000
+
+# ─── 上肢动作列表 ───────────────────────────────────────────────────────────
+motions:
+  - animation_id: 0       # kInterrupt  打断
+    min_post_process_signal: 0
+    animation_name: "interrupt"
+    animation_name_zh: "打断"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        # WBC 上肢状态：发 motion_id=0 打断当前上肢动作
+        motion_part: "upper_body"
+        transfer_context: "upper_body_motion"
+        motion_id: 0
+        support_app: false
+        lowest_battery: 0     # 打断动作电量要求低于通常上肢动作
+        action_black_list:
+          - BIPED_MIMIC
+          - MIMIC
+          - MIMIC_LINKCRAFT
+          - BIPED_WALK_RUN
+      - action_name: "BIPED_WALK_RUN"
+        # MIMIC / MIMIC_LINKCRAFT / BIPED_MIMIC 等全身双足状态：
+        # 直接切换 action 到 BIPED_WALK_RUN 停止，不发 motion_id=0
+        motion_part: "whole_body"
+        transfer_context: "whole_body_motion"
+        support_app: false
+        lowest_battery: 0
+        action_black_list:
+          - BIPED_WHOLE_BODY_CTRL   # WBC 上肢状态由上方 skill 处理，不走此条目
+
+  - animation_id: 3001    # kWaveHand   招手
+    min_post_process_signal: 95
+    animation_name: "wave_hand"
+    animation_name_zh: "招手"
+    motion_name_code: 1245
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        transfer_context: "upper_body_motion"
+        motion_id: 3001
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3002    # kHandshake  握手
+    min_post_process_signal: 95
+    animation_name: "handshake"
+    animation_name_zh: "握手"
+    motion_name_code: 1246
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3002
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3003    # kFistBump   碰拳
+    min_post_process_signal: 95
+    animation_name: "fist_bump"
+    animation_name_zh: "碰拳"
+    motion_name_code: 1247
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        transfer_context: "upper_body_motion"
+        motion_id: 3003
+        support_app: false
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3004    # kWaving     挥手
+    min_post_process_signal: 95
+    animation_name: "waving"
+    animation_name_zh: "挥手"
+    motion_name_code: 1248
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3004
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3005    # kHappyEmotion  情绪动作-开心
+    min_post_process_signal: 95
+    animation_name: "happy_emotion"
+    animation_name_zh: "情绪动作-开心"
+    motion_name_code: 1249
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3005
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3007    # kHeartGesture  双手比心
+    min_post_process_signal: 95
+    animation_name: "heart_gesture"
+    animation_name_zh: "双手比心"
+    motion_name_code: 1251
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3007
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3008    # kCheerUp   加油
+    min_post_process_signal: 95
+    animation_name: "cheer_up"
+    animation_name_zh: "加油"
+    motion_name_code: 1252
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3008
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3010    # kStretch   伸懒腰
+    min_post_process_signal: 95
+    animation_name: "stretch"
+    animation_name_zh: "伸懒腰"
+    motion_name_code: 1254
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3010
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3012    # kTalkingA  讲话动作A
+    min_post_process_signal: 95
+    animation_name: "talking_a"
+    animation_name_zh: "讲话动作A"
+    motion_name_code: 1256
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 2
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3012
+        support_app: false
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3013    # kTalkingB  讲话动作B
+    min_post_process_signal: 95
+    animation_name: "talking_b"
+    animation_name_zh: "讲话动作B"
+    motion_name_code: 1257
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 2
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3013
+        support_app: false
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3014    # kTalkingC  讲话动作C
+    min_post_process_signal: 95
+    animation_name: "talking_c"
+    animation_name_zh: "讲话动作C"
+    motion_name_code: 1258
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 2
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3014
+        support_app: false
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3016    # kSalute   敬礼（暂未实现）
+    min_post_process_signal: 255
+    animation_name: "salute"
+    animation_name_zh: "敬礼"
+    interrupt: true
+    extreme_motion: false
+
+  - animation_id: 3017    # kBlowKiss  飞吻（暂未实现）
+    min_post_process_signal: 255
+    animation_name: "blow_kiss"
+    animation_name_zh: "飞吻"
+    interrupt: true
+    extreme_motion: false
+
+  - animation_id: 3018    # kHug   拥抱
+    min_post_process_signal: 95
+    animation_name: "hug"
+    animation_name_zh: "拥抱"
+    motion_name_code: 1262
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3018
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3019    # kBow   鞠躬（暂未实现）
+    min_post_process_signal: 255
+    animation_name: "bow"
+    animation_name_zh: "鞠躬"
+    interrupt: true
+    extreme_motion: false
+
+  - animation_id: 3020    # kFrustrated  沮丧（暂未实现）
+    min_post_process_signal: 255
+    animation_name: "frustrated"
+    animation_name_zh: "沮丧"
+    interrupt: true
+    extreme_motion: false
+
+  - animation_id: 3021    # kReject   拒绝/达咩
+    min_post_process_signal: 95
+    animation_name: "reject"
+    animation_name_zh: "拒绝"
+    motion_name_code: 1265
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3021
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3026    # kMoonWalk  太空步（暂未实现）
+    min_post_process_signal: 255
+    animation_name: "moon_walk"
+    animation_name_zh: "太空步"
+    interrupt: false
+    extreme_motion: false
+
+  - animation_id: 3030    # kRockStep  摇滚步（暂未实现）
+    min_post_process_signal: 255
+    animation_name: "rock_step"
+    animation_name_zh: "摇滚步"
+    interrupt: false
+    extreme_motion: false
+
+  - animation_id: 3031    # kLocking   locking（暂未实现）
+    min_post_process_signal: 255
+    animation_name: "locking"
+    animation_name_zh: "locking"
+    interrupt: true
+    extreme_motion: false
+
+  - animation_id: 3033    # kSideHandspring  侧手翻（暂未实现）
+    min_post_process_signal: 255
+    animation_name: "side_handspring"
+    animation_name_zh: "侧手翻"
+    interrupt: false
+    extreme_motion: true
+
+  - animation_id: 3037    # kSpinningKick  回旋踢（暂未实现）
+    min_post_process_signal: 255
+    animation_name: "spinning_kick"
+    animation_name_zh: "回旋踢"
+    interrupt: false
+    extreme_motion: true
+
+  - animation_id: 3038    # kCapoeiraRise  巴西战舞起身（暂未实现）
+    min_post_process_signal: 255
+    animation_name: "capoeira_rise"
+    animation_name_zh: "巴西战舞起身"
+    interrupt: false
+    extreme_motion: true
+
+  - animation_id: 3039    # kWulongPillar  乌龙绞柱（暂未实现）
+    min_post_process_signal: 255
+    animation_name: "wulong_pillar"
+    animation_name_zh: "乌龙绞柱"
+    interrupt: false
+    extreme_motion: true
+
+  - animation_id: 3040    # kDolphinDive  海豚下潜（暂未实现）
+    min_post_process_signal: 255
+    animation_name: "dolphin_dive"
+    animation_name_zh: "海豚下潜"
+    interrupt: false
+    extreme_motion: true
+
+  - animation_id: 3041    # kScorpionRise  蝎子起身（暂未实现）
+    min_post_process_signal: 255
+    animation_name: "scorpion_rise"
+    animation_name_zh: "蝎子起身"
+    interrupt: false
+    extreme_motion: true
+
+  - animation_id: 3046    # kDanceA   舞蹈动作A
+    min_post_process_signal: 95
+    animation_name: "dance_a"
+    animation_name_zh: "舞蹈动作A"
+    motion_name_code: 1494
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3046
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3047    # kDanceB   舞蹈动作B
+    min_post_process_signal: 95
+    animation_name: "dance_b"
+    animation_name_zh: "舞蹈动作B"
+    motion_name_code: 1495
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3047
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3048    # kDanceC   舞蹈动作C
+    min_post_process_signal: 95
+    animation_name: "dance_c"
+    animation_name_zh: "舞蹈动作C"
+    motion_name_code: 1496
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3048
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3052    # kWaveHandLeft   招手-左手
+    min_post_process_signal: 95
+    animation_name: "wave_hand_left"
+    animation_name_zh: "招手-左手"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3052
+        support_app: false
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3053    # kWaveHandBoth   招手-双手
+    min_post_process_signal: 95
+    animation_name: "wave_hand_both"
+    animation_name_zh: "招手-双手"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3053
+        support_app: false
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3054    # kHandshakeLeft   握手-左手
+    min_post_process_signal: 95
+    animation_name: "handshake_left"
+    animation_name_zh: "握手-左手"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3054
+        support_app: false
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3055    # kFistBumpLeft   碰拳-左手
+    min_post_process_signal: 95
+    animation_name: "fist_bump_left"
+    animation_name_zh: "碰拳-左手"
+    motion_name_code: 1247
+    motion_type: "app"
+    motion_list_type: ["animation"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3055
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3056    # kFistBumpBoth   碰拳-双手
+    min_post_process_signal: 95
+    animation_name: "fist_bump_both"
+    animation_name_zh: "碰拳-双手"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_id: 3056
+        support_app: false
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 15282    # 休息 扭腰
+    min_post_process_signal: 95
+    animation_name: "rest_waist_scratching"
+    animation_name_zh: "休息_扭腰"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/q1_motion/rest_waist_scratching.csv"
+        support_app: false
+        lowest_battery: 1     # 显式覆盖：低于通常上肢动作的电量要求
+        action_black_list: *q1_upper_body_black_list

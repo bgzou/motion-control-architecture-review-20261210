@@ -1,0 +1,54 @@
+aimrt:
+  log:
+    core_lvl: Info
+    default_module_lvl: Info
+    backends:
+      - type: rotate_file # 文件日志
+        options:
+          path: ${LOG_PATH} # 日志文件路径
+          filename: task_engine.log # 日志文件名称
+          max_file_size_m: 4 # 日志文件最大尺寸，单位m
+          max_file_num: 10 # 最大日志文件数量，0代表无限
+    
+  configurator:
+    temp_cfg_path: ./cfg/tmp # 生成的临时模块配置文件存放路径
+
+  channel:
+    backends:
+      - type: ros2
+        options:
+          sub_topics_options:
+            - topic_name: "/aima/hds/alert_code_list"
+              use_serialized: false
+              qos:
+                history: keep_last
+                depth: 10
+                reliability: reliable
+                durability: volatile
+            - topic_name: "/aima/hal/touch/state"
+              use_serialized: false
+              qos:
+                history: keep_last
+                depth: 10
+                reliability: reliable
+            - topic_name: "/aima/app_proxy/robot/state"
+              use_serialized: false
+              qos:
+                history: keep_last
+                depth: 10
+                reliability: reliable
+                durability: transient_local
+      - type: local
+      - type: iceoryx
+# --------------------------------------------------------------------------------------------------------------
+# InteractionModule 的模块参数
+# --------------------------------------------------------------------------------------------------------------
+
+InteractionModule:
+  # HTTP 服务监听地址。0.0.0.0 允许外部主机访问；127.0.0.1 仅允许本机访问。
+  http_listen_ip: "127.0.0.1"
+#  agent_conversation_timeout: 5
+#  task_check_interval: 5
+#  enable_night_check: false 
+#  night_start_hour: 22
+#  night_end_hour: 8

@@ -1,0 +1,256 @@
+## T1 闲时行为配置
+
+- name: IDLE_STAGE_1
+  id: 600
+  type: "meta"
+  emotion_ids: [10,13,13,13]
+  emotion_mod: 1
+  emotion_priority: -1000
+  priority: 50
+  description: "空闲阶段1"
+
+- name: IDLE_STAGE_2
+  id: 601
+  type: "meta"
+  emotion_ids: [230,13,13,13]
+  emotion_mod: 1
+  emotion_priority: -1000
+  priority: 50
+  description: "空闲阶段2"
+
+# define in https://primebot.feishu.cn/wiki/VwqawEL9qiH3IkkLpjgcVPqmnjS
+- name: BIPED_IDLE_MODE_01
+  id: 602
+  type: "meta"
+  emotion_ids: [10,13,13,13]
+  emotion_mod: 1
+  description: "双足闲时行为1"
+
+- name: BIPED_IDLE_MODE_02
+  id: 603
+  type: "meta"
+  emotion_ids: [11,13,13,13]
+  emotion_mod: 1
+  description: "双足闲时行为2"
+
+- name: BIPED_IDLE_MODE_03
+  id: 604
+  type: "meta"
+  emotion_ids: [90,13,13,13]
+  emotion_mod: 1  # 播放一次
+  description: "双足闲时行为3"
+
+- name: BIPED_IDLE_MODE_04
+  id: 605
+  type: "meta"
+  emotion_ids: [22,13,13,13]
+  emotion_mod: 1  # 播放一次
+  description: "双足闲时行为4"
+
+- name: QUAD_IDLE_MODE_01
+  id: 606
+  type: "meta"
+  emotion_ids: [10,13,13,13]
+  emotion_mod: 1    # 播放一次
+  preset_motion_name: "QUAD_MIMIC_BREATH"
+  motion_mod: 0
+  need_tran_to_animation: true
+  description: "四足闲时行为1"
+
+- name: QUAD_IDLE_MODE_02
+  id: 607
+  type: "meta"
+  emotion_ids: [11,13,13,13]
+  emotion_mod: 1    # 播放一次
+  preset_motion_name: "QUAD_MIMIC_PONDER"
+  motion_mod: 0 # 无
+  need_tran_to_animation: true
+  description: "四足闲时行为2"
+
+- name: QUAD_IDLE_MODE_03
+  id: 608
+  type: "meta"
+  emotion_ids: [90,13,13,13]
+  emotion_mod: 1    # 播放一次
+  preset_motion_name: "QUAD_MIMIC_HEED"
+  motion_mod: 0 # 无
+  need_tran_to_animation: false
+  description: "四足闲时行为3"
+
+- name: QUAD_IDLE_MODE_04
+  id: 609
+  type: "meta"
+  emotion_ids: [22,13,13,13]
+  emotion_mod: 1    # 播放一次
+  preset_motion_name: "QUAD_MIMIC_GLANCE"
+  motion_mod: 0 # 无
+  need_tran_to_animation: false
+  description: "四足闲时行为4"
+
+
+# 0730新版闲时行为定义
+- name: T1_IDLE_FEEL_BORED
+  id: 610
+  type: "meta"
+  idle_level: L4
+  emotion_ids: [60]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_id: 77
+  motion_mod: 0
+  scene_id: idle_behavior_bored
+  speak_mode: 1
+  description: "感到无聊-引导下载/连接App"
+
+- name: T1_IDLE_LEARNING_ENGLISH
+  id: 611
+  type: "meta"
+  idle_level: L2
+  emotion_ids: [90, 16, 17, 102]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_ids: [62, 63, 64, 65, 68]
+  scene_id: idle_behavior_talking_to_oneself_learning_english
+  speak_mode: 1
+  description: "L2 轻量自言自语：学习英语"
+
+- name: T1_IDLE_STRETCH
+  id: 612
+  type: "meta"
+  idle_level: L1
+  emotion_ids: [230]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_id: 27
+  scene_id: idle_behavior_stretch
+  speak_mode: 1
+  support_form: "quad"
+  description: "L1 拉伸：拉伸身体"
+
+- name: T1_IDLE_SINGING
+  id: 613
+  type: "meta"
+  idle_level: L4
+  emotion_ids: [18]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_id: 43
+  scene_id: idle_behavior_singing
+  speak_mode: 1
+  description: "L4 唱歌：唱歌"
+
+- name: T1_IDLE_CURIOUS
+  id: 614
+  type: "meta"
+  idle_level: L1
+  emotion_ids: [22]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_id: 54
+  scene_id: idle_behavior_curious_environment
+  speak_mode: 1
+  description: "L1 好奇：找人/好奇环境"
+
+- name: T1_IDLE_FEEL_INTROSPECTIVE
+  id: 615
+  type: "meta"
+  idle_level: L2
+  emotion_ids: [260]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_id: 77
+  motion_mod: 0
+  scene_id: idle_behavior_feel_introspective
+  speak_mode: 1
+  description: "L2 轻量自言自语：自我感慨"
+
+- name: T1_IDLE_THINKING_EXISTENCE
+  id: 616
+  type: "meta"
+  idle_level: L2
+  emotion_ids: [260]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_id: 77
+  motion_mod: 0
+  scene_id: idle_behavior_thinking_existence
+  speak_mode: 1
+  description: "L2 轻量自言自语：思考存在"
+
+- name: T1_IDLE_INVITE_PAT
+  id: 617
+  type: "meta"
+  idle_level: L3
+  emotion_ids: [60]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_id: 3
+  motion_mod: 0
+  scene_id: idle_behavior_bored_patting_head
+  speak_mode: 1
+  description: "L3 互动邀请：摸后背"
+  
+- name: T1_IDLE_WAKE_WORD_GUIDE
+  id: 618
+  type: "meta"
+  idle_level: L4
+  emotion_ids: [270]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_id: 1
+  motion_mod: 0
+  scene_id: idle_behavior_wake_word_action_guide
+  speak_mode: 1
+  description: "L4 展示型行为：唤醒词和动作指引"
+
+- name: T1_IDLE_IDIOM_CHAIN
+  id: 620
+  type: "meta"
+  idle_level: L3
+  emotion_ids: [18]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_id: 26
+  motion_mod: 0
+  scene_id: idle_behavior_chinese_idiom_chain_game
+  speak_mode: 1
+  description: "L3 互动邀请：成语接龙"
+
+- name: T1_IDLE_TURTLE_SOUP
+  id: 621
+  type: "meta"
+  idle_level: L3
+  emotion_ids: [18]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_id: 26
+  motion_mod: 0
+  scene_id: idle_behavior_turtle_soup
+  speak_mode: 1
+  description: "L3 互动邀请：海龟汤"
+
+- name: T1_IDLE_GUESS_NUMBER
+  id: 622
+  type: "meta"
+  idle_level: L3
+  emotion_ids: [18]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_ids: [62, 63, 64, 65, 68]
+  motion_mod: 0
+  scene_id: idle_behavior_guess_number
+  speak_mode: 1
+  description: "L3 互动邀请：猜数字"
+
+- name: T1_IDLE_ENCYCLOPEDIA
+  id: 623
+  type: "meta"
+  idle_level: L4
+  emotion_ids: [90, 16, 17, 102]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_ids: [62, 63, 64, 65, 68]
+  motion_mod: 0
+  scene_id: idle_behavior_encyclopedia_associations # nlg语音
+  speak_mode: 1
+  description: "L4 展示型行为：百科联想"

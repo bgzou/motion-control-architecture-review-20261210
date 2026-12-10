@@ -1,0 +1,68 @@
+name: BiologicalEntry_Q1
+description: Q1 生物识别产品流程：发起录入后等待结果或超时，再清理
+robot_type: Q1
+speech_mode: nlg
+steps:
+  - name: BioStartAndWait
+    timeout: 310
+    critical: true
+    sequential_actions:
+      # 1. 发起生物录入
+      - type: call
+        name: StartBiologicalEntry
+        service: biological.start
+        params:
+          stage: biological
+          trigger: true
+        retry_count: 1
+        retry_delay: 1000
+        failure_goto_step: BioStop
+      # 2. 等待检测到指定返回(任意一个即退出)，超时也退出
+      - type: wait_loop
+        name: WaitBiologicalResult
+        wait_loop_timeout: 300
+        wait_loop_check_interval_ms: 200
+        retry_count: 1
+        success_goto_step: BioStop
+        failure_goto_step: BioStop
+        reaction_rules:
+          - match:
+              bio.stage: "face"
+              bio.state: "finish"
+            once: true
+            exit: true
+          - match:
+              bio.stage: "finish"
+              bio.state: "regist_error"
+            once: true
+            exit: true
+            
+  - name: BioStop
+    timeout: 10
+    critical: true
+    sequential_actions:
+      - type: call
+        name: StopBiologicalEntry
+        service: biological.stop
+        params:
+          stage: biological
+          trigger: false
+        retry_count: 1
+      - type: case_switch
+        name: BiologicalEntryOutcome
+        case_variable: bio.success
+        case_branches:
+          - case_value: "true"
+            actions:
+              - type: return
+                name: ReturnSuccess
+                success: true
+          - case_value: "false"
+            actions:
+              - type: return
+                name: ReturnFailure
+                success: false
+        case_default_actions:
+          - type: return
+            name: ReturnFailureDefault
+            success: false

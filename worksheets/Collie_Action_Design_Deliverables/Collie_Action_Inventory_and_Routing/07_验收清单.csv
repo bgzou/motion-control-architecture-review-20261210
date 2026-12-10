@@ -1,0 +1,12 @@
+excel_row,"values in original column order, starting at A"
+1,验收ID,主题,要求,通过判据
+2,A-01,Action契约,每个Action有唯一ID、形态、owns_mask、输入输出、准入准出、超时和失败出口。,Schema校验通过；缺字段或未知关节映射时拒绝启动。
+3,A-02,路由图,所有开放边显式登记；每次请求返回完整plan[]；不允许隐式中转。,非法边拒绝；所有中转节点在计划中可见。
+4,A-03,单写者,每个关节任意时刻只有一个writer；Overlay只能写自己的owns_mask。,并发冲突在启动/准入时拒绝。
+5,A-04,切换状态机,统一REQUESTED→PLANNED→ADMITTED→PREPARE_EXIT→WAIT_EXIT→HANDOFF→ENTER→STABILIZE→RUNNING。,每阶段有超时、事件和错误码；稳定后才switch_ready。
+6,A-05,安全旁路,任意Action可被SAFETY_OVERRIDE抢占，不依赖推理线程。,注入NaN/超时/跌倒/拎起/悬崖时安全writer接管。
+7,A-06,跨形态,Q2B/B2Q有独立策略、姿态锚点、专用守卫、回滚和稳定判据。,不使用跨形态output_blend；回滚失败进入SAFETY_OVERRIDE。
+8,A-07,打断规则,每个动作按owns_mask/support_scope声明interruptible。,D3-03与D5-01冲突被配置消除；每个动作资产有中断测试。
+9,A-08,动作播放,每个clip声明form/scope/return_to/interruptible/末帧行为。,播放结束或打断后回指定基态，不停在未知末帧。
+10,A-09,楼梯暂停,楼梯Action能在稳定踏步暂停、让行、续爬。,SIL/HIL覆盖暂停恢复；不稳定时安全接管，不盲目倒退。
+11,A-10,验证覆盖,每条开放边、每种切换模式和安全事件均有SIL/HIL/真机用例。,记录时长、姿态误差、轮速/滑移、力矩峰值、稳定时间、失败率和回退率。

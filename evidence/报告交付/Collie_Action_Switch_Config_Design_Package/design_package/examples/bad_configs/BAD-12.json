@@ -1,0 +1,9 @@
+{
+  "case_id": "BAD-12",
+  "mutation": "negative_timeout",
+  "bad_fragment": {
+    "description": "wait_timeout=-1 ms"
+  },
+  "expected_error": "ASW-V003",
+  "expected_behavior": "配置拒绝加载或请求拒绝；不允许降级放行。"
+}

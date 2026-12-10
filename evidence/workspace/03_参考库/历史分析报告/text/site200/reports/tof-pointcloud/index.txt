@@ -1,0 +1,261 @@
+跳到正文
+← 所有专题目录ToF 点云专题
+搜索完整报告⌘ / Ctrl K
+
+A−17pxA+深色打印
+
+R运行C配置D静态I推断U未知
+查阅 17 条证据
+
+← 返回图表目录
+
+# T1 Orin ToF 点云专题报告
+
+消费者CPU与GPU录制操作录包实测
+
+图表速读完整报告展开各章收起各章
+
+## 适用范围
+
+PointCloud2 由 Orin 本机 hal_rgbd 经 AimRT iceoryx 发布；三个主要直接消费者是 coreon_fusion、percep、tracking。已定位的点云几何计算为 CPU 实现，GPU 上传证据主要属于视觉分支。现成 avoid_aimrt2bag 已在真机成功录得五路点云；输出是 SQLite3 bag，可在开发机转 MCAP，无需在机器人安装转换工具。
+
+## 1 结论与阅读导航
+
+| 问题 | 结论 | 定位 || 点云由谁生产 | Orin hal_rgbd；五路独立 topic | 第3章 || 谁消费 | coreon_fusion五路；percep主/前/后；tracking主/左/右 | 第4章 || GPU是否直接读 | 未发现原始点云直接映射到GPU的证据；不能由iceoryx推导GPU零拷贝 | 第5章 || 能否旁路录制 | 可以，AimRT订阅后直接写bag，无需DDS桥接 | 第6–7章 || 怎样得到MCAP | 优先现成工具录SQLite3，再在本地转换 | 第8章 || 录制实测 | 45.0257秒、2252帧、五路稳定约10Hz | 第9章 || 有效点筛选 | 本包confidence仅0/1，零XYZ是无效点 | 第10章 || 融合需注意 | 侧前后组消息时间戳晚于main约36.95ms；需外参 | 第11章 |
+
+## 2 证据口径与分析边界
+
+### 2.1 证据类别
+
+| 标记 | 含义 | 能证明的范围 || C | 部署配置、脚本、头文件 | 文件定义及启动选择；不能独立证明真机当前已生效 || D | 本地AArch64反汇编及符号 | 存在的CPU实现、可解析直接调用；不代表所有分支实际运行 || R | 保留日志、用户真机输出和录包 | 对应历史时段行为 || I | 结合证据的解释 | 明确写出推断和无法排除的原因 |
+
+E08 E09
+
+### 2.2 本地与机器人路径
+
+| 用途 | 路径 || Orin部署快照 | /Users/yifei/Documents/primebot/t1-robot/robot/orin/robot || 真机录包目录 | /robot/data/tof_test_bags/2026_1103_1629 || 本地原始bag | /Users/yifei/Documents/primebot/t1-robot/pointcloud/2026_1103_1629 || 全量分析输出 | /Users/yifei/Documents/primebot/t1-robot/pointcloud/analysis_2026_1103_1629 |
+
+## 3 点云生产与传输
+
+### 3.1 五路发布端
+
+hal_rgbd/bin/em_run.sh设置TOPIC_ENABLE_BACKENDS=iceoryx，T1 soc1 的 v2d0/v2d1/v2d2 选择cfg/t1_v2d1/t1_v2d1_config.yaml。五路point_cloud启用、IR/depth话题关闭、配置publish_frequency为20；捕获线程池5线程。E01 E02
+
+```
+main/front/rear/left/right ToF
+    → Orin hal_rgbd / RgbdModule
+    → sensor_msgs/msg/PointCloud2
+    → AimRT iceoryx，共享Orin本机RouDi环境
+    → 多个独立订阅进程
+```
+
+### 3.2 NV12经验能否直接套用
+
+| 对比项 | NV12背景 | 本专题点云证据 || use_dmabuf=false | 用户给定背景：紧凑布局经iceoryx | PointCloud2经iceoryx，不能由此断言端到端无拷贝 || use_dmabuf=true | 用户给定背景：RGA直写dmabuf-fd | 未发现这五路点云使用该开关或fd消息的证据 || 数据解释 | Y/UV像素布局 | 字段表、point_step、row_step、data || GPU可访问性 | 需具体图像导入路径 | 需显式CUDA上传或映射；订阅成功本身不建立GPU映射 |
+
+## 4 消费者与下游链路
+
+| 直接消费者 | main | front | rear | left | right | 用途/状态 || coreon_fusion | ✓ | ✓ | ✓ | ✓ | ✓ | 避障、噪声及健康诊断；日志有实际避障执行 || percep | ✓ | ✓ | ✓ | — | — | main/rear语义融合；main/front/rear转发 || tracking | ✓ | — | — | ✓ | ✓ | 人员跟踪深度输入；配置和历史日志加载 || aimrt_slam | 配置有 | — | — | — | — | 默认启动列表注释；不计作已运行消费者 |
+
+### 4.1 coreon_fusion
+
+E03
+
+### 4.2 percep与tracking
+
+/percep/tof/{方向}/point_cloud，配置10Hz；其语义融合明确使用main_tof_topic与waist_tof_topic（rear）。不能因为front被转发就声称front也参与相同融合。日志记录三路订阅和TofMaskObstacleFusionWorker初始化。E04
+
+E05
+
+### 4.3 间接消费者与工具
+
+```
+hal_rgbd
+ ├─ coreon_fusion → 碰撞判断 → 速度修正 → MC
+ ├─ tracking → 人员目标空间信息
+ └─ percep
+     ├─ 语义融合 → fused_obstacle_cloud / local_costmap → 跟随等
+     └─ 点云转发 → 导航合并 → /percep/tof/combined/point_cloud
+                           → perception_node → /pointcloud_filter
+                           → 导航 / 运镜避障
+```
+
+E06 E07
+
+## 5 CPU 与 GPU 的职责边界
+
+### 5.1 静态调用路径
+
+| 库/入口 | 地址（ELF链接虚拟地址） | 可解析调用与结论 || scene: DetectOfilmTofCollision | 0xd2524 | GetOfilmTofPointCloud → GetOfilmTofNoiseFilteredCloud → ConvertT1RosPointCloudToPcl → TrajectoryCollisionDetect || scene: T1TofOriginNoiseAnalyzer::Analyze | 0xe2650 | vector、Eigen、普通数学函数进行噪声分析 || perception: TofMaskObstacleFusion::Process | 0x115134 | 位姿插值、坐标转换、mask采样、地面拟合、栅格/楼梯、输出PointCloud2 || tracking: DepthEstimator::onPointCloud2 | 0x14ad44 | parsePointCloudFields、tof3DToRgb3D、rgb3DToRgb2D、普通cv::Mat || tracking: sampleFromPointCloud | 0x140420 | 对目标框进行CPU点云采样 |
+
+E08
+
+### 5.2 已定位的GPU调用
+
+## 6 录制接入与现成工具
+
+### 6.1 已部署实现
+
+coreon_fusion/tools/avoid_aimrt2bag包含运行脚本、五路订阅配置、libslam_aimrt2bag_pkg.so及插件。点云经iceoryx，辅助话题经ros2，写入同一个SQLite3 bag。说明文件标注环境为Orin NX ARM64、AimRT 1.2.0、ROS 2 Humble。E10 E11
+
+76eda3d911085402；复用相同部署版本有利于兼容，但仍须满足同机RouDi、权限及唯一runtime_id。
+
+```
+订阅回调 → RecordMessage<PointCloud2>
+         → system_clock::now
+         → mutex lock
+         → rclcpp序列化
+         → rosbag2_cpp::Writer::write
+         → mutex unlock
+正常关闭 → Writer::close
+```
+
+E09
+
+### 6.2 为什么普通ros2 bag record可能收不到
+
+ros2序列化分支调用rmw_serialize；MCAP ROS2 channel的消息编码名为cdr。不能把AimRT封包或C++对象内存原样当CDR写文件。保存完整PointCloud2才能保留confidence、布局和header。E12
+
+## 7 录制器设计、队列与完整性
+
+### 7.1 推荐专用模块
+
+```
+AimRT iceoryx订阅五路PointCloud2
+ → 回调记录接收时间，序列化到独立CDR buffer
+ → 有界字节队列，记录丢帧/高水位
+ → 单独写盘线程
+ → rosbag2_cpp::Writer(storage_id=mcap)
+```
+
+E12
+
+| 项目 | 要求 || 队列 | 按字节限制，不只按帧数；容量/输入带宽决定可缓冲时长 || 背压 | 明确队列满时丢帧计数或停止录制；有限队列不能保证无限无损 || 时间 | 回调入口记录系统接收时间，保留header.stamp；确认时钟基准 || Writer | 单线程统一写入；写错误不能静默吞掉 || 分包 | 按时间或文件大小分包，记录磁盘余量 || 关闭 | 停止新入队、等待回调结束、排空、close || 验收 | 每路接收/入队/写入/丢弃数、频率、队列、CPU、磁盘与业务延迟 |
+
+### 7.2 核心接口示意（非完整可部署程序）
+
+```
+using Cloud = sensor_msgs::msg::PointCloud2;
+rosbag2_storage::StorageOptions storage;
+storage.uri = output_directory; // 新目录
+storage.storage_id = "mcap";
+rosbag2_cpp::ConverterOptions converter;
+converter.input_serialization_format = "cdr";
+converter.output_serialization_format = "cdr";
+writer.open(storage, converter);
+// 对五路create_topic: type=sensor_msgs/msg/PointCloud2, format=cdr
+// AimRT订阅（模块初始化中）：
+aimrt::channel::Subscribe<Cloud>(subscriber,
+  [&, topic](const std::shared_ptr<const Cloud>& msg) {
+    auto timestamp = NowSystemNs();
+    auto data = std::make_shared<rclcpp::SerializedMessage>();
+    rclcpp::Serialization<Cloud> serializer;
+    serializer.serialize_message(msg.get(), data.get());
+    queue.TryPush({topic, timestamp, data}); // 有界，失败必须计数
+  });
+// 单独线程pop后：writer.write(data, topic, type, rclcpp::Time(timestamp));
+```
+
+## 8 可行方式与操作优先级
+
+### 8.1 优先级一：现成工具录SQLite3（已成功）
+
+```
+df -h /robot/data
+pgrep -af iox-roudi
+pgrep -af 'aimrt_main.*aimrt_bag_record.yaml'
+cd /robot/software/coreon_fusion/tools/avoid_aimrt2bag
+bash ./run_record_robot.sh /robot/data/tof_test_bags
+# 录制后Ctrl+C，等待Bag recording completed
+source /opt/ros/humble/setup.bash
+ros2 bag info /robot/data/tof_test_bags/2026_1103_1629
+```
+
+### 8.2 优先级二：复制到本地分析/转换（用户选择）
+
+```
+scp -r run@机器人IP:/robot/data/tof_test_bags/2026_1103_1629   /Users/yifei/Documents/primebot/t1-robot/pointcloud/
+```
+
+```
+output_bags:
+  - uri: /data/tof_mcap_001
+    storage_id: mcap
+    topics:
+      - /ofilm/tof/main/point_cloud
+      - /ofilm/tof/front/point_cloud
+      - /ofilm/tof/rear/point_cloud
+      - /ofilm/tof/left/point_cloud
+      - /ofilm/tof/right/point_cloud
+```
+
+```
+ros2 bag convert --input /data/2026_1103_1629 sqlite3   --output-options /data/tof_to_mcap.yaml
+ros2 bag info /data/tof_mcap_001
+```
+
+### 8.3 优先级三、四：专用录制器和DRP
+
+E11
+
+Humble转换、Humble Writer、MCAP存储插件、MCAP格式注册。
+
+## 9 真实录包完整性、帧率与数据量
+
+### 9.1 样本与验证
+
+E13 E14
+
+| 方向 | 帧数 | 平均接收Hz | 传感器Δt中位ms | 传感器Δt最大ms | >150ms次数 || main | 451 | 10.0026 | 99.996499 | 100.096858 | 0 || front | 450 | 10.0020 | 99.996421 | 100.055421 | 0 || rear | 451 | 10.0048 | 99.996407 | 100.055421 | 0 || left | 450 | 9.9995 | 99.996421 | 100.055421 | 0 || right | 450 | 10.0056 | 99.996421 | 100.055421 | 0 |
+
+### 9.2 容量
+
+## 10 点云布局、有效性与空间范围
+
+### 10.1 稳定布局
+
+| 字段/属性 | 本次值 || frame_id | main/front/rear/left/right_tof_sensor || height / width | 1 / 54720 || x / y / z / confidence | FLOAT32，offset=0/4/8/12，count=1 || point_step / row_step | 16 / 875520字节 || is_bigendian / is_dense | false / false || 单帧CDR总长度 | left875665，其余875669；frame_id长度造成差异 |
+
+### 10.2 全量有效性与距离
+
+| 方向 | 有效槽比例 | 距离P50 m | 距离P99 m | 最大距离m | >10m点数 || main | 89.25% | 0.856 | 1.400 | 17.677 | 3 || front | 93.64% | 0.376 | 0.972 | 1.205 | 0 || rear | 55.72% | 3.326 | 4.869 | 8.204 | 0 || left | 52.03% | 1.125 | 4.530 | 19.724 | 71 || right | 67.59% | 0.837 | 3.822 | 19.399 | 89 |
+
+```
+valid = np.isfinite(xyz).all(axis=1) & (confidence > 0) & (xyz[:, 2] > 0)
+```
+
+### 10.3 场景变化
+
+E14
+
+### 10.4 代表帧及曲线
+
+[IMG embedded 五路代表帧、有效槽与时间差]
+
+## 11 同步、延迟与里程计旁证
+
+### 11.1 时间标注
+
+| 方向 | bag−header中位ms | P99 ms | 最大ms || main | 29.27 | 33.78 | 50.73 || front | 46.66 | 54.04 | 83.26 || rear | 29.22 | 31.89 | 49.65 || left | 35.88 | 50.39 | 53.69 || right | 40.90 | 51.60 | 103.20 |
+
+### 11.2 短时追赶
+
+### 11.3 里程计旁证
+
+## 12 已完成事项与后续验收
+
+| 状态 | 事项 | 结论/下一步 || 已完成 | 生产/消费/传输配置核对 | 原始点云Orin本机iceoryx扇出 || 已完成 | GPU静态路径检查 | CPU点云实现与视觉GPU证据分开 || 已完成 | 真机录制与本地复制 | SQLite3五路2252帧 || 已完成 | 全量解码及完整性检查 | 布局、置信度、零点、时序及容量统计 || 未执行 | MCAP转换 | 按需在本地/开发机做，不在机器人安装依赖 || 待核 | 20Hz配置与10Hz数据差异 | 生效配置、SDK输出、发布限速、均匀抽取 || 待核 | left第27秒变化原因 | 现场行为、曝光/状态日志 || 待核 | GPU直接映射和精确拷贝次数 | 深度反编译或真机CUDA/内存跟踪 || 待核 | 物理曝光同步、坐标外参 | 标定及采集触发证据 || 待验收 | 长期无损与业务影响 | 分级长录制、发送/接收/写入计数、CPU与磁盘 |
+
+## 13 证据索引与复现
+
+| 编号 | 类别 | 观察 | 原始定位 || E01 | C | hal_rgbd启动后端、soc映射 | E01 || E02 | C | 五路使能/20Hz/传输配置 | E02 || E03 | C/R | coreon订阅和实际避障 | E03 || E04 | C/R | percep三路订阅与融合初始化 | E04 || E05 | C | tracking点云订阅 | E05 || E06 | R | 导航合并点云输入与过滤输出 | E06 || E07 | C | DRP默认点云注释项 | E07 || E08 | D | GPU/CPU静态证据与库哈希 | E08 || E09 | D | 录制器反汇编调用及哈希 | E09 || E10 | C | 现成录制器五路iceoryx配置 | E10 || E11 | C | 工具环境/SQLite3/操作说明 | E11 || E12 | C | 订阅消息释放回调的所有权 | E12 || E13 | R | 原始metadata与录包统计 | E13 || E14 | R | 全量统计、源文件SHA256 | E14 || E15 | R | 2252帧时间/有效点逐帧数据 | E15 || E16 | C | 只读CDR解析与全量统计脚本 | E16 || E17 | C | 同步及里程计复现脚本 | E17 |
+
+## 流程图
+关闭
+
+缩小放大适合宽度100%
+
+## 证据与原始定位
+关闭
+
+按编号、模块或关键词搜索证据证据类型所有类型R 运行C 配置D 静态I 推断U 未知

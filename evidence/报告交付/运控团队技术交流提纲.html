@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>运控团队技术交流提纲｜自研本体、复杂运动与人机交互</title>
+<style>
+:root{
+  --bg:#f4f6f8;--paper:#fff;--ink:#17212b;--muted:#647282;--line:#e3e8ee;
+  --blue:#245b86;--blue-soft:#edf4fa;--green:#287a5b;--green-soft:#edf7f1;
+  --amber:#94651a;--amber-soft:#fbf5e9;--red:#a3443d;--red-soft:#fbefee;
+  --shadow:0 8px 28px rgba(22,38,54,.06);--radius:15px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",Arial,sans-serif;line-height:1.72}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 28px 80px}
+.hero{background:linear-gradient(130deg,#172f45,#245b86 68%,#367a91);color:#fff;border-radius:22px;padding:38px 42px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:320px;height:320px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-70px;top:-150px;box-shadow:0 0 0 34px rgba(255,255,255,.035),0 0 0 70px rgba(255,255,255,.025)}
+.kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#c8dceb;font-weight:700}
+h1{font-size:31px;line-height:1.3;margin:10px 0 12px;max-width:850px}
+.hero p{max-width:900px;color:#e3edf4;margin:0;font-size:15px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.pill{font-size:12px;border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:5px 11px;color:#eef6fb;background:rgba(255,255,255,.08)}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:24px;margin-top:24px;align-items:start}
+nav{position:sticky;top:18px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+nav h3{font-size:13px;margin:0 0 10px;color:var(--muted)}
+nav a{display:block;padding:7px 9px;border-radius:8px;font-size:13px;color:#334456}
+nav a:hover{background:var(--blue-soft);text-decoration:none}
+main{min-width:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;margin-bottom:18px;box-shadow:var(--shadow)}
+h2{font-size:22px;line-height:1.4;margin:0 0 16px}
+h3{font-size:17px;margin:23px 0 9px}
+h4{font-size:14px;margin:17px 0 7px}
+p{margin:8px 0}
+.lead{font-size:16px;color:#35495d}
+.small{font-size:12px;color:var(--muted)}
+.callout{border-left:4px solid var(--blue);background:var(--blue-soft);padding:13px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.callout.green{border-color:var(--green);background:var(--green-soft)}
+.callout.amber{border-color:#c18a32;background:var(--amber-soft)}
+.callout.red{border-color:var(--red);background:var(--red-soft)}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:3px 8px;margin-right:6px;background:#edf1f5;color:#526273;vertical-align:2px}
+.tag.high{background:var(--green-soft);color:var(--green)}
+.tag.medium{background:var(--amber-soft);color:var(--amber)}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:5px 0}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+th,td{border:1px solid var(--line);padding:10px 11px;text-align:left;vertical-align:top}
+th{background:#f1f5f8;color:#31475a;font-weight:700}
+tr:nth-child(even) td{background:#fbfcfd}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.mini{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fcfdfe}
+.mini strong{display:block;margin-bottom:5px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.flow .node{background:var(--blue-soft);border:1px solid #d8e5ef;border-radius:10px;padding:9px 12px;font-size:13px;text-align:center;flex:1;min-width:130px}
+.flow .node.green{background:var(--green-soft);border-color:#d5e9dd}
+.flow .node.amber{background:var(--amber-soft);border-color:#efe1c2}
+.flow .arrow{color:#81909e;font-weight:700}
+details{border:1px solid var(--line);border-radius:11px;margin:10px 0;background:#fff}
+summary{cursor:pointer;padding:12px 15px;font-weight:700;font-size:14px;color:#263d51;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";float:right;color:#718091;font-weight:400}
+details[open] summary:after{content:"－"}
+.detail-body{padding:0 16px 15px}
+.question{padding:10px 12px;margin:8px 0;border-radius:9px;background:#f7f9fb;border:1px solid #e9eef2}
+.question b{color:#20384e}
+.checklist{list-style:none;padding:0}
+.checklist li{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed #e6ebef}
+.checklist input{margin-top:6px;accent-color:var(--green);width:16px;height:16px;flex:none}
+.checklist label{cursor:pointer}
+.priority{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:start;padding:13px 0;border-bottom:1px solid var(--line)}
+.num{width:30px;height:30px;border-radius:9px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:800}
+.priority:last-child{border-bottom:0}
+.priority .purpose{font-size:12px;color:var(--muted)}
+.badge{font-size:11px;border-radius:99px;padding:4px 8px;white-space:nowrap;background:var(--green-soft);color:var(--green);font-weight:700}
+.badge.mid{background:var(--amber-soft);color:var(--amber)}
+.note{width:100%;min-height:75px;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;font-size:13px;resize:vertical;background:#fcfdfe}
+.section-kicker{font-size:11px;color:var(--blue);font-weight:800;letter-spacing:.1em;margin-bottom:5px}
+.footer{color:var(--muted);font-size:12px;text-align:center;padding:22px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:12px}
+button:hover{background:rgba(255,255,255,.2)}
+.progress-wrap{background:#e9eef2;height:8px;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.progress{height:100%;width:0;background:var(--green);transition:width .2s}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav{position:relative;top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}nav h3{grid-column:1/-1}.wrap{padding:16px 14px 50px}.hero{padding:28px 24px}.card{padding:21px 19px}}
+@media(max-width:560px){h1{font-size:24px}.grid2{grid-template-columns:1fr}.priority{grid-template-columns:34px 1fr}.priority .badge{grid-column:2;justify-self:start}table{font-size:12px}th,td{padding:8px}}
+@media print{body{background:#fff}.wrap{max-width:none;padding:0}.hero{border-radius:0;box-shadow:none;print-color-adjust:exact}.layout{display:block}nav,.toolbar{display:none}.card{box-shadow:none;break-inside:avoid;margin-bottom:10px}.card details{break-inside:avoid}details{break-inside:avoid}details .detail-body{display:block}a{color:inherit}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="kicker">Motion Control · Technical Exchange Brief</div>
+  <h1>运控团队技术交流提纲</h1>
+  <p>面向已经在商用狗和自研本体狗上打通四足/双足行走、形态变换、越障、爬楼梯和双足牵手引导的团队。交流目标不是只确认功能是否实现，而是弄清楚其控制架构、训练流程、本体适配方法、工程边界和失败处理方式。</p>
+  <div class="hero-meta">
+    <span class="pill">对象：运控研发团队</span>
+    <span class="pill">建议时长：30–60 分钟</span>
+    <span class="pill">重点：自研本体 · Sim2Real · 多技能控制 · 人机交互</span>
+  </div>
+  <div class="toolbar">
+    <button onclick="window.print()">打印 / 保存为 PDF</button>
+    <button onclick="expandAll(true)">展开全部问题</button>
+    <button onclick="expandAll(false)">折叠全部问题</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav>
+  <h3>快速导航</h3>
+  <a href="#goal">交流目标</a>
+  <a href="#architecture">1. 整体架构</a>
+  <a href="#proprio">2. 自研本体与辨识</a>
+  <a href="#gait">3. 四足 / 双足 / 变身</a>
+  <a href="#terrain">4. 越障与楼梯</a>
+  <a href="#hand">5. 双足牵手引导</a>
+  <a href="#training">6. 训练与 Sim2Real</a>
+  <a href="#deployment">7. 部署与安全</a>
+  <a href="#top15">8. 现场必问 15 题</a>
+  <a href="#evidence">9. 争取查看的材料</a>
+  <a href="#collie">10. 对 Collie 的价值</a>
+  <a href="#notes">现场记录</a>
+</nav>
+
+<main>
+<section class="card" id="goal">
+  <div class="section-kicker">PURPOSE</div>
+  <h2>交流目标与提问原则</h2>
+  <p class="lead">把这次交流当成一次“自研本体运动控制工程能力摸底”，而不是简单的功能展示。</p>
+  <div class="grid2">
+    <div class="mini"><strong>要确认的技术事实</strong>六项能力分别由什么控制方式实现；策略是否共用；训练和部署链路是什么。</div>
+    <div class="mini"><strong>要拿到的工程经验</strong>本体参数怎么测、Sim2Real 怎么做、真机问题怎么定位、策略切换失败怎么处理。</div>
+    <div class="mini"><strong>要判断的成熟度</strong>能力是可复用的通用能力，还是依赖特定本体、场景和人工调参的 Demo。</div>
+    <div class="mini"><strong>要带回的结果</strong>一套自研本体流程、一套多技能切换方案、一套双足人机交互控制链路。</div>
+  </div>
+  <div class="callout green"><b>建议的交流顺序：</b>先看整体架构，再深入自研本体参数辨识；随后讨论四足/双足变身、越障/楼梯和牵手引导；最后补充训练、部署和安全。</div>
+  <p><b>提问原则：</b>每个功能都追问四件事：输入是什么、控制方法是什么、如何训练/标定、失败时如何处理。尽量让对方结合真实日志、训练配置和失败案例回答。</p>
+</section>
+
+<section class="card" id="architecture">
+  <div class="section-kicker">01 · SYSTEM ARCHITECTURE</div>
+  <h2>先摸清整体技术架构</h2>
+  <p class="lead">先判断对方是建立了一套可复用的运控体系，还是分别在两种机器人上完成了多个独立 Demo。</p>
+  <details open>
+    <summary>1.1 商用狗与自研本体之间，技术复用到什么程度？</summary>
+    <div class="detail-body">
+      <div class="question"><b>主问题：</b>商用狗和自研本体狗的运动控制分别采用什么技术路线？两套平台共用哪些算法、训练框架和部署组件？</div>
+      <ul>
+        <li>商用狗是否直接使用原厂运控，还是自己接管底层电机控制？</li>
+        <li>自研本体策略是完全重新训练，还是迁移了商用狗的策略、动作数据或控制参数？</li>
+        <li>两种本体的差异主要来自电机、减速器、结构质量、关节布局、传感器，还是控制接口？</li>
+        <li>策略网络的 Observation 和 Action 是否需要重新设计？机器人模型、关节映射和控制参数是否可以配置化复用？</li>
+        <li>如果将商用狗上训练好的策略放到自研本体，具体哪些模块能直接复用，哪些必须重做？</li>
+      </ul>
+    </div>
+  </details>
+  <details open>
+    <summary>1.2 六项能力分别采用什么控制方式？</summary>
+    <div class="detail-body">
+      <table>
+        <thead><tr><th>功能</th><th>需要确认的控制方式</th><th>需要确认的策略关系</th></tr></thead>
+        <tbody>
+          <tr><td>四足行走</td><td>RL / MPC / WBC / 传统控制组合？</td><td>是否作为基础策略？</td></tr>
+          <tr><td>双足行走</td><td>纯 RL 还是 RL + WBC？</td><td>是否独立策略？</td></tr>
+          <tr><td>四足 / 双足变身</td><td>轨迹、状态机还是过渡策略？</td><td>是否有专门的转换 Runner？</td></tr>
+          <tr><td>四足越障</td><td>本体感觉还是视觉感知辅助？</td><td>是否复用普通行走策略？</td></tr>
+          <tr><td>四足爬楼梯</td><td>专用步态还是通用地形策略？</td><td>是否与越障共用权重？</td></tr>
+          <tr><td>双足牵手引导</td><td>力控、导纳/阻抗还是速度跟踪？</td><td>如何与双足平衡协调？</td></tr>
+        </tbody>
+      </table>
+      <div class="question"><b>重点追问：</b>不同技能是独立网络、统一网络加模式输入，还是多专家/多策略由上层调度？是否存在 RL 控制下半身、传统控制或 CSV 轨迹控制上半身的混合方案？</div>
+    </div>
+  </details>
+</section>
+
+<section class="card" id="proprio">
+  <div class="section-kicker">02 · ROBOT IDENTIFICATION</div>
+  <h2>自研本体：从零开始做运控，最应该问什么？</h2>
+  <div class="callout green"><b>本次交流最高优先级。</b>自研本体的主要难点通常不只是 RL 算法，而是机器人真实动力学、执行器和传感器与仿真模型之间的差异。建议重点追问他们如何从硬件交付走到第一次稳定行走。</div>
+  <details open>
+    <summary>2.1 参数识别与标定：训练前到底要测什么？</summary>
+    <div class="detail-body">
+      <div class="question"><b>主问题：</b>自研本体开始训练运动策略之前，有哪些参数必须测量或辨识？有没有固定的标定流程和验收门槛？</div>
+      <table>
+        <thead><tr><th>参数类别</th><th>需要确认的具体内容</th><th>建议追问</th></tr></thead>
+        <tbody>
+          <tr><td>质量参数</td><td>各连杆质量、整机质量、质心位置</td><td>CAD 导出是否够用？整机质心是否实测？负载变化如何处理？</td></tr>
+          <tr><td>惯性参数</td><td>各连杆转动惯量、惯性主轴</td><td>是否实测或通过摆动实验辨识？误差对策略影响多大？</td></tr>
+          <tr><td>运动学参数</td><td>连杆长度、关节原点、关节轴、零位</td><td>如何验证 URDF 与实机一致？零位漂移如何发现？</td></tr>
+          <tr><td>电机参数</td><td>力矩常数、减速比、电流—输出力矩关系</td><td>是否做过带负载标定？电流估计力矩的误差有多大？</td></tr>
+          <tr><td>执行器动态</td><td>响应带宽、延迟、死区、饱和、回差</td><td>是否测阶跃响应和频率响应？不同关节是否分别测量？</td></tr>
+          <tr><td>摩擦参数</td><td>静摩擦、库仑摩擦、粘性阻尼、减速器摩擦</td><td>低速爬行、反向间隙和温度变化如何处理？</td></tr>
+          <tr><td>传感器参数</td><td>IMU 零偏、噪声、安装位置、时间同步</td><td>是否做温漂和静态测试？传感器时间戳如何对齐？</td></tr>
+          <tr><td>接触参数</td><td>足端摩擦、轮地接触、碰撞特性</td><td>仿真接触参数如何与真实地面匹配？</td></tr>
+        </tbody>
+      </table>
+      <h4>建议重点追问的三个具体问题</h4>
+      <ul>
+        <li><b>质量、质心和惯量需要多准确？</b>哪些参数可以使用 CAD 值，哪些必须实测？负载变化后是否重新估计质心？</li>
+        <li><b>电机参数是否专门辨识？</b>是否测过电流—输出力矩、实际响应时间、减速器摩擦和回差？位置环、速度环、力矩环分别由谁实现？</li>
+        <li><b>是否有单关节动态测试？</b>是否做位置阶跃、速度跟踪、不同负载测试，以及死区、摩擦和力矩饱和测试？</li>
+      </ul>
+      <div class="callout amber"><b>最值得直接问：</b>“如果现在给你们一台全新的自研机器人，你们要求硬件同事先交付哪些参数和测试结果，运控团队才开始 RL 训练？”</div>
+    </div>
+  </details>
+  <details open>
+    <summary>2.2 仿真模型与真实机器人如何对齐？</summary>
+    <div class="detail-body">
+      <div class="question"><b>主问题：</b>自研本体的 Sim2Real 是怎样做的？如何确认仿真模型足够接近真实机器人？</div>
+      <ul>
+        <li>URDF/MJCF 中的质量、质心、惯量是否经过验证？</li>
+        <li>电机模型是理想 PD，还是包含实际电机动力学、延迟、摩擦和饱和？</li>
+        <li>是否做过 Isaac Sim 与 MuJoCo 的 Sim2Sim 验证？</li>
+        <li>是否在真机执行标准动作，对比仿真与实机的关节位置、速度、力矩和机身姿态？</li>
+        <li>真机数据是否会反向用于修正仿真模型？由谁维护模型版本？</li>
+      </ul>
+      <div class="question"><b>关键追问：</b>哪些问题应该先做模型辨识，哪些问题可以通过 Domain Randomization 覆盖？是否遇到过随机化范围过大导致策略难以收敛或动作质量下降？</div>
+      <p><b>判断原则：</b>关节符号、映射、零位、PD 定义和动力学模型错误应优先修正，不能把这些基础错误交给随机化兜底。</p>
+    </div>
+  </details>
+  <details open>
+    <summary>2.3 电机和低层控制：有哪些核心坑？</summary>
+    <div class="detail-body">
+      <ul>
+        <li>使用什么电机、减速器和驱动器？不同关节是否使用不同型号？</li>
+        <li>位置、速度、力矩控制分别如何实现？RL 输出关节位置、位置增量、速度还是力矩？</li>
+        <li>电机执行是否统一经过 PD？仿真与实机 KP/KD 的定义是否一致？不同关节是否单独标定？</li>
+        <li>是否测过关节阶跃响应和频率响应？是否存在低速死区、静摩擦、减速器回差或温升影响？</li>
+        <li>策略频率、底层控制频率和电机驱动频率如何匹配？中间是否有滤波、插值或保持？</li>
+      </ul>
+      <div class="callout red"><b>请对方讲一个真机问题案例：</b>仿真正常，但某个关节或轮子真机震荡、啸叫甚至摔倒。最后采集了什么数据，如何判断是电机参数、符号映射、PD、执行频率、力矩饱和还是策略本身的问题？</div>
+    </div>
+  </details>
+  <details open>
+    <summary>2.4 新本体第一次上机：完整流程和准入标准</summary>
+    <div class="detail-body">
+      <div class="flow">
+        <div class="node">硬件与运动学验收</div><span class="arrow">→</span>
+        <div class="node">单关节控制验收</div><span class="arrow">→</span>
+        <div class="node">状态估计验收</div>
+      </div>
+      <div class="flow">
+        <div class="node amber">基础站立与重力补偿</div><span class="arrow">→</span>
+        <div class="node">仿真策略迁移</div><span class="arrow">→</span>
+        <div class="node green">行走与能力扩展</div>
+      </div>
+      <ul>
+        <li>每个阶段有哪些必须通过的测试？由结构、电气、算法还是运控负责？</li>
+        <li>单关节测试是否覆盖全行程、不同速度和不同负载？</li>
+        <li>整机状态估计是否验证姿态、角速度、机身速度和足端接触？</li>
+        <li>站立阶段是否验证静态平衡、关节跟踪、重力补偿和外部扰动恢复？</li>
+        <li>策略上机是否先做 Sim2Sim、吊挂测试、低风险测试，再逐步放开动作范围？</li>
+        <li>哪些阶段曾经因验收不充分，导致后续训练和真机调试反复返工？</li>
+      </ul>
+    </div>
+  </details>
+  <details>
+    <summary>2.5 复盘：如果重新做一次自研本体，会提前做什么？</summary>
+    <div class="detail-body">
+      <div class="question"><b>直接问：</b>“重新做一遍自研本体运动控制，你们会提前做好哪三件事？哪些问题是只有上机后才发现，最后花了最多时间？”</div>
+    </div>
+  </details>
+</section>
+
+<section class="card" id="gait">
+  <div class="section-kicker">03 · GAIT & MORPHOLOGY TRANSITION</div>
+  <h2>四足、双足行走和形态变换</h2>
+  <details open>
+    <summary>3.1 四足和双足是两套独立策略吗？</summary>
+    <div class="detail-body">
+      <div class="question"><b>主问题：</b>四足行走和双足行走分别使用什么控制方式？是两个独立 RL Policy，还是统一策略通过 command / mode 控制？</div>
+      <ul>
+        <li>双足策略是在四足策略基础上改出来的，还是完全独立训练？</li>
+        <li>两套策略是否共用 Observation、Action、网络结构和状态估计？</li>
+        <li>双足是否使用 WBC、MPC 或传统控制辅助？</li>
+        <li>双足时手臂和上半身是否参与平衡控制？能否在行走时做上半身动作？</li>
+        <li>是否支持原地站立、转向、停止、外力扰动恢复和跌倒后的恢复？</li>
+      </ul>
+      <div class="callout amber"><b>要判断的核心：</b>双足能力是纯 RL，还是 RL 与传统全身控制的组合？这会影响 Collie 后续双足路线和上下半身控制分工。</div>
+    </div>
+  </details>
+  <details open>
+    <summary>3.2 四足与双足之间如何变身？</summary>
+    <div class="detail-body">
+      <div class="question"><b>主问题：</b>四足到双足、双足到四足的转换，底层如何实现？两个策略直接切换，还是有中间过渡动作或过渡策略？</div>
+      <table>
+        <thead><tr><th>环节</th><th>需要问清楚</th></tr></thead>
+        <tbody>
+          <tr><td>准入条件</td><td>必须静止吗？速度、姿态、关节状态、支撑接触有什么要求？</td></tr>
+          <tr><td>过渡过程</td><td>是否有中间动作、轨迹或专门策略 C？身体姿态和支撑顺序如何安排？</td></tr>
+          <tr><td>控制切换</td><td>两个 Policy 如何交接控制权？是否有目标平滑、状态初始化或输出融合？</td></tr>
+          <tr><td>质心与接触</td><td>如何保证质心处于可支撑区域？哪些腿先离地，哪些腿承担支撑？</td></tr>
+          <tr><td>退出条件</td><td>如何判断变身完成？依靠时间、关节位置、机身姿态还是接触状态？</td></tr>
+          <tr><td>异常处理</td><td>中间动作失败、关节未到位或接触异常时如何停止、回退或恢复？</td></tr>
+          <tr><td>反向切换</td><td>双足回四足是否使用另一套过渡过程？是否允许移动中切换？</td></tr>
+        </tbody>
+      </table>
+      <p><b>需要对方画出实际流程：</b></p>
+      <div class="flow">
+        <div class="node">四足行走 A</div><span class="arrow">→</span>
+        <div class="node amber">停止与姿态调整</div><span class="arrow">→</span>
+        <div class="node amber">过渡动作 / 策略 C</div><span class="arrow">→</span>
+        <div class="node green">双足平衡 B</div>
+      </div>
+      <div class="callout red"><b>一定要追问 A→B 中途失败：</b>是否能退回 A？如果身体形态已经改变，A 还能否安全接管？是否有专门的恢复策略？如果无法回到 A，最终进入什么安全状态？</div>
+      <p>还要问：变身时是否必须先停止移动？如果机器人正在行走，是否支持直接发起形态转换？</p>
+    </div>
+  </details>
+</section>
+
+<section class="card" id="terrain">
+  <div class="section-kicker">04 · TERRAIN LOCOMOTION</div>
+  <h2>四足越障和爬楼梯：是不是同一个模型？</h2>
+  <div class="callout green"><b>重点不是只问“共不共用模型”，而是要分清：</b>共用网络结构、共用权重、共用 Observation，还是同一模型在不同地形条件下执行不同运动模式。这几种技术方案差异很大。</div>
+  <details open>
+    <summary>4.1 越障和楼梯的策略关系</summary>
+    <div class="detail-body">
+      <div class="question"><b>主问题：</b>越障和爬楼梯分别使用什么策略？是通用复杂地形策略，还是独立训练的越障和楼梯策略？</div>
+      <ul>
+        <li>是否共用同一组 Policy 权重、Observation 和 Action？</li>
+        <li>是否有不同的 gait、动作模式、专家网络或地形条件输入？</li>
+        <li>平地进入楼梯时如何切换？楼梯结束后如何恢复普通行走？</li>
+        <li>楼梯是否需要专门的落足规划或步态规划？</li>
+      </ul>
+      <div class="question"><b>交叉验证：</b>如果把前方楼梯换成高度、宽度相近的随机障碍物，楼梯策略能否直接通过？反过来，越障策略能否直接爬楼梯？失败的主要原因是什么？</div>
+    </div>
+  </details>
+  <details open>
+    <summary>4.2 训练方式：从基础行走续训，还是重新训练？</summary>
+    <div class="detail-body">
+      <div class="question"><b>主问题：</b>越障和爬楼梯是在基础四足行走策略上续训练，还是从头训练？基础策略达到什么程度后才开始扩展？</div>
+      <ul>
+        <li>是否采用 Curriculum Learning，逐步增加障碍高度、楼梯高度、踏面宽度和地形复杂度？</li>
+        <li>越障是否设计专门 Reward？楼梯是否区分上楼和下楼？</li>
+        <li>训练是从单级台阶开始，还是直接生成连续楼梯？</li>
+        <li>是否随机化楼梯高度、宽度、间距、倾斜角度、边缘形状和摩擦系数？</li>
+        <li>是否训练连续台阶与单个障碍物之间的地形切换？是否训练失败恢复？</li>
+        <li>续训后是否出现基础平地行走能力退化？如何避免遗忘？</li>
+      </ul>
+    </div>
+  </details>
+  <details open>
+    <summary>4.3 感知与运控如何分工？</summary>
+    <div class="detail-body">
+      <div class="question"><b>主问题：</b>越障和爬楼梯需要哪些前方地形信息？策略是直接接收图像/深度，还是接收已经处理好的高度图、地形类别或落足点？</div>
+      <ul>
+        <li>使用 RGB-D、双目深度、激光雷达、高度图，还是完全依靠本体感觉和足端接触？</li>
+        <li>传感器安装在头部还是机身？视野是否会被机器人自身运动遮挡？</li>
+        <li>地形信息由导航团队提供，还是运控团队自己处理？谁负责高度图生成和坐标变换？</li>
+        <li>机器人是否先识别障碍物并规划落足点，还是策略直接根据感知结果输出动作？</li>
+        <li>如何处理感知延迟、定位误差、深度空洞和感知丢失？</li>
+        <li>感知与策略的时间戳、坐标系和更新频率如何对齐？</li>
+      </ul>
+      <div class="callout amber"><b>与 Collie 双目 RGB 工作直接相关：</b>问清楚策略到底需要原始图像、深度图、局部高度图，还是压缩后的地形特征。不同输入对应完全不同的传感器和接口要求。</div>
+    </div>
+  </details>
+  <details>
+    <summary>4.4 能力边界：不要只看演示视频</summary>
+    <div class="detail-body">
+      <table>
+        <thead><tr><th>指标</th><th>需要确认的实测结果</th></tr></thead>
+        <tbody>
+          <tr><td>越障高度</td><td>单次最大障碍高度；连续障碍能力。</td></tr>
+          <tr><td>楼梯尺寸</td><td>单级高度、踏面宽度、楼梯倾角范围。</td></tr>
+          <tr><td>连续性</td><td>可连续爬多少级；能否稳定上楼和下楼。</td></tr>
+          <tr><td>地形泛化</td><td>规则楼梯、不规则台阶、斜坡、碎石等是否测试过。</td></tr>
+          <tr><td>运动速度</td><td>慢速精细运动还是连续行走；速度变化时成功率如何。</td></tr>
+          <tr><td>负载能力</td><td>负载变化后是否仍能通过；是否需要重新训练。</td></tr>
+          <tr><td>感知依赖</td><td>是否必须使用特定传感器、安装位置和标定参数。</td></tr>
+          <tr><td>失败边界</td><td>最容易失败的台阶尺寸、地面材质和进入角度是什么。</td></tr>
+        </tbody>
+      </table>
+      <p><b>一定追问：</b>这些是理论能力、单次成功记录，还是经过多次重复测试的稳定能力？每项指标测试了多少次？</p>
+    </div>
+  </details>
+</section>
+
+<section class="card" id="hand">
+  <div class="section-kicker">05 · PHYSICAL HUMAN-ROBOT INTERACTION</div>
+  <h2>双足牵手引导：力控、柔顺控制，还是速度跟踪？</h2>
+  <p class="lead">不要先假定它就是“重力补偿 + 低 KP/KD”。先确认交互任务定义、外力感知方式和力到机身运动的控制链路。</p>
+  <div class="callout amber"><b>先确认牵手场景：</b>是人牵着机器人走、机器人牵着人走，还是人拉动机器人手臂来改变运动方向？这几种任务的控制目标并不相同。</div>
+  <details open>
+    <summary>5.1 外力是怎么感知的？</summary>
+    <div class="detail-body">
+      <div class="question"><b>主问题：</b>牵手引导时，机器人如何感知人施加的力和运动意图？</div>
+      <ul>
+        <li>手腕是否安装六维力/力矩传感器？传感器量程、频率和滤波延迟是多少？</li>
+        <li>是否通过关节力矩反馈、电机电流或动力学残差估计外力？</li>
+        <li>是否通过视觉识别人手或手臂运动？是否需要额外触觉传感器？</li>
+        <li>如何区分人的主动牵引与机器人自身运动产生的惯性力、重力和接触力？</li>
+        <li>如果没有六维力传感器，电流或关节力矩估计外力的实际效果如何？</li>
+      </ul>
+    </div>
+  </details>
+  <details open>
+    <summary>5.2 人的牵引力如何变成机器人运动？</summary>
+    <div class="detail-body">
+      <div class="question"><b>主问题：</b>人向前拉机器人的手，内部如何把这个力转换成机身向前移动？是直接改变手臂关节目标，还是先转换成机身速度指令？</div>
+      <div class="grid2">
+        <div class="mini">
+          <strong>路线 A：力反馈 + 导纳控制 + 行走策略</strong>
+          <div class="flow" style="display:block">
+            <div class="node">人施加牵引力</div>
+            <div class="arrow" style="text-align:center">↓</div>
+            <div class="node">力传感器 / 外力估计</div>
+            <div class="arrow" style="text-align:center">↓</div>
+            <div class="node">导纳控制：外力转期望速度</div>
+            <div class="arrow" style="text-align:center">↓</div>
+            <div class="node green">双足行走策略</div>
+          </div>
+          <p class="small">核心是将人的力转换为机身运动意图。</p>
+        </div>
+        <div class="mini">
+          <strong>路线 B：手臂柔顺控制 + 全身协调</strong>
+          <div class="flow" style="display:block">
+            <div class="node">手部接触与外力</div>
+            <div class="arrow" style="text-align:center">↓</div>
+            <div class="node">手臂阻抗 / 导纳控制</div>
+            <div class="arrow" style="text-align:center">↓</div>
+            <div class="node">手臂与机身运动协调</div>
+            <div class="arrow" style="text-align:center">↓</div>
+            <div class="node green">WBC / 双足平衡控制</div>
+          </div>
+          <p class="small">核心是手臂柔顺性，以及外力对全身平衡的影响。</p>
+        </div>
+      </div>
+      <p><b>追问：</b>实际采用哪条路线？是否结合两者？外力最后输出的是机身速度、质心目标、足端目标还是关节目标？</p>
+    </div>
+  </details>
+  <details open>
+    <summary>5.3 重力补偿、低 KP/KD 和柔顺控制怎么用？</summary>
+    <div class="detail-body">
+      <ul>
+        <li>手臂是否做重力补偿？基于完整动力学模型，还是固定前馈力矩？</li>
+        <li>是否使用较低的 KP 和 KD？不同关节是否使用不同刚度和阻尼？</li>
+        <li>柔顺控制是牵手模式全程开启，还是只有接触后开启？</li>
+        <li>低刚度后如何避免手臂大幅摆动？是否有位置、速度、力矩和关节范围限制？</li>
+        <li>是否使用阻抗控制？控制目标是手部位置、手部力，还是两者结合？</li>
+      </ul>
+      <div class="callout red"><b>关键问题：</b>手臂受到外力后，是否将该外力对机身质心和双足平衡的影响一起考虑？如果手臂变柔顺，但下肢仍固定维持原地站立，可能会造成整体失衡。</div>
+    </div>
+  </details>
+  <details open>
+    <summary>5.4 手臂与双足如何协调？</summary>
+    <div class="detail-body">
+      <ul>
+        <li>下半身是否一直运行 RL 平衡策略？手臂是否独立运行柔顺控制？</li>
+        <li>是否存在 WBC 协调手臂、躯干和下肢？</li>
+        <li>手臂外力或动作是否作为 Observation 输入下半身 RL？</li>
+        <li>是否采用动作空间解耦、任务优先级或关节输出仲裁？</li>
+        <li>手臂动作是否会改变质心目标或支撑脚位置？</li>
+      </ul>
+    </div>
+  </details>
+  <details open>
+    <summary>5.5 牵手引导的安全设计</summary>
+    <div class="detail-body">
+      <ul>
+        <li>人突然松手，机器人如何处理？继续走、减速还是站立？</li>
+        <li>人突然向后拉或侧向拉，机器人如何响应？</li>
+        <li>是否有最大牵引力、最大手臂速度、关节范围和机身倾角限制？</li>
+        <li>超过力阈值后是限制动作、解除牵手还是进入安全状态？</li>
+        <li>机器人失去平衡时，是否允许立即解除牵手模式？</li>
+        <li>人的意图与机器人当前运动冲突时，谁有更高控制优先级？</li>
+      </ul>
+      <div class="question"><b>判断问题：</b>牵手模式下机器人始终主动维持平衡，还是允许人通过外力改变身体姿态？这能帮助区分简单柔顺跟随与全身交互控制。</div>
+    </div>
+  </details>
+</section>
+
+<section class="card" id="training">
+  <div class="section-kicker">06 · POLICY TRAINING & SIM2REAL</div>
+  <h2>训练方法：策略如何训练出来、扩展和部署？</h2>
+  <details open>
+    <summary>6.1 训练平台与完整流程</summary>
+    <div class="detail-body">
+      <ul>
+        <li>使用 Isaac Lab、MuJoCo 还是其他仿真平台？不同任务是否使用不同平台？</li>
+        <li>URDF 如何转换成训练模型？模型、任务配置和训练代码如何管理版本？</li>
+        <li>训练环境是单机器人还是大规模并行环境？训练和评估是否分开？</li>
+        <li>训练完成后是否先做 Sim2Sim，再进行真机测试？</li>
+        <li>商用狗和自研本体是否使用同一套训练代码、部署接口和模型管理方式？</li>
+      </ul>
+    </div>
+  </details>
+  <details open>
+    <summary>6.2 策略设计：Observation、Action、Reward 和网络</summary>
+    <div class="detail-body">
+      <table>
+        <thead><tr><th>方向</th><th>重点问题</th></tr></thead>
+        <tbody>
+          <tr><td>Observation</td><td>输入哪些状态？是否使用历史观测、接触信息、地形信息或外力信息？</td></tr>
+          <tr><td>Action</td><td>输出关节位置、位置增量、速度还是力矩？是否有动作缩放和限幅？</td></tr>
+          <tr><td>Reward</td><td>行走速度、姿态、接触、能耗、滑动和动作平滑如何权衡？</td></tr>
+          <tr><td>网络结构</td><td>是否使用历史编码器、RNN、Transformer 或 MoE？选择依据是什么？</td></tr>
+          <tr><td>训练稳定性</td><td>如何判断策略收敛？如何筛选模型？是否有固定测试集？</td></tr>
+          <tr><td>部署</td><td>训练频率和实机推理频率如何匹配？是否有滤波、插值和延迟补偿？</td></tr>
+        </tbody>
+      </table>
+      <div class="question"><b>重点问：</b>基础行走策略已经训练好后，新增一个能力通常怎么做？在原策略上续训、用原策略初始化重新训练、增加独立策略，还是采用多个专家并由上层选择？</div>
+    </div>
+  </details>
+  <details open>
+    <summary>6.3 Domain Randomization 的真实经验</summary>
+    <div class="detail-body">
+      <ul>
+        <li>质量、质心、惯量、摩擦、电机增益、延迟分别是否随机化？范围如何确定？</li>
+        <li>是否随机化传感器噪声、状态估计误差、地形、负载和外力扰动？</li>
+        <li>随机化参数范围来自实测数据还是经验设置？是否根据真机失败逐步调整？</li>
+        <li>哪些随机化曾导致训练失败、收敛变慢或策略动作质量下降？</li>
+      </ul>
+      <div class="callout amber"><b>直接问：</b>“你们认为自研本体 Sim2Real 最值得随机化的三个参数是什么？哪些参数必须先通过实际测试确定，不能盲目随机化？”</div>
+    </div>
+  </details>
+</section>
+
+<section class="card" id="deployment">
+  <div class="section-kicker">07 · DEPLOYMENT & SAFETY</div>
+  <h2>实机部署、安全和测试体系</h2>
+  <details open>
+    <summary>7.1 实机控制链路</summary>
+    <div class="detail-body">
+      <ul>
+        <li>策略推理、状态估计、电机控制分别是多少 Hz？各频率之间如何同步？</li>
+        <li>策略与底层电机之间是否有独立的 Action 转换和输出保护模块？</li>
+        <li>是否有输出限幅、关节限位、最大动作增量和速度限制？</li>
+        <li>推理超时、数据过期、NaN、通信中断或策略异常时如何处理？</li>
+        <li>策略切换时如何避免多个模块同时写电机？是否有唯一关节输出出口？</li>
+      </ul>
+    </div>
+  </details>
+  <details open>
+    <summary>7.2 安全机制</summary>
+    <div class="detail-body">
+      <ul>
+        <li>是否有独立于 RL 推理的安全控制模块？</li>
+        <li>摔倒检测、足端接触异常、IMU 异常如何处理？</li>
+        <li>电机力矩、电流、速度、温度和关节位置如何保护？</li>
+        <li>急停如何抢占当前策略？停止时是保持、卸载、软阻尼还是进入其他模式？</li>
+        <li>故障恢复是否需要重新启动策略？是否有独立的安全站立或恢复动作？</li>
+      </ul>
+      <div class="callout red"><b>关键问题：</b>“如果 RL 推理完全失效，底层是否仍有一条不依赖推理的安全路径，可以安全停止或进入保护状态？”</div>
+    </div>
+  </details>
+  <details open>
+    <summary>7.3 测试指标与真实能力边界</summary>
+    <div class="detail-body">
+      <ul>
+        <li>站立稳定性、速度跟踪误差、转向误差和外力扰动恢复能力如何量化？</li>
+        <li>不同负载、地面摩擦和地形下是否有固定测试集？</li>
+        <li>越障、楼梯、变身和牵手引导的成功率如何统计？每项测试多少次？</li>
+        <li>是否做过连续运行和长时间温升测试？</li>
+        <li>最容易失败的场景是什么？失败后是否能自动恢复？</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<section class="card" id="top15">
+  <div class="section-kicker">08 · MEETING SHORTLIST</div>
+  <h2>现场必问的 15 个问题</h2>
+  <p>如果交流时间只有 30–60 分钟，优先问这些。可以勾选已经问到的问题，页面会统计完成进度。</p>
+  <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+  <p class="small" id="progressText">已完成 0 / 15</p>
+  <div id="priorityList">
+    <div class="priority"><div class="num">1</div><div><b>商用狗和自研本体的运控技术路线有什么区别？哪些模块可以复用？</b><div class="purpose">判断对方是否建立了可复用的技术体系。</div></div><span class="badge">最高优先级</span></div>
+    <div class="priority"><div class="num">2</div><div><b>自研本体开始 RL 训练前，必须完成哪些参数识别和标定？</b><div class="purpose">学习本体研发的前置条件。</div></div><span class="badge">最高优先级</span></div>
+    <div class="priority"><div class="num">3</div><div><b>电机、减速器和低层 PD 最容易出现哪些问题？如何辨识和定位？</b><div class="purpose">减少 Sim2Real 和真机调试试错。</div></div><span class="badge">最高优先级</span></div>
+    <div class="priority"><div class="num">4</div><div><b>自研本体从零到第一次稳定行走，完整流程和每阶段准入标准是什么？</b><div class="purpose">获取可执行的工程流程。</div></div><span class="badge">最高优先级</span></div>
+    <div class="priority"><div class="num">5</div><div><b>四足和双足是否独立策略？双足如何训练并保持平衡？</b><div class="purpose">判断双足控制路线。</div></div><span class="badge">高优先级</span></div>
+    <div class="priority"><div class="num">6</div><div><b>四足/双足变身是否有专门的过渡策略？中途失败如何处理？</b><div class="purpose">学习策略切换和异常恢复。</div></div><span class="badge">高优先级</span></div>
+    <div class="priority"><div class="num">7</div><div><b>越障和楼梯是否共用权重、Observation 和动作模式？</b><div class="purpose">判断复杂地形策略的复用程度。</div></div><span class="badge">高优先级</span></div>
+    <div class="priority"><div class="num">8</div><div><b>越障和楼梯是否需要前方地形感知？感知与运控如何分工？</b><div class="purpose">明确传感器需求和上下游接口。</div></div><span class="badge">高优先级</span></div>
+    <div class="priority"><div class="num">9</div><div><b>楼梯策略是从基础四足行走续训，还是独立训练？</b><div class="purpose">学习训练流程和能力扩展方法。</div></div><span class="badge">高优先级</span></div>
+    <div class="priority"><div class="num">10</div><div><b>牵手引导的外力如何感知？是否使用六维力传感器？</b><div class="purpose">明确人机交互的感知基础。</div></div><span class="badge">高优先级</span></div>
+    <div class="priority"><div class="num">11</div><div><b>牵手引导是把力转换成机身速度，还是直接做手臂柔顺控制？</b><div class="purpose">明确核心控制链路。</div></div><span class="badge">高优先级</span></div>
+    <div class="priority"><div class="num">12</div><div><b>牵手时如何协调手臂柔顺控制和双足平衡？</b><div class="purpose">了解全身控制和上下半身分工。</div></div><span class="badge">高优先级</span></div>
+    <div class="priority"><div class="num">13</div><div><b>自研本体 Sim2Real 中，最值得随机化的参数是什么？</b><div class="purpose">获取有实测依据的随机化经验。</div></div><span class="badge">高优先级</span></div>
+    <div class="priority"><div class="num">14</div><div><b>策略切换、异常退出和安全保护如何实现？</b><div class="purpose">对照 Runner、仲裁和安全链路设计。</div></div><span class="badge">高优先级</span></div>
+    <div class="priority"><div class="num">15</div><div><b>如果重新做一次自研本体运控，最希望提前解决哪三个问题？</b><div class="purpose">获取真实踩坑经验。</div></div><span class="badge">收尾问题</span></div>
+  </div>
+</section>
+
+<section class="card" id="evidence">
+  <div class="section-kicker">09 · MATERIALS TO REQUEST</div>
+  <h2>现场争取查看或带回的 6 类材料</h2>
+  <p>口头介绍可以说明“做了什么”，但配置、日志和测试记录更容易说明“怎么做出来的”。</p>
+  <ul class="checklist">
+    <li><input type="checkbox" id="m1"><label for="m1"><b>自研本体完整控制架构图</b><br><span class="small">从传感器、状态估计、策略推理、动作转换到电机执行的完整链路。</span></label></li>
+    <li><input type="checkbox" id="m2"><label for="m2"><b>本体参数标定文档</b><br><span class="small">质量、质心、惯量、电机参数、PD、零位和电机响应测试。</span></label></li>
+    <li><input type="checkbox" id="m3"><label for="m3"><b>四足/双足变身的状态机或动作流程图</b><br><span class="small">中间过渡动作、准入条件、退出条件、失败回退和恢复方式。</span></label></li>
+    <li><input type="checkbox" id="m4"><label for="m4"><b>楼梯和越障训练配置</b><br><span class="small">Observation、Action、Reward、地形生成、Curriculum 和 Domain Randomization。</span></label></li>
+    <li><input type="checkbox" id="m5"><label for="m5"><b>牵手引导控制链路</b><br><span class="small">力传感器、外力估计、导纳/阻抗、机身速度指令和双足平衡之间的关系。</span></label></li>
+    <li><input type="checkbox" id="m6"><label for="m6"><b>一个真实 Sim2Real 问题案例</b><br><span class="small">仿真正常、真机失败的现象，采集数据、定位过程和最终修复。</span></label></li>
+  </ul>
+</section>
+
+<section class="card" id="collie">
+  <div class="section-kicker">10 · TAKEAWAYS FOR COLLIE</div>
+  <h2>哪些经验最值得转化为 Collie 的工作？</h2>
+  <div class="grid2">
+    <div class="mini">
+      <span class="tag high">第一层 · 可直接落地</span>
+      <strong>自研本体参数辨识与 Sim2Real</strong>
+      <ul>
+        <li>质量、质心、惯量的测量与验证。</li>
+        <li>电机力矩、摩擦、死区、延迟和饱和测试。</li>
+        <li>关节零位、方向和电机映射验收。</li>
+        <li>仿真与实机 PD、控制频率和执行链路对齐。</li>
+        <li>Domain Randomization 参数选择。</li>
+      </ul>
+    </div>
+    <div class="mini">
+      <span class="tag high">第一层 · 可直接落地</span>
+      <strong>策略切换与变身</strong>
+      <ul>
+        <li>多策略管理和控制权唯一归属。</li>
+        <li>A→B 是否需要中间策略 C。</li>
+        <li>策略交接时的状态初始化和输出连续性。</li>
+        <li>转换失败后的安全回退或恢复。</li>
+        <li>独立于 RL 推理的安全路径。</li>
+      </ul>
+    </div>
+    <div class="mini">
+      <span class="tag medium">第二层 · 能力路线参考</span>
+      <strong>双足平衡与牵手引导</strong>
+      <ul>
+        <li>双足策略的训练方式和适用范围。</li>
+        <li>手臂重力补偿、阻抗和导纳控制。</li>
+        <li>外力如何转化为机身运动。</li>
+        <li>上下半身如何协调。</li>
+        <li>RL 平衡与上半身轨迹控制如何融合。</li>
+      </ul>
+    </div>
+    <div class="mini">
+      <span class="tag medium">第三层 · 后续能力规划</span>
+      <strong>复杂地形运动</strong>
+      <ul>
+        <li>越障与楼梯的策略复用方式。</li>
+        <li>纯本体感觉与视觉感知策略的差别。</li>
+        <li>楼梯训练的 Curriculum 和能力边界。</li>
+        <li>地形感知与运控之间的数据接口。</li>
+        <li>双目 RGB 输入对策略的实际价值。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout green"><b>对 Collie 最有价值的三项收获：</b>① 自研本体从参数辨识、仿真建模到 RL 真机部署的工程流程；② 多技能控制架构，尤其是变身和策略切换；③ 双足人机交互方案，弄清楚牵手引导是力控、柔顺控制，还是 RL 与传统控制的组合。</div>
+</section>
+
+<section class="card" id="agenda">
+  <div class="section-kicker">MEETING PLAN</div>
+  <h2>建议的 60 分钟交流安排</h2>
+  <table>
+    <thead><tr><th>时间</th><th>主题</th><th>重点</th></tr></thead>
+    <tbody>
+      <tr><td>0–5 分钟</td><td>整体架构</td><td>商用狗与自研本体差异、六项能力的控制方式。</td></tr>
+      <tr><td>5–23 分钟</td><td>自研本体与参数辨识</td><td>本体参数、电机测试、Sim2Real、第一次上机流程。</td></tr>
+      <tr><td>23–33 分钟</td><td>四足/双足与变身</td><td>策略是否独立、过渡策略、控制权交接和失败回退。</td></tr>
+      <tr><td>33–43 分钟</td><td>越障与楼梯</td><td>策略复用、续训方式、感知依赖和实测边界。</td></tr>
+      <tr><td>43–53 分钟</td><td>双足牵手引导</td><td>外力感知、导纳/阻抗、重力补偿和全身协调。</td></tr>
+      <tr><td>53–60 分钟</td><td>复盘与材料</td><td>最大踩坑、能力边界、争取配置/日志/测试材料。</td></tr>
+    </tbody>
+  </table>
+  <p class="small">如果只有 30 分钟，优先保留整体架构、自研本体参数辨识、变身失败处理、楼梯/越障策略关系和牵手控制链路。</p>
+</section>
+
+<section class="card" id="notes">
+  <div class="section-kicker">MEETING NOTES</div>
+  <h2>现场记录区</h2>
+  <p class="small">可直接在浏览器中填写；打印或保存 PDF 时会保留已输入的内容（取决于浏览器打印设置）。</p>
+  <h3>对方的整体技术路线</h3>
+  <textarea class="note" placeholder="记录：商用狗 / 自研本体分别采用什么控制架构；哪些模块共用……"></textarea>
+  <h3>自研本体参数辨识与 Sim2Real</h3>
+  <textarea class="note" placeholder="记录：必须测量的参数、测试方法、验收门槛、典型失败案例……"></textarea>
+  <h3>四足 / 双足 / 变身</h3>
+  <textarea class="note" placeholder="记录：策略关系、过渡动作、准入准出条件、失败回退……"></textarea>
+  <h3>越障 / 楼梯</h3>
+  <textarea class="note" placeholder="记录：权重是否共用、训练方式、感知输入、能力边界……"></textarea>
+  <h3>双足牵手引导</h3>
+  <textarea class="note" placeholder="记录：传感器、外力估计、导纳/阻抗、手臂与下肢协调、安全阈值……"></textarea>
+  <h3>需要后续向对方索取的资料</h3>
+  <textarea class="note" placeholder="记录：架构图、配置、日志、标定文档、测试视频或其他资料……"></textarea>
+  <h3>对 Collie 的可执行后续事项</h3>
+  <textarea class="note" placeholder="记录：哪些经验可以直接采用；需要内部验证的技术点；负责人和计划时间……"></textarea>
+</section>
+
+<div class="footer">运控技术交流提纲 · 面向自研本体、四足/双足运动、复杂地形与人机交互</div>
+</main>
+</div>
+</div>
+<script>
+function expandAll(open){
+  document.querySelectorAll('details').forEach(d=>d.open=open);
+}
+const checks=[...document.querySelectorAll('#priorityList .priority')];
+checks.forEach((item,i)=>{
+  const cb=document.createElement('input');
+  cb.type='checkbox';cb.setAttribute('aria-label','标记问题已问');
+  cb.style.cssText='margin:5px 0 0 8px;accent-color:#287a5b;width:17px;height:17px;cursor:pointer;flex:none';
+  cb.addEventListener('change',updateProgress);
+  item.appendChild(cb);
+});
+function updateProgress(){
+  const done=checks.filter(x=>x.querySelector('input').checked).length;
+  document.getElementById('progress').style.width=(done/checks.length*100)+'%';
+  document.getElementById('progressText').textContent=`已完成 ${done} / ${checks.length}`;
+}
+</script>
+</body>
+</html>

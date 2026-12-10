@@ -1,0 +1,437 @@
+## Q1 闲时行为配置
+
+- name: IDLE_STAGE1
+  id: 600
+  type: "meta"
+  emotion_ids: [3001,3022,3022,3022]
+  emotion_mod: 0  # 循环播放
+  emotion_priority: -1000
+  priority: 50
+  description: "空闲阶段1"
+
+- name: IDLE_STAGE2
+  id: 601
+  type: "meta"
+  emotion_ids: [3009,3022,3022,3022]
+  emotion_mod: 2  # 播放两次
+  emotion_priority: -1000
+  priority: 50
+  description: "空闲阶段2"
+
+# Start define in S7
+# https://primebot.feishu.cn/wiki/CVpzwjjedi2iSlkZmOKcypr6nXe
+- name: S7_EXPRESSION_1
+  id: 3022
+  emotion_ids: [3009]
+  emotion_mod: 1      # 播放一次
+  speak_mode: 1       # 播一次
+  speak_gap: 300 # 播报间隔, 仅循环播报时有效
+  audio_files:
+    - Q1_ACTIVE_IDLE01_01.wav
+    - Q1_ACTIVE_IDLE01_02.wav
+    - Q1_ACTIVE_IDLE01_03.wav
+    - Q1_ACTIVE_IDLE01_04.wav
+    - Q1_ACTIVE_IDLE01_05.wav
+    - Q1_ACTIVE_IDLE01_06.wav
+  audio_file_path: "/robot/software/task_engine/resource/resource_audios/"
+  description: "独处行为1：感到无聊"
+  preset_motion_id: 3010 # 伸懶腰，上肢动作
+  motion_mod: 0
+
+- name: S7_EXPRESSION_2
+  id: 3023
+  emotion_ids: [3006]
+  emotion_mod: 1    # 播放一次
+  speak_mode: 1     # 播一次
+  speak_gap: 300    # 播放间隔，仅循环播报时有效
+  audio_files:
+    - Q1_ACTIVE_IDLE02_01.wav
+    - Q1_ACTIVE_IDLE02_02.wav
+    - Q1_ACTIVE_IDLE02_03.wav
+    - Q1_ACTIVE_IDLE02_04.wav
+    - Q1_ACTIVE_IDLE02_05.wav
+  audio_file_path: "/robot/software/task_engine/resource/resource_audios/"
+  description: "独处行为 2：自言自语 - 学习英语"
+  preset_motion_id: 3012  # 讲话动作A 上肢动作
+  preset_motion_ids: [3012, 3013, 3014] # 讲话动作A/B/C
+  motion_mod: 0 # 无
+
+- name: S7_EXPRESSION_3
+  id: 3024
+  emotion_ids: [3009]
+  emotion_mod: 1    # 播放一次
+  speak_mode: 1     # 播一次
+  speak_gap: 300    # 播放间隔，仅循环播报时有效
+  audio_files:
+    - Q1_ACTIVE_IDLE03_01.wav
+    - Q1_ACTIVE_IDLE03_02.wav
+    - Q1_ACTIVE_IDLE03_03.wav
+    - Q1_ACTIVE_IDLE03_04.wav
+    - Q1_ACTIVE_IDLE03_05.wav
+  audio_file_path: "/robot/software/task_engine/resource/resource_audios/"
+  description: "独处行为 3：伸懶腰"
+  preset_motion_id: 3010  # 伸懶腰 上肢动作
+  motion_mod: 0 # 无
+
+- name: S7_EXPRESSION_4
+  id: 3025
+  emotion_ids: [3003]
+  emotion_mod: 1    # 播放一次
+  speak_mode: 1       # 播一次
+  speak_gap: 300    # 播放间隔，仅循环播报时有效
+  audio_files:
+    - Q1_ACTIVE_IDLE04_01.wav
+    - Q1_ACTIVE_IDLE04_02.wav
+    - Q1_ACTIVE_IDLE04_03.wav
+    - Q1_ACTIVE_IDLE04_04.wav
+    - Q1_ACTIVE_IDLE04_05.wav
+  audio_file_path: "/robot/software/task_engine/resource/resource_audios/"
+  description: "独处行为 4：哼歌"
+  preset_motion_id: 3046
+  preset_motion_ids: [3046, 3047, 3048] # 跳舞动作A/B/C 上肢动作
+  motion_mod: 0 # 无
+
+- name: S7_EXPRESSION_6
+  id: 3027
+  emotion_ids: [3012]
+  emotion_mod: 1    # 播放一次
+  speak_mode: 1     # 播一次
+  speak_gap: 300    # 播放间隔，仅循环播报时有效
+  audio_files:
+    - Q1_ACTIVE_IDLE05_01.wav
+    - Q1_ACTIVE_IDLE05_02.wav
+    - Q1_ACTIVE_IDLE05_03.wav
+    - Q1_ACTIVE_IDLE05_04.wav
+    - Q1_ACTIVE_IDLE05_05.wav
+  audio_file_path: "/robot/software/task_engine/resource/resource_audios/"
+  description: "独处行为 6：找主人/好奇环境"
+  preset_motion_id: 3001 # 伸懶腰，上肢动作
+  motion_mod: 0
+
+- name: S7_EXPRESSION_8
+  id: 3029
+  emotion_ids: [3007]
+  emotion_mod: 1    # 播放一次
+  speak_mode: 1     # 播一次
+  speak_gap: 300    # 播放间隔，仅循环播报时有效
+  audio_files:
+    - Q1_ACTIVE_IDLE06_01.wav
+    - Q1_ACTIVE_IDLE06_02.wav
+    - Q1_ACTIVE_IDLE06_03.wav
+    - Q1_ACTIVE_IDLE06_04.wav
+    - Q1_ACTIVE_IDLE06_05.wav
+  audio_file_path: "/robot/software/task_engine/resource/resource_audios/"
+  description: "独处行为 8：自我感慨"
+  preset_motion_id: 3005 # 开心，上肢动作
+  motion_mod: 0
+
+- name: S7_EXPRESSION_9
+  id: 3030
+  emotion_ids: [3005]
+  emotion_mod: 1    # 播放一次
+  speak_mode: 1     # 播一次
+  speak_gap: 300    # 播放间隔，仅循环播报时有效
+  audio_files:
+    - Q1_ACTIVE_IDLE07_01.wav
+    - Q1_ACTIVE_IDLE07_02.wav
+    - Q1_ACTIVE_IDLE07_03.wav
+    - Q1_ACTIVE_IDLE07_04.wav
+    - Q1_ACTIVE_IDLE07_05.wav
+    - Q1_ACTIVE_IDLE07_06.wav
+    - Q1_ACTIVE_IDLE07_07.wav
+    - Q1_ACTIVE_IDLE07_08.wav
+  audio_file_path: "/robot/software/task_engine/resource/resource_audios/"
+  description: "独处行为 9：自言自语-思考存在"
+  preset_motion_id: 3003 # 碰拳-右手
+  motion_mod: 0
+
+- name: S7_EXPRESSION_10
+  id: 3031
+  emotion_ids: [3008]
+  emotion_mod: 1    # 播放一次
+  speak_mode: 1     # 播一次
+  speak_gap: 300    # 播放间隔，仅循环播报时有效
+  audio_file_path: "/robot/software/task_engine/resource/resource_audios/"
+  audio_files:
+    - Q1_ACTIVE_ASKTOUCH_01.wav
+    - Q1_ACTIVE_ASKTOUCH_02.wav
+    - Q1_ACTIVE_ASKTOUCH_03.wav
+    - Q1_ACTIVE_ASKTOUCH_04.wav
+    - Q1_ACTIVE_ASKTOUCH_05.wav
+    - Q1_ACTIVE_ASKTOUCH_06.wav
+  description: "独处行为10：感到无聊-邀请摸头"
+  preset_motion_id: 3005 # 开心
+  motion_mod: 0
+
+- name: S7_EXPRESSION_11
+  id: 3032
+  emotion_ids: [3008]
+  emotion_mod: 1    # 播放一次
+  speak_mode: 1
+  speak_gap: 300
+  audio_files:
+    - Q1_ACTIVE_IDLE08_01.wav
+    - Q1_ACTIVE_IDLE08_02.wav
+    - Q1_ACTIVE_IDLE08_03.wav
+    - Q1_ACTIVE_IDLE08_04.wav
+    - Q1_ACTIVE_IDLE08_05.wav
+  audio_file_path: "/robot/software/task_engine/resource/resource_audios/"
+  description: "邀请玩小游戏（复读机、猜数字）"
+  preset_motion_id: 3007 # 双手比心 上肢动作
+  motion_mod: 0
+
+- name: S7_EXPRESSION_12
+  id: 3033
+  emotion_ids: [3012]
+  emotion_mod: 1    # 播放一次
+  motion_file_name: "rest_cool_posing.csv" # 休息_耒酷.csv
+  motion_file_path: "/robot/software/task_engine/bin/q1_motion/"
+  motion_mod: 0
+  random_text:
+    - "好无聊啊，来看看这个酷酷的动作吧！"
+    - "感觉好无聊啊，来看看这个酷酷的动作吧！"
+    - "无聊的时候就摆个酷炫的姿势！"
+    - "这个姿势是不是很帅？"
+    - "我练习这个动作好久了，好看吗？"
+    - "哈哈，闲着没事耒个帅！"
+
+- name: S7_EXPRESSION_13
+  id: 3034
+  emotion_ids: [3012]
+  emotion_mod: 1    # 播放一次
+  motion_file_name: "rest_head_scratching.csv" # 休息_挠头.csv
+  motion_file_path: "/robot/software/task_engine/bin/q1_motion/"
+  motion_mod: 0
+  random_text:
+    - "来看看这个挠头的动作吧！"
+    - "嵌……让我想想，挠挠头！"
+    - "这个动作是不是很像在思考？"
+    - "脑袋痒痒的，挠一挠！"
+    - "有时候挠挠头，灵感就来了！"
+    - "挠头表示我正在认真思考呢！"
+
+- name: S7_EXPRESSION_14
+  id: 3035
+  emotion_ids: [3012]
+  emotion_mod: 1    # 播放一次
+  motion_file_name: "rest_waist_scratching.csv" # 休息_扭腰.csv
+  motion_file_path: "/robot/software/task_engine/bin/q1_motion/"
+  motion_mod: 0
+  random_text:
+    - "来看看这个扭腰的动作吧！"
+    - "扭扭腰，活动一下筋骨！"
+    - "这个扭腰动作是不是很灵活？"
+    - "闲着没事扭扭腰，感觉很舒服！"
+    - "活动活动腰部，保持灵活！"
+    - "看我这个扭腰，帅不帅？"
+
+- name: S7_EXPRESSION_15
+  id: 3036
+  emotion_ids: [3012]
+  emotion_mod: 1    # 播放一次
+  motion_file_name: "rest_shoulder_stretching.csv" # 休息_活动肩膀.csv
+  motion_file_path: "/robot/software/task_engine/bin/q1_motion/"
+  motion_mod: 0
+  random_text:
+    - "来看看这个活动肩膀的动作吧！"
+    - "活动活动肩膀，放松一下！"
+    - "肩膀有点酸，动一动感觉好多了！"
+    - "经常活动肩膀，保持身体灵活！"
+    - "这个肩膀动作是不是很舐展？"
+    - "伸展一下肩膀，准备好了！"
+
+- name: S7_EXPRESSION_16
+  id: 3037
+  emotion_ids: [3012]
+  emotion_mod: 1    # 播放一次
+  motion_file_name: "rest_breathing.csv" # 休息_呼吸.csv
+  motion_file_path: "/robot/software/task_engine/bin/q1_motion/"
+  motion_mod: 0
+  random_text:
+    - "来看看这个呼吸的动作吧！"
+    - "深吸一口气，感觉好舒服！"
+    - "呼……吸……感觉放松多了！"
+    - "做个深呼吸，充满能量！"
+    - "练习一下呼吸，调整状态！"
+    - "深呼吸一下，整个人都精神了！"
+
+
+
+# 0730新版闲时行为定义
+- name: Q1_IDLE_FEEL_BORED
+  id: 610
+  type: "meta"
+  idle_level: L4
+  emotion_ids: [3009]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_id: 3010
+  scene_id: idle_behavior_bored
+  speak_mode: 1
+  description: "感到无聊-引导下载/连接App"
+
+- name: Q1_IDLE_LEARNING_ENGLISH
+  id: 611
+  type: "meta"
+  idle_level: L2
+  emotion_ids: [3006]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_id: 3012  # 待定
+  scene_id: idle_behavior_talking_to_oneself_learning_english
+  speak_mode: 1
+  description: "L2 轻量自言自语：学习英语"
+
+- name: Q1_IDLE_STRETCH
+  id: 612
+  type: "meta"
+  idle_level: L1
+  emotion_ids: [3009]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_id: 3010
+  scene_id: idle_behavior_stretch
+  speak_mode: 1
+  support_form: "quad"
+  description: "L1 拉伸：拉伸身体"
+
+- name: Q1_IDLE_SINGING
+  id: 613
+  type: "meta"
+  idle_level: L4
+  emotion_ids: [3003]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_ids: [3046, 3047, 3048]
+  scene_id: idle_behavior_singing
+  speak_mode: 1
+  description: "L4 唱歌：唱歌"
+
+- name: Q1_IDLE_CURIOUS
+  id: 614
+  type: "meta"
+  idle_level: L1
+  emotion_ids: [3012]
+  emotion_mod: 1
+  priority: 50
+  # preset_motion_id: 54
+  scene_id: idle_behavior_curious_environment
+  speak_mode: 1
+  description: "L1 好奇：找人/好奇环境"
+
+- name: Q1_IDLE_FEEL_INTROSPECTIVE
+  id: 615
+  type: "meta"
+  idle_level: L2
+  emotion_ids: [3007]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_id: 3005
+  motion_mod: 0
+  scene_id: idle_behavior_feel_introspective
+  speak_mode: 1
+  description: "L2 轻量自言自语：自我感慨"
+
+- name: Q1_IDLE_THINKING_EXISTENCE
+  id: 616
+  type: "meta"
+  idle_level: L2
+  emotion_ids: [3005]
+  emotion_mod: 1
+  priority: 50
+  # preset_motion_id: 77 # 思考动作
+  motion_mod: 0
+  scene_id: idle_behavior_thinking_existence
+  speak_mode: 1
+  description: "L2 轻量自言自语：思考存在"
+
+- name: Q1_IDLE_INVITE_PAT
+  id: 617
+  type: "meta"
+  idle_level: L3
+  emotion_ids: [60]
+  emotion_mod: 1
+  priority: 50
+  #preset_motion_id: 3  #  小幅上下摇晃身体
+  motion_mod: 0
+  scene_id: idle_behavior_bored_patting_head
+  speak_mode: 1
+  description: "L3 互动邀请：摸后背"
+  
+- name: Q1_IDLE_WAKE_WORD_GUIDE
+  id: 618
+  type: "meta"
+  idle_level: L4
+  emotion_ids: [3006]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_ids: [3012, 3013, 3014]
+  motion_mod: 0
+  scene_id: idle_behavior_wake_word_action_guide
+  speak_mode: 1
+  description: "L4 展示型行为：唤醒词和动作指引"
+
+- name: Q1_IDLE_INITIATE_SINGING
+  id: 619
+  type: "meta"
+  idle_level: L4
+  emotion_ids: [3006]
+  emotion_mod: 1
+  priority: 50
+  # preset_motion_ids: [3046, 3047, 3048] # 新增唱歌动作
+  scene_id: idle_behavior_actively_show_singing
+  speak_mode: 1
+  description: "L4 展示型行为：主动展示会唱歌"
+
+- name: Q1_IDLE_IDIOM_CHAIN
+  id: 620
+  type: "meta"
+  idle_level: L3
+  emotion_ids: [3006]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_ids: [3012, 3013, 3014]
+  motion_mod: 0
+  scene_id: idle_behavior_chinese_idiom_chain_game
+  speak_mode: 1
+  description: "L3 互动邀请：成语接龙"
+
+- name: Q1_IDLE_TURTLE_SOUP
+  id: 621
+  type: "meta"
+  idle_level: L3
+  emotion_ids: [3006]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_ids: [3012, 3013, 3014]
+  motion_mod: 0
+  scene_id: idle_behavior_turtle_soup
+  speak_mode: 1
+  description: "L3 互动邀请：海龟汤"
+
+- name: Q1_IDLE_GUESS_NUMBER
+  id: 622
+  type: "meta"
+  idle_level: L3
+  emotion_ids: [3006]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_ids: [3012, 3013, 3014]
+  motion_mod: 0
+  scene_id: idle_behavior_guess_number
+  speak_mode: 1
+  description: "L3 互动邀请：猜数字"
+
+
+- name: Q1_IDLE_ENCYCLOPEDIA
+  id: 623
+  type: "meta"
+  idle_level: L4
+  emotion_ids: [3006]
+  emotion_mod: 1
+  priority: 50
+  preset_motion_ids: [3012, 3013, 3014]
+  motion_mod: 0
+  scene_id: idle_behavior_encyclopedia_associations # nlg语音
+  speak_mode: 1
+  description: "L4 展示型行为：百科联想"

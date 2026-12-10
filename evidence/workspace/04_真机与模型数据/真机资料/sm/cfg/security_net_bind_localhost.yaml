@@ -1,0 +1,13 @@
+# 安全认证机器：将 net_plugin 端口绑定到 127.0.0.1，禁止对外暴露
+# 本文件通过 ROBOT_CFG_PATCH_AFTER 环境变量注入，深度合并到已有配置中
+aimrte:
+  plugin:
+    plugins:
+      - name: net_plugin
+        options:
+          http_options:
+            listen_ip: "127.0.0.1"
+          tcp_options:
+            listen_ip: "127.0.0.1"
+          udp_options:
+            listen_ip: "127.0.0.1"

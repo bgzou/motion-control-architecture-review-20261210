@@ -1,0 +1,512 @@
+name: T1_OpenBox_Pharse1
+description: T1开箱流程第一阶段
+robot_type: T1
+speech_mode: nlg
+default_retry_count: 1
+constants:
+  default_volume: 40
+  system_wait_seconds: 0
+  passive_default_action_id: 1
+  quadruped_stand_action_id: 101
+paths:
+  audio_resource_path: ${audio_resource_path}
+  state_file: ${state_dir}/openbox_t1_state.json
+steps:
+  - name: S_ResumeGate
+    timeout: 90
+    critical: true
+    sequential_actions:
+      - type: state_set
+        name: ClearResumeTarget
+        state_key: resume_target_step
+        state_value: ""
+      - type: call_scene
+        name: RunResumeRule
+        file: ./cfg/orchestrator/openbox_t1_resume.yaml
+        retry_count: 1
+      - type: case_switch
+        name: DispatchResumeTarget
+        case_variable: resume_target_step
+        case_branches:
+          - case_value: ""
+            actions:
+              - type: goto_step
+                name: GotoNormalOpenbox
+                goto_step_name: S00_NotifyOpenboxStart
+          - case_value: 0
+            actions:
+              - type: goto_step
+                name: GotoNormalOpenboxWhenNoState
+                goto_step_name: S00_NotifyOpenboxStart
+          - case_value: S04_ContinueInteraction
+            actions:
+              - type: goto_step
+                name: GotoSelfIntro
+                goto_step_name: S04_ContinueInteraction
+          - case_value: S09_GuideAppDownload
+            actions:
+              - type: goto_step
+                name: GotoAppGuide
+                goto_step_name: S09_GuideAppDownload
+          - case_value: S10_WaitAppConnection
+            actions:
+              - type: goto_step
+                name: GotoAppWait
+                goto_step_name: S10_WaitAppConnection
+          - case_value: S11_ConnectionSuccess
+            actions:
+              - type: goto_step
+                name: GotoAppSuccess
+                goto_step_name: S11_ConnectionSuccess
+          - case_value: S11C_StandupPrompt
+            actions:
+              - type: goto_step
+                name: GotoStandupPrompt
+                goto_step_name: S11C_StandupPrompt
+        case_default_actions:
+          - type: goto_step
+            name: EndPharse1ForOtherResumeTarget
+            goto_step_name: S99_End
+
+  - name: S00_NotifyOpenboxStart
+    timeout: 40
+    critical: false
+    sequential_actions:
+      - type: call
+        name: NotifyOpenboxStart
+        service: biological.start
+        params:
+          stage: openbox
+          trigger: true
+        retry_count: 20
+        retry_delay: 2000
+
+  - name: S01_InitialEmoticonAndAudio
+    timeout: 20
+    critical: false
+    total_duration: 13.764
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: mc_action
+            name: SetPassiveDefault
+            action_id: 1
+            action_check_set: false
+            action_must_connect: false
+          - type: emoticon
+            name: HeartbeatEmoticon
+            emoticon_id: 23
+            emoticon_loop: 7
+          - type: audio_file
+            name: HeartbeatSound
+            audio_file: T1_HEARTBEAT.wav
+          - type: light
+            name: WhiteHeartbeatLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 450
+              mode: 255
+      - time_seconds: 9.5
+        actions:
+          - type: light
+            name: WhiteConstantLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 0
+              mode: 255
+          - type: emoticon
+            name: OpenEyesEmoticon
+            emoticon_id: 14
+          - type: nlg
+            name: WakeupVoice
+            nlg:
+              key: "Wake_up_01"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: "外面好亮，我是不是到新家了？"
+
+  - name: S02_LightBreathingAndAudio
+    timeout: 15
+    critical: false
+    total_duration: 3.648
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: light
+            name: WhiteBreathingLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 1000
+              mode: 255
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 10
+          - type: nlg
+            name: LookAroundVoice
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            nlg:
+              key: "Look_around_01"
+            tts:
+              text: "嗯……让我先看看。"
+
+  - name: S04_ContinueInteraction
+    timeout: 25
+    critical: false
+    total_duration: 7
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: state_set
+            name: RecordFallResumeStep_S04
+            state_key: resume_step_boot
+            state_value: S04_ContinueInteraction
+          - type: emoticon
+            name: ShyEmoticon
+            emoticon_id: 33
+            emoticon_loop: 1
+          - type: nlg
+            name: HelloVoice
+            nlg:
+              key: "Self_introduction_02"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: "你好，我叫远仔，来自启元宇宙，谢谢你把我带回家。"
+          - type: light
+            name: WhiteConstantLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 0
+              mode: 255
+
+  - name: S09_GuideAppDownload
+    timeout: 25
+    critical: false
+    total_duration: 14
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: state_set
+            name: RecordFallResumeStep_S09
+            state_key: resume_step_boot
+            state_value: S09_GuideAppDownload
+          - type: mc_preset_motion
+            name: TalkPresetMotion
+            preset_motion_id: 2004
+          - type: nlg
+            name: GuideDownloadVoice
+            nlg:
+              key: "app_download_guide"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: "我有好多好玩的东西想和你分享。不过在这之前，你需要先翻开《快速操作指南》，扫码下载App并完成授权，把远仔接入地球网络吧。"
+          - type: emoticon
+            name: GuideDownloadEmoticon
+            emoticon_id: 102
+          - type: mc_preset_motion
+            name: StopPresetMotion
+            preset_motion_id: 0
+
+  - name: S10_WaitAppConnection
+    timeout: 86500
+    critical: false
+    sequential_actions:
+      - type: wait_loop
+        name: WaitAppConnection
+        wait_loop_timeout: 86400
+        wait_loop_check_interval: 4
+        retry_count: 1
+        success_goto_step: S11_ConnectionSuccess
+        failure_goto_step: S99_End
+        wait_loop_conditions:
+          - check_app_connection
+        wait_loop_periodic_action_sets:
+          - interval: 30
+            is_one_shot: true
+            actions:
+              - type: nlg
+                name: WaitingNetworkOne
+                nlg:
+                  key: "app_connection_timeout_01"
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: "我还在这里等你哦,赶快打开《快速操作指南》，扫码下载App并完成授权吧。"
+          - interval: 60
+            is_one_shot: true
+            actions:
+              - type: nlg
+                name: WaitingNetworkOne
+                nlg:
+                  key: "app_connection_timeout_01"
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: "我还在这里等你哦,赶快打开《快速操作指南》，扫码下载App并完成授权吧。"
+          - interval: 120
+            is_one_shot: true
+            actions:
+              - type: nlg
+                name: WaitingNetworkOne
+                nlg:
+                  key: "app_connection_timeout_01"
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: "我还在这里等你哦,赶快打开《快速操作指南》，扫码下载App并完成授权吧。"
+          - interval: 240
+            is_one_shot: true
+            actions:
+              - type: nlg
+                name: WaitingNetworkOne
+                nlg:
+                  key: "app_connection_timeout_01"
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: "我还在这里等你哦,赶快打开《快速操作指南》，扫码下载App并完成授权吧。"
+          - interval: 360
+            is_one_shot: true
+            actions:
+              - type: nlg
+                name: WaitingNetworkTwo
+                nlg:
+                  key: "app_connection_timeout_02"
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: "我要先休息一会，等你连接好了app再叫我吧"
+
+  - name: S11_ConnectionSuccess
+    timeout: 20
+    critical: false
+    sequential_actions:
+      - type: nlg
+        name: SuccessVoice
+        nlg:
+          key: "app_connection_success"
+        playback_policy: wait
+        wait_for_completion: true
+        playback_timeout_ms: 30000
+        tts:
+          text: "连接成功啦！现在我能更好地了解这个世界了。"
+      - type: goto_step
+        name: GotoAuthorizationCheck
+        goto_step_name: S11A_AuthorizationCheck
+
+  - name: S11A_AuthorizationCheck
+    timeout: 40
+    critical: false
+    sequential_actions:
+      - type: wait_loop
+        name: WaitAuthorization
+        wait_loop_timeout: 30
+        wait_loop_check_interval: 1
+        retry_count: 1
+        success_goto_step: S11A_AuthorizationSuccess
+        failure_goto_step: S11B_AuthorizationRemind1
+        wait_loop_conditions:
+          - check_permission_authorized
+
+  - name: S11A_AuthorizationSuccess
+    timeout: 20
+    critical: false
+    sequential_actions:
+      - type: call
+        name: NotifyOpenboxStop
+        service: biological.stop
+        params:
+          stage: openbox
+          trigger: false
+        retry_count: 1
+      # - type: nlg
+      #   name: AuthorizationSuccessVoice
+      #   nlg:
+      #     key: "Authorization_success"
+      #   playback_policy: wait
+      #   wait_for_completion: true
+      #   playback_timeout_ms: 30000
+      #   tts:
+      #     text: "以后说‘远仔，远仔’或者‘你好，远仔’，就能唤醒我啦！"
+      - type: goto_step
+        name: GotoStandupPromptAfterAuthorizationSuccess
+        goto_step_name: S11C_StandupPrompt
+
+  - name: S11B_AuthorizationRemind1
+    timeout: 40
+    critical: false
+    sequential_actions:
+      - type: nlg
+        name: AuthorizationFailVoice
+        nlg:
+          key: "Authorization_fail"
+        playback_policy: wait
+        wait_for_completion: true
+        playback_timeout_ms: 30000
+        tts:
+          text: "还没有完成摄像头和麦克风的授权，快到APP的权限管理中打开吧。"
+      - type: wait_loop
+        name: WaitAuthorizationAgain
+        wait_loop_timeout: 30
+        wait_loop_check_interval: 1
+        retry_count: 1
+        success_goto_step: S11A_AuthorizationSuccess
+        failure_goto_step: S11B_AuthorizationRemind2
+        wait_loop_conditions:
+          - check_permission_authorized
+
+  - name: S11B_AuthorizationRemind2
+    timeout: 80
+    critical: false
+    sequential_actions:
+      - type: nlg
+        name: AuthorizationFailVoiceAgain
+        nlg:
+          key: "Authorization_fail"
+        playback_policy: wait
+        wait_for_completion: true
+        playback_timeout_ms: 30000
+        tts:
+          text: "还没有完成摄像头和麦克风的授权，快到APP的权限管理中打开吧。"
+      - type: wait_loop
+        name: WaitAuthorizationLast
+        wait_loop_timeout: 60
+        wait_loop_check_interval: 1
+        retry_count: 1
+        success_goto_step: S11A_AuthorizationSuccess
+        failure_goto_step: S11D_AuthorizationOvertime
+        wait_loop_conditions:
+          - check_permission_authorized
+
+  - name: S11D_AuthorizationOvertime
+    timeout: 86500
+    critical: false
+    sequential_actions:
+      - type: nlg
+        name: AuthorizationFailVoice
+        nlg:
+          key: "Authorization_fail"
+        playback_policy: wait
+        wait_for_completion: true
+        playback_timeout_ms: 30000
+        tts:
+          text: "还没有完成摄像头和麦克风的授权，快到APP的权限管理中打开吧。"
+      - type: wait_loop
+        name: WaitAuthorizationConnection
+        wait_loop_timeout: 86400
+        wait_loop_check_interval: 1
+        retry_count: 1
+        success_goto_step: S11A_AuthorizationSuccess
+        failure_goto_step: ""
+        wait_loop_conditions:
+          - check_permission_authorized
+      - type: nlg
+        name: AuthorizationOvertimeVoice
+        nlg:
+          key: "Authorization_fail_overtime"
+        playback_policy: wait
+        wait_for_completion: true
+        playback_timeout_ms: 30000
+        tts:
+          text: "我无法感知周围的环境，没有办法自己走出来了，请把我搬出箱子吧。"
+      - type: call
+        name: NotifyOpenboxStop
+        service: biological.stop
+        params:
+          stage: openbox
+          trigger: false
+        retry_count: 1
+      - type: wait
+        name: WaitTouchEnergyVoice
+        wait_duration: 4000
+      - type: nlg
+        name: Openbox_end_Voice
+        nlg:
+          key: "Openbox_end"
+        playback_policy: wait
+        wait_for_completion: true
+        playback_timeout_ms: 30000
+        tts:
+          text: "开箱流程结束啦，试着叫我‘远仔远仔’或者‘你好，远仔’，跟我聊天吧!"
+      - type: goto_step
+        name: EndOnAuthorizationTimeout
+        goto_step_name: S99_End
+
+  - name: S11C_StandupPrompt
+    timeout: 20
+    critical: false
+    sequential_actions:
+      - type: audio_file
+        name: StandUpSound
+        audio_file: T1_STAND_UP.wav
+      - type: mc_action
+        name: QuadrupedStand
+        action_id: 101
+        action_check_set: true
+        action_must_connect: true
+        critical: true
+      # - type: call
+      #   name: NotifyOpenboxStop
+      #   service: biological.stop
+      #   params:
+      #     stage: openbox
+      #     trigger: false
+      #   retry_count: 1
+      # - type: call
+      #   name: StartVoiceInteraction
+      #   service: voice_interaction.start
+      #   params:
+      #     source_app: task_engine_openbox
+      #     start_wakeup: true
+      #   retry_count: 1
+      - type: nlg
+        name: StandupPromptVoice
+        nlg:
+          key: "Self_introduction_01"
+        playback_policy: wait
+        wait_for_completion: true
+        playback_timeout_ms: 30000
+        tts:
+          text: "我要出来啦，前方给我留出1米空间哦。"
+      - type: wait
+        name: WaitWalkOut
+        wait_duration: 5000
+      - type: goto_step
+        name: FinishPharse1AfterBoundary
+        goto_step_name: S99_End
+
+  - name: S99_End
+    timeout: 10
+    critical: false
+    sequential_actions:
+      - type: emoticon
+        name: CalmEmoticon
+        emoticon_id: 10
+      - type: light
+        name: BlueLight
+        light:
+          r: 10
+          g: 40
+          b: 200
+          period: 0
+          mode: 255

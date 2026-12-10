@@ -1,0 +1,10 @@
+﻿t1_file,t1_semantics,collie_mapping,retained_or_removed,runtime_compatibility
+action_ruler.yaml,Action graph allow/next edges,TransitionSpec.from/to + event/context refs,仅拓扑；T1 edge 不包含 Collie 的 Guard/Ownership/Failure 合同,不直接加载
+action_setting.yaml,动作执行组/runner/周期/优先级,ActionSpec 控制模式引用 + PolicyManifest 外部引用,执行资源/频率不属于本任务；只保留最小 Action ref,不直接加载
+action_state.yaml,状态分组/安全动作/恢复分类,review metadata / RecoveryRule 参考,状态分组不能替代 Action 入口/退出谓词,不直接加载
+security_guard.yaml,安全检测阈值/保护条件,SignalSpec/GuardSet/安全旁路需求映射,仅映射字段类型和检测类别；T1 数值不复制到 Collie,不直接加载
+actions_transfer.yaml,McAction 转换边与 delay_ms,TransitionSpec event/context/profile 参考,delay_ms 不是目标稳定完成判据；不能直接照搬,不直接加载
+action_manager.yaml,TaskCategory/TaskType 并行/覆盖/拒绝仲裁,initiator/caller policy 的上游参考,任务仲裁不等于 MC Action admission；不迁移任务类别,不直接加载
+rule_move.yaml,移动任务前置仲裁,不进入 MC Action route config,导航/任务层前置检查由上层负责,不直接加载
+rule_posture.yaml,姿态任务前置仲裁,不进入 MC Action route config,任务覆盖/优先级不替代物理准入,不直接加载
+t1_cfg.yaml,T1 全局任务/功能开关与超时,无直接映射；只作为迁移来源索引,不把 T1 全局开关、周期或超时写成 Collie Action 参数,不直接加载

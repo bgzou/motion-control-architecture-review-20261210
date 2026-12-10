@@ -1,0 +1,1610 @@
+name: T1_OpenBox
+description: T1开箱流程
+robot_type: T1
+speech_mode: nlg
+default_retry_count: 1
+constants:
+  default_volume: 40
+  system_wait_seconds: 0
+  passive_default_action_id: 1
+  damping_default_action_id: 2
+  quadruped_to_biped_rotate_action_id: 11
+  quadruped_stand_action_id: 101
+  quadruped_locomotion_default_action_id: 102
+  quadruped_locomotion_terrain_action_id: 103
+  quadruped_get_down_action_id: 110
+  biped_locomotion_default_action_id: 202
+  biped_locomotion_wbc_action_id: 300
+  biped_locomotion_animation_action_id: 301
+touch_triggers:
+  triple_tap:
+    count: 3
+    window_ms: 2000
+    consume_cooldown_ms: 500
+paths:
+  audio_resource_path: ${audio_resource_path}
+  state_file: ${state_dir}/openbox_t1_state.json
+monitors:
+  - name: FallDownWatchdog
+    type: fallen
+    enabled: true
+    critical_step: S13_FallDownGuide
+steps:
+  # 断电续跑闸门:开箱入口第一步。先调用恢复规则子场景
+  # (按断电点 resume_step_boot 收敛姿态 + 设 resume_target_step + return),
+  # 再依 resume_target_step 同文件 goto 续跑;为空则正常开箱落 S00。
+  # 子场景共享父 state_,state_set 写的 resume_target_step 主流程可读;
+  # goto 跨脚本不合法(校验+运行时都拦),故用 state_set+return 交接,主流程同文件 goto。
+  - name: S_ResumeGate
+    timeout: 90
+    critical: true
+    sequential_actions:
+      - type: state_set
+        name: ClearResumeTarget
+        state_key: resume_target_step
+        state_value: ""
+      - type: call_scene
+        name: RunResumeRule
+        file: ./cfg/orchestrator/openbox_t1_resume.yaml
+        retry_count: 1
+      - type: case_switch
+        name: DispatchResumeTarget
+        case_variable: resume_target_step
+        case_branches:
+          - case_value: S03_StandUpAndInteraction
+            actions:
+              - type: goto_step
+                name: GotoS03
+                goto_step_name: S03_StandUpAndInteraction
+          - case_value: S04_ContinueInteraction
+            actions:
+              - type: goto_step
+                name: GotoS04
+                goto_step_name: S04_ContinueInteraction
+          - case_value: S05_TouchEventDetection
+            actions:
+              - type: goto_step
+                name: GotoS05
+                goto_step_name: S05_TouchEventDetection
+          - case_value: S05A_TouchResponse
+            actions:
+              - type: goto_step
+                name: GotoS05A
+                goto_step_name: S05A_TouchResponse
+          - case_value: S05B_NoTouchResponse
+            actions:
+              - type: goto_step
+                name: GotoS05B
+                goto_step_name: S05B_NoTouchResponse
+          - case_value: S06_ContinueTalking
+            actions:
+              - type: goto_step
+                name: GotoS06
+                goto_step_name: S06_ContinueTalking
+          - case_value: S08_FinalInteraction
+            actions:
+              - type: goto_step
+                name: GotoS08
+                goto_step_name: S08_FinalInteraction
+          - case_value: S09_GuideAppDownload
+            actions:
+              - type: goto_step
+                name: GotoS09
+                goto_step_name: S09_GuideAppDownload
+        case_default_actions:
+          # resume_target_step 为空(正常开箱)或未匹配:落 S00 正常开箱
+          - type: goto_step
+            name: GotoNormalOpenbox
+            goto_step_name: S00_NotifyOpenboxStart
+
+  - name: S00_NotifyOpenboxStart
+    timeout: 40
+    critical: false
+    sequential_actions:
+      - type: call
+        name: NotifyOpenboxStart
+        service: biological.start
+        params:
+          stage: openbox
+          trigger: true
+        retry_count: 20
+        retry_delay: 2000
+      # - type: wait
+      #   name: NoopPlaceholder
+      #   wait_duration: 4000
+
+  - name: S01_InitialEmoticonAndAudio
+    timeout: 20
+    critical: false
+    skip_condition: check_triple_tap
+    skip_goto_step: S12_SkipToNetworkGuide
+    total_duration: 13.764
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: mc_action
+            name: SetPassiveDefault
+            action_id: 1
+            action_check_set: true
+            action_must_connect: true
+          - type: emoticon
+            name: HeartbeatEmoticon
+            emoticon_id: 23
+            emoticon_loop: 7
+          - type: light
+            name: WhiteHeartbeatLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 450
+              mode: 255
+          - type: audio_file
+            name: HeartbeatSound
+            audio_file: T1_HEARTBEAT.wav
+      - time_seconds: 7.5
+        actions:
+          - type: light
+            name: WhiteConstantLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 0
+              mode: 255
+          - type: emoticon
+            name: OpenEyesEmoticon
+            emoticon_id: 14
+          - type: nlg
+            name: WakeupVoice
+            nlg:
+              key: "Wake_up_01"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: “外面好亮……我是不是到新家了？“
+          # - type: wait
+          #   name: NoopPlaceholder
+          #   wait_duration: 3000
+
+  - name: S02_LightBreathingAndAudio
+    timeout: 15
+    critical: false
+    skip_condition: check_triple_tap
+    skip_goto_step: S12_SkipToNetworkGuide
+    total_duration: 3.648
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: light
+            name: WhiteBreathingLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 1000
+              mode: 255
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 10
+          - type: nlg
+            name: LookAroundVoice
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            nlg:
+              key: "Look_around_01"
+            tts:
+              text: "嗯……让我先看看"
+          # - type: wait
+          #   name: NoopPlaceholder
+          #   wait_duration: 3000
+
+  - name: S02_5_IMUPostureCheck
+    timeout: 60
+    critical: false
+    skip_condition: check_triple_tap
+    skip_goto_step: S12_SkipToNetworkGuide
+    # [摔倒恢复] 记录"摔倒前处于哪一步"
+    sequential_actions:
+      - type: state_set
+        name: RecordFallResumeStep_S02_5
+        state_key: resume_step_boot
+        state_value: S02_5_IMUPostureCheck
+      - type: wait_loop
+        name: WaitImuStable
+        wait_loop_timeout: 60
+        wait_loop_check_interval: 1
+        retry_count: 1
+        success_goto_step: S03_StandUpAndInteraction
+        failure_goto_step: S03X_EnvironmentAbnormal
+        wait_loop_conditions:
+          - check_imu
+        wait_loop_condition_goto_steps:
+          check_imu: S03_StandUpAndInteraction
+        wait_loop_periodic_interval: 10
+        wait_loop_periodic_actions:
+          - type: parallel
+            name: ImuWarningBundle
+            retry_count: 1
+            parallel_actions:
+              - type: nlg
+                name: ImuWarningVoice
+                nlg:
+                  key: "Safe_stand_up_03"
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 嗯……我现在好像还没完全站稳。可以帮我放到平地？这样我就能站起来啦。
+              - type: emoticon
+                name: ImuWarningEmoticon
+                emoticon_id: 11
+              - type: light
+                name: OrangeWarningLight
+                light:
+                  r: 255
+                  g: 165
+                  b: 0
+                  period: 1000
+                  mode: 255
+
+  - name: S03X_EnvironmentAbnormal
+    timeout: 45
+    critical: false
+    skip_condition: check_triple_tap
+    skip_goto_step: S12_SkipToNetworkGuide
+    total_duration: 12
+    # [摔倒恢复] 记录"摔倒前处于哪一步"
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: state_set
+            name: RecordFallResumeStep_S03X
+            state_key: resume_step_boot
+            state_value: S03X_EnvironmentAbnormal
+          - type: nlg
+            name: SafeStandUpGuideVoice
+            nlg:
+              key: "Safe_stand_up_03"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 嗯……我现在好像还没完全站稳。可以帮我放到平地？这样我就能站起来啦。
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 10
+          - type: light
+            name: OrangeWarningLight
+            light:
+              r: 255
+              g: 165
+              b: 0
+              period: 1000
+              mode: 255
+      - time_seconds: 8
+        actions:
+          - type: emoticon
+            name: CalmEmoticonAfterGuide
+            emoticon_id: 10
+    sequential_actions:
+      - type: check_imu
+        name: CheckImuRecovered
+        success_goto_step: S03_StandUpAndInteraction
+        # failure_goto_step 已移除：原值指向 S03X 自身，会在 scene_engine.cpp:397-400
+        # 短路返回，导致下面的 state_increment / case_switch（重试 2 次后 S99 关机）
+        # 永远执行不到。改为失败时不设 goto，让 critical=false 的动作自然 fall-through
+        # 到计数与 case_switch，恢复“重试 2 次 -> S99_EmergencyShutdown”的兜底语义。
+      - type: state_increment
+        name: IncrementImuRecoverCount
+        state_key: imu_recover_count
+      - type: case_switch
+        name: CheckImuRecoverLoopCount
+        case_variable: imu_recover_count
+        case_branches:
+          - case_value: "1"
+            actions:
+              - type: goto_step
+                name: RetryEnvironmentAbnormalOnce
+                goto_step_name: S03X_EnvironmentAbnormal
+          - case_value: "2"
+            actions:
+              - type: goto_step
+                name: RetryEnvironmentAbnormalTwice
+                goto_step_name: S03X_EnvironmentAbnormal
+        case_default_actions:
+          - type: goto_step
+            name: ShutdownAfterImuRecoverFailed
+            goto_step_name: S99_EmergencyShutdown
+
+  - name: S03_StandUpAndInteraction
+    timeout: 60
+    critical: false
+    skip_condition: check_triple_tap
+    skip_goto_step: S12_SkipToNetworkGuide
+    total_duration: 12
+    # [摔倒恢复] 记录"摔倒前处于哪一步"，S13 摔倒后经 resume 剧本据此收敛形态并续跑
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: state_set
+            name: RecordFallResumeStep_S03
+            state_key: resume_step_boot
+            state_value: S03_StandUpAndInteraction
+          - type: audio_file
+            name: StandUpSound
+            audio_file: T1_STAND_UP.wav
+          - type: light
+            name: WhiteConstantLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 0
+              mode: 255
+          - type: mc_action
+            name: QuadrupedStand
+            action_id: 101
+            action_check_set: true
+            action_must_connect: true
+            critical: true
+      - time_seconds: 2.04
+        actions:
+          - type: nlg
+            name: ExploreVoice
+            nlg:
+              key: "Safe_stand_up_01"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 原来这就是你的世界啊。让我出来看看
+          - type: emoticon
+            name: LookAroundEmoticon
+            emoticon_id: 22
+      - time_seconds: 4.54
+        actions:
+          - type: nlg
+            name: LeaveSpaceVoice
+            nlg:
+              key: "Self_introduction_01"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 我要出来啦，前方请给我留1米空间
+          - type: emoticon
+            name: TalkEmoticon
+            emoticon_id: 102
+      - time_seconds: 5.54
+        actions:
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 10
+    sequential_actions:
+      - type: mc_action
+        name: TerrainMode
+        action_id: 103
+        action_check_set: true
+        action_must_connect: true
+      # - type: wait
+      #   name: NoopPlaceholder
+      #   wait_duration: 4000
+      - type: move
+        name: MoveForwardOutOfBox
+        # move_distance: 750
+        # move_distance: 800
+        move_distance: 1000
+        move_direction: 0
+        # move_velocity_x: 0.69
+        move_velocity_x: 0.60
+        move_velocity_y: 0
+        move_velocity_z: 0
+        # duration_ms: 1100
+        # duration_ms: 1150
+        duration_ms: 1700
+      # - type: wait
+      #   name: NoopPlaceholder
+      #   wait_duration: 2000
+      - type: mc_action
+        name: QuadrupedLocomotionDefault
+        action_id: 101
+        action_check_set: true
+        action_must_connect: true
+      # - type: motion
+      #   name: TalkFourMotion
+      #   motion_name: "QUAD_MIMIC_TALK_FOUR"
+      - type: motion
+        name: NoTouchMotion
+        motion_name: "QUAD_MIMIC_TALK_FIVE"
+
+  - name: S04_ContinueInteraction
+    timeout: 45
+    critical: false
+    skip_condition: check_triple_tap
+    skip_goto_step: S12_SkipToNetworkGuide
+    total_duration: 17.256
+    # [摔倒恢复] 记录"摔倒前处于哪一步"
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: state_set
+            name: RecordFallResumeStep_S04
+            state_key: resume_step_boot
+            state_value: S04_ContinueInteraction
+          - type: motion
+            name: NoTouchMotion
+            motion_name: "QUAD_MIMIC_TALK_FIVE"
+          - type: nlg
+            name: HelloVoice
+            nlg:
+              key: "Self_introduction_02"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 你好，我叫元仔，来自启元宇宙，谢谢你把我带回家。现在的我还在认识这个世界，也在认识你。我会在与你的相处中，慢慢成为更懂你的伙伴
+          - type: emoticon
+            name: ConfidentEmoticon
+            emoticon_id: 240
+            emoticon_loop: 1
+          - type: light
+            name: WhiteConstantLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 0
+              mode: 255
+      - time_seconds: 4
+        actions:
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 10
+      - time_seconds: 8
+        actions:
+          - type: emoticon
+            name: HappyEmoticon
+            emoticon_id: 90
+      - time_seconds: 15.86
+        actions:
+          - type: motion
+            name: NoTouchMotion
+            motion_name: "QUAD_MIMIC_TALK_FIVE"
+          - type: nlg
+            name: TouchInteractionVoice
+            nlg:
+              key: "Self_introduction_03"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 第一次到新家，我还有一点点紧张，你可以轻轻抚摸一下我的后脑勺吗？
+          - type: emoticon
+            name: TalkEmoticon
+            emoticon_id: 102
+      - time_seconds: 16.36
+        actions:
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 10
+    # repeating_motions:
+    #   - start_time: 0
+    #     total_duration: 12.86
+    #     motion_duration: 4
+    #     motion_action:
+    #       type: motion
+    #       name: TalkFourMotion
+    #       motion_name: "QUAD_MIMIC_TALK_FOUR"
+
+  - name: S05_TouchEventDetection
+    timeout: 12
+    critical: false
+    skip_condition: check_triple_tap
+    skip_goto_step: S12_SkipToNetworkGuide
+    # [摔倒恢复] 记录"摔倒前处于哪一步"
+    sequential_actions:
+      - type: state_set
+        name: RecordFallResumeStep_S05
+        state_key: resume_step_boot
+        state_value: S05_TouchEventDetection
+      - type: wait_loop
+        name: WaitTouchSignal
+        wait_loop_timeout: 10
+        wait_loop_check_interval: 1
+        retry_count: 1
+        success_goto_step: S05A_TouchResponse
+        failure_goto_step: S05B_NoTouchResponse
+        wait_loop_conditions:
+          - check_triple_tap
+          - check_touch
+        wait_loop_condition_goto_steps:
+          check_triple_tap: S12_SkipToNetworkGuide
+          check_touch: S05A_TouchResponse
+
+
+  - name: S05A_TouchResponse
+    timeout: 10
+    critical: false
+    skip_condition: check_triple_tap
+    skip_goto_step: S12_SkipToNetworkGuide
+    # [摔倒恢复] 记录"摔倒前处于哪一步"
+    sequential_actions:
+      - type: state_set
+        name: RecordFallResumeStep_S05A
+        state_key: resume_step_boot
+        state_value: S05A_TouchResponse
+      - type: mc_action
+        name: QuadrupedStand
+        action_id: 102
+        action_check_set: true
+        action_must_connect: true
+        critical: true
+      - type: parallel
+        name: TouchResponseBundle
+        retry_count: 1
+        parallel_actions:
+          - type: motion
+            name: RhythmMotion
+            motion_name: "QUAD_MIMIC_RHYTHM"
+          - type: audio_file
+            name: TouchCuteSound
+            audio_file: 撒娇.wav
+          - type: wait
+            name: WaitTouchEnergyVoice
+            wait_duration: 3000
+          - type: nlg
+            name: TouchEnergyVoice
+            nlg:
+              key: "touch_interaction_02"
+            playback_policy: wait
+            wait_for_completion: false
+            playback_timeout_ms: 30000
+            tts:
+              text: 哇，感觉我能量被你加满了
+          - type: emoticon
+            name: ConfidentEmoticon
+            emoticon_id: 240
+          - type: light
+            name: WhiteFlashLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              # period: 450
+              period: 0
+              mode: 255
+          - type: wait
+            name: WaitRhythmMotion
+            wait_duration: 2500
+      - type: goto_step
+        name: ContinueAfterTouch
+        goto_step_name: S06_ContinueTalking
+
+  - name: S05B_NoTouchResponse
+    timeout: 10
+    critical: false
+    skip_condition: check_triple_tap
+    skip_goto_step: S12_SkipToNetworkGuide
+    # [摔倒恢复] 记录"摔倒前处于哪一步"
+    sequential_actions:
+      - type: state_set
+        name: RecordFallResumeStep_S05B
+        state_key: resume_step_boot
+        state_value: S05B_NoTouchResponse
+      - type: mc_action
+        name: QuadrupedStand
+        action_id: 101
+        action_check_set: true
+        action_must_connect: true
+        critical: true
+      - type: parallel
+        name: NoTouchResponseBundle
+        retry_count: 1
+        parallel_actions:
+          - type: nlg
+            name: NoTouchVoice
+            nlg:
+              key: "Self_introduction_04"
+            playback_policy: wait
+            wait_for_completion: false
+            playback_timeout_ms: 30000
+            tts:
+              text: 没关系，我会乖乖等你熟悉我的。
+          - type: emoticon
+            name: TalkEmoticon
+            emoticon_id: 102
+          - type: light
+            name: WhiteConstantLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 0
+              mode: 255
+          - type: motion
+            name: NoTouchMotion
+            motion_name: "QUAD_MIMIC_TALK_FIVE"
+            duration_ms: 2500
+      - type: goto_step
+        name: ContinueAfterNoTouch
+        goto_step_name: S06_ContinueTalking
+
+  - name: S06_ContinueTalking
+    timeout: 30
+    critical: false
+    skip_condition: check_triple_tap
+    skip_goto_step: S12_SkipToNetworkGuide
+    # [摔倒恢复] 记录"摔倒前处于哪一步"
+    sequential_actions:
+      - type: state_set
+        name: RecordFallResumeStep_S06
+        state_key: resume_step_boot
+        state_value: S06_ContinueTalking
+      - type: parallel
+        name: CountdownBundle
+        retry_count: 1
+        parallel_actions:
+          - type: wait
+            name: WaitTouchResponse
+            wait_duration: 2000
+          # - type: motion
+          #   name: TalkThreeMotion
+          #   motion_name: "QUAD_MIMIC_TALK_THREE"
+          - type: emoticon
+            name: TalkEmoticon
+            emoticon_id: 102
+          - type: light
+            name: WhiteBreathingLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              # period: 1000
+              period: 0
+              mode: 255
+          - type: wait
+            name: WaitCountdownGuideVoice
+            wait_duration: 3000
+          - type: nlg
+            name: CountdownGuideVoice
+            nlg:
+              key: "touch_interaction_03"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 我有一个超厉害的小技能一直想给你看。表演之前，请给我留出1米活动空间吧，不要眨眼哦。5 4 3 2 1....
+            duration_ms: 8500
+      # - type: mc_action
+      #   name: StopMimicBeforeTransform
+      #   action_id: 102
+      #   action_check_set: false
+      #   action_must_connect: false
+      # - type: wait
+      #   name: WaitBeforeTransform
+      #   wait_duration: 2000
+
+  - name: S07_TransformToBiped
+    timeout: 30
+    critical: true
+    # [摔倒恢复] 记录"摔倒前处于哪一步"（变形中，形态特殊）
+    sequential_actions:
+      - type: state_set
+        name: RecordFallResumeStep_S07
+        state_key: resume_step_boot
+        state_value: S07_TransformToBiped
+      # [变形前置] 先串行切 102（四足走默认，11 变形的前置状态），再变形
+      - type: mc_action
+        name: QuadrupedStandPreTransform
+        action_id: 102
+        action_check_set: true
+        action_must_connect: true
+        critical: true
+      - type: parallel
+        name: TransformPrepareBundle
+        critical: true
+        retry_count: 1
+        parallel_actions:
+          - type: emoticon
+            name: TalkEmoticon
+            emoticon_id: 102
+          - type: light
+            name: WhiteBreathingLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              # period: 1000
+              period: 0
+              mode: 255
+          - type: light
+            name: WhiteFlashLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              # period: 500
+              period: 0
+              mode: 255
+      - type: wait
+        name: TransformAudioDelay
+        wait_duration: 500
+      - type: motor
+        name: SetBipedMotorAfterRotate
+        motor_type: Biped
+      - type: audio_file
+        name: TransformSound
+        audio_file: T1_TRANSFORM.wav
+      - type: mc_action
+        name: QuadrupedToBipedRotate
+        action_id: 11
+        action_check_set: true
+        action_must_connect: true
+        critical: true
+      # - type: wait
+      #   name: TransformCompleteWait
+      #   wait_duration: 1500
+      # - type: mc_action
+      #   name: BipedAnimation
+      #   action_id: 301
+      #   action_check_set: true
+      #   action_must_connect: true
+
+  - name: S08_FinalInteraction
+    timeout: 50
+    critical: false
+    skip_condition: check_triple_tap
+    skip_goto_step: S12_SkipToNetworkGuide
+    total_duration: 40.556
+    # [摔倒恢复] 记录"摔倒前处于哪一步"（S07 变形后为双足阶段）
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: state_set
+            name: RecordFallResumeStep_S08
+            state_key: resume_step_boot
+            state_value: S08_FinalInteraction
+          - type: mc_action
+            name: BipedWBC
+            action_id: 300
+            action_check_set: true
+            action_must_connect: true
+      - time_seconds: 1
+        actions:
+          - type: mc_preset_motion
+            name: DebutPresetMotion
+            preset_motion_id: 2025
+          - type: emoticon
+            name: ConfidentEmoticon
+            emoticon_id: 240
+            emoticon_loop: 1
+          - type: nlg
+            name: DebutVoice
+            nlg:
+              key: "transform_show"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 闪亮登场！我这个样子帅气吧！
+          - type: light
+            name: WhiteConstantLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              # period: 450
+              period: 0
+              mode: 255
+      - time_seconds: 6
+        actions:
+          - type: mc_preset_motion
+            name: StopDebutMotion
+            preset_motion_id: 100
+          - type: nlg
+            name: DanceInviteVoice
+            nlg:
+              key: "Icebreak_done_01"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 最后我可以给你跳支舞吗？
+      - time_seconds: 13.0
+        actions:
+          - type: motion
+            name: DanceMotion
+            motion_name: "BIPED_MIMIC_SKATING"
+          - type: emoticon
+            name: TalkEmoticon
+            emoticon_id: 17
+          - type: light
+            name: WhiteBreathingLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 0
+              mode: 255
+      - time_seconds: 14
+        actions:
+          - type: audio_file
+            name: IcebreakerSong
+            audio_file: 人形舞蹈A-30s.wav
+      - time_seconds: 18
+        actions:
+          - type: emoticon
+            name: JoyEmoticon
+            emoticon_id: 18
+      - time_seconds: 26
+        actions:
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 102
+      - time_seconds: 30
+        actions:
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 90
+      - time_seconds: 34
+        actions:
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 16
+      - time_seconds: 38
+        actions:
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 19
+      - time_seconds: 42
+        actions:
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 10
+      - time_seconds: 43
+        actions:
+          - type: mc_preset_motion
+            name: StopPresetMotion
+            preset_motion_id: 0
+          - type: mc_action
+            name: BipedWBCAfterDance
+            action_id: 300
+            action_check_set: false
+            action_must_connect: true
+          - type: file_touch
+            name: MarkOpenboxDone
+            file: ${flags.openbox_done}
+            critical: true
+            retry_count: 1
+      # - type: call
+      #   name: NotifyOpenboxStop
+      #   service: biological.stop
+      #   params:
+      #     stage: openbox
+      #     trigger: false
+    # repeating_motions:
+    #   - start_time: 0
+    #     total_duration: 5.5
+    #     motion_duration: 4
+    #     motion_action:
+    #       type: mc_preset_motion
+    #       name: TalkPresetMotion
+    #       preset_motion_id: 2024
+
+  - name: S09_GuideAppDownload
+    timeout: 20
+    critical: false
+    total_duration: 12.248
+    # [摔倒恢复] 记录"摔倒前处于哪一步"（双足阶段）
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: state_set
+            name: RecordFallResumeStep_S09
+            state_key: resume_step_boot
+            state_value: S09_GuideAppDownload
+          - type: mc_preset_motion
+            name: TalkPresetMotion
+            preset_motion_id: 2004
+          - type: nlg
+            name: GuideDownloadVoice
+            nlg:
+              key: "app_download_guide"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            duration_ms: 14000
+            tts:
+              text: 不仅仅是变身，其实我还有好多好玩的东西想分享给你，请把手机贴近我的胸口，或翻开开箱手册扫码下载App，把元仔接入你的地球网络吧。
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 10
+          - type: light
+            name: WhiteConstantLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 0
+              mode: 255
+          - type: mc_preset_motion
+            name: StopPresetMotion
+            preset_motion_id: 0
+      - time_seconds: 4
+        actions:
+          - type: emoticon
+            name: TalkEmoticon
+            emoticon_id: 102
+      # [时序修复] MarkOpenboxDone 从 sequential_actions 挪到 timeline 末尾
+      # (time_seconds: 8)，确保 total_duration=12.248 的 timeline 编排内必定执行写标记。
+      - time_seconds: 8
+        actions:
+          - type: file_touch
+            name: MarkOpenboxDone
+            file: ${flags.openbox_done}
+            critical: true
+            retry_count: 1
+    # repeating_motions:
+    #   - start_time: 0
+    #     total_duration: 12.248
+    #     motion_duration: 4
+    #     motion_action:
+    #       type: mc_preset_motion
+    #       name: TalkPresetMotion
+    #       preset_motion_id: 2024
+    # [时序修复] MarkOpenboxDone 已挪到 timeline(time_seconds:8)，此处 sequential 不再写标记
+    # sequential_actions:
+    #   - type: file_touch
+    #     name: MarkOpenboxDone
+    #     file: ${flags.openbox_done}
+    #     critical: true
+    #     retry_count: 1
+    #   # - type: call
+    #   #   name: NotifyOpenboxStop
+    #   #   service: biological.stop
+    #   #   params:
+    #   #     stage: openbox
+    #   #     trigger: false
+
+  - name: S10_WaitAppConnection
+    timeout: 450
+    critical: false
+    sequential_actions:
+      - type: parallel
+        name: NetworkWaitingStartBundle
+        retry_count: 1
+        parallel_actions:
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 10
+          - type: light
+            name: BlueBreathingLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 0
+              mode: 255
+      - type: wait_loop
+        name: WaitAppConnection
+        wait_loop_timeout: 420
+        wait_loop_check_interval: 4
+        retry_count: 1
+        success_goto_step: S11_ConnectionSuccess
+        failure_goto_step: S10B_ConnectionTimeout
+        wait_loop_conditions:
+          - check_app_connection
+        wait_loop_periodic_action_sets:
+          - interval: 240
+            is_one_shot: true
+            actions:
+              - type: parallel
+                name: WaitingNetworkOneBundle
+                retry_count: 1
+                parallel_actions:
+                  - type: mc_preset_motion
+                    name: TalkPresetMotion
+                    preset_motion_id: 2004    
+                  - type: nlg
+                    name: WaitingNetworkOne
+                    nlg:
+                      key: "app_connection_waiting"
+                    playback_policy: wait
+                    wait_for_completion: true
+                    playback_timeout_ms: 30000
+                    tts:
+                      text: 我还在这里等你哦
+                    duration_ms: 1872
+                  - type: emoticon
+                    name: WaitingNetworkOneEmoticon
+                    emoticon_id: 11
+                  - type: light
+                    name: WhiteBreathingLight
+                    light:
+                      r: 255
+                      g: 255
+                      b: 255
+                      period: 0
+                      mode: 255
+                  - type: wait
+                    name: WaitCountdownGuideVoice
+                    wait_duration: 2000
+                  - type: mc_preset_motion
+                    name: StopPresetMotion
+                    preset_motion_id: 0 
+                  # - type: mc_preset_motion
+                  #   name: WaitingTalkMotion
+                  #   preset_motion_id: 2024
+                  #   duration_ms: 6000
+          - interval: 360
+            is_one_shot: true
+            actions:
+              - type: parallel
+                name: WaitingNetworkTwoBundle
+                retry_count: 1
+                parallel_actions:
+                  - type: mc_preset_motion
+                    name: TalkPresetMotion
+                    preset_motion_id: 2004  
+                  - type: nlg
+                    name: WaitingNetworkTwo
+                    nlg:
+                      key: "app_connection_timeout_02"
+                    playback_policy: wait
+                    wait_for_completion: true
+                    playback_timeout_ms: 30000
+                    tts:
+                      text: 我要先休息一会，等你连接好了app再叫我吧
+                    duration_ms: 3864
+                  - type: emoticon
+                    name: WaitingNetworkTwoEmoticon
+                    emoticon_id: 102
+                  - type: light
+                    name: WhiteConstantLight
+                    light:
+                      r: 255
+                      g: 255
+                      b: 255
+                      period: 0
+                      mode: 255
+                  # - type: mc_preset_motion
+                  #   name: WaitingTalkMotion
+                  #   preset_motion_id: 2024
+                  #   duration_ms: 6000
+                  - type: wait
+                    name: WaitCountdownGuideVoice
+                    wait_duration: 2000
+                  - type: mc_preset_motion
+                    name: StopPresetMotion
+                    preset_motion_id: 0 
+                  # - type: motor
+                  #   name: SetQuadrupedMotor
+                  #   motor_type: Quadruped
+                  # - type: mc_action
+                  #   name: BipedToQuadrupedRotate
+                  #   action_id: 21
+                  #   action_check_set: true
+                  #   action_must_connect: true
+                  #   critical: true
+                  # - type: wait
+                  #   name: TransformWait
+                  #   wait_duration: 4500
+                  # - type: mc_action
+                  #   name: QuadrupedGetDown
+                  #   action_id: 110
+                  #   action_check_set: true
+                  #   action_must_connect: true
+                  #   duration_ms: 3000
+                  # - type: mc_action
+                  #   name: DampingDefault
+                  #   action_id: 2
+                  #   # action_id: 1
+                  #   action_check_set: false
+                  #   action_must_connect: true
+                  #   duration_ms: 1000
+                  # - type: goto_step
+                  #   name: ShutdownAfterWaitAppConnection
+                  #   goto_step_name: S99_EmergencyShutdown
+
+  - name: S10B_ConnectionTimeout
+    timeout: 60
+    critical: false
+    sequential_actions:
+      # - type: mc_preset_motion
+      #   name: StopPresetMotion
+      #   preset_motion_id: 0
+      # - type: mc_action
+      #   name: BipedLocomotionDefault
+      #   action_id: 202
+      #   action_check_set: false
+      #   action_must_connect: true
+      # - type: goto_step
+      #   name: EndAfterConnectionTimeout
+      #   goto_step_name: S99_EmergencyShutdown
+      # - type: goto_step
+      #   name: GotoMarkOpenboxDone
+      #   goto_step_name: S98_MarkOpenboxDone
+      - type: goto_step
+        name: GotoEnd
+        goto_step_name: S99_End
+
+  - name: S11_ConnectionSuccess
+    timeout: 20
+    critical: false
+    total_duration: 4.056
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: mc_preset_motion
+            name: JoyEmotionPresetMotion
+            preset_motion_id: 2002 
+          - type: nlg
+            name: SuccessVoice
+            nlg:
+              key: "app_connection_success"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 连网成功！我现在可以了解这个世界更多一点啦
+          - type: emoticon
+            name: SuccessEmoticon
+            emoticon_id: 240
+            emoticon_loop: 1
+          # 庆祝动作依赖双足 motor 模式；经 S10 超时趴下/ S12 跳过开箱后 motor 仍为
+          # Quadruped，此预设动作会业务失败被 swallowed。与下方已注释的
+          # BipedLocomotionDefault 同因，一并注释以消除假失败噪音与状态歧义。
+          # - type: mc_preset_motion
+          #   name: SuccessMotion
+          #   preset_motion_id: 2042
+          - type: wait
+            name: WaitCountdownGuideVoice
+            wait_duration: 4000
+          - type: mc_preset_motion
+            name: StopPresetMotion
+            preset_motion_id: 0 
+    sequential_actions:
+    #   - type: call
+    #     name: NotifyOpenboxStopAfterNetwork
+    #     service: biological.stop
+    #     params:
+    #       stage: openbox
+    #       trigger: false
+    #     retry_count: 1
+    #     retry_delay: 1000
+    #   - type: mc_preset_motion
+    #     name: StopPresetMotion
+    #     preset_motion_id: 0
+      # 联网成功处不再切换 mc_action：前方 S08 BipedWBC 已是切入双足的合理位置。
+      # 在此 motor 未知（可能经 S10 超时趴下/ S12 跳过开箱仍为 Quadruped）时下发
+      # action_id:300 且 check_set:false 会得到 mc 假成功，curr 不变、舵机不伸出，
+      # 导致软件状态与硬件姿态脱节。故注释，保持进 S11 时的真实姿态。
+      # - type: mc_action
+      #   name: BipedLocomotionDefault
+      #   # action_id: 202
+      #   action_id: 300
+      #   action_check_set: false
+      #   action_must_connect: true
+      - type: goto_step
+        name: GotoMarkOpenboxDone
+        goto_step_name: S98_MarkOpenboxDone
+    # repeating_lights:
+    #   - start_time: 0
+    #     total_duration: 4.056
+    #     interval_ms: 450
+    #     r: 255
+    #     g: 255
+    #     b: 255
+    #     period: 0
+    #     mode: 255
+
+
+
+  - name: S11A_StartBiologicalEntry
+    timeout: 360
+    critical: false
+    sequential_actions:
+      - type: call
+        name: NotifyOpenboxStop
+        service: biological.stop
+        params:
+          stage: openbox
+          trigger: false
+        retry_count: 1
+      - type: call_scene
+        name: StartBiologicalEntryAfterConnection
+        file: ./cfg/orchestrator/biological_entry_t1.yaml
+        retry_count: 1
+      - type: call
+        name: StopBiologicalEntryFallback
+        service: biological.stop
+        params:
+          stage: biological
+          trigger: false
+        retry_count: 1
+        success_goto_step: S99_End
+        failure_goto_step: S99_End
+
+  # - name: S98_MarkOpenboxDone
+  #   timeout: 5
+  #   critical: true
+  #   sequential_actions:
+  #     - type: file_touch
+  #       name: MarkOpenboxDone
+  #       file: ${flags.openbox_done}
+  #       critical: true
+  #       retry_count: 1
+  #     - type: goto_step
+  #       # name: GotoBiologicalEntryAfterMark
+  #       # goto_step_name: S11A_StartBiologicalEntry
+  #       name: GotoEnd
+  #       goto_step_name: S99_End
+
+  - name: S98_MarkOpenboxDone
+    timeout: 80
+    critical: true
+    sequential_actions:
+      - type: file_touch
+        name: MarkOpenboxDone
+        file: ${flags.openbox_done}
+        critical: true
+        retry_count: 1
+      - type: goto_step              # ← 补这一段
+        name: GotoEndAfterMark
+        goto_step_name: S99_End
+      # - type: wait_loop
+      #   name: WaitForFaceEntryReady
+      #   wait_loop_timeout: 60
+      #   wait_loop_check_interval_ms: 500
+      #   retry_count: 1
+      #   success_goto_step: S11A_StartBiologicalEntry
+      #   failure_goto_step: S09C_FaceEntryTimeout
+      #   wait_loop_conditions:
+      #     - check_face_entry
+      #   wait_loop_periodic_action_sets:
+      #     - interval: 30
+      #       is_one_shot: true
+      #       actions:
+      #         - type: nlg
+      #           name: WaitFaceEntryHint
+      #           nlg:
+      #             scene_id: openbox_wait_face_entry
+      #           playback_policy: wait
+      #           wait_for_completion: true
+      #           playback_timeout_ms: 30000
+      #           tts:
+      #             text: 我在等你录入信息哦，准备好了告诉我一声
+            
+  # - name: S09C_FaceEntryTimeout
+  #   timeout: 15
+  #   critical: false
+  #   sequential_actions:
+  #     - type: nlg
+  #       name: FaceEntryTimeoutHint
+  #       nlg:
+  #         scene_id: openbox_face_entry_failed
+  #       playback_policy: wait
+  #       wait_for_completion: true
+  #       playback_timeout_ms: 30000
+  #       tts:
+  #         text: 等了你一会儿啦，好像还没准备好，我先休息一下，准备好了再叫我吧
+  #     - type: goto_step
+  #       name: GotoEndAfterTimeout
+  #       goto_step_name: S99_End
+
+  - name: S12_SkipToNetworkGuide
+    timeout: 25
+    critical: false
+    total_duration: 8
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: nlg
+            name: SkipToNetworkVoice
+            nlg:
+              key: "skip_01"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 好，那我先跳过这个部分。但是我还有好多好玩的东西想分享给你，你可以把手机贴近我的胸口，或翻开开箱手册扫码下载App，把元仔接入地球网络吧
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 10
+          - type: light
+            name: WhiteConstantLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 0
+              mode: 255
+      - time_seconds: 4
+        actions:
+          - type: emoticon
+            name: TalkEmoticon
+            emoticon_id: 102
+      # [时序修复] MarkOpenboxDone 挪到 timeline 末尾，确保 total_duration=8 编排内必定写标记
+      - time_seconds: 6
+        actions:
+          - type: file_touch
+            name: MarkOpenboxDone
+            file: ${flags.openbox_done}
+            critical: true
+            retry_count: 1
+    # [时序修复] MarkOpenboxDone 已挪到 timeline(time_seconds:6)，此处 sequential 不再写标记
+    # sequential_actions:
+    #   - type: file_touch
+    #     name: MarkOpenboxDone
+    #     file: ${flags.openbox_done}
+    #     critical: true
+    #     retry_count: 1
+    #   # - type: call
+    #   #   name: NotifyOpenboxStop
+    #   #   service: biological.stop
+    #   #   params:
+      #     stage: openbox
+      #     trigger: false
+      - type: goto_step
+        name: JumpToWaitAppConnection
+        goto_step_name: S10_WaitAppConnection
+    sequential_actions:
+      - type: biped_safe_getdown
+        name: BipedSafeGetDown
+        critical: false
+      - type: goto_step
+        name: JumpToWaitAppConnection
+        goto_step_name: S10_WaitAppConnection
+
+  - name: S13_FallDownGuide
+    timeout: 120
+    critical: false
+    sequential_actions:
+      # [摔倒处理 v2] 第 1 次：播报 → 20s → 切零力矩 → 经 resume 剧本恢复形态并续跑；
+      #                第 2 次：直接关机（resume 剧本在断电恢复时兜底，无需本处再恢复形态）。
+      # 摔倒计数 +1
+      - type: state_increment
+        name: IncrementFallenCount
+        state_key: fallen_count
+      # 判断第几次摔倒
+      - type: case_switch
+        name: CheckFallenCount
+        case_variable: fallen_count
+        case_branches:
+          - case_value: "1"
+            actions:
+              # 第 1 次：摔倒语音已由 mc_state_plugin 摔倒瞬间直接播报（Fall_down_01），
+              #          此处不再重复播报，仅做表情+灯 + 恢复流程，避免双播。
+              - type: parallel
+                name: FallDownGuideBundle
+                retry_count: 1
+                parallel_actions:
+                  - type: emoticon
+                    name: SadEmoticon
+                    emoticon_id: 21
+                  - type: light
+                    name: WhiteConstantLight
+                    light:
+                      r: 255
+                      g: 255
+                      b: 255
+                      period: 0
+                      mode: 255
+              # 等 20 秒
+              - type: wait
+                name: WaitBeforeZeroTorque
+                wait_duration: 20000
+              # 切零力矩（松开，便于被扶正）
+              - type: mc_action
+                name: SwitchToZeroTorque
+                action_id: 1
+                action_check_set: false
+                action_must_connect: true
+              # 经 resume 剧本恢复形态（按 resume_step_boot 收敛姿态）+ 设续跑目标 + 交回主流程
+              - type: call_scene
+                name: RecoverPostureAfterFall
+                file: ./cfg/orchestrator/openbox_t1_resume.yaml
+                retry_count: 1
+              # [摔倒恢复] 恢复完成后按 resume_target_step 直接跳转续跑,
+              #            不自然落到 S99 关机（否则起身后被下电摔倒）。
+              - type: case_switch
+                name: DispatchAfterRecover
+                case_variable: resume_target_step
+                case_branches:
+                  - case_value: S03_StandUpAndInteraction
+                    actions:
+                      - type: goto_step
+                        name: GotoS03AfterRecover
+                        goto_step_name: S03_StandUpAndInteraction
+                  - case_value: S04_ContinueInteraction
+                    actions:
+                      - type: goto_step
+                        name: GotoS04AfterRecover
+                        goto_step_name: S04_ContinueInteraction
+                  - case_value: S05_TouchEventDetection
+                    actions:
+                      - type: goto_step
+                        name: GotoS05AfterRecover
+                        goto_step_name: S05_TouchEventDetection
+                  - case_value: S05A_TouchResponse
+                    actions:
+                      - type: goto_step
+                        name: GotoS05AAfterRecover
+                        goto_step_name: S05A_TouchResponse
+                  - case_value: S05B_NoTouchResponse
+                    actions:
+                      - type: goto_step
+                        name: GotoS05BAfterRecover
+                        goto_step_name: S05B_NoTouchResponse
+                  - case_value: S06_ContinueTalking
+                    actions:
+                      - type: goto_step
+                        name: GotoS06AfterRecover
+                        goto_step_name: S06_ContinueTalking
+                  - case_value: S07_TransformToBiped
+                    actions:
+                      - type: goto_step
+                        name: GotoS07AfterRecover
+                        goto_step_name: S07_TransformToBiped
+                  - case_value: S08_FinalInteraction
+                    actions:
+                      - type: goto_step
+                        name: GotoS08AfterRecover
+                        goto_step_name: S08_FinalInteraction
+                  - case_value: S09_GuideAppDownload
+                    actions:
+                      - type: goto_step
+                        name: GotoS09AfterRecover
+                        goto_step_name: S09_GuideAppDownload
+                case_default_actions:
+                  # 未匹配(如恢复回箱内段):回默认站立交互
+                  - type: goto_step
+                    name: GotoDefaultAfterRecover
+                    goto_step_name: S03_StandUpAndInteraction
+          - case_value: "2"
+            actions:
+              # 第 2 次：不播报，直接关机
+              - type: goto_step
+                name: ShutdownAfterRepeatFall
+                goto_step_name: S99_EmergencyShutdown
+        case_default_actions:
+          # 超过 2 次也关机（防御性兜底）
+          - type: goto_step
+            name: ShutdownAfterRepeatedFalls
+            goto_step_name: S99_EmergencyShutdown
+
+  - name: S99_EmergencyShutdown
+    timeout: 30
+    critical: false
+    sequential_actions:
+      # [摔倒恢复] 关机前清零摔倒计数,防止断电重启后 state_file 恢复旧值导致少一次摔倒机会
+      - type: state_set
+        name: ClearFallenCount
+        state_key: fallen_count
+        state_int_value: 0
+      - type: parallel
+        name: ShutdownGuideBundle
+        retry_count: 1
+        parallel_actions:
+          - type: nlg
+            name: ShutdownVoice
+            nlg:
+              key: "Normal_shutdown"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 我还是没恢复好……我先乖乖关机，等你把我放稳后，再叫醒我。
+            duration_ms: 6624
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 10
+          - type: light
+            name: WhiteConstantLight
+            light:
+              r: 255
+              g: 255
+              b: 255
+              period: 0
+              mode: 255
+      - type: wait
+        name: WaitExecuteRealShutdown
+        wait_duration: 5000
+      - type: mc_action
+        name: PassiveDefault
+        action_id: 1
+        action_check_set: false
+        action_must_connect: true
+        duration_ms: 1000
+      # - type: mc_action
+      #   name: QuadrupedStand
+      #   action_id: 101
+      #   action_check_set: true
+      #   action_must_connect: true
+      #   critical: true
+      # - type: mc_action
+      #   name: QuadrupedGetDown
+      #   action_id: 110
+      #   action_check_set: false
+      #   action_must_connect: true
+      #   duration_ms: 3000
+      # - type: mc_action
+      #   name: DampingDefault
+      #   action_id: 2
+      #   action_check_set: false
+      #   action_must_connect: true
+      #   duration_ms: 1000
+      # - type: call
+      #   name: ExecuteRealShutdown
+      #   service: system.shutdown
+      #   params:
+      #     source: openbox_emergency
+      #   critical: true
+      #   retry_count: 1
+      - type: sys
+        name: PowerDownOrinForce
+        control: PowerDownOrinForce
+      - type: sys
+        name: PowerDownRkForce
+        control: PowerDownRkForce
+      - type: sys
+        name: ShutdownSmMigrate
+        control: ShutdownSmMigrate
+        critical: true
+        retry_count: 1
+      - type: light
+        name: WhiteConstantLight
+        light:
+          r: 0
+          g: 0
+          b: 0
+          period: 0
+          mode: 0
+      - type: wait
+        name: WaitExecuteRealShutdown
+        wait_duration: 20000
+
+  - name: S99_LowBatteryEnd
+    timeout: 10
+    critical: false
+    sequential_actions:
+      - type: emoticon
+        name: LowBatteryCalmEmoticon
+        emoticon_id: 10
+      - type: goto_step
+        name: EndAfterLowBattery
+        goto_step_name: S99_LowBatteryFinal
+
+  - name: S99_LowBatteryFinal
+    timeout: 5
+    critical: false
+    sequential_actions:
+      - type: emoticon
+        name: LowBatteryFinalEmoticon
+        emoticon_id: 10
+
+  - name: S99_End
+    timeout: 10
+    critical: false
+    sequential_actions:
+      - type: call
+        name: NotifyOpenboxStop
+        service: biological.stop
+        params:
+          stage: openbox
+          trigger: false
+        retry_count: 1
+      - type: emoticon
+        name: CalmEmoticon
+        emoticon_id: 10
+      - type: light
+        name: BlueLight
+        light:
+            r: 10
+            g: 40
+            b: 200
+            period: 0
+            mode: 255

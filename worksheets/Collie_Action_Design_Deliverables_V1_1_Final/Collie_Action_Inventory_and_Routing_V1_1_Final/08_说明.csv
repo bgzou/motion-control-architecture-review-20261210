@@ -1,0 +1,12 @@
+excel_row,"values in original column order, starting at A"
+1,主题,说明
+2,本次修订重点,四轮足移动拆为 QUAD_ROLLING 与 QUAD_STEPPING；两者均要求多地形适应。双轮足动作分为 RL 平衡基座+上半身 CSV Overlay，以及全身 RL。
+3,Action 与过渡 Action,静态姿态是状态锚点；不同方向的姿态转换分别定义逻辑 Transition Action。可共用 PD 轨迹执行器，但每条路径要有独立轨迹/初末态/判据。
+4,多地形,多地形是两种四足移动 Action 的基础能力，不另设 terrain_adaptive Action 或仅靠 profile 切换。两种策略各自的地形适用边界仍需分别验收。
+5,准入/准出边界,只写动作自身需要的物理状态、姿态、速度、步态相位、关节状态和动作进度。传感器在线、系统电量、充电状态、配件互锁等系统级条件由上层/安全服务管理。
+6,IMU 姿态,可以把 roll/pitch/角速度作为 Q2B 完成后目标双足平衡策略的接管判据；不把 IMU 数据是否在线/有效写成该 Action 的准入条件。
+7,用户中断,仅讨论用户是否能中断。不可中断的 Action 不填写中断处理。安全接管单独放在“异常与特殊模式”中，不作为用户中断。停止命令若只是连续移动 Action 的正常退出请求，不等同于瞬时中断。
+8,推荐切换方式,推荐切换方式列不放 DXX；需求编号统一放在“关联需求”列。
+9,分支设计,QUAD_STAND/QUAD_SIT/QUAD_LIE_DOWN 之间按有向路径分别定义 PD Transition Action；若直达路径未验证，采用两段式路径。
+10,biped 两种动作,BIPED_BALANCE_CSV_OVERLAY：RL 平衡基座持续运行，上半身 CSV 只覆盖声明的关节；BIPED_FULL_BODY_RL：全身 RL 独占技能控制范围，两者不可混为一个通用 Motion Playback。
+11,输入依据,Collie需求清单_D0-D19_V0.83.csv；Collie_MC_动作切换与安全机制设计输入_V4.md；T1 Pro 相关资料仅用于切换/参数表达参考，不复制 T1 阈值。

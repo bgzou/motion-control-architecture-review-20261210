@@ -1,0 +1,898 @@
+
+- name: 停下
+  id: 0
+  # preset_motion_id: 0  #animation_id
+  #motion_type: "UpperLimb" # UpperLimb  or  WholeBody
+  emotion_ids: [3001]
+  emotion_mod: 1 # 循环
+  motion_mod: 0 # 无
+  # text: ""
+  description: "停下"
+
+- name: HUMANOID_TOUCH_1
+  id: 501
+  type: "meta"
+  emotion_ids: [3006]
+  emotion_mod: 1
+  priority: 50
+  speak_mode: 0
+  led_strip_mode: 18
+  description: "人形抚摸-调皮"
+
+- name: HUMANOID_TOUCH_2
+  id: 502
+  type: "meta"
+  emotion_ids: [3007]
+  emotion_mod: 1
+  priority: 50
+  speak_mode: 0
+  led_strip_mode: 18
+  description: "人形抚摸-崇拜"
+
+- name: HUMANOID_TOUCH_3
+  id: 503
+  type: "meta"
+  emotion_ids: [3007]
+  emotion_mod: 1
+  priority: 50
+  speak_mode: 0
+  led_strip_mode: 18
+  description: "人形抚摸-崇拜"
+
+- name: HUMANOID_TOUCH_4
+  id: 504
+  type: "meta"
+  emotion_ids: [3005]
+  emotion_mod: 1
+  priority: 50
+  speak_mode: 0
+  led_strip_mode: 18
+  description: "人形抚摸-困惑"
+
+
+# 动画动作组（来自 q1_motion_white_list.yaml）
+
+# 招手
+- name: WAVE_HAND
+  id: 3001
+  type: "meta"
+  preset_motion_id: 3001
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_wave_hands"
+  speak_mode: 0
+  description: "招手"
+
+# 握手
+- name: HANDSHAKE
+  id: 3002
+  type: "meta"
+  preset_motion_id: 3002
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_shake_hands"
+  speak_mode: 0
+  description: "握手"
+
+# 碰拳
+- name: FIST_BUMP
+  id: 3003
+  type: "meta"
+  preset_motion_id: 3003
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_fist_bump"
+  speak_mode: 0
+  description: "碰拳"
+
+# 挥手告别
+- name: WAVING
+  id: 3004
+  type: "meta"
+  preset_motion_id: 3004
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_gesture_wave_hand"
+  speak_mode: 0
+  description: "挥手告别"
+
+# 情绪动作-开心
+- name: HAPPY_EMOTION
+  id: 3005
+  type: "meta"
+  preset_motion_id: 3005
+  motion_mod: 2
+  emotion_ids: [3003]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_laughing"
+  speak_mode: 0
+  description: "情绪动作-开心"
+
+# 双手比心
+- name: HEART_GESTURE
+  id: 3007
+  type: "meta"
+  preset_motion_id: 3007
+  motion_mod: 2
+  emotion_ids: [3003]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_hand_heart_both"
+  speak_mode: 0
+  description: "双手比心"
+
+# 加油
+- name: CHEER_UP
+  id: 3008
+  type: "meta"
+  preset_motion_id: 3008
+  motion_mod: 2
+  emotion_ids: [3003]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_encourage"
+  speak_mode: 0
+  description: "加油"
+
+# 伸懒腰
+- name: STRETCH
+  id: 3010
+  type: "meta"
+  preset_motion_id: 3010
+  motion_mod: 2
+  emotion_ids: [3011]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_stretch"
+  speak_mode: 0
+  description: "伸懒腰"
+
+# 讲话动作A
+- name: TALKING_A
+  id: 3012
+  type: "meta"
+  preset_motion_id: 3012
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  # text: "好的，这就给您来段rap动作"
+  speak_mode: 0
+  random_scene_ids:
+    - "q1_talking_a_1"
+    - "q1_talking_a_2"
+    - "q1_talking_a_3"
+  description: "讲话动作A"
+
+# 讲话动作B
+- name: TALKING_B
+  id: 3013
+  type: "meta"
+  preset_motion_id: 3013
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  # text: "好的，这就给您来段相声动作"
+  random_scene_ids:
+    - "q1_talking_b_1"
+    - "q1_talking_b_2"
+    - "q1_talking_b_3"
+  description: "讲话动作B"
+
+# 讲话动作C
+- name: TALKING_C
+  id: 3014
+  type: "meta"
+  preset_motion_id: 3014
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  # text: "好的，这就给您来段表演动作"
+  random_scene_ids:
+    - "q1_talking_c_1"
+    - "q1_talking_c_2"
+    - "q1_talking_c_3"
+  description: "讲话动作C"
+
+# 拥抱
+- name: HUG
+  id: 3018
+  type: "meta"
+  preset_motion_id: 3018
+  motion_mod: 2
+  emotion_ids: [3012]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_embrace"
+  speak_mode: 0
+  description: "拥抱"
+
+# 官方亮相动作A
+- name: OFFICIAL_SHOW_A
+  id: 3022
+  type: "meta"
+  preset_motion_id: 3022
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_do_pose"
+  speak_mode: 0
+  description: "官方亮相动作A"
+
+# 踢月转体
+- name: KICK_MOON_SPIN
+  id: 3028
+  type: "meta"
+  preset_motion_id: 3028
+  motion_mod: 2
+  emotion_ids: [3012, 3001]
+  emotion_mod: 1
+  priority: 50
+  # text: "我就献丑咯，请离我保持安全距离"
+  speak_mode: 0
+  random_scene_ids:
+    - "q1_kick_moon_1"
+    - "q1_kick_moon_2"
+    - "q1_kick_moon_3"
+  description: "踢月转体"
+
+# 侧空翻
+- name: SIDE_FLIP
+  id: 3043
+  type: "meta"
+  preset_motion_id: 3043
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  # text: "看我的侧空翻，保证不磕到头！"
+  random_scene_ids:
+    - "q1_side_flip_1"
+    - "q1_side_flip_2"
+    - "q1_side_flip_3"
+  description: "侧空翻"
+
+# 后空翻
+- name: BACK_HANDSPRING
+  id: 3032
+  type: "meta"
+  preset_motion_id: 3032
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  # text: "看我的后空翻，保证不磕到头！"
+  random_scene_ids:
+    - "q1_back_flip_1"
+    - "q1_back_flip_2"
+    - "q1_back_flip_3"
+  description: "后空翻"
+
+# 躺下
+- name: LIE_DOWN
+  id: 3044
+  type: "meta"
+  preset_motion_id: 3044
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_lay_down"
+  speak_mode: 0
+  description: "我要躺下了"
+
+# 站起
+- name: STAND_UP
+  id: 3045
+  type: "meta"
+  preset_motion_id: 3045
+  motion_mod: 2
+  emotion_ids: [3002]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_stand_up"
+  speak_mode: 0
+  description: "我要站起来了"
+
+# 舞蹈动作A
+- name: DANCE_A
+  id: 3046
+  type: "meta"
+  preset_motion_id: 3046
+  motion_mod: 2
+  emotion_ids: [3003]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_dance_A"
+  speak_mode: 0
+  description: "我要跳舞了"
+
+# 舞蹈动作B
+- name: DANCE_B
+  id: 3047
+  type: "meta"
+  preset_motion_id: 3047
+  motion_mod: 2
+  emotion_ids: [3003]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_dance_B"
+  speak_mode: 0
+  description: "我要跳舞了"
+
+# 舞蹈动作C
+- name: DANCE_C
+  id: 3048
+  type: "meta"
+  preset_motion_id: 3048
+  motion_mod: 2
+  emotion_ids: [3003]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_dance_C"
+  speak_mode: 0
+  description: "我要跳舞了"
+
+- name: BOXING
+  id: 3049
+  type: "meta"
+  preset_motion_id: 3049
+  motion_mod: 2
+  emotion_ids: [3002, 3012]
+  emotion_mod: 2
+  priority: 50
+  scene_id: "app_boxing"
+  speak_mode: 0
+  description: "拳击"
+
+- name: BACK_FLIP_SQUAT
+  id: 3050
+  type: "meta"
+  preset_motion_id: 3050
+  motion_mod: 2
+  emotion_ids: [3002]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_back_flip"
+  speak_mode: 0
+  description: "我要后空翻了"
+
+- name: DANCE_LOCKING
+  id: 3051
+  type: "meta"
+  preset_motion_id: 3051
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  # text: "我要跳舞了"
+  speak_mode: 0
+  random_scene_ids:
+    - "q1_dance_locking_1"
+    - "q1_dance_locking_2"
+    - "q1_dance_locking_3"
+  description: "我要跳舞了"
+  audio_file_path: "/robot/software/task_engine/resource/resource_audios/"
+  audio_file_name_quadruped: "dance_locking.wav"
+  audio_file_name_biped: "dance_locking.wav"
+
+# ─── 补全 cfg/motions/q1 中所有动作 ──────────────────────────────────────────
+
+# 秀肌肉
+- name: SHOW_MUSCLE
+  id: 3011
+  type: "meta"
+  preset_motion_id: 3011
+  motion_mod: 2
+  emotion_ids: [3002, 3003]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_show_muscle_1"
+    - "q1_show_muscle_2"
+    - "q1_show_muscle_3"
+  speak_mode: 0
+  description: "秀肌肉"
+
+# 敬礼
+- name: SALUTE
+  id: 3016
+  type: "meta"
+  preset_motion_id: 3016
+  motion_mod: 2
+  emotion_ids: [3001, 3002]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_salute_1"
+    - "q1_salute_2"
+    - "q1_salute_3"
+  speak_mode: 0
+  description: "敬礼"
+
+# 飞吻
+- name: BLOW_KISS
+  id: 3017
+  type: "meta"
+  preset_motion_id: 3017
+  motion_mod: 2
+  emotion_ids: [3006, 3008]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_blow_kiss_1"
+    - "q1_blow_kiss_2"
+    - "q1_blow_kiss_3"
+  speak_mode: 0
+  description: "飞吻"
+
+# 鞠躬
+- name: BOW
+  id: 3019
+  type: "meta"
+  preset_motion_id: 3019
+  motion_mod: 2
+  emotion_ids: [3001, 3007]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_bow_1"
+    - "q1_bow_2"
+    - "q1_bow_3"
+  speak_mode: 0
+  description: "鞠躬"
+
+# 沮丧
+- name: FRUSTRATED
+  id: 3020
+  type: "meta"
+  preset_motion_id: 3020
+  motion_mod: 2
+  emotion_ids: [3014, 3018]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_frustrated_1"
+    - "q1_frustrated_2"
+    - "q1_frustrated_3"
+  speak_mode: 0
+  description: "沮丧"
+
+# 拒绝
+- name: REJECT
+  id: 3021
+  type: "meta"
+  preset_motion_id: 3021
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_decline"
+  speak_mode: 0
+  description: "拒绝"
+
+# 太空步
+- name: MOONWALK
+  id: 3026
+  type: "meta"
+  preset_motion_id: 3026
+  motion_mod: 2
+  emotion_ids: [3002, 3003]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_moonwalk_1"
+    - "q1_moonwalk_2"
+    - "q1_moonwalk_3"
+  speak_mode: 0
+  description: "太空步"
+
+# 空中定格托马斯大回环
+- name: FREEZE_THOMAS
+  id: 3027
+  type: "meta"
+  preset_motion_id: 3027
+  motion_mod: 2
+  emotion_ids: [3002, 3019]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_freeze_thomas_1"
+    - "q1_freeze_thomas_2"
+    - "q1_freeze_thomas_3"
+  speak_mode: 0
+  description: "空中定格托马斯大回环"
+
+# Breaking powermove
+- name: BREAKING_POWER
+  id: 3029
+  type: "meta"
+  preset_motion_id: 3029
+  motion_mod: 2
+  emotion_ids: [3002, 3003]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_breaking_power_1"
+    - "q1_breaking_power_2"
+    - "q1_breaking_power_3"
+  speak_mode: 0
+  description: "Breaking powermove"
+
+# 摇滚步
+- name: ROCK_STEP
+  id: 3030
+  type: "meta"
+  preset_motion_id: 3030
+  motion_mod: 2
+  emotion_ids: [3002, 3003]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_rock_step_1"
+    - "q1_rock_step_2"
+    - "q1_rock_step_3"
+  speak_mode: 0
+  description: "摇滚步"
+
+# locking
+- name: LOCKING
+  id: 3031
+  type: "meta"
+  preset_motion_id: 3031
+  motion_mod: 2
+  emotion_ids: [3002, 3003]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_locking_1"
+    - "q1_locking_2"
+    - "q1_locking_3"
+  speak_mode: 0
+  description: "locking"
+
+# 侧手翻
+- name: SIDE_HANDSPRING
+  id: 3033
+  type: "meta"
+  preset_motion_id: 3033
+  motion_mod: 2
+  emotion_ids: [3002, 3019]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_side_handspring_1"
+    - "q1_side_handspring_2"
+    - "q1_side_handspring_3"
+  speak_mode: 0
+  description: "侧手翻"
+
+# 前滚翻
+- name: FORWARD_ROLL
+  id: 3034
+  type: "meta"
+  preset_motion_id: 3034
+  motion_mod: 2
+  emotion_ids: [3002, 3003]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_forward_roll_1"
+    - "q1_forward_roll_2"
+    - "q1_forward_roll_3"
+  speak_mode: 0
+  description: "前滚翻"
+
+# 前空翻
+- name: FRONT_FLIP
+  id: 3035
+  type: "meta"
+  preset_motion_id: 3035
+  motion_mod: 2
+  emotion_ids: [3002, 3019]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_front_flip_1"
+    - "q1_front_flip_2"
+    - "q1_front_flip_3"
+  speak_mode: 0
+  description: "前空翻"
+
+# 倒立
+- name: HANDSTAND
+  id: 3036
+  type: "meta"
+  preset_motion_id: 3036
+  motion_mod: 2
+  emotion_ids: [3002, 3019]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_handstand_1"
+    - "q1_handstand_2"
+    - "q1_handstand_3"
+  speak_mode: 0
+  description: "倒立"
+
+# 回旋踢
+- name: SPINNING_KICK
+  id: 3037
+  type: "meta"
+  preset_motion_id: 3037
+  motion_mod: 2
+  emotion_ids: [3002, 3016]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_spinning_kick_1"
+    - "q1_spinning_kick_2"
+    - "q1_spinning_kick_3"
+  speak_mode: 0
+  description: "回旋踢"
+
+# 巴西战舞起身
+- name: CAPOEIRA_RISE
+  id: 3038
+  type: "meta"
+  preset_motion_id: 3038
+  motion_mod: 2
+  emotion_ids: [3002, 3003]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_capoeira_1"
+    - "q1_capoeira_2"
+    - "q1_capoeira_3"
+  speak_mode: 0
+  description: "巴西战舞起身"
+
+# 乌龙绞柱
+- name: WULONG_PILLAR
+  id: 3039
+  type: "meta"
+  preset_motion_id: 3039
+  motion_mod: 2
+  emotion_ids: [3002, 3019]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_wulong_1"
+    - "q1_wulong_2"
+    - "q1_wulong_3"
+  speak_mode: 0
+  description: "乌龙绞柱"
+
+# 海豚下潜
+- name: DOLPHIN_DIVE
+  id: 3040
+  type: "meta"
+  preset_motion_id: 3040
+  motion_mod: 2
+  emotion_ids: [3002, 3003]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_dolphin_1"
+    - "q1_dolphin_2"
+    - "q1_dolphin_3"
+  speak_mode: 0
+  description: "海豚下潜"
+
+# 蝎子起身
+- name: SCORPION_RISE
+  id: 3041
+  type: "meta"
+  preset_motion_id: 3041
+  motion_mod: 2
+  emotion_ids: [3002, 3019]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_scorpion_1"
+    - "q1_scorpion_2"
+    - "q1_scorpion_3"
+  speak_mode: 0
+  description: "蝎子起身"
+
+# 招手-左手
+- name: WAVE_HAND_LEFT
+  id: 3052
+  type: "meta"
+  preset_motion_id: 3052
+  motion_mod: 2
+  emotion_ids: [3001, 3007]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_wave_hand_left_1"
+    - "q1_wave_hand_left_2"
+    - "q1_wave_hand_left_3"
+  speak_mode: 0
+  description: "招手-左手"
+
+# 招手-双手
+- name: WAVE_HAND_BOTH
+  id: 3053
+  type: "meta"
+  preset_motion_id: 3053
+  motion_mod: 2
+  emotion_ids: [3001, 3007]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_wave_hand_both_1"
+    - "q1_wave_hand_both_2"
+    - "q1_wave_hand_both_3"
+  speak_mode: 0
+  description: "招手-双手"
+
+# 握手-左手
+- name: HANDSHAKE_LEFT
+  id: 3054
+  type: "meta"
+  preset_motion_id: 3054
+  motion_mod: 2
+  emotion_ids: [3001, 3007]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_handshake_left_1"
+    - "q1_handshake_left_2"
+    - "q1_handshake_left_3"
+  speak_mode: 0
+  description: "握手-左手"
+
+# 碰拳-左手
+- name: FIST_BUMP_LEFT
+  id: 3055
+  type: "meta"
+  preset_motion_id: 3055
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_fist_bump"
+  speak_mode: 0
+  description: "碰拳-左手"
+
+# 碰拳-双手
+- name: FIST_BUMP_BOTH
+  id: 3056
+  type: "meta"
+  preset_motion_id: 3056
+  motion_mod: 2
+  emotion_ids: [3003, 3006]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_fist_bump_both_1"
+    - "q1_fist_bump_both_2"
+    - "q1_fist_bump_both_3"
+  speak_mode: 0
+  description: "碰拳-双手"
+
+# 收纳/折叠姿态
+- name: FOLD_POSE
+  id: 3057
+  type: "meta"
+  preset_motion_id: 3057
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_tuck_posture"
+  speak_mode: 0
+  description: "收纳/折叠姿态"
+
+# LADING
+- name: LADING
+  id: 3058
+  type: "meta"
+  preset_motion_id: 3058
+  motion_mod: 2
+  emotion_ids: [3001, 3003]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_lading_1"
+    - "q1_lading_2"
+    - "q1_lading_3"
+  speak_mode: 0
+  description: "LADING"
+
+# 趴下
+- name: LIE_FACE_DOWN
+  id: 3060
+  type: "meta"
+  preset_motion_id: 3060
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_prone_posture"
+  speak_mode: 0
+  description: "趴下"
+
+# 标准模式
+- name: MODE_INDOORS
+  id: 4001
+  type: "meta"
+  preset_motion_id: 4001
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_standard_mode"
+  speak_mode: 0
+  description: "标准模式"
+
+# 越障模式
+- name: MODE_OUTDOORS
+  id: 4002
+  type: "meta"
+  preset_motion_id: 4002
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_obstacle_crossing_mode"
+  speak_mode: 0
+  description: "越障模式"
+
+# 超能模式
+- name: MODE_SUPERPOWER
+  id: 4003
+  type: "meta"
+  preset_motion_id: 4003
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  scene_id: "app_power_mode"
+  speak_mode: 0
+  description: "超能模式"
+
+# 搬运模式
+- name: MODE_CARRY
+  id: 4004
+  type: "meta"
+  preset_motion_id: 4004
+  motion_mod: 2
+  emotion_ids: [3001]
+  emotion_mod: 1
+  priority: 50
+  random_scene_ids:
+    - "q1_mode_carry_1"
+    - "q1_mode_carry_2"
+    - "q1_mode_carry_3"
+  speak_mode: 0
+  description: "搬运模式"
+
+# 休息_扭腰
+- name: REST_TWIST
+  id: 15282
+  type: "meta"
+  preset_motion_id: 15282
+  motion_mod: 2
+  emotion_ids: [3009, 3011]
+  emotion_mod: 2
+  priority: 50
+  random_scene_ids:
+    - "q1_rest_twist_1"
+    - "q1_rest_twist_2"
+    - "q1_rest_twist_3"
+  speak_mode: 0
+  description: "休息_扭腰"

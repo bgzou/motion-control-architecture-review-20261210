@@ -1,0 +1,302 @@
+name: T1_OpenBox_Pharse2
+description: T1开箱流程第二阶段
+robot_type: T1
+speech_mode: nlg
+default_retry_count: 1
+constants:
+  default_volume: 40
+  system_wait_seconds: 0
+  passive_default_action_id: 1
+  quadruped_stand_action_id: 101
+  quadruped_locomotion_default_action_id: 102
+  quadruped_locomotion_terrain_action_id: 103
+  quadruped_to_biped_rotate_action_id: 11
+  biped_locomotion_wbc_action_id: 300
+touch_triggers:
+  triple_tap:
+    count: 3
+    window_ms: 2000
+    consume_cooldown_ms: 500
+paths:
+  audio_resource_path: ${audio_resource_path}
+  state_file: ${state_dir}/openbox_t1_state.json
+monitors:
+  - name: FallDownWatchdog
+    type: fallen
+    enabled: true
+    critical_step: S13_FallDownGuide
+steps:
+  - name: S_ResumeGate
+    timeout: 90
+    critical: true
+    sequential_actions:
+      - type: state_set
+        name: InitPhase2ExitReason
+        state_key: phase2_exit_reason
+        state_value: unknown
+      - type: case_switch
+        name: DispatchResumeTarget
+        case_variable: resume_target_step
+        case_branches:
+          # - case_value: S03_StandUpAndInteraction
+          #   actions:
+          #     - type: goto_step
+          #       name: GotoS03
+          #       goto_step_name: S03_StandUpAndInteraction
+          # - case_value: S03A_WaitDoubleConfirm_1
+          #   actions:
+          #     - type: goto_step
+          #       name: GotoS03A
+          #       goto_step_name: S03A_WaitDoubleConfirm_1
+          # - case_value: S03C_WaitDoubleConfirm_2
+          #   actions:
+          #     - type: goto_step
+          #       name: GotoS03C
+          #       goto_step_name: S03C_WaitDoubleConfirm_2
+          # - case_value: S03F_WaitDoubleConfirm_3
+          #   actions:
+          #     - type: goto_step
+          #       name: GotoS03F
+          #       goto_step_name: S03F_WaitDoubleConfirm_3
+          - case_value: S03E_WalkOut
+            actions:
+              - type: goto_step
+                name: GotoS03E
+                goto_step_name: S03E_WalkOut
+        # case_default_actions:
+        #   - type: goto_step
+        #     name: GotoNormalPharse2
+        #     goto_step_name: S03_StandUpAndInteraction
+
+  # - name: S03_StandUpAndInteraction
+  #   timeout: 20
+  #   critical: false
+  #   sequential_actions:
+  #     - type: state_set
+  #       name: RecordFallResumeStep_S03
+  #       state_key: resume_step_boot
+  #       state_value: S03_StandUpAndInteraction
+  #     - type: goto_step
+  #       name: GotoFirstConfirmWait
+  #       goto_step_name: S03A_WaitDoubleConfirm_1
+
+  # - name: S03A_WaitDoubleConfirm_1
+  #   timeout: 40
+  #   critical: false
+  #   sequential_actions:
+  #     - type: state_set
+  #       name: RecordFallResumeStep_S03A
+  #       state_key: resume_step_boot
+  #       state_value: S03A_WaitDoubleConfirm_1
+  #     - type: wait_loop
+  #       name: WaitDoubleConfirmRound1
+  #       wait_loop_timeout: 30
+  #       wait_loop_check_interval: 1
+  #       retry_count: 1
+  #       success_goto_step: S03E_WalkOut
+  #       failure_goto_step: S03B_DoubleConfirmRetry1
+  #       wait_loop_conditions:
+  #         - check_confirmation_yes
+
+  # - name: S03B_DoubleConfirmRetry1
+  #   timeout: 20
+  #   critical: false
+  #   sequential_actions:
+  #     - type: nlg
+  #       name: ConfirmRetryVoice1
+  #       nlg:
+  #         key: "Self_introduction_01"
+  #       playback_policy: wait
+  #       wait_for_completion: true
+  #       playback_timeout_ms: 30000
+  #       tts:
+  #         text: "我要出来啦，前方给我留出1米空间哦，确认执行吗？"
+  #     - type: goto_step
+  #       name: GotoSecondConfirmWait
+  #       goto_step_name: S03C_WaitDoubleConfirm_2
+
+  # - name: S03C_WaitDoubleConfirm_2
+  #   timeout: 40
+  #   critical: false
+  #   sequential_actions:
+  #     - type: state_set
+  #       name: RecordFallResumeStep_S03C
+  #       state_key: resume_step_boot
+  #       state_value: S03C_WaitDoubleConfirm_2
+  #     - type: wait_loop
+  #       name: WaitDoubleConfirmRound2
+  #       wait_loop_timeout: 30
+  #       wait_loop_check_interval: 1
+  #       retry_count: 1
+  #       success_goto_step: S03E_WalkOut
+  #       failure_goto_step: S03D_DoubleConfirmRetry2
+  #       wait_loop_conditions:
+  #         - check_confirmation_yes
+
+  # - name: S03D_DoubleConfirmRetry2
+  #   timeout: 20
+  #   critical: false
+  #   sequential_actions:
+  #     - type: nlg
+  #       name: ConfirmRetryVoice2
+  #       nlg:
+  #         key: "Self_introduction_01"
+  #       playback_policy: wait
+  #       wait_for_completion: true
+  #       playback_timeout_ms: 30000
+  #       tts:
+  #         text: "我要出来啦，前方给我留出1米空间哦，确认执行吗？"
+  #     - type: goto_step
+  #       name: GotoThirdConfirmWait
+  #       goto_step_name: S03F_WaitDoubleConfirm_3
+
+  # - name: S03F_WaitDoubleConfirm_3
+  #   timeout: 40
+  #   critical: false
+  #   sequential_actions:
+  #     - type: state_set
+  #       name: RecordFallResumeStep_S03F
+  #       state_key: resume_step_boot
+  #       state_value: S03F_WaitDoubleConfirm_3
+  #     - type: wait_loop
+  #       name: WaitDoubleConfirmRound3
+  #       wait_loop_timeout: 30
+  #       wait_loop_check_interval: 1
+  #       retry_count: 1
+  #       success_goto_step: S03E_WalkOut
+  #       failure_goto_step: S03G_DoubleConfirmOvertime
+  #       wait_loop_conditions:
+  #         - check_confirmation_yes
+
+  - name: S03E_WalkOut
+    timeout: 65
+    critical: false
+    sequential_actions:
+      - type: state_set
+        name: MarkPhase2ConfirmedWalkout
+        state_key: phase2_exit_reason
+        state_value: confirmed_walkout
+      - type: state_set
+        name: RecordFallResumeStep_S03E
+        state_key: resume_step_boot
+        state_value: S03E_WalkOut
+      - type: mc_action
+        name: QuadrupedStand
+        action_id: 101
+        action_check_set: true
+        action_must_connect: true
+        critical: true
+      - type: mc_action
+        name: TerrainMode
+        action_id: 103
+        action_check_set: true
+        action_must_connect: true
+      - type: move
+        name: MoveForwardOutOfBox
+        move_distance: 1000
+        move_direction: 0
+        move_velocity_x: 0.60
+        move_velocity_y: 0
+        move_velocity_z: 0
+        duration_ms: 17000
+      - type: goto_step
+        name: GotoDistanceCheckAfterWalkout
+        goto_step_name: S03H_EndOnObstacle
+
+  - name: S03H_EndOnObstacle
+    timeout: 10
+    critical: false
+    conditional_steps:
+      - condition:
+          type: greater_or_equal
+          variable: last_move_actual_distance_mm
+          int_value: 950
+        then_actions:
+          - type: state_set
+            name: MarkPhase2ConfirmedWalkoutByDistance
+            state_key: phase2_exit_reason
+            state_value: confirmed_walkout
+          - type: goto_step
+            name: EndPhase2AfterDistanceCheck
+            goto_step_name: S99_End
+        else_actions:
+          - type: state_set
+            name: MarkPhase2Obstacle
+            state_key: phase2_exit_reason
+            state_value: obstacle
+          - type: nlg
+            name: OutOfBoxOverOnObstacle
+            nlg:
+              key: "Openbox_Move2"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+          - type: goto_step
+            name: EndPhase2OnObstacle
+            goto_step_name: S99_End
+
+  - name: S03G_DoubleConfirmOvertime
+    timeout: 20
+    critical: false
+    sequential_actions:
+      - type: state_set
+        name: MarkPhase2ConfirmTimeout
+        state_key: phase2_exit_reason
+        state_value: confirm_timeout
+      - type: nlg
+        name: DoubleConfirmOvertimeVoice
+        nlg:
+          key: "double_confirm_overtime"
+        playback_policy: wait
+        wait_for_completion: true
+        playback_timeout_ms: 30000
+        tts:
+          text: "我没办法自己走出来了，等你有空的时候再帮我搬出来吧。"
+      - type: goto_step
+        name: EndOnDoubleConfirmTimeout
+        goto_step_name: S99_End
+
+  - name: S13_FallDownGuide
+    timeout: 40
+    critical: false
+    sequential_actions:
+      - type: state_set
+        name: MarkPhase2Fallen
+        state_key: phase2_exit_reason
+        state_value: fallen
+      - type: state_increment
+        name: IncrementFallenCount
+        state_key: fallen_count
+      - type: nlg
+        name: FallDownGuideVoice
+        nlg:
+          key: "Safe_stand_up_03"
+        playback_policy: wait
+        wait_for_completion: true
+        playback_timeout_ms: 30000
+        tts:
+          text: "嗯……我现在好像还没完全放稳。可以帮我放到平地吗？这样我就能站起来啦。"
+      - type: goto_step
+        name: EndOnFallen
+        goto_step_name: S99_End
+
+  - name: S99_End
+    timeout: 10
+    critical: false
+    sequential_actions:
+      - type: emoticon
+        name: CalmEmoticon
+        emoticon_id: 10
+      - type: light
+        name: WhiteConstantLight
+        light:
+          r: 255
+          g: 255
+          b: 255
+          period: 0
+          mode: 255
+      - type: file_touch
+        name: MarkOpenboxDoneOnPhase2End
+        file: ${flags.openbox_done}
+        critical: true
+        retry_count: 1

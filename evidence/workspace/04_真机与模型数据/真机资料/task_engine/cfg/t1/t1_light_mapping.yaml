@@ -1,0 +1,74 @@
+# https://code.iqiyuan-robot.com/software/qiyuan/interface/-/blob/feat/t1/ros2/robot/hal/srv/LedStripCommand.srv
+#
+# T1机型灯光配置
+#
+- control_level: 0
+  led_mode: 0
+  r: 0
+  g: 0
+  b: 0
+  period: 0
+
+# 系统开关态：白 呼吸
+- control_level: 1
+  led_mode: 254
+  r: 255
+  g: 210
+  b: 185
+  period: 4000
+
+# 急停态：红 快闪
+- control_level: 2
+  led_mode: 255
+  r: 240
+  g: 0
+  b: 0
+  period: 500
+
+# 错误态：红 呼吸
+- control_level: 3
+  led_mode: 254
+  r: 240
+  g: 0
+  b: 0
+  period: 4000
+
+# 充电态：绿 呼吸
+- control_level: 4
+  led_mode: 254
+  r: 0
+  g: 150
+  b: 0
+  period: 4000
+
+# 充满态：绿 常亮
+- control_level: 5
+  led_mode: 255
+  r: 0
+  g: 150
+  b: 0
+  period: 0
+
+# 任务态：蓝 呼吸
+- control_level: 6
+  led_mode: 254
+  r: 120
+  g: 165
+  b: 220
+  period: 4000
+
+# 空闲态：白 常亮
+- control_level: 7
+  led_mode: 255
+  r: 255
+  g: 210
+  b: 185
+  period: 0
+
+# 低电量态：橙 常亮
+- control_level: 8
+  led_mode: 255
+  r: 255
+  g: 40
+  b: 0
+  period: 0

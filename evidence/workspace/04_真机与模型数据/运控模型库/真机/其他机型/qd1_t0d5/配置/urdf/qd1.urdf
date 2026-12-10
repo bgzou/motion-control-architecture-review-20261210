@@ -1,0 +1,490 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="URDF-QD1-T0">
+  <mujoco>
+    <compiler meshdir="meshes" discardvisual="false"/>
+  </mujoco>
+  <link name="BASELINK">
+    <inertial>
+      <origin xyz="0.02587 -0.002407 -0.002745" rpy="0 0 0" />
+      <mass value="4.293422" />
+      <inertia ixx="0.02038" ixy="-0.000253" ixz="0.000191" iyy="0.042638" iyz="-0.000121" izz="0.052612" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/BASELINK.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/BASELINK.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="FL_HIP_ROLL_Link">
+    <inertial>
+      <origin xyz="-0.069295 -0.002827 0.0" rpy="0 0 0" />
+      <mass value="0.614907" />
+      <inertia ixx="0.000365" ixy="0.000101" ixz="0.0" iyy="0.000591" iyz="0.0" izz="0.000635" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FL_HIP_ROLL_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FL_HIP_ROLL_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="FL_HIP_ROLL_Joint" type="revolute">
+    <origin xyz="0.175 0.062 0" rpy="0 0 0" />
+    <parent link="BASELINK" />
+    <child link="FL_HIP_ROLL_Link" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.4887" upper="0.4887" effort="33" velocity="20.94" />
+  </joint>
+  <link name="FL_HIP_PITCH_Link">
+    <inertial>
+      <origin xyz="0.000657 0.047452 -0.035527" rpy="0 0 0" />
+      <mass value="1.683655" />
+      <inertia ixx="0.012879" ixy="-8.6e-05" ixz="0.000132" iyy="0.009611" iyz="0.003101" izz="0.004281" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FL_HIP_PITCH_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FL_HIP_PITCH_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="FL_HIP_PITCH_Joint" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="FL_HIP_ROLL_Link" />
+    <child link="FL_HIP_PITCH_Link" />
+    <axis xyz="0 1 0" />
+    <limit lower="0" upper="4.119" effort="33" velocity="20.94" />
+  </joint>
+  <link name="FL_KNEE_Link">
+    <inertial>
+      <origin xyz="0.0 0.000128 -0.116748" rpy="0 0 0" />
+      <mass value="0.247667" />
+      <inertia ixx="0.001552" ixy="0.0" ixz="0.0" iyy="0.001516" iyz="2e-06" izz="9.1e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FL_KNEE_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FL_KNEE_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="FL_KNEE_Joint" type="revolute">
+    <origin xyz="0 0.09815 -0.22" rpy="0 0 0" />
+    <parent link="FL_HIP_PITCH_Link" />
+    <child link="FL_KNEE_Link" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.618" upper="2.618" effort="33" velocity="20.94" />
+  </joint>
+  <link name="FL_FOOT_Link">
+    <inertial>
+      <origin xyz="-1.7e-05 -2e-06 -0.007347" rpy="0 0 0" />
+      <mass value="0.027823" />
+      <inertia ixx="4e-06" ixy="0.0" ixz="0.0" iyy="4e-06" iyz="0.0" izz="5e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FL_FOOT_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.29804 0.29804 0.29804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FL_FOOT_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="FL_FOOT_Joint" type="fixed">
+    <origin xyz="0 0 -0.22" rpy="0 0 0" />
+    <parent link="FL_KNEE_Link" />
+    <child link="FL_FOOT_Link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="FR_HIP_ROLL_Link">
+    <inertial>
+      <origin xyz="-0.069295 0.002827 0.0" rpy="0 0 0" />
+      <mass value="0.614907" />
+      <inertia ixx="0.000365" ixy="-0.000101" ixz="0.0" iyy="0.000591" iyz="0.0" izz="0.000635" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FR_HIP_ROLL_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FR_HIP_ROLL_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="FR_HIP_ROLL_Joint" type="revolute">
+    <origin xyz="0.175 -0.062 0" rpy="0 0 0" />
+    <parent link="BASELINK" />
+    <child link="FR_HIP_ROLL_Link" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.4887" upper="0.4887" effort="33" velocity="20.94" />
+  </joint>
+  <link name="FR_HIP_PITCH_Link">
+    <inertial>
+      <origin xyz="-0.001035 -0.04746 -0.035523" rpy="0 0 0" />
+      <mass value="1.68386" />
+      <inertia ixx="0.01288" ixy="-5.8e-05" ixz="-8.9e-05" iyy="0.00961" iyz="-0.0031" izz="0.00428" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FR_HIP_PITCH_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FR_HIP_PITCH_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="FR_HIP_PITCH_Joint" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="FR_HIP_ROLL_Link" />
+    <child link="FR_HIP_PITCH_Link" />
+    <axis xyz="0 1 0" />
+    <limit lower="0" upper="4.119" effort="33" velocity="20.94" />
+  </joint>
+  <link name="FR_KNEE_Link">
+    <inertial>
+      <origin xyz="0.0 -0.000128 -0.116748" rpy="0 0 0" />
+      <mass value="0.247667" />
+      <inertia ixx="0.001552" ixy="0.0" ixz="0.0" iyy="0.001516" iyz="-2e-06" izz="9.1e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FR_KNEE_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FR_KNEE_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="FR_KNEE_Joint" type="revolute">
+    <origin xyz="0 -0.09815 -0.22" rpy="0 0 0" />
+    <parent link="FR_HIP_PITCH_Link" />
+    <child link="FR_KNEE_Link" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.618" upper="2.618" effort="33" velocity="20.94" />
+  </joint>
+  <link name="FR_FOOT_Link">
+    <inertial>
+      <origin xyz="1.7e-05 2e-06 -0.007347" rpy="0 0 0" />
+      <mass value="0.027823" />
+      <inertia ixx="4e-06" ixy="0.0" ixz="0.0" iyy="4e-06" iyz="0.0" izz="5e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FR_FOOT_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.29804 0.29804 0.29804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/FR_FOOT_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="FR_FOOT_Joint" type="fixed">
+    <origin xyz="0 0 -0.22" rpy="0 0 0" />
+    <parent link="FR_KNEE_Link" />
+    <child link="FR_FOOT_Link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="RL_HIP_ROLL_Link">
+    <inertial>
+      <origin xyz="0.068361 -0.003411 0.0" rpy="0 0 0" />
+      <mass value="0.623306" />
+      <inertia ixx="0.00038" ixy="-0.000125" ixz="0.0" iyy="0.000631" iyz="0.0" izz="0.000691" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RL_HIP_ROLL_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RL_HIP_ROLL_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="RL_HIP_ROLL_Joint" type="revolute">
+    <origin xyz="-0.175 0.062 0" rpy="0 0 0" />
+    <parent link="BASELINK" />
+    <child link="RL_HIP_ROLL_Link" />
+    <axis xyz="1 0 0" />
+    <limit lower="-1.571" upper="1.571" effort="33" velocity="20.94" />
+  </joint>
+  <link name="RL_HIP_PITCH_Link">
+    <inertial>
+      <origin xyz="-0.000875 0.00376 -0.058285" rpy="0 0 0" />
+      <mass value="1.697998" />
+      <inertia ixx="0.008666" ixy="5.4e-05" ixz="-0.00017" iyy="0.008005" iyz="0.0012" izz="0.001823" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RL_HIP_PITCH_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RL_HIP_PITCH_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="RL_HIP_PITCH_Joint" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="RL_HIP_ROLL_Link" />
+    <child link="RL_HIP_PITCH_Link" />
+    <axis xyz="0 1 0" />
+    <limit lower="0" upper="3.142" effort="33" velocity="20.94" />
+  </joint>
+  <link name="RL_KNEE_Link">
+    <inertial>
+      <origin xyz="-0.002469 0.010372 -0.12317" rpy="0 0 0" />
+      <mass value="0.270907" />
+      <inertia ixx="0.002382" ixy="0.0" ixz="1.7e-05" iyy="0.002437" iyz="9e-06" izz="8.6e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RL_KNEE_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RL_KNEE_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="RL_KNEE_Joint" type="revolute">
+    <origin xyz="0 0.028 -0.245" rpy="0 0 0" />
+    <parent link="RL_HIP_PITCH_Link" />
+    <child link="RL_KNEE_Link" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.618" upper="0" effort="33" velocity="20.94" />
+  </joint>
+  <link name="RL_FOOT_Link">
+    <inertial>
+      <origin xyz="-0.000185 -0.045818 -9.6e-05" rpy="0 0 0" />
+      <mass value="0.575177" />
+      <inertia ixx="0.000751" ixy="-2e-06" ixz="0.0" iyy="0.000738" iyz="-1e-06" izz="0.000752" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RL_FOOT_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RL_FOOT_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="RL_FOOT_Joint" type="revolute">
+    <origin xyz="0 0.0627 -0.245" rpy="0 0 0" />
+    <parent link="RL_KNEE_Link" />
+    <child link="RL_FOOT_Link" />
+    <axis xyz="0 1 0" />
+    <limit lower="-inf" upper="inf" effort="14" velocity="27.23" />
+  </joint>
+  <link name="RR_HIP_ROLL_Link">
+    <inertial>
+      <origin xyz="0.068361 0.003411 0.0" rpy="0 0 0" />
+      <mass value="0.623306" />
+      <inertia ixx="0.00038" ixy="0.000125" ixz="0.0" iyy="0.000631" iyz="0.0" izz="0.000691" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RR_HIP_ROLL_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RR_HIP_ROLL_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="RR_HIP_ROLL_Joint" type="revolute">
+    <origin xyz="-0.175 -0.062 0" rpy="0 0 0" />
+    <parent link="BASELINK" />
+    <child link="RR_HIP_ROLL_Link" />
+    <axis xyz="1 0 0" />
+    <limit lower="-1.571" upper="1.571" effort="33" velocity="20.94" />
+  </joint>
+  <link name="RR_HIP_PITCH_Link">
+    <inertial>
+      <origin xyz="-0.001067 -0.003757 -0.058252" rpy="0 0 0" />
+      <mass value="1.697671" />
+      <inertia ixx="0.008654" ixy="-5.1e-05" ixz="-0.000162" iyy="0.007987" iyz="-0.001207" izz="0.001817" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RR_HIP_PITCH_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RR_HIP_PITCH_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="RR_HIP_PITCH_Joint" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="RR_HIP_ROLL_Link" />
+    <child link="RR_HIP_PITCH_Link" />
+    <axis xyz="0 1 0" />
+    <limit lower="0" upper="3.142" effort="33" velocity="20.94" />
+  </joint>
+  <link name="RR_KNEE_Link">
+    <inertial>
+      <origin xyz="-0.002472 -0.010367 -0.123166" rpy="0 0 0" />
+      <mass value="0.270928" />
+      <inertia ixx="0.002382" ixy="0.0" ixz="1.7e-05" iyy="0.002437" iyz="-9e-06" izz="8.6e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RR_KNEE_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RR_KNEE_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="RR_KNEE_Joint" type="revolute">
+    <origin xyz="0 -0.028 -0.245" rpy="0 0 0" />
+    <parent link="RR_HIP_PITCH_Link" />
+    <child link="RR_KNEE_Link" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.618" upper="0" effort="33" velocity="20.94" />
+  </joint>
+  <link name="RR_FOOT_Link">
+    <inertial>
+      <origin xyz="-0.000203 0.045818 -4.8e-05" rpy="0 0 0" />
+      <mass value="0.575177" />
+      <inertia ixx="0.000751" ixy="3e-06" ixz="0.0" iyy="0.000738" iyz="1e-06" izz="0.000752" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RR_FOOT_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="./meshes/RR_FOOT_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="RR_FOOT_Joint" type="revolute">
+    <origin xyz="0 -0.0627 -0.245" rpy="0 0 0" />
+    <parent link="RR_KNEE_Link" />
+    <child link="RR_FOOT_Link" />
+    <axis xyz="0 1 0" />
+    <limit lower="-inf" upper="inf" effort="14" velocity="27.23" />
+  </joint>
+</robot>

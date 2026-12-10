@@ -1,0 +1,1326 @@
+document_type: transitions
+schema_version: '1.0'
+config_version: 0.1.0-design
+transitions:
+- edge_id: E001
+  from_action_id: QUAD_STAND
+  to_action_id: QUAD_ROLLING
+  event:
+    event_id: EV_E001
+    display_name: 请求滑行
+  kind: normal
+  initiator: brain
+  source_exit:
+    mode: guarded_exit
+    guard_set_id: G_QUAD_STAND_EXIT
+  target_entry:
+    mode: target_entry_guard
+    guard_set_id: G_QUAD_ROLLING_ENTRY
+  edge_guard:
+    guard_set_id: G_EDGE_E001
+  profile:
+    profile_id: RAMP_CMD
+    parameter_values:
+      command_rate_limit:
+        value: null
+        unit: m/s^2
+        status: pending
+        owner: 运控团队
+        validation_method: 速度跟踪/停止距离验证
+        evidence_ref: null
+      command_acceleration_limit:
+        value: null
+        unit: m/s^2
+        status: pending
+        owner: 运控团队
+        validation_method: 速度跟踪验证
+        evidence_ref: null
+      command_jerk_limit:
+        value: null
+        unit: m/s^3
+        status: pending
+        owner: 运控团队
+        validation_method: 速度跟踪验证
+        evidence_ref: null
+      ramp_domain: command_reference_only
+      target_first_tick_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 框架团队
+        validation_method: 测量目标首拍时延
+        evidence_ref: null
+    precondition_guard_set_id: G_PROFILE_RAMP_CMD
+  timeouts:
+    wait_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 wait_timeout
+      evidence_ref: null
+    asset_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 asset_timeout
+      evidence_ref: null
+    target_first_tick_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 target_first_tick_timeout
+      evidence_ref: null
+    handoff_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 handoff_timeout
+      evidence_ref: null
+    stabilize_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 stabilize_timeout
+      evidence_ref: null
+    total_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 total_timeout
+      evidence_ref: null
+  rejection_policy:
+    action: reject_or_wait
+    source_output: keep_source_writer_if_trusted
+    reason: 保持健康源输出；拒绝/等待；安全接管独立
+  failure_policy:
+    before_handoff: keep_source_writer_if_trusted_else_safety_takeover
+    after_handoff: reclassify_snapshot_and_select_recovery_rule
+    max_implicit_retries: 0
+    blind_source_rollback: false
+    recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+  context: {}
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/Routes.csv
+    source_edge_id: E001
+    source_ref: R-01
+    source_kind: 正常
+    source_context: ''
+    source_edge_guard: 站姿、轮速、机身速度满足入口
+    source_timeout: 待冻结
+- edge_id: E003
+  from_action_id: QUAD_ROLLING
+  to_action_id: Q_MOVING_TO_STAND_PD
+  event:
+    event_id: EV_E003
+    display_name: 请求停止
+  kind: normal
+  initiator: brain
+  source_exit:
+    mode: guarded_exit
+    guard_set_id: G_QUAD_ROLLING_EXIT
+  target_entry:
+    mode: target_entry_guard
+    guard_set_id: G_Q_MOVING_TO_STAND_PD_ENTRY
+  edge_guard:
+    guard_set_id: G_EDGE_E003
+  profile:
+    profile_id: SEQUENCE
+    parameter_values:
+      sequence_id: SEQ_QUAD_ROLLING_TO_STAND
+      step_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 运控团队
+        validation_method: SIL/HIL 逐阶段测量
+        evidence_ref: null
+      source_hold_until_step: source_control_remains_active_until_step_handoff
+    precondition_guard_set_id: G_PROFILE_SEQUENCE
+  timeouts:
+    wait_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 wait_timeout
+      evidence_ref: null
+    asset_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 asset_timeout
+      evidence_ref: null
+    target_first_tick_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 target_first_tick_timeout
+      evidence_ref: null
+    handoff_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 handoff_timeout
+      evidence_ref: null
+    stabilize_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 stabilize_timeout
+      evidence_ref: null
+    total_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 total_timeout
+      evidence_ref: null
+  rejection_policy:
+    action: reject_or_wait
+    source_output: keep_source_writer_if_trusted
+    reason: 保持健康源输出；拒绝/等待；安全接管独立
+  failure_policy:
+    before_handoff: keep_source_writer_if_trusted_else_safety_takeover
+    after_handoff: reclassify_snapshot_and_select_recovery_rule
+    max_implicit_retries: 0
+    blind_source_rollback: false
+    recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+  context:
+    source_mode: null
+    source_mode_raw: R
+    source_mode_status: unknown
+    mapping_issue: E003 source_mode=R 的枚举含义未在仓库定义；不得擅自映射。
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/Routes.csv
+    source_edge_id: E003
+    source_ref: R-02
+    source_kind: 正常
+    source_context: source_mode=R
+    source_edge_guard: 源模式仍可受控；站定序列负责减速/收尾
+    source_timeout: 待冻结
+- edge_id: E005
+  from_action_id: Q_MOVING_TO_STAND_PD
+  to_action_id: QUAD_STAND
+  event:
+    event_id: EV_E005
+    display_name: 站定完成
+  kind: normal
+  initiator: mc_internal
+  source_exit:
+    mode: guarded_exit
+    guard_set_id: G_Q_MOVING_TO_STAND_PD_EXIT
+  target_entry:
+    mode: target_entry_guard
+    guard_set_id: G_QUAD_STAND_ENTRY
+  edge_guard:
+    guard_set_id: G_EDGE_E005
+  profile:
+    profile_id: DIRECT
+    parameter_values:
+      continuity_guard_set_id: G_EDGE_E005
+      target_first_tick_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 框架团队
+        validation_method: 测量目标首拍时延
+        evidence_ref: null
+      atomic_commit_required: true
+      stabilize_guard_set_id: G_QUAD_STAND_STABLE
+    precondition_guard_set_id: G_PROFILE_DIRECT
+  timeouts:
+    wait_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 wait_timeout
+      evidence_ref: null
+    asset_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 asset_timeout
+      evidence_ref: null
+    target_first_tick_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 target_first_tick_timeout
+      evidence_ref: null
+    handoff_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 handoff_timeout
+      evidence_ref: null
+    stabilize_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 stabilize_timeout
+      evidence_ref: null
+    total_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 total_timeout
+      evidence_ref: null
+  rejection_policy:
+    action: reject_or_wait
+    source_output: keep_source_writer_if_trusted
+    reason: 保持健康源输出；拒绝/等待；安全接管独立
+  failure_policy:
+    before_handoff: keep_source_writer_if_trusted_else_safety_takeover
+    after_handoff: reclassify_snapshot_and_select_recovery_rule
+    max_implicit_retries: 0
+    blind_source_rollback: false
+    recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+  context: {}
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/Routes.csv
+    source_edge_id: E005
+    source_ref: R-02
+    source_kind: 正常
+    source_context: ''
+    source_edge_guard: 站立允许包络及稳定窗口通过
+    source_timeout: 待冻结
+- edge_id: E036
+  from_action_id: QUAD_STAND
+  to_action_id: Q2B_TRANSITION
+  event:
+    event_id: EV_E036
+    display_name: 请求变身
+  kind: normal
+  initiator: brain
+  source_exit:
+    mode: guarded_exit
+    guard_set_id: G_QUAD_STAND_EXIT
+  target_entry:
+    mode: target_entry_guard
+    guard_set_id: G_Q2B_TRANSITION_ENTRY
+  edge_guard:
+    guard_set_id: G_EDGE_E036
+  profile:
+    profile_id: GATED
+    parameter_values:
+      wait_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 框架团队
+        validation_method: SIL/HIL 测量等待时延
+        evidence_ref: null
+      target_first_tick_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 框架团队
+        validation_method: 测量目标首拍
+        evidence_ref: null
+      source_hold_policy: keep_source_writer
+      stabilize_guard_set_id: G_Q2B_TRANSITION_ENTRY
+    precondition_guard_set_id: G_PROFILE_GATED
+  timeouts:
+    wait_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 wait_timeout
+      evidence_ref: null
+    asset_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 asset_timeout
+      evidence_ref: null
+    target_first_tick_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 target_first_tick_timeout
+      evidence_ref: null
+    handoff_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 handoff_timeout
+      evidence_ref: null
+    stabilize_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 stabilize_timeout
+      evidence_ref: null
+    total_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 total_timeout
+      evidence_ref: null
+  rejection_policy:
+    action: reject_or_wait
+    source_output: keep_source_writer_if_trusted
+    reason: 保持健康源输出；拒绝/等待；安全接管独立
+  failure_policy:
+    before_handoff: keep_source_writer_if_trusted_else_safety_takeover
+    after_handoff: reclassify_snapshot_and_select_recovery_rule
+    max_implicit_retries: 0
+    blind_source_rollback: false
+    recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+  context: {}
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/Routes.csv
+    source_edge_id: E036
+    source_ref: R-05
+    source_kind: 正常
+    source_context: ''
+    source_edge_guard: 四足源构型和支撑稳定
+    source_timeout: 待冻结
+- edge_id: E037
+  from_action_id: Q2B_TRANSITION
+  to_action_id: BIPED_RL_BALANCE_BASE
+  event:
+    event_id: EV_E037
+    display_name: 变身完成
+  kind: normal
+  initiator: mc_internal
+  source_exit:
+    mode: guarded_exit
+    guard_set_id: G_Q2B_TRANSITION_EXIT
+  target_entry:
+    mode: target_entry_guard
+    guard_set_id: G_BIPED_RL_BALANCE_BASE_ENTRY
+  edge_guard:
+    guard_set_id: G_EDGE_E037
+  profile:
+    profile_id: GATED
+    parameter_values:
+      wait_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 框架团队
+        validation_method: SIL/HIL 测量等待时延
+        evidence_ref: null
+      target_first_tick_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 框架团队
+        validation_method: 测量目标首拍
+        evidence_ref: null
+      source_hold_policy: keep_source_writer
+      stabilize_guard_set_id: G_BIPED_RL_BALANCE_BASE_ENTRY
+    precondition_guard_set_id: G_PROFILE_GATED
+  timeouts:
+    wait_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 wait_timeout
+      evidence_ref: null
+    asset_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 asset_timeout
+      evidence_ref: null
+    target_first_tick_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 target_first_tick_timeout
+      evidence_ref: null
+    handoff_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 handoff_timeout
+      evidence_ref: null
+    stabilize_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 stabilize_timeout
+      evidence_ref: null
+    total_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 total_timeout
+      evidence_ref: null
+  rejection_policy:
+    action: reject_or_wait
+    source_output: keep_source_writer_if_trusted
+    reason: 保持健康源输出；拒绝/等待；安全接管独立
+  failure_policy:
+    before_handoff: keep_source_writer_if_trusted_else_safety_takeover
+    after_handoff: reclassify_snapshot_and_select_recovery_rule
+    max_implicit_retries: 0
+    blind_source_rollback: false
+    recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+  context: {}
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/Routes.csv
+    source_edge_id: E037
+    source_ref: R-05
+    source_kind: 正常
+    source_context: ''
+    source_edge_guard: 双轮支撑和目标平衡入口满足；完整输出连续
+    source_timeout: 待冻结
+- edge_id: E041
+  from_action_id: Q2B_TRANSITION
+  to_action_id: Q2B_ABORT_TO_QUAD_STAND
+  event:
+    event_id: EV_E041
+    display_name: 变身异常：源侧回退
+  kind: exception
+  initiator: safety_manager
+  source_exit:
+    mode: safety_bypass
+    reason_code: SAFETY_OR_RESET_BYPASS
+    authorization_ref: SafetyManager
+  target_entry:
+    mode: target_entry_guard
+    guard_set_id: G_Q2B_ABORT_TO_QUAD_STAND_ENTRY
+  edge_guard:
+    guard_set_id: G_EDGE_E041
+  profile:
+    profile_id: RECOVERY
+    parameter_values:
+      recovery_rule_ref: RECOVERY_SELECTION_V1
+      authorization_guard_set_id: G_PROFILE_RECOVERY
+      max_attempts:
+        value: null
+        unit: count
+        status: pending
+        owner: 安全管理器/运控团队
+        validation_method: 故障注入与恢复评估
+        evidence_ref: null
+      recovery_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 安全管理器/运控团队
+        validation_method: 恢复动作故障注入验证
+        evidence_ref: null
+      selection_policy_ref: RECOVERY_SELECTION_V1
+    precondition_guard_set_id: G_PROFILE_RECOVERY
+  timeouts:
+    wait_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 wait_timeout
+      evidence_ref: null
+    asset_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 asset_timeout
+      evidence_ref: null
+    target_first_tick_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 target_first_tick_timeout
+      evidence_ref: null
+    handoff_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 handoff_timeout
+      evidence_ref: null
+    stabilize_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 stabilize_timeout
+      evidence_ref: null
+    total_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 total_timeout
+      evidence_ref: null
+  rejection_policy:
+    action: reject_or_wait
+    source_output: keep_source_writer_if_trusted
+    reason: 保持健康源输出；拒绝/等待；安全接管独立
+  failure_policy:
+    before_handoff: keep_source_writer_if_trusted_else_safety_takeover
+    after_handoff: safety_only_no_alternate_transform_branch
+    max_implicit_retries: 0
+    blind_source_rollback: false
+    recovery_rule_refs:
+    - REC-04
+    - REC-05
+    branch_lock: SOURCE_ABORT_SELECTED
+  context:
+    recovery_choice: source_abort；phase 待映射
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/Routes.csv
+    source_edge_id: E041
+    source_ref: R-06
+    source_kind: 异常
+    source_context: recovery_choice=SOURCE_ABORT；phase 待映射
+    source_edge_guard: 源四足支撑可恢复
+    source_timeout: 待冻结
+- edge_id: E042
+  from_action_id: Q2B_TRANSITION
+  to_action_id: Q2B_COMPLETE_TO_BIPED_BALANCE
+  event:
+    event_id: EV_E042
+    display_name: 变身异常：目标侧完成
+  kind: exception
+  initiator: safety_manager
+  source_exit:
+    mode: safety_bypass
+    reason_code: SAFETY_OR_RESET_BYPASS
+    authorization_ref: SafetyManager
+  target_entry:
+    mode: target_entry_guard
+    guard_set_id: G_Q2B_COMPLETE_TO_BIPED_BALANCE_ENTRY
+  edge_guard:
+    guard_set_id: G_EDGE_E042
+  profile:
+    profile_id: RECOVERY
+    parameter_values:
+      recovery_rule_ref: RECOVERY_SELECTION_V1
+      authorization_guard_set_id: G_PROFILE_RECOVERY
+      max_attempts:
+        value: null
+        unit: count
+        status: pending
+        owner: 安全管理器/运控团队
+        validation_method: 故障注入与恢复评估
+        evidence_ref: null
+      recovery_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 安全管理器/运控团队
+        validation_method: 恢复动作故障注入验证
+        evidence_ref: null
+      selection_policy_ref: RECOVERY_SELECTION_V1
+    precondition_guard_set_id: G_PROFILE_RECOVERY
+  timeouts:
+    wait_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 wait_timeout
+      evidence_ref: null
+    asset_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 asset_timeout
+      evidence_ref: null
+    target_first_tick_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 target_first_tick_timeout
+      evidence_ref: null
+    handoff_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 handoff_timeout
+      evidence_ref: null
+    stabilize_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 stabilize_timeout
+      evidence_ref: null
+    total_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 total_timeout
+      evidence_ref: null
+  rejection_policy:
+    action: reject_or_wait
+    source_output: keep_source_writer_if_trusted
+    reason: 保持健康源输出；拒绝/等待；安全接管独立
+  failure_policy:
+    before_handoff: keep_source_writer_if_trusted_else_safety_takeover
+    after_handoff: safety_only_no_alternate_transform_branch
+    max_implicit_retries: 0
+    blind_source_rollback: false
+    recovery_rule_refs:
+    - REC-04
+    - REC-05
+    branch_lock: TARGET_COMPLETE_SELECTED
+  context:
+    recovery_choice: target_complete；phase 待映射
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/Routes.csv
+    source_edge_id: E042
+    source_ref: R-07
+    source_kind: 异常
+    source_context: recovery_choice=TARGET_COMPLETE；phase 待映射
+    source_edge_guard: 目标双轮支撑可安全完成；源回退不优或不可行
+    source_timeout: 待冻结
+- edge_id: E056
+  from_action_id: BIPED_RL_BALANCE_BASE
+  to_action_id: BIPED_BALANCE_CSV_OVERLAY
+  event:
+    event_id: EV_E056
+    display_name: 请求CSV
+  kind: normal
+  initiator: brain
+  source_exit:
+    mode: guarded_exit
+    guard_set_id: G_BIPED_RL_BALANCE_BASE_EXIT
+  target_entry:
+    mode: target_entry_guard
+    guard_set_id: G_BIPED_BALANCE_CSV_OVERLAY_ENTRY
+  edge_guard:
+    guard_set_id: G_EDGE_E056
+  profile:
+    profile_id: OVERLAY
+    parameter_values:
+      base_action_id: BIPED_RL_BALANCE_BASE
+      base_scope_ref: SCOPE_BIPED_BASE_BALANCE
+      overlay_scope_ref: SCOPE_BIPED_UPPER_BODY
+      scope_non_overlap_guard_set_id: G_PROFILE_OVERLAY
+      overlay_first_tick_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 框架团队
+        validation_method: HIL 测量 overlay 首拍
+        evidence_ref: null
+      release_policy: return_to_anchor
+    precondition_guard_set_id: G_PROFILE_OVERLAY
+  timeouts:
+    wait_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 wait_timeout
+      evidence_ref: null
+    asset_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 asset_timeout
+      evidence_ref: null
+    target_first_tick_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 target_first_tick_timeout
+      evidence_ref: null
+    handoff_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 handoff_timeout
+      evidence_ref: null
+    stabilize_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 stabilize_timeout
+      evidence_ref: null
+    total_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 total_timeout
+      evidence_ref: null
+  rejection_policy:
+    action: reject_or_wait
+    source_output: keep_source_writer_if_trusted
+    reason: 保持健康源输出；拒绝/等待；安全接管独立
+  failure_policy:
+    before_handoff: keep_source_writer_if_trusted_else_safety_takeover
+    after_handoff: reclassify_snapshot_and_select_recovery_rule
+    max_implicit_retries: 0
+    blind_source_rollback: false
+    recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+  context:
+    form: biped
+    source_mode: base
+    entry_mode: csv
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/Routes.csv
+    source_edge_id: E056
+    source_ref: V1.3 Graph/Action入口
+    source_kind: 正常
+    source_context: form=BIPED; source_mode=BASE; entry=CSV
+    source_edge_guard: 从 BASE 直接进入；HAND 交互退出/外力映射关闭；零速平衡；首帧兼容
+    source_timeout: 待冻结
+- edge_id: E060
+  from_action_id: BIPED_BALANCE_CSV_OVERLAY
+  to_action_id: BIPED_UPPER_BODY_COMPLIANT_HOLD
+  event:
+    event_id: EV_E060
+    display_name: 持续外力阻挡
+  kind: exception
+  initiator: safety_manager
+  source_exit:
+    mode: safety_bypass
+    reason_code: SAFETY_OR_RESET_BYPASS
+    authorization_ref: SafetyManager
+  target_entry:
+    mode: target_entry_guard
+    guard_set_id: G_BIPED_UPPER_BODY_COMPLIANT_HOLD_ENTRY
+  edge_guard:
+    guard_set_id: G_EDGE_E060
+  profile:
+    profile_id: RECOVERY
+    parameter_values:
+      recovery_rule_ref: RECOVERY_SELECTION_V1
+      authorization_guard_set_id: G_PROFILE_RECOVERY
+      max_attempts:
+        value: null
+        unit: count
+        status: pending
+        owner: 安全管理器/运控团队
+        validation_method: 故障注入与恢复评估
+        evidence_ref: null
+      recovery_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 安全管理器/运控团队
+        validation_method: 恢复动作故障注入验证
+        evidence_ref: null
+      selection_policy_ref: RECOVERY_SELECTION_V1
+    precondition_guard_set_id: G_PROFILE_RECOVERY
+  timeouts:
+    wait_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 wait_timeout
+      evidence_ref: null
+    asset_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 asset_timeout
+      evidence_ref: null
+    target_first_tick_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 target_first_tick_timeout
+      evidence_ref: null
+    handoff_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 handoff_timeout
+      evidence_ref: null
+    stabilize_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 stabilize_timeout
+      evidence_ref: null
+    total_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 total_timeout
+      evidence_ref: null
+  rejection_policy:
+    action: reject_or_wait
+    source_output: keep_source_writer_if_trusted
+    reason: 保持健康源输出；拒绝/等待；安全接管独立
+  failure_policy:
+    before_handoff: keep_source_writer_if_trusted_else_safety_takeover
+    after_handoff: reclassify_snapshot_and_select_recovery_rule
+    max_implicit_retries: 0
+    blind_source_rollback: false
+    recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+  context: {}
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/Routes.csv
+    source_edge_id: E060
+    source_ref: R-14
+    source_kind: 异常
+    source_context: ''
+    source_edge_guard: 持续外力/跟踪残差异常；底座可控
+    source_timeout: 待冻结
+- edge_id: E059
+  from_action_id: BIPED_BALANCE_CSV_OVERLAY
+  to_action_id: UPPER_BODY_RETURN_HOME_PD
+  event:
+    event_id: EV_E059
+    display_name: 用户取消
+  kind: interrupt
+  initiator: brain
+  source_exit:
+    mode: guarded_exit
+    guard_set_id: G_BIPED_BALANCE_CSV_OVERLAY_EXIT
+  target_entry:
+    mode: target_entry_guard
+    guard_set_id: G_UPPER_BODY_RETURN_HOME_PD_ENTRY
+  edge_guard:
+    guard_set_id: G_EDGE_E059
+  profile:
+    profile_id: OVERLAY
+    parameter_values:
+      base_action_id: BIPED_RL_BALANCE_BASE
+      base_scope_ref: SCOPE_BIPED_BASE_BALANCE
+      overlay_scope_ref: SCOPE_BIPED_UPPER_BODY
+      scope_non_overlap_guard_set_id: G_PROFILE_OVERLAY
+      overlay_first_tick_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 框架团队
+        validation_method: HIL 测量 overlay 首拍
+        evidence_ref: null
+      release_policy: return_to_anchor
+    precondition_guard_set_id: G_PROFILE_OVERLAY
+  timeouts:
+    wait_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 wait_timeout
+      evidence_ref: null
+    asset_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 asset_timeout
+      evidence_ref: null
+    target_first_tick_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 target_first_tick_timeout
+      evidence_ref: null
+    handoff_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 handoff_timeout
+      evidence_ref: null
+    stabilize_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 stabilize_timeout
+      evidence_ref: null
+    total_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 total_timeout
+      evidence_ref: null
+  rejection_policy:
+    action: reject_or_wait
+    source_output: keep_source_writer_if_trusted
+    reason: 保持健康源输出；拒绝/等待；安全接管独立
+  failure_policy:
+    before_handoff: keep_source_writer_if_trusted_else_safety_takeover
+    after_handoff: reclassify_snapshot_and_select_recovery_rule
+    max_implicit_retries: 0
+    blind_source_rollback: false
+    recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+  context:
+    form: biped
+    return_anchor: hand
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/Routes.csv
+    source_edge_id: E059
+    source_ref: R-14
+    source_kind: 中断
+    source_context: form=BIPED; return_anchor=HAND
+    source_edge_guard: 无阻挡；轨迹受控停止并捕获实际状态
+    source_timeout: 待冻结
+- edge_id: E052
+  from_action_id: BIPED_HAND_GUIDED
+  to_action_id: BIPED_RL_BALANCE_BASE
+  event:
+    event_id: EV_E052
+    display_name: 请求退出交互
+  kind: normal
+  initiator: brain
+  source_exit:
+    mode: guarded_exit
+    guard_set_id: G_BIPED_HAND_GUIDED_EXIT
+  target_entry:
+    mode: target_entry_guard
+    guard_set_id: G_BIPED_RL_BALANCE_BASE_ENTRY
+  edge_guard:
+    guard_set_id: G_EDGE_E052
+  profile:
+    profile_id: OVERLAY
+    parameter_values:
+      base_action_id: BIPED_RL_BALANCE_BASE
+      base_scope_ref: SCOPE_BIPED_BASE_BALANCE
+      overlay_scope_ref: SCOPE_BIPED_UPPER_BODY
+      scope_non_overlap_guard_set_id: G_PROFILE_OVERLAY
+      overlay_first_tick_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 框架团队
+        validation_method: HIL 测量 overlay 首拍
+        evidence_ref: null
+      release_policy: return_to_anchor
+    precondition_guard_set_id: G_PROFILE_OVERLAY
+  timeouts:
+    wait_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 wait_timeout
+      evidence_ref: null
+    asset_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 asset_timeout
+      evidence_ref: null
+    target_first_tick_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 target_first_tick_timeout
+      evidence_ref: null
+    handoff_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 handoff_timeout
+      evidence_ref: null
+    stabilize_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 stabilize_timeout
+      evidence_ref: null
+    total_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 total_timeout
+      evidence_ref: null
+  rejection_policy:
+    action: reject_or_wait
+    source_output: keep_source_writer_if_trusted
+    reason: 保持健康源输出；拒绝/等待；安全接管独立
+  failure_policy:
+    before_handoff: keep_source_writer_if_trusted_else_safety_takeover
+    after_handoff: reclassify_snapshot_and_select_recovery_rule
+    max_implicit_retries: 0
+    blind_source_rollback: false
+    recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+  context: {}
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/Routes.csv
+    source_edge_id: E052
+    source_ref: V1.3 Action总表
+    source_kind: 正常
+    source_context: ''
+    source_edge_guard: 牵引映射禁用、速度归零；基础控制器覆盖所需输出
+    source_timeout: 待冻结
+- edge_id: E099
+  from_action_id: DAMPING_SAFE
+  to_action_id: QUAD_STAND
+  event:
+    event_id: EV_E099
+    display_name: 授权复位后重建控制
+  kind: reset
+  initiator: mc_internal
+  source_exit:
+    mode: reset_bypass
+    reason_code: SAFETY_OR_RESET_BYPASS
+    authorization_ref: SafetyManager
+  target_entry:
+    mode: target_entry_guard
+    guard_set_id: G_QUAD_STAND_ENTRY
+  edge_guard:
+    guard_set_id: G_EDGE_E099
+  profile:
+    profile_id: GATED
+    parameter_values:
+      wait_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 框架团队
+        validation_method: SIL/HIL 测量等待时延
+        evidence_ref: null
+      target_first_tick_timeout:
+        value: null
+        unit: ms
+        status: pending
+        owner: 框架团队
+        validation_method: 测量目标首拍
+        evidence_ref: null
+      source_hold_policy: keep_source_writer
+      stabilize_guard_set_id: G_QUAD_STAND_ENTRY
+    precondition_guard_set_id: G_PROFILE_GATED
+  timeouts:
+    wait_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 wait_timeout
+      evidence_ref: null
+    asset_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 asset_timeout
+      evidence_ref: null
+    target_first_tick_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 target_first_tick_timeout
+      evidence_ref: null
+    handoff_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 handoff_timeout
+      evidence_ref: null
+    stabilize_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 stabilize_timeout
+      evidence_ref: null
+    total_timeout:
+      value: null
+      unit: ms
+      status: pending
+      owner: 框架/运控团队
+      validation_method: 测量并冻结 total_timeout
+      evidence_ref: null
+  rejection_policy:
+    action: reject_or_wait
+    source_output: keep_source_writer_if_trusted
+    reason: 保持健康源输出；拒绝/等待；安全接管独立
+  failure_policy:
+    before_handoff: keep_source_writer_if_trusted_else_safety_takeover
+    after_handoff: reclassify_snapshot_and_select_recovery_rule
+    max_implicit_retries: 0
+    blind_source_rollback: false
+    recovery_rule_refs:
+    - REC-05
+    reset_failure: remain_DAMPING_SAFE_latched; require_new_authorized_reset
+  context:
+    form: quad
+    return_anchor: st
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/Routes.csv
+    source_edge_id: E099
+    source_ref: V1.3 DAMPING_SAFE
+    source_kind: 复位
+    source_context: form=QUAD; return_anchor=ST
+    source_edge_guard: 故障清除、人工授权、当前形态匹配且实测状态满足目标入口
+    source_timeout: 待冻结
+- edge_id: HW_ANY_ACTIVE_TO_PASSIVE
+  source_selector:
+    mode: recovery_rule_sources
+    rule_id: REC-05
+    match_current_action: true
+  from_action_id: null
+  to_action_id: PASSIVE_OUTPUT
+  event:
+    event_id: EV_HARDWARE_PROTECTION
+    display_name: 独立硬件保护触发
+  kind: exception
+  initiator: hardware_or_safety_manager
+  source_exit:
+    mode: hardware_bypass
+    reason_code: HARDWARE_PROTECTION_BYPASS
+    authorization_ref: REC-05
+  target_entry:
+    mode: hardware_contract
+    hardware_response_ref: HARDWARE_RESPONSE_PENDING
+  edge_guard:
+    guard_set_id: G_EDGE_REC05
+  profile:
+    profile_id: HARDWARE
+    parameter_values:
+      trigger_signal_id: safety.hardware_protection_triggered
+      hardware_response_ref: HARDWARE_RESPONSE_PENDING
+      hardware_response_deadline:
+        value: null
+        unit: ms
+        status: pending
+        owner: 驱动/硬件团队
+        validation_method: 逐驱动器保护响应时间验证
+        evidence_ref: null
+      software_admission_bypass: true
+    precondition_guard_set_id: G_PROFILE_HARDWARE
+  timeouts:
+    hardware_response_deadline:
+      value: null
+      unit: ms
+      status: pending
+      owner: 驱动/硬件团队
+      validation_method: 逐驱动器保护响应时间验证
+      evidence_ref: null
+  rejection_policy:
+    action: not_applicable
+    source_output: hardware_defined
+    reason: 硬件保护不受普通准入拒绝
+  failure_policy:
+    before_handoff: not_applicable
+    after_handoff: hardware_escalation_only
+    ordinary_action_rollback: false
+    recovery_rule_refs:
+    - REC-05
+  context:
+    hardware_scope_ref: SCOPE_HARDWARE_OUTPUTS
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/RecoveryRules.csv
+    source_rule_id: REC-05
+    source_ref: R-25

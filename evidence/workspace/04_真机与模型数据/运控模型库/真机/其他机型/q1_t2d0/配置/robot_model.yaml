@@ -1,0 +1,285 @@
+joints:
+  - # 手
+    - ARM_JOINT
+    - # 左手
+      - name: left_shoulder_pitch_joint
+        limits:
+          lower_position: -2.618
+          upper_position: 0.0
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_shoulder_roll_joint
+        limits:
+          # lower_position: -inf
+          # upper_position: inf
+          max_velocity: 27.23
+          max_effort: 14.0
+      - name: left_shoulder_yaw_joint
+        limits:
+          lower_position: -1.571
+          upper_position: 1.571
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_elbow_joint
+        limits:
+          lower_position: 0.0
+          upper_position: 3.142
+          max_velocity: 20.94
+          max_effort: 33.0
+      # 右手
+      - name: right_shoulder_pitch_joint
+        limits:
+          lower_position: -2.618
+          upper_position: 0.0
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_shoulder_roll_joint
+        limits:
+          # lower_position: -inf
+          # upper_position: inf
+          max_velocity: 27.23
+          max_effort: 14.0
+      - name: right_shoulder_yaw_joint
+        limits:
+          lower_position: -1.571
+          upper_position: 1.571
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_elbow_joint
+        limits:
+          lower_position: 0.0
+          upper_position: 3.142
+          max_velocity: 20.94
+          max_effort: 33.0
+  - # 腿
+    - LEG_JOINT
+    - # 左腿
+      - name: left_hip_pitch_joint
+        limits:
+          lower_position: -0.4887
+          upper_position: 0.4887
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_hip_roll_joint
+        limits:
+          lower_position: 0.0
+          upper_position: 4.119
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_hip_yaw_joint
+        limits:
+          lower_position: -2.618
+          upper_position: 2.618
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_knee_joint
+        limits:
+          lower_position: -0.4887
+          upper_position: 0.4887
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_ankle_pitch_joint
+        limits:
+          lower_position: 0.0
+          upper_position: 4.119
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_ankle_roll_joint
+        limits:
+          lower_position: -2.618
+          upper_position: 2.618
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_hip_pitch_joint
+        limits:
+          lower_position: -0.4887
+          upper_position: 0.4887
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_hip_roll_joint
+        limits:
+          lower_position: 0.0
+          upper_position: 4.119
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_hip_yaw_joint
+        limits:
+          lower_position: -2.618
+          upper_position: 2.618
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_knee_joint
+        limits:
+          lower_position: -0.4887
+          upper_position: 0.4887
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_ankle_pitch_joint
+        limits:
+          lower_position: 0.0
+          upper_position: 4.119
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_ankle_roll_joint
+        limits:
+          lower_position: -2.618
+          upper_position: 2.618
+          max_velocity: 20.94
+          max_effort: 33.0
+  - # 腰
+    - WAIST_JOINT
+    -
+      - name: waist_yaw_joint
+        limits:
+          lower_position: -1.571
+          upper_position: 1.571
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: waist_roll_joint
+        limits:
+          lower_position: 0.0
+          upper_position: 3.142
+          max_velocity: 20.94
+          max_effort: 33.0
+  -
+    - JOINT
+    -
+      # 左手
+      - name: left_shoulder_pitch_joint
+        limits:
+          lower_position: -2.618
+          upper_position: 0.0
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_shoulder_roll_joint
+        limits:
+          # lower_position: -inf
+          # upper_position: inf
+          max_velocity: 27.23
+          max_effort: 14.0
+      - name: left_shoulder_yaw_joint
+        limits:
+          lower_position: -1.571
+          upper_position: 1.571
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_elbow_joint
+        limits:
+          lower_position: 0.0
+          upper_position: 3.142
+          max_velocity: 20.94
+          max_effort: 33.0
+      
+      # 右手
+      - name: right_shoulder_pitch_joint
+        limits:
+          lower_position: -2.618
+          upper_position: 0.0
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_shoulder_roll_joint
+        limits:
+          # lower_position: -inf
+          # upper_position: inf
+          max_velocity: 27.23
+          max_effort: 14.0
+      - name: right_shoulder_yaw_joint
+        limits:
+          lower_position: -1.571
+          upper_position: 1.571
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_elbow_joint
+        limits:
+          lower_position: 0.0
+          upper_position: 3.142
+          max_velocity: 20.94
+          max_effort: 33.0
+
+      # 左腿
+      - name: waist_yaw_joint
+        limits:
+          lower_position: -1.571
+          upper_position: 1.571
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_hip_pitch_joint
+        limits:
+          lower_position: -0.4887
+          upper_position: 0.4887
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_hip_roll_joint
+        limits:
+          lower_position: 0.0
+          upper_position: 4.119
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_hip_yaw_joint
+        limits:
+          lower_position: -2.618
+          upper_position: 2.618
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_knee_joint
+        limits:
+          lower_position: -0.4887
+          upper_position: 0.4887
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_ankle_pitch_joint
+        limits:
+          lower_position: 0.0
+          upper_position: 4.119
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: left_ankle_roll_joint
+        limits:
+          lower_position: -2.618
+          upper_position: 2.618
+          max_velocity: 20.94
+          max_effort: 33.0
+
+      # 右腿
+      - name: waist_roll_joint
+        limits:
+          lower_position: 0.0
+          upper_position: 3.142
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_hip_pitch_joint
+        limits:
+          lower_position: -0.4887
+          upper_position: 0.4887
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_hip_roll_joint
+        limits:
+          lower_position: 0.0
+          upper_position: 4.119
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_hip_yaw_joint
+        limits:
+          lower_position: -2.618
+          upper_position: 2.618
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_knee_joint
+        limits:
+          lower_position: -0.4887
+          upper_position: 0.4887
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_ankle_pitch_joint
+        limits:
+          lower_position: 0.0
+          upper_position: 4.119
+          max_velocity: 20.94
+          max_effort: 33.0
+      - name: right_ankle_roll_joint
+        limits:
+          lower_position: -2.618
+          upper_position: 2.618
+          max_velocity: 20.94
+          max_effort: 33.0

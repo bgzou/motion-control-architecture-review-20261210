@@ -1,0 +1,155 @@
+T1 Pro 实验报告
+
+
+
+
+# 四足拉伸结束并返回默认四足
+
+关注第 7.852 秒
+
+定位回放 →
+
+拍摄日期 2026-10-28对齐起点 15:24:32.426系统模式 开发者模式时间依据 已校准，约 ±0.10 s时长 / 倍速 11.00 s / 1×
+
+## 画面与实时反馈
+
+IMG_2145.MOV
+
+播放−1 帧+1 帧视频进度0.000 / 11.000 s
+
+MC 状态四足拉伸
+
+任务 Worker并行任务分行显示
+
+当前任务无运行中运动任务
+
+Worker 状态读取任务记录
+
+
+
+### 实时反馈
+
+15:24:32.426
+
+#### 左前肢 FL
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 右前肢 FR
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 左后肢 RL
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 右后肢 RR
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 左右轮反馈力矩 N·m
+
+左轮 RL —右轮 RR —
+
+#### 左右轮速 rad/s · 反馈 / 目标
+
+左轮 RL — / —右轮 RR — / —
+
+当前 MC 状态QUADRUPED_LOCOMOTION_STRETCH
+
+调用模型（配置映射）读取配置映射
+
+控制器 / 切换就绪读取控制器状态
+
+快速定位7.852 s · MC 状态反馈：默认四足7.837 s · MC 控制器切换完成：默认四足7.852 s · MC 状态反馈：默认四足
+
+## 关节力矩与左右轮速
+
+全采样 · 未平滑 · 10126 个反馈样本
+
+双足形态（自身视角）：左前肢为右臂；右前肢为左臂；左后肢为右腿；右后肢为左腿。图中保留原通道名，左右轮也沿用 RL / RR 通道命名。
+
+播放曲线同步进度0.000 s四足拉伸
+
+红线跟随当前视频帧移入读取数值，单击定位视频；图例可开关曲线实线：反馈 · 虚线：目标
+
+### 左前肢 FL
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG ../plots/IMG_2145/01.png 左前肢 FL全采样曲线预览]
+
+### 右前肢 FR
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG ../plots/IMG_2145/02.png 右前肢 FR全采样曲线预览]
+
+### 左右轮反馈力矩
+N·m
+
+左轮 RL—右轮 RR—
+
+[IMG ../plots/IMG_2145/03.png 左右轮反馈力矩全采样曲线预览]
+
+### 左后肢 RL
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG ../plots/IMG_2145/04.png 左后肢 RL全采样曲线预览]
+
+### 右后肢 RR
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG ../plots/IMG_2145/05.png 右后肢 RR全采样曲线预览]
+
+### 左右轮速
+rad/s
+
+左轮 RL反馈—左轮 RL目标—右轮 RR反馈—右轮 RR目标—
+
+[IMG ../plots/IMG_2145/06.png 左右轮速全采样曲线预览]
+
+## 这段视频发生了什么
+
+下载本段依据 JSON ↓
+
+01 / 任务记录
+### 无匹配运动任务
+
+02 / MC 状态
+### 四足拉伸 → 默认四足
+
+03 / 日志与对齐
+### 已校准，约 ±0.10 s
+
+| 视频时间 | 机器人时钟 | 来源层 | 记录内容 | 文件与行号 || 0.000s | 15:24:32.426 | MCAP | 录制起点 MC 状态：四足拉伸查看原始记录/aima/mc/common/state → action_info.action_desc = QUADRUPED_LOCOMOTION_STRETCH<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/bag/aimrtbag_20261028_150530/aimrtbag_20261028_150750.mcap | aimrtbag_20261028_150750.mcap || 7.837s | 15:24:40.263 | MC | MC 控制器切换完成：默认四足查看原始记录[2026-10-28 15:24:40.263367][Info][5481][action_manager.cc:536] 🔁🔁🔁 id: 0, Transition action from 🟥[QUADRUPED_LOCOMOTION_STRETCH]🟥 to 🟩[QUADRUPED_LOCOMOTION_DEFAULT]🟩 finished ...<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/log/mc/mc.log_4 | mc.log_4:270979 || 7.852s | 15:24:40.277 | MCAP | MC 状态反馈：默认四足查看原始记录/aima/mc/common/state → action_info.action_desc = QUADRUPED_LOCOMOTION_DEFAULT<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/bag/aimrtbag_20261028_150530/aimrtbag_20261028_150750.mcap | aimrtbag_20261028_150750.mcap |
+
+## 实验一视频列表 87 段
+
+下载命名列表 JSON ↓
+
+搜索视频拍摄日期全部日期2026-10-272026-10-282026-10-302026-11-02内容分类全部内容目标跟随拍摄动作形态切换移动与转向保护与恢复动作交互状态记录87 / 87 段
+
+| 内容名称 / 原文件 | 对齐起点 / 时长 | 模式 / MC 状态 | 任务与日志 | 时间依据 | 查看 |

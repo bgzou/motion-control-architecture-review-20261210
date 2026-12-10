@@ -1,0 +1,220 @@
+## 表情配置组，屏蔽机器人形态给交互调用
+
+# 平静表情
+- name: CALM_EXPRESSION
+  id: 3001
+  emotion_ids: [3001]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "平静表情"
+
+# 耍酷表情
+- name: COOL_EXPRESSION
+  id: 3002
+  emotion_ids: [3002]
+  emotion_mod: 1
+  priority: 60
+  description: "耍酷表情"
+
+# 开心表情
+- name: HAPPY_EXPRESSION
+  id: 3003
+  emotion_ids: [3003]
+  emotion_mod: 1
+  priority: 60
+  description: "开心表情"
+
+# 好奇表情
+- name: CURIOUS_EXPRESSION
+  id: 3004
+  emotion_ids: [3004]
+  emotion_mod: 1
+  priority: 60
+  description: "好奇表情"
+
+# 困惑表情
+- name: CONFUSED_EXPRESSION
+  id: 3005
+  emotion_ids: [3005]
+  emotion_mod: 1
+  priority: 60
+  description: "困惑表情"
+
+# 调皮表情
+- name: NAUGHTY_EXPRESSION
+  id: 3006
+  emotion_ids: [3006]
+  emotion_mod: 1
+  priority: 60
+  description: "调皮表情"
+
+# 崇拜表情
+- name: ADMIRE_EXPRESSION
+  id: 3007
+  emotion_ids: [3007]
+  emotion_mod: 1
+  priority: 60
+  description: "崇拜表情"
+
+# 撒娇表情
+- name: COQUETTISH_EXPRESSION
+  id: 3008
+  emotion_ids: [3008]
+  emotion_mod: 1
+  priority: 60
+  description: "撒娇表情"
+
+# 困倦表情
+- name: SLEEPY_EXPRESSION
+  id: 3009
+  emotion_ids: [3009]
+  emotion_mod: 1
+  priority: 60
+  description: "困倦表情"
+
+# 眨眼表情
+- name: WINK_EXPRESSION
+  id: 3010
+  emotion_ids: [3010]
+  emotion_mod: 1
+  priority: 60
+  description: "眨眼表情"
+
+# 闭眼表情
+- name: CLOSE_EYES_EXPRESSION
+  id: 3011
+  emotion_ids: [3011]
+  emotion_mod: 1
+  priority: 60
+  description: "闭眼表情"
+
+# 左右环顾
+- name: LOOK_AROUND
+  id: 3012
+  emotion_ids: [3012]
+  emotion_mod: 1
+  priority: 60
+  description: "左右环顾"
+
+# 好奇表情2
+- name: CURIOUS_EXPRESSION2
+  id: 3013
+  emotion_ids: [3013]
+  emotion_mod: 1
+  priority: 60
+  description: "好奇表情2"
+
+# 沮丧表情
+- name: DEJECTED_EXPRESSION
+  id: 3014
+  emotion_ids: [3014]
+  emotion_mod: 1
+  priority: 60
+  description: "沮丧表情"
+
+# 害羞表情
+- name: SHY_EXPRESSION
+  id: 3015
+  emotion_ids: [3015]
+  emotion_mod: 1
+  priority: 60
+  description: "害羞表情"
+
+# 生气表情
+- name: ANGRY_EXPRESSION
+  id: 3016
+  emotion_ids: [3016]
+  emotion_mod: 1
+  priority: 60
+  description: "生气表情"
+
+# 无语表情
+- name: SPEECHLESS_EXPRESSION
+  id: 3017
+  emotion_ids: [3017]
+  emotion_mod: 1
+  priority: 60
+  description: "无语表情"
+
+# 难过表情
+- name: SAD_EXPRESSION
+  id: 3018
+  emotion_ids: [3018]
+  emotion_mod: 1
+  priority: 60
+  description: "难过表情"
+
+# 震惊表情
+- name: SHOCKED_EXPRESSION
+  id: 3019
+  emotion_ids: [3019]
+  emotion_mod: 1
+  priority: 60
+  description: "震惊表情"
+
+# 睁眼表情
+- name: OPEN_EYES_EXPRESSION
+  id: 3020
+  emotion_ids: [3020]
+  emotion_mod: 1
+  priority: 60
+  description: "睁眼表情"
+
+# 断网表情
+- name: DISCONNECTED_EXPRESSION
+  id: 3021
+  emotion_ids: [3021]
+  emotion_mod: 1
+  priority: 60
+  description: "断网表情"
+
+# 静音表情（display_manager emotion id）
+- name: MUTE_EXPRESSION
+  id: 3023
+  emotion_ids: [3023]
+  emotion_mod: 1
+  priority: 60
+  description: "静音表情"
+
+# 低电量表情：高于默认/闲时表情，低于普通内容表情
+- name: LOW_BATTERY_EXPRESSION
+  id: 3028
+  emotion_ids: [3028]
+  emotion_mod: 1
+  emotion_priority: -500
+  priority: 60
+  description: "低电量30%表情"
+
+# 极低电量表情：最高优先级，由 Emotion Server 持续循环
+- name: EXTREMELY_LOW_BATTERY_EXPRESSION
+  id: 3029
+  emotion_ids: [3029]
+  emotion_mod: 0
+  emotion_priority: 1000
+  priority: 60
+  description: "极低电量5%表情"
+
+# 充电接入表情：高于默认/闲时表情，低于普通内容表情
+- name: CHARGING_EXPRESSION
+  id: 3030
+  emotion_ids: [3030]
+  emotion_mod: 1
+  emotion_priority: -500
+  priority: 60
+  description: "充电中表情"
+
+# QQ音乐听音乐
+- name: QQ_MUSIC_EXPRESSION
+  id: 3045
+  emotion_ids: [3045]
+  emotion_mod: 1
+  priority: 60
+  description: "QQ音乐听音乐"
+
+# 喜马拉雅听书
+- name: XIMALAYA_EXPRESSION
+  id: 3046
+  emotion_ids: [3046]
+  emotion_mod: 1
+  priority: 60
+  description: "喜马拉雅听书"

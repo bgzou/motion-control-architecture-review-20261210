@@ -1,0 +1,526 @@
+# Q1 全身动作列表
+# 包含以 BIPED_WALK_RUN 执行的全身预设动作（whole_body），如舞蹈、杂技、格斗等。
+# 字段说明参见 cfg/q1/motions.yaml 文件头注释。
+
+# ─── 本文件使用的黑名单锚点 ─────────────────────────────────────────────────
+
+action_black_lists:
+  q1_whole_body: &q1_whole_body_black_list
+    - PASSIVE_DEFAULT
+    - DAMPING_DEFAULT
+    - STORE_DEFAULT
+    - STAND_UP
+    - BIPED_RECOVERY
+    - LYING_DEFAULT
+    - LIE_FACE_DOWN
+    - LIE_FACE_UP
+    - BIPED_SIT_DOWN
+
+# ─── 全身动作共有默认值 ─────────────────────────────────────────────────────
+# skill 未显式配置 lowest_battery 时使用 skill_lowest_battery（默认 5%）。
+# 极限动作（extreme_motion: true）通常需要 30%，须在 skill 内显式覆盖。
+defaults:
+  skill_lowest_battery: 5
+  obstacle_check: true   # 设为 true 且配置了 safety_check_param 时，仲裁阶段会对此类动作执行障碍物检测
+  safety_check_param:
+    height: 1.0      # 单位：米
+    obstacle_range: 1.0  # 障碍物检查距离，单位：米
+    radius: 0.7      # 防跌落检测半径，单位：米
+    quad_directions: [15, 30]
+    quad_servo_angle: [0, 90]
+    biped_direction: 15
+    timeout_ms: 1000
+
+# ─── 全身动作列表 ───────────────────────────────────────────────────────────
+motions:
+  - animation_id: 3011    # kShowMuscle   秀肌肉
+    min_post_process_signal: 100
+    animation_name: "show_muscle"
+    animation_name_zh: "秀肌肉"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "NIKE_POSE"
+        support_app: false
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3022    # kOfficialShowA  官方亮相动作A
+    min_post_process_signal: 100
+    animation_name: "official_show_a"
+    animation_name_zh: "官方亮相动作A"
+    motion_name_code: 1266
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    action_type: 4
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "INTRO_POSE7"
+        support_app: true
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3027    # kFreezeThomas   空中定格托马斯大回环
+    min_post_process_signal: 100
+    animation_name: "freeze_thomas"
+    animation_name_zh: "空中定格托马斯大回环"
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "THOMAS_FLAIR"
+        support_app: false
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3028    # kKickMoonSpin   踢月转体
+    min_post_process_signal: 100
+    animation_name: "kick_moon_spin"
+    animation_name_zh: "踢月转体"
+    interrupt: false
+    extreme_motion: true
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "SPINNING_CRESCENT_KICK"
+        support_app: false
+        lowest_battery: 30
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3029    # kBreakingPower  Breaking powermove
+    min_post_process_signal: 100
+    animation_name: "breaking_power"
+    animation_name_zh: "Breaking powermove"
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "HEAD_SPIN"
+        support_app: false
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3032    # kBackHandspring  后手翻
+    min_post_process_signal: 100
+    animation_name: "back_handspring"
+    animation_name_zh: "后手翻"
+    interrupt: false
+    extreme_motion: true
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "BACK_HAND_SPRING_BACK_SOMERSAULT"
+        support_app: false
+        lowest_battery: 30
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3034    # kForwardRoll   前滚翻
+    min_post_process_signal: 100
+    animation_name: "forward_roll"
+    animation_name_zh: "前滚翻"
+    interrupt: false
+    extreme_motion: true
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "FLOOR_COMBO"
+        support_app: false
+        lowest_battery: 30
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3035    # kFrontFlip   前空翻
+    min_post_process_signal: 100
+    animation_name: "front_flip"
+    animation_name_zh: "前空翻"
+    interrupt: false
+    extreme_motion: true
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "RUNNING_FRONT_FLIP"
+        support_app: false
+        lowest_battery: 30
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3036    # kHandstand   倒立
+    min_post_process_signal: 100
+    animation_name: "handstand"
+    animation_name_zh: "倒立"
+    interrupt: false
+    extreme_motion: true
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "ELBOW_STAND"
+        support_app: false
+        lowest_battery: 30
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3043    # kSideFlip   侧空翻
+    min_post_process_signal: 100
+    animation_name: "side_flip"
+    animation_name_zh: "侧空翻"
+    interrupt: false
+    extreme_motion: true
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "STANDING_SIDE_FLIP"
+        support_app: false
+        lowest_battery: 30
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3049    # kBoxing   拳击
+    min_post_process_signal: 100
+    animation_name: "boxing"
+    animation_name_zh: "拳击"
+    motion_name_code: 1585
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    action_type: 4
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "BOXING"
+        support_app: true
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3050    # kBackFlipSquat  后空翻
+    min_post_process_signal: 100
+    animation_name: "back_flip_squat"
+    animation_name_zh: "后空翻"
+    motion_name_code: 1586
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    action_type: 4
+    interrupt: false
+    extreme_motion: true
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "BACKFLIP_SQUAT"
+        support_app: true
+        lowest_battery: 30
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3051    # kStreetDance  街舞
+    min_post_process_signal: 100
+    animation_name: "street_dance"
+    animation_name_zh: "街舞"
+    motion_name_code: 1744
+    motion_list_type: ["mimic"]
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "DANCE_LOCKING"
+        support_app: true
+        pre_audio:
+          audio_file: "/robot/software/task_engine/resource/resource_audios/"
+          quadruped: "get_down_on_it.wav"
+          biped: "get_down_on_it.wav"
+        action_black_list: *q1_whole_body_black_list
+    safety_check_param:
+      height: 1.0
+      obstacle_range: 1.0
+      radius: 1.0
+      biped_direction: 1
+      timeout_ms: 1000
+
+  - animation_id: 3058    # LADING
+    min_post_process_signal: 100
+    animation_name: "lading_dance"
+    animation_name_zh: "LADING"
+    motion_name_code: 1275
+    motion_list_type: ["mimic"]
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "LADING"
+        support_app: false
+        pre_audio:
+          audio_file: "/robot/software/task_engine/resource/resource_audios/"
+          quadruped: "lading.wav"
+          biped: "lading.wav"
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3072    # DANCE_GO
+    min_post_process_signal: 100
+    animation_name: "dance_go"
+    animation_name_zh: "DANCE_GO"
+    motion_list_type: ["mimic"]
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "DANCE_GO"
+        support_app: false
+        pre_audio:
+          audio_file: "/robot/software/task_engine/resource/resource_audios/"
+          quadruped: "CORTIS-Go.wav"
+          biped: "CORTIS-Go.wav"
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3073    # 跃动时刻
+    min_post_process_signal: 100
+    animation_name: "vital_moment"
+    animation_name_zh: "跃动时刻"
+    motion_name_code: 2540
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "DANCE_GO"
+        post_audio:
+          audio_file: "/robot/software/task_engine/resource/resource_audios/"
+          quadruped: "Q1_dance_go.wav"
+          biped: "Q1_dance_go.wav"
+          pre_delay_ms: 1200
+        support_app: true
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3074    # 星际滑步
+    min_post_process_signal: 100
+    animation_name: "star_sliding"
+    animation_name_zh: "星际滑步"
+    motion_name_code: 2541
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "DANCE_MJ"
+        post_audio:
+          audio_file: "/robot/software/task_engine/resource/resource_audios/"
+          quadruped: "Q1_MJ.wav"
+          biped: "Q1_MJ.wav"
+          pre_delay_ms: 100
+        support_app: true
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3075    # 元气蹦蹦
+    min_post_process_signal: 100
+    animation_name: "energetic_bounce"
+    animation_name_zh: "元气蹦蹦"
+    motion_name_code: 2542
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "HAPPY_PICK"
+        pre_audio:
+          audio_file: "/robot/software/task_engine/resource/resource_audios/"
+          quadruped: "Q1_happy_pick.wav"
+          biped: "Q1_happy_pick.wav"
+          delay_time: 350
+        support_app: true
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3076    # 奇妙节拍
+    min_post_process_signal: 100
+    animation_name: "magic_rhythm"
+    animation_name_zh: "奇妙节拍"
+    motion_name_code: 2543
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "DANCE_Q"
+        pre_audio:
+          audio_file: "/robot/software/task_engine/resource/resource_audios/"
+          quadruped: "Q1_q_dance.wav"
+          biped: "Q1_q_dance.wav"
+          delay_time: 700
+        support_app: true
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3077    # 闪亮登场  超能
+    min_post_process_signal: 100
+    animation_name: "shiny_entrance"
+    animation_name_zh: "闪亮登场"
+    motion_name_code: 2544
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    interrupt: false
+    extreme_motion: true
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "SHOW_ENTER"
+        support_app: true
+        lowest_battery: 30
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3078    # 潇洒退场  超能
+    min_post_process_signal: 100
+    animation_name: "casual_exit"
+    animation_name_zh: "潇洒退场"
+    motion_name_code: 2545
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    interrupt: false
+    extreme_motion: true
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "SHOW_RETURN"
+        support_app: true
+        lowest_battery: 30
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3079    # 欢乐巡游  超能
+    min_post_process_signal: 100
+    animation_name: "joy_parade"
+    animation_name_zh: "欢乐巡游"
+    motion_name_code: 2546
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    interrupt: false
+    extreme_motion: true
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "RUN_JUMP"
+        support_app: true
+        lowest_battery: 30
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3080    # 进球狂欢  超能
+    min_post_process_signal: 100
+    animation_name: "goal_carnival"
+    animation_name_zh: "进球狂欢"
+    motion_name_code: 2547
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    interrupt: false
+    extreme_motion: true
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "SIUZHUAN"
+        support_app: true
+        lowest_battery: 30
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3091    # 行云太极
+    min_post_process_signal: 100
+    animation_name: "taiji_cloud"
+    animation_name_zh: "行云太极"
+    motion_name_code: 2562
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "TAIJI"
+        pre_audio:
+          audio_file: "/robot/software/task_engine/resource/resource_audios/"
+          quadruped: "Q1_TAIJI.wav"
+          biped: "Q1_TAIJI.wav"
+          delay_time: 600
+        support_app: true
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3090    # 梦羽轻扬
+    min_post_process_signal: 100
+    animation_name: "dream_feather"
+    animation_name_zh: "梦羽轻扬"
+    motion_name_code: 2561
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "DREAM_FLY"
+        pre_audio:
+          audio_file: "/robot/software/task_engine/resource/resource_audios/"
+          quadruped: "Q1_ZHIMENGFEIYANG.wav"   
+          biped: "Q1_ZHIMENGFEIYANG.wav"       
+          delay_time: 800
+        support_app: true
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3092    # 星际萌芽
+    min_post_process_signal: 100
+    animation_name: "star_sprout"
+    animation_name_zh: "星际萌芽"
+    motion_name_code: 2563
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "DANCE_BABYQ"  
+        pre_audio:
+          audio_file: "/robot/software/task_engine/resource/resource_audios/"
+          quadruped: "Q1_babyQ.wav" 
+          biped: "Q1_babyQ.wav" 
+        support_app: true
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3093    # 爆裂节拍
+    min_post_process_signal: 100
+    animation_name: "burst_beat"
+    animation_name_zh: "爆裂节拍"
+    motion_name_code: 2564
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "EXPLOSIVE_GUNFIRE"
+        pre_audio:
+          audio_file: "/robot/software/task_engine/resource/resource_audios/"
+          quadruped: "Q1_baozhaqianghuo.wav"
+          biped: "Q1_baozhaqianghuo.wav" 
+        support_app: true
+        action_black_list: *q1_whole_body_black_list
+
+  - animation_id: 3094    # 霓虹律动
+    min_post_process_signal: 100
+    animation_name: "neon_rhythm"
+    animation_name_zh: "霓虹律动"
+    motion_name_code: 2565
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "whole_body"
+        motion_name: "XINBAODAO"
+        post_audio:
+          audio_file: "/robot/software/task_engine/resource/resource_audios/"
+          quadruped: "Q1_xinbaodao.wav"
+          biped: "Q1_xinbaodao.wav"
+          pre_delay_ms: 1800
+        support_app: true
+        action_black_list: *q1_whole_body_black_list

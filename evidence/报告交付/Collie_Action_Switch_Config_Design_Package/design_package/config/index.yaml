@@ -1,0 +1,77 @@
+document_type: index
+schema_version: '1.0'
+config_version: 0.1.0-design
+release_state: design_only_blocked_not_runtime_loadable
+source_snapshot:
+  repository: bgzou/action-switch-config-design-20261208
+  branch: main
+  authoritative_inputs:
+  - data/Actions.csv
+  - data/Routes.csv
+  - data/Profiles.csv
+  - data/RecoveryRules.csv
+  - data/Dependencies.csv
+  - data/Scenarios.csv
+  - data/OpenIssues.csv
+  - data/action_graph.json
+  - data/Validation_Report.md
+  counts:
+    actions: 36
+    explicit_routes: 88
+    recovery_rules: 5
+    recovery_audit_expansion: 98
+    candidate_edges: 186
+    profiles: 7
+    dependencies: 7
+    scenarios: 8
+    open_issues: 13
+    verified_edges: 0
+  commit: 607338313fee874b6a39899b97d613a72dd78124
+files:
+- schema/action_switch.schema.json
+- config/index.yaml
+- config/signals.yaml
+- config/contexts.yaml
+- config/events.yaml
+- config/guards.yaml
+- config/ownership.yaml
+- config/actions.yaml
+- config/profiles.yaml
+- config/sequences.yaml
+- config/dependencies.yaml
+- config/transitions.yaml
+- config/recovery_rules.yaml
+- config/scenarios.yaml
+- config/status_events.yaml
+- config/id_registry.yaml
+- config/migrations.yaml
+load_order:
+- schema/config version check
+- signals
+- contexts/events
+- guards
+- ownership/scopes
+- actions
+- profiles
+- sequences/dependencies
+- transitions
+- recovery_rules
+- scenarios/test-only
+- cross-file schema+semantic validation
+- preallocation/prewarm
+- release gate
+runtime_policy:
+  all_actions_blocked: true
+  all_transitions_blocked: true
+  all_recovery_rules_blocked: true
+  reason: 所有源对象待评审，物理参数/Scope/Hook/证据未冻结
+counts:
+  actions: 36
+  transition_examples: 13
+  profiles: 7
+  signals: 54
+  guard_sets: 133
+  scopes: 11
+  ownership_specs: 36
+  recovery_rules: 5
+  recovery_audit_expansions: 98

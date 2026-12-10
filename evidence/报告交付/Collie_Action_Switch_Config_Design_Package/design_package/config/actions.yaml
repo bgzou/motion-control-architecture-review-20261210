@@ -1,0 +1,1927 @@
+document_type: actions
+schema_version: '1.0'
+config_version: 0.1.0-design
+actions:
+- action_id: QUAD_STAND
+  display_name: 四轮足站立
+  category: 稳定姿态状态
+  priority: P0
+  form_scope: quad
+  control_mode: PD 姿态保持
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_POSE
+    source_description: 四肢支撑关节；轮端保持静止或受控约束。
+  ownership_spec_id: OWN_QUAD_STAND
+  entry_guard_set_id: G_QUAD_STAND_ENTRY
+  exit_guard_set_id: G_QUAD_STAND_EXIT
+  stable_guard_set_id: G_QUAD_STAND_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否（稳定姿态状态）
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 轻度偏差但仍直立、有支撑且可控→QUAD_STAND_RECOVERY_PD；已跌倒且落在起身策略训练范围→QUAD_FALL_RECOVERY；恢复失败或控制仍可用但不宜继续站立→DAMPING_SAFE；反馈/驱动输出已不可信时按硬件安全设计进入
+      PASSIVE_OUTPUT/硬件保护。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - QUAD_STAND
+    - QUAD_STAND_RECOVERY_PD
+    - QUAD_FALL_RECOVERY
+    - DAMPING_SAFE
+    - PASSIVE_OUTPUT
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: QUAD_STAND
+    source_group: 四足姿态
+    source_requirement_refs: D1-02
+    source_recommended_switching: 进入移动策略时使用命令/控制参数渐入；进入坐、趴或变形时调用对应专用 Action。
+    source_notes: 站立不是单点关节角判定。需要负载相关姿态/关节允许包络、角速度与支撑稳定窗口，以及力矩/电流余量检查。阈值由本体质量、质心、关节能力和负载验证确定。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: QUAD_SIT
+  display_name: 四轮足坐下
+  category: 稳定姿态状态
+  priority: P0
+  form_scope: quad
+  control_mode: PD 姿态保持
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_POSE
+    source_description: 四肢支撑关节；轮端保持静止或受控约束。
+  ownership_spec_id: OWN_QUAD_SIT
+  entry_guard_set_id: G_QUAD_SIT_ENTRY
+  exit_guard_set_id: G_QUAD_SIT_EXIT
+  stable_guard_set_id: G_QUAD_SIT_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否（稳定姿态状态）
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 坐姿保持无法维持时进入异常分支。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-02
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs: []
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: QUAD_SIT
+    source_group: 四足姿态
+    source_requirement_refs: D1-02
+    source_recommended_switching: 站立/趴下分别使用独立的 PD 姿态过渡 Action，不把两条路径合并为无条件直接切换。
+    source_notes: 坐姿作为独立稳定状态保留，支持双向分支。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: QUAD_LIE_DOWN
+  display_name: 四轮足趴下
+  category: 稳定姿态状态
+  priority: P0
+  form_scope: quad
+  control_mode: PD 姿态保持
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_POSE
+    source_description: 四肢支撑关节；轮端保持静止或受控约束。
+  ownership_spec_id: OWN_QUAD_LIE_DOWN
+  entry_guard_set_id: G_QUAD_LIE_DOWN_ENTRY
+  exit_guard_set_id: G_QUAD_LIE_DOWN_EXIT
+  stable_guard_set_id: G_QUAD_LIE_DOWN_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否（稳定姿态状态）
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 趴卧姿态无法保持时进入异常分支。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-02
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs: []
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: QUAD_LIE_DOWN
+    source_group: 四足姿态
+    source_requirement_refs: D1-02; D10-04; D1-13; D11-06
+    source_recommended_switching: 站立/坐下分别使用独立的 PD 姿态过渡 Action；直接趴下到站立仅在专用轨迹验证通过后开放。
+    source_notes: 低电/超载触发的趴下属于异常或安全触发路径，不改变普通姿态分支定义。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: Q_STAND_TO_SIT_PD
+  display_name: 站立→坐下 PD 过渡
+  category: 姿态过渡 Action
+  priority: P0
+  form_scope: quad
+  control_mode: PD 关节轨迹/姿态控制
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_POSE
+    source_description: 四肢支撑关节；按轨迹控制轮端状态。
+  ownership_spec_id: OWN_Q_STAND_TO_SIT_PD
+  entry_guard_set_id: G_Q_STAND_TO_SIT_PD_ENTRY
+  exit_guard_set_id: G_Q_STAND_TO_SIT_PD_EXIT
+  stable_guard_set_id: G_Q_STAND_TO_SIT_PD_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 未到达坐姿目标时保持当前可控支撑姿态；无法维持支撑则进入异常分支。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs: []
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: Q_STAND_TO_SIT_PD
+    source_group: 四足姿态过渡
+    source_requirement_refs: D1-02
+    source_recommended_switching: 独立 POSE_TRAJECTORY；与坐下目标姿态绑定。
+    source_notes: 与坐下→站立是两个不同方向的动作，不复用同一条反向轨迹。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: Q_SIT_TO_STAND_PD
+  display_name: 坐下→站立 PD 过渡
+  category: 姿态过渡 Action
+  priority: P0
+  form_scope: quad
+  control_mode: PD 关节轨迹/姿态控制
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_POSE
+    source_description: 四肢支撑关节；按轨迹控制轮端状态。
+  ownership_spec_id: OWN_Q_SIT_TO_STAND_PD
+  entry_guard_set_id: G_Q_SIT_TO_STAND_PD_ENTRY
+  exit_guard_set_id: G_Q_SIT_TO_STAND_PD_EXIT
+  stable_guard_set_id: G_Q_SIT_TO_STAND_PD_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 未到达站立目标时保持当前可控支撑姿态；无法维持支撑则进入异常分支。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs: []
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: Q_SIT_TO_STAND_PD
+    source_group: 四足姿态过渡
+    source_requirement_refs: D1-02
+    source_recommended_switching: 独立 POSE_TRAJECTORY；与站立目标姿态绑定。
+    source_notes: 该动作是坐姿恢复站立的专用 PD 动作。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: Q_STAND_TO_LIE_PD
+  display_name: 站立→趴下 PD 过渡
+  category: 姿态过渡 Action
+  priority: P0
+  form_scope: quad
+  control_mode: PD 关节轨迹/姿态控制
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_POSE
+    source_description: 四肢支撑关节；按轨迹控制轮端状态。
+  ownership_spec_id: OWN_Q_STAND_TO_LIE_PD
+  entry_guard_set_id: G_Q_STAND_TO_LIE_PD_ENTRY
+  exit_guard_set_id: G_Q_STAND_TO_LIE_PD_EXIT
+  stable_guard_set_id: G_Q_STAND_TO_LIE_PD_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 若直接轨迹不可达，拒绝该路径并由上层改走站立→坐下→趴下；执行中失去可控支撑则进入异常分支。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs: []
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: Q_STAND_TO_LIE_PD
+    source_group: 四足姿态过渡
+    source_requirement_refs: D1-02
+    source_recommended_switching: 独立 POSE_TRAJECTORY；直达趴卧的专用轨迹。
+    source_notes: 是否允许直达路径由仿真/真机验证；不默认插入坐姿。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: Q_LIE_TO_STAND_PD
+  display_name: 趴下→站立 PD 过渡
+  category: 姿态过渡 Action
+  priority: P0
+  form_scope: quad
+  control_mode: PD 关节轨迹/姿态控制
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_POSE
+    source_description: 四肢支撑关节；按轨迹控制轮端状态。
+  ownership_spec_id: OWN_Q_LIE_TO_STAND_PD
+  entry_guard_set_id: G_Q_LIE_TO_STAND_PD_ENTRY
+  exit_guard_set_id: G_Q_LIE_TO_STAND_PD_EXIT
+  stable_guard_set_id: G_Q_LIE_TO_STAND_PD_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 若直接起身轨迹未验证或起始姿态不满足，改走趴下→坐下→站立；执行中失去可控支撑则进入异常分支。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs: []
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: Q_LIE_TO_STAND_PD
+    source_group: 四足姿态过渡
+    source_requirement_refs: D1-02
+    source_recommended_switching: 独立 POSE_TRAJECTORY；直达起身轨迹经验证后开放。
+    source_notes: 保留直达路径，但必须单独验证；不满足时使用两段式路径。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: Q_SIT_TO_LIE_PD
+  display_name: 坐下→趴下 PD 过渡
+  category: 姿态过渡 Action
+  priority: P0
+  form_scope: quad
+  control_mode: PD 关节轨迹/姿态控制
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_POSE
+    source_description: 四肢支撑关节；按轨迹控制轮端状态。
+  ownership_spec_id: OWN_Q_SIT_TO_LIE_PD
+  entry_guard_set_id: G_Q_SIT_TO_LIE_PD_ENTRY
+  exit_guard_set_id: G_Q_SIT_TO_LIE_PD_EXIT
+  stable_guard_set_id: G_Q_SIT_TO_LIE_PD_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 若轨迹未到位，保持当前可控支撑姿态；无法维持则进入异常分支。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs: []
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: Q_SIT_TO_LIE_PD
+    source_group: 四足姿态过渡
+    source_requirement_refs: D1-02
+    source_recommended_switching: 独立 POSE_TRAJECTORY；与站立→趴下使用不同轨迹。
+    source_notes: 该路径不能默认等价于站立→趴下。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: Q_LIE_TO_SIT_PD
+  display_name: 趴下→坐下 PD 过渡
+  category: 姿态过渡 Action
+  priority: P0
+  form_scope: quad
+  control_mode: PD 关节轨迹/姿态控制
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_POSE
+    source_description: 四肢支撑关节；按轨迹控制轮端状态。
+  ownership_spec_id: OWN_Q_LIE_TO_SIT_PD
+  entry_guard_set_id: G_Q_LIE_TO_SIT_PD_ENTRY
+  exit_guard_set_id: G_Q_LIE_TO_SIT_PD_EXIT
+  stable_guard_set_id: G_Q_LIE_TO_SIT_PD_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 未到位时保持当前可控支撑姿态；无法维持则进入异常分支。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-02
+    - REC-03
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs: []
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: Q_LIE_TO_SIT_PD
+    source_group: 四足姿态过渡
+    source_requirement_refs: D1-02
+    source_recommended_switching: 独立 POSE_TRAJECTORY；与坐下→趴下使用不同轨迹。
+    source_notes: 支持趴下先恢复坐姿，再由坐姿起身。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: QUAD_ROLLING
+  display_name: 四轮足滑行
+  category: 连续移动 Action
+  priority: P0
+  form_scope: quad
+  control_mode: RL 控制（轮腿协同；轮端差速参与 yaw 控制）
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_BODY
+    source_description: 所有16关节电机；腿部与轮端由同一策略/统一动作解码协调。
+  ownership_spec_id: OWN_QUAD_ROLLING
+  entry_guard_set_id: G_QUAD_ROLLING_ENTRY
+  exit_guard_set_id: G_QUAD_ROLLING_EXIT
+  stable_guard_set_id: G_QUAD_ROLLING_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否（普通动作不瞬时打断；停止是正常退出请求）
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 正常停止→Q_MOVING_TO_STAND_PD；运行异常时，直立且可控→QUAD_STAND_RECOVERY_PD，已跌倒且符合训练域→QUAD_FALL_RECOVERY，否则→DAMPING_SAFE。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - QUAD_STAND
+    - Q_MOVING_TO_STAND_PD
+    - QUAD_STAND_RECOVERY_PD
+    - QUAD_FALL_RECOVERY
+    - DAMPING_SAFE
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: QUAD_ROLLING
+    source_group: 四足移动
+    source_requirement_refs: D0-01; D1-04; D1-05; D1-06; D1-13; D1-16; D2-01; D2-02
+    source_recommended_switching: 站立→滑行使用 RAMPED_HANDOFF；滑行→站立使用 GATED_HANDOFF；滑行↔踏步使用 GATED_HANDOFF + RAMPED_HANDOFF。
+    source_notes: Rolling 不等于完全不踏步；它仍可能包含腿部步态/支撑调整，yaw 运动可主要通过轮端差速实现。停止 Action 不应假定没有步态相位。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: QUAD_STEPPING
+  display_name: 四轮足踏步行走
+  category: 连续移动 Action
+  priority: P0
+  form_scope: quad
+  control_mode: RL 控制（步态相位与轮腿协同）
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_BODY
+    source_description: 所有16关节电机；腿部与轮端由统一策略/动作解码协调。
+  ownership_spec_id: OWN_QUAD_STEPPING
+  entry_guard_set_id: G_QUAD_STEPPING_ENTRY
+  exit_guard_set_id: G_QUAD_STEPPING_EXIT
+  stable_guard_set_id: G_QUAD_STEPPING_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否（普通动作不瞬时打断；停止是正常退出请求）
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 正常停止→Q_MOVING_TO_STAND_PD；运行异常时按当前物理状态分流：直立可控→QUAD_STAND_RECOVERY_PD，已跌倒且符合训练域→QUAD_FALL_RECOVERY，否则→DAMPING_SAFE。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - QUAD_STAND
+    - Q_MOVING_TO_STAND_PD
+    - QUAD_STAND_RECOVERY_PD
+    - QUAD_FALL_RECOVERY
+    - DAMPING_SAFE
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: QUAD_STEPPING
+    source_group: 四足移动
+    source_requirement_refs: D1-04; D1-05; D1-06; D1-13; D2-02
+    source_recommended_switching: 站立→踏步使用 RAMPED_HANDOFF；踏步↔滑行使用 GATED_HANDOFF + RAMPED_HANDOFF；踏步→站立经专用落脚/站定动作。
+    source_notes: 多地形适应是该 Action 的基础能力。与 QUAD_ROLLING 的差异是策略控制方式和速度/yaw 实现，不代表踏步才具备多地形能力。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: Q_MOVING_TO_STAND_PD
+  display_name: 移动→四足站立统一 PD 过渡
+  category: 移动退出/姿态过渡 Action
+  priority: P0
+  form_scope: quad
+  control_mode: 源模式分支减速/步态收尾 + 统一 PD 站姿收敛
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_BODY
+    source_description: 所有16关节电机；轮端速度/制动由源模式分支处理，最终统一交给站立姿态控制。
+  ownership_spec_id: OWN_Q_MOVING_TO_STAND_PD
+  entry_guard_set_id: G_Q_MOVING_TO_STAND_PD_ENTRY
+  exit_guard_set_id: G_Q_MOVING_TO_STAND_PD_EXIT
+  stable_guard_set_id: G_Q_MOVING_TO_STAND_PD_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 无法减速或落脚时保持源策略/受限控制，不直接撤销输出；超时、跟踪误差扩大或支撑丢失→按物理状态进入 QUAD_STAND_RECOVERY_PD、QUAD_FALL_RECOVERY 或 DAMPING_SAFE。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - QUAD_STAND
+    - QUAD_STAND_RECOVERY_PD
+    - QUAD_FALL_RECOVERY
+    - DAMPING_SAFE
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: Q_MOVING_TO_STAND_PD
+    source_group: 四足移动
+    source_requirement_refs: D1-02; D1-06
+    source_recommended_switching: 大脑调用统一 Q_MOVING_TO_STAND_PD；源模式分支、命令 Ramp、控制权交接和最终 PD 轨迹均由小脑内部执行。
+    source_notes: Rolling 不是“不踏步”；Rolling 可能包含腿部步态/支撑调整，yaw 可通过差速轮控制。该 Action 统一外部调用接口，但内部保留 rolling/stepping 两种入口分支。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: QUAD_STAIR_CLIMB
+  display_name: 四轮足连续楼梯攀爬
+  category: 连续专用技能 Action
+  priority: P1
+  form_scope: quad
+  control_mode: 专用 RL/混合策略；算法待冻结。
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_STAIR
+    source_description: 四肢支撑关节、轮端、足端落点和机身重心；处理连续梯级接触。
+  ownership_spec_id: OWN_QUAD_STAIR_CLIMB
+  entry_guard_set_id: G_QUAD_STAIR_CLIMB_ENTRY
+  exit_guard_set_id: G_QUAD_STAIR_CLIMB_EXIT
+  stable_guard_set_id: G_QUAD_STAIR_CLIMB_STABLE
+  interruptibility:
+    mode: user_interruptible
+    source_text: 是（仅受控停驻/让行；不支持瞬时打断）
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 无法到达稳定踏步时不接受普通暂停/切换请求；支撑无法维持时进入异常分支。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-02
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs: []
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: QUAD_STAIR_CLIMB
+    source_group: 四足移动
+    source_requirement_refs: D1-14; D1-06
+    source_recommended_switching: 进入/退出使用 GATED_HANDOFF；楼梯本体过程由专用策略完成；平地后回 QUAD_STEPPING。
+    source_notes: 连续楼梯与单点越障不同，保留独立 Action；多地形基础能力不替代连续楼梯技能。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: 完成当前可控落脚后停在稳定踏步；续爬从该稳定相位恢复。
+  interrupt_handler_status: pending
+- action_id: Q2B_TRANSITION
+  display_name: 四轮足→双轮足变形
+  category: 跨形态专用过渡 Action
+  priority: P0
+  form_scope: transition_quad_to_biped
+  control_mode: 专用过渡策略/动作序列；不混合源、目标策略原始输出。
+  control_scope:
+    scope_refs:
+    - SCOPE_FORM_TRANSITION
+    source_description: 变形相关关节、轮端和形态机构；过渡期间由该 Action 控制。
+  ownership_spec_id: OWN_Q2B_TRANSITION
+  entry_guard_set_id: G_Q2B_TRANSITION_ENTRY
+  exit_guard_set_id: G_Q2B_TRANSITION_EXIT
+  stable_guard_set_id: G_Q2B_TRANSITION_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 变形异常后先由安全管理器读取当前 phase、支撑可恢复性和机构锁止状态：源四足支撑可恢复→Q2B_ABORT_TO_QUAD_STAND；源支撑不可恢复但双轮目标可安全完成→Q2B_COMPLETE_TO_BIPED_BALANCE；两者均不可行→DAMPING_SAFE/PASSIVE_OUTPUT。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - QUAD_STAND
+    - Q2B_ABORT_TO_QUAD_STAND
+    - DAMPING_SAFE
+    - Q2B_COMPLETE_TO_BIPED_BALANCE
+    - PASSIVE_OUTPUT
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: Q2B_TRANSITION
+    source_group: 形态变换
+    source_requirement_refs: D1-01; D1-03
+    source_recommended_switching: GATED_HANDOFF + DEDICATED_TRANSITION；目标侧满足姿态接管范围后再交给双轮平衡基座。
+    source_notes: Q2B 是分阶段动作序列；每个 phase 必须有稳定检查点、source rollback profile 和 target completion profile。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: BIPED_RL_BALANCE_BASE
+  display_name: 双轮足 RL 平衡基座
+  category: 连续平衡基座 Action
+  priority: P0
+  form_scope: biped
+  control_mode: RL 平衡策略；零速度命令时执行 balance_hold，非零命令时执行速度跟踪。
+  control_scope:
+    scope_refs:
+    - SCOPE_BIPED_BASE_BALANCE
+    source_description: 双轮驱动和维持直立平衡所需的下肢/躯干关节；上肢动作可由独立 Overlay 接管。
+  ownership_spec_id: OWN_BIPED_RL_BALANCE_BASE
+  entry_guard_set_id: G_BIPED_RL_BALANCE_BASE_ENTRY
+  exit_guard_set_id: G_BIPED_RL_BALANCE_BASE_EXIT
+  stable_guard_set_id: G_BIPED_RL_BALANCE_BASE_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否（停止请求转为零速平衡保持，不关闭平衡控制）
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 上身 Overlay 异常但下肢平衡仍稳定→保持基座并接管上身安全分支；基座本身失稳→双足异常安全链路，不能仅靠上身回位 Action 处理。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs: []
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: BIPED_RL_BALANCE_BASE
+    source_group: 双足控制
+    source_requirement_refs: D0-01; D1-02; D1-06; D1-10; D6-06
+    source_recommended_switching: Q2B 后以目标姿态接管并稳定；停止移动时将速度参考渐变至零，持续运行平衡策略。
+    source_notes: BIPED_RL_BALANCE_BASE 是下肢/躯干平衡底座 Runner；BIPED_HAND_GUIDED 是默认交互 Bundle，二者不是互斥的两个完整策略。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: B2Q_TRANSITION
+  display_name: 双轮足→四轮足变形
+  category: 跨形态专用过渡 Action
+  priority: P0
+  form_scope: transition_biped_to_quad
+  control_mode: 专用过渡策略/动作序列；不混合源、目标策略原始输出。
+  control_scope:
+    scope_refs:
+    - SCOPE_FORM_TRANSITION
+    source_description: 变形相关关节、轮端和形态机构；过渡期间由该 Action 控制。
+  ownership_spec_id: OWN_B2Q_TRANSITION
+  entry_guard_set_id: G_B2Q_TRANSITION_ENTRY
+  exit_guard_set_id: G_B2Q_TRANSITION_EXIT
+  stable_guard_set_id: G_B2Q_TRANSITION_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 变形异常后读取当前 phase、双轮支撑可恢复性、四足支撑建立状态和机构锁止状态：双轮源支撑可恢复→B2Q_ABORT_TO_BIPED_BALANCE；双轮源支撑不可恢复但四足目标可安全完成→B2Q_COMPLETE_TO_QUAD_STAND；两者均不可行→DAMPING_SAFE/PASSIVE_OUTPUT。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - QUAD_STAND
+    - B2Q_ABORT_TO_BIPED_BALANCE
+    - DAMPING_SAFE
+    - B2Q_COMPLETE_TO_QUAD_STAND
+    - PASSIVE_OUTPUT
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: B2Q_TRANSITION
+    source_group: 形态变换
+    source_requirement_refs: D1-01; D1-03; D1-10
+    source_recommended_switching: GATED_HANDOFF + DEDICATED_TRANSITION；目标侧到达四足站立接管范围后交给 QUAD_STAND。
+    source_notes: B2Q 不能只靠把 B2Q 轨迹倒放；必须按当前支撑状态决定回到双轮或继续完成四足构型。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: BIPED_BALANCE_CSV_OVERLAY
+  display_name: 双轮足 RL 平衡基座 + 上半身 CSV 覆写
+  category: 复合 Action / 上身 Overlay
+  priority: P0
+  form_scope: biped
+  control_mode: 下身/平衡由 RL 基座控制；上半身由 CSV 轨迹 + PD 跟踪覆盖。
+  control_scope:
+    scope_refs:
+    - SCOPE_BIPED_BASE_BALANCE
+    - SCOPE_BIPED_UPPER_BODY
+    source_description: RL 负责平衡相关关节；CSV 仅拥有动作资源声明的上身关节；同一关节任一时刻只有一个有效控制源。
+  ownership_spec_id: OWN_BIPED_BALANCE_CSV_OVERLAY
+  entry_guard_set_id: G_BIPED_BALANCE_CSV_OVERLAY_ENTRY
+  exit_guard_set_id: G_BIPED_BALANCE_CSV_OVERLAY_EXIT
+  stable_guard_set_id: G_BIPED_BALANCE_CSV_OVERLAY_STABLE
+  interruptibility:
+    mode: user_interruptible
+    source_text: 是（仅限上身 CSV 动作）
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 上肢外力阻挡/轨迹跟踪异常→暂停 CSV 并进入 BIPED_UPPER_BODY_COMPLIANT_HOLD；反馈/驱动故障→上肢通道 DAMPING_SAFE 或硬件保护；下肢平衡异常走独立双足安全链路。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - DAMPING_SAFE
+    - BIPED_UPPER_BODY_COMPLIANT_HOLD
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: BIPED_BALANCE_CSV_OVERLAY
+    source_group: 双足控制
+    source_requirement_refs: D5-01; D5-04; D5-07
+    source_recommended_switching: 上肢控制权 OVERLAY_HANDOFF；结束/中断后的姿态恢复由 UPPER_BODY_RETURN_HOME_PD 作为独立可调用 Action 执行。
+    source_notes: 首版建议只在零速平衡保持时开放。CSV 外力检测不能只看位置误差，需要结合关节电流/力矩残差、速度偏差和持续时间。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: 停止 CSV 时间推进。若未检测到持续外力且上肢状态可控，调用 UPPER_BODY_RETURN_HOME_PD；若检测到外力阻挡/持续残差，先进入
+      BIPED_UPPER_BODY_COMPLIANT_HOLD，待外力解除后再回位或按白名单规则重规划续播。下肢 BIPED_RL_BALANCE_BASE 持续运行。
+  interrupt_handler_status: pending
+- action_id: BIPED_FULL_BODY_RL
+  display_name: 双轮足全身动作 RL
+  category: 全身技能 Action
+  priority: P1/按动作资源
+  form_scope: biped
+  control_mode: 全身 RL 策略；单一策略拥有该技能声明的全身控制范围。
+  control_scope:
+    scope_refs:
+    - SCOPE_BIPED_FULL_BODY
+    source_description: 全身关节与双轮驱动；与 RL 平衡基座互斥，不同时写同一关节。
+  ownership_spec_id: OWN_BIPED_FULL_BODY_RL
+  entry_guard_set_id: G_BIPED_FULL_BODY_RL_ENTRY
+  exit_guard_set_id: G_BIPED_FULL_BODY_RL_EXIT
+  stable_guard_set_id: G_BIPED_FULL_BODY_RL_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否（涉及腿部/支撑的全身动作不支持普通用户中断）
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 正常终态无法通过技能专用退出序列进入平衡基座接管范围→拒绝交接并按技能安全终态处理；运行中异常且在恢复包络内→BIPED_FULLBODY_ABORT_TO_BALANCE；否则→DAMPING_SAFE/PASSIVE_OUTPUT。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - DAMPING_SAFE
+    - BIPED_FULLBODY_ABORT_TO_BALANCE
+    - PASSIVE_OUTPUT
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: BIPED_FULL_BODY_RL
+    source_group: 双足控制
+    source_requirement_refs: D5-01; D5-07; D5-08
+    source_recommended_switching: DIRECT_HANDOFF 仅在初末态兼容时使用；否则通过 POSE_TRAJECTORY 准备姿态或返回姿态。
+    source_notes: 全身 RL 不可只要求上肢回 home；必须先确保下肢/躯干能被平衡基座接管。普通用户中断仍默认关闭。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: BIPED_HAND_GUIDED
+  display_name: 双轮足牵手随行
+  category: 默认双足交互/移动 ActionBundle
+  priority: P0
+  form_scope: biped
+  control_mode: 下肢 BIPED_RL_BALANCE_BASE 持续平衡；上肢重力补偿 + 低阻抗/低 Kp-Kd；手部外力估计 + 导纳映射为底座速度参考。
+  control_scope:
+    scope_refs:
+    - SCOPE_BIPED_BASE_BALANCE
+    - SCOPE_BIPED_UPPER_BODY
+    source_description: 下肢/躯干由 RL 平衡基座控制；上肢由柔顺控制器控制；外力只映射为受限 vx/wz 等运动参考，不直接覆盖平衡策略输出。
+  ownership_spec_id: OWN_BIPED_HAND_GUIDED
+  entry_guard_set_id: G_BIPED_HAND_GUIDED_ENTRY
+  exit_guard_set_id: G_BIPED_HAND_GUIDED_EXIT
+  stable_guard_set_id: G_BIPED_HAND_GUIDED_STABLE
+  interruptibility:
+    mode: user_interruptible
+    source_text: 是（松手/停止可请求退出）
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 手部外力估计异常/传感器残差异常→冻结导纳输出，回零速平衡并保持上肢柔顺；下肢平衡异常走独立双足安全链路。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs: []
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: BIPED_HAND_GUIDED
+    source_group: 双足控制
+    source_requirement_refs: D1-10
+    source_recommended_switching: BIPED_RL_BALANCE_BASE 稳定后默认进入；CSV/全身 RL/示教结束并完成上肢回位后默认返回。
+    source_notes: 若没有腕部力传感器，只能通过电机电流/力矩模型残差和关节运动估计外力，必须做摩擦/重力补偿和迟滞；不能把估计值当作直接测得的手部力。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: 停止手部外力到速度的映射，速度参考平滑归零；上肢保持重力补偿和低阻抗，BIPED_RL_BALANCE_BASE 继续零速平衡。
+  interrupt_handler_status: pending
+- action_id: QUAD_LEASH_FOLLOW
+  display_name: 四轮足牵绳随行
+  category: 复合 ActionBundle
+  priority: P0
+  form_scope: quad
+  control_mode: 张力输入 + 速度/姿态顺应；底层复用 QUAD_ROLLING 或 QUAD_STEPPING。
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_BODY
+    source_description: 牵引输入改变移动参考；底层步态仍由当前四足移动 Action 控制。
+  ownership_spec_id: OWN_QUAD_LEASH_FOLLOW
+  entry_guard_set_id: G_QUAD_LEASH_FOLLOW_ENTRY
+  exit_guard_set_id: G_QUAD_LEASH_FOLLOW_EXIT
+  stable_guard_set_id: G_QUAD_LEASH_FOLLOW_STABLE
+  interruptibility:
+    mode: user_interruptible
+    source_text: 是（松绳/停止可请求退出）
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 张力输入异常时停止使用牵引参考并按底层移动策略正常停车；无法维持底层控制时进入异常分支。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs: []
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: QUAD_LEASH_FOLLOW
+    source_group: 四足移动
+    source_requirement_refs: D1-11
+    source_recommended_switching: OVERLAY_HANDOFF + RAMPED_HANDOFF；不为牵绳模式复制一套腿部 Runner。
+    source_notes: 底层可选滑行或踏步；具体选择由当前地形和运动状态决定。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: 牵引权重和速度参考渐变到零；底层四足移动策略按正常退出条件减速或停步。
+  interrupt_handler_status: pending
+- action_id: QUAD_ACTION_PLAYBACK
+  display_name: 四轮足动作库播放
+  category: 资源驱动 Action
+  priority: P0
+  form_scope: quad
+  control_mode: 按动作资源采用 CSV/PD 轨迹或专用策略；不为每个动作名称创建 Runner。
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_ACTION_RESOURCE
+    source_description: 由动作资源声明 owns_mask；涉及支撑腿时需声明支撑范围和末态。
+  ownership_spec_id: OWN_QUAD_ACTION_PLAYBACK
+  entry_guard_set_id: G_QUAD_ACTION_PLAYBACK_ENTRY
+  exit_guard_set_id: G_QUAD_ACTION_PLAYBACK_EXIT
+  stable_guard_set_id: G_QUAD_ACTION_PLAYBACK_STABLE
+  interruptibility:
+    mode: resource_declared
+    source_text: 按资源声明；涉及支撑腿的动作不可中断，纯上身动作可中断
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 动作轨迹不匹配则拒绝启动；执行中未到末态时不释放支撑关节控制权，异常情况进入异常分支。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-01
+    - REC-02
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs: []
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: QUAD_ACTION_PLAYBACK
+    source_group: 通用动作
+    source_requirement_refs: D5-01; D5-04
+    source_recommended_switching: RAMPED_HANDOFF 接入局部动作；需要姿态调整时先 POSE_TRAJECTORY；退出按资源末态决定直接交接或 PD 回位。
+    source_notes: 四足动作库与双足两类动作分开管理；动作资源必须声明形态、控制范围、初末态和可中断性。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: 仅纯上身可中断：停止轨迹推进，并通过 PD 回到资源声明的安全姿态。
+  interrupt_handler_status: pending
+- action_id: TEACH_DRAG
+  display_name: 手把手零力矩示教
+  category: 专用控制模式/轨迹录制
+  priority: P2
+  form_scope: biped
+  control_mode: 重力补偿 + 低阻抗/零力矩拖动控制；录制关节轨迹。
+  control_scope:
+    scope_refs:
+    - SCOPE_BIPED_BASE_BALANCE
+    - SCOPE_BIPED_UPPER_BODY
+    source_description: 仅控制用户选择且允许拖动的关节；不与行走/全身动作并行。
+  ownership_spec_id: OWN_TEACH_DRAG
+  entry_guard_set_id: G_TEACH_DRAG_ENTRY
+  exit_guard_set_id: G_TEACH_DRAG_EXIT
+  stable_guard_set_id: G_TEACH_DRAG_STABLE
+  interruptibility:
+    mode: user_interruptible
+    source_text: 是
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 拖动过程中超出关节/力矩范围或反馈异常→停止录制并对受影响关节进入 DAMPING_SAFE/硬件保护；下肢/支撑控制由当前形态基座继续负责。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - DAMPING_SAFE
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: TEACH_DRAG
+    source_group: 通用动作
+    source_requirement_refs: D5-05
+    source_recommended_switching: GATED_HANDOFF + RAMPED_HANDOFF；退出后按需 POSE_TRAJECTORY。
+    source_notes: UPPER_BODY_RETURN_HOME_PD 可被 CSV 中断和 TEACH_DRAG 中断共同复用；它只控制声明的上肢关节，不接管下肢平衡。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: 停止录制；先退出拖动控制并进入受限柔顺保持。若外力已释放且上肢回位被请求，调用 UPPER_BODY_RETURN_HOME_PD；外力仍存在时不强行拉回。
+  interrupt_handler_status: pending
+- action_id: QUAD_STAND_RECOVERY_PD
+  display_name: 四轮足站立恢复 PD/WBC
+  category: 异常恢复 Action
+  priority: P2
+  form_scope: quad
+  control_mode: 状态捕获 + 受限 PD/WBC 恢复轨迹
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_RECOVERY
+    source_description: 四足支撑相关16关节；轮端按恢复 profile 受控保持/制动。
+  ownership_spec_id: OWN_QUAD_STAND_RECOVERY_PD
+  entry_guard_set_id: G_QUAD_STAND_RECOVERY_PD_ENTRY
+  exit_guard_set_id: G_QUAD_STAND_RECOVERY_PD_EXIT
+  stable_guard_set_id: G_QUAD_STAND_RECOVERY_PD_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 误差不降反升、支撑丢失、执行器持续饱和、恢复超时或状态离开恢复包络→停止该恢复动作；已跌倒且起始状态在训练域则重新分类进入 QUAD_FALL_RECOVERY，否则进入 DAMPING_SAFE/PASSIVE_OUTPUT。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-02
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - QUAD_FALL_RECOVERY
+    - DAMPING_SAFE
+    - PASSIVE_OUTPUT
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - safety_manager
+    source_text: 安全管理器
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: QUAD_STAND_RECOVERY_PD
+    source_group: 异常恢复与安全
+    source_requirement_refs: D1-03; D1-13; D10-04
+    source_recommended_switching: RECOVERY_HANDOFF + POSE_TRAJECTORY；从当前实测状态规划到最近的已验证站立参考，不允许硬切默认关节角。
+    source_notes: 这是站立异常后的姿态恢复，不是从地面起身，也不是普通移动停止动作 Q_MOVING_TO_STAND_PD。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: QUAD_FALL_RECOVERY
+  display_name: 四轮足跌倒起身
+  category: 异常恢复技能 Action
+  priority: P1
+  form_scope: quad
+  control_mode: 专用 RL 起身策略为主；可用 PD/WBC 做预置和起身后站姿收敛
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_RECOVERY
+    source_description: 所有16关节电机；按起身策略 owns_mask 控制腿部、躯干及轮端。
+  ownership_spec_id: OWN_QUAD_FALL_RECOVERY
+  entry_guard_set_id: G_QUAD_FALL_RECOVERY_ENTRY
+  exit_guard_set_id: G_QUAD_FALL_RECOVERY_EXIT
+  stable_guard_set_id: G_QUAD_FALL_RECOVERY_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 超时、无有效起身进展、再次跌倒、驱动故障或超出训练包络→停止普通起身尝试，进入 DAMPING_SAFE；主动输出不可信时进入 PASSIVE_OUTPUT/硬件保护。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - DAMPING_SAFE
+    - PASSIVE_OUTPUT
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - safety_manager
+    source_text: 安全管理器
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: QUAD_FALL_RECOVERY
+    source_group: 异常恢复与安全
+    source_requirement_refs: D1-03; D10-04; D11-06
+    source_recommended_switching: DEDICATED_RECOVERY + GATED_HANDOFF；RL 起身完成不等于站立完成，必须再通过 QUAD_STAND 稳定判据。
+    source_notes: 至少需要定义正趴、仰卧、左侧倒、右侧倒等起始姿态覆盖；可用一个策略或多个策略资源，但必须由训练验证决定。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: QUAD_POSE_ABORT_TO_SUPPORT_PD
+  display_name: 四轮足姿态过渡中止恢复
+  category: 姿态过渡异常恢复 Action
+  priority: P2
+  form_scope: quad
+  control_mode: 按源过渡 Action 和 phase 选择的受限 PD/WBC abort profile
+  control_scope:
+    scope_refs:
+    - SCOPE_QUAD_RECOVERY
+    source_description: 当前过渡 Action 声明的关节范围；控制权原子移交给 abort profile。
+  ownership_spec_id: OWN_QUAD_POSE_ABORT_TO_SUPPORT_PD
+  entry_guard_set_id: G_QUAD_POSE_ABORT_TO_SUPPORT_PD_ENTRY
+  exit_guard_set_id: G_QUAD_POSE_ABORT_TO_SUPPORT_PD_EXIT
+  stable_guard_set_id: G_QUAD_POSE_ABORT_TO_SUPPORT_PD_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: abort profile 不可达、支撑恶化或超时→DAMPING_SAFE/PASSIVE_OUTPUT；禁止盲目反向播放原姿态轨迹。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-02
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - DAMPING_SAFE
+    - PASSIVE_OUTPUT
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - safety_manager
+    source_text: 安全管理器
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: QUAD_POSE_ABORT_TO_SUPPORT_PD
+    source_group: 异常恢复与安全
+    source_requirement_refs: D1-02; D1-03
+    source_recommended_switching: DEDICATED_RECOVERY + POSE_TRAJECTORY；每条源过渡引用独立 abort_profile_id。
+    source_notes: Action ID 统一，但内部必须按 source_action + phase 选择独立 profile；它是可调用的恢复动作序列，不是切换方式。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: Q2B_ABORT_TO_QUAD_STAND
+  display_name: Q2B 分阶段回退至四轮足站立
+  category: 形态变换异常恢复 Action
+  priority: P1
+  form_scope: transition_quad_to_biped
+  control_mode: 相位感知的 PD/WBC 恢复动作序列；仅在训练/验证需要时使用专用 RL 恢复策略。
+  control_scope:
+    scope_refs:
+    - SCOPE_FORM_TRANSITION
+    source_description: Q2B 当前 phase 涉及的变形机构、支撑腿关节和轮端；owns_mask 随 phase 切换，禁止源 Q2B Runner 与回退 Runner 双写。
+  ownership_spec_id: OWN_Q2B_ABORT_TO_QUAD_STAND
+  entry_guard_set_id: G_Q2B_ABORT_TO_QUAD_STAND_ENTRY
+  exit_guard_set_id: G_Q2B_ABORT_TO_QUAD_STAND_EXIT
+  stable_guard_set_id: G_Q2B_ABORT_TO_QUAD_STAND_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 源支撑无法恢复但双轮目标可安全建立→调用 Q2B_COMPLETE_TO_BIPED_BALANCE；两种路径均不可行、机构卡死或状态离开验证包络→DAMPING_SAFE/PASSIVE_OUTPUT。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - DAMPING_SAFE
+    - Q2B_COMPLETE_TO_BIPED_BALANCE
+    - PASSIVE_OUTPUT
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - safety_manager
+    source_text: 安全管理器
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: Q2B_ABORT_TO_QUAD_STAND
+    source_group: 异常恢复与安全
+    source_requirement_refs: D1-01; D1-03
+    source_recommended_switching: RECOVERY_HANDOFF；捕获当前 q/dq、机身姿态/角速度、支撑估计和机构锁止状态，选择 phase-specific abort_profile_id，从实测状态生成新轨迹；不按原轨迹时间倒放。
+    source_notes: 逻辑 phase 至少区分源姿态准备、支撑/质心转移、部分变形、目标支撑捕获、目标稳定。实际 phase 必须按本体机构和关节映射细化。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: B2Q_ABORT_TO_BIPED_BALANCE
+  display_name: B2Q 分阶段回退至双轮足平衡
+  category: 形态变换异常恢复 Action
+  priority: P1
+  form_scope: transition_biped_to_quad
+  control_mode: 相位感知的 PD/WBC 恢复动作序列；仅在训练/验证需要时使用专用 RL 恢复策略。
+  control_scope:
+    scope_refs:
+    - SCOPE_FORM_TRANSITION
+    source_description: B2Q 当前 phase 涉及的变形机构、轮端和支撑腿关节；owns_mask 随 phase 切换，禁止源 B2Q Runner 与回退 Runner 双写。
+  ownership_spec_id: OWN_B2Q_ABORT_TO_BIPED_BALANCE
+  entry_guard_set_id: G_B2Q_ABORT_TO_BIPED_BALANCE_ENTRY
+  exit_guard_set_id: G_B2Q_ABORT_TO_BIPED_BALANCE_EXIT
+  stable_guard_set_id: G_B2Q_ABORT_TO_BIPED_BALANCE_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 双轮源支撑无法恢复但四足目标支撑已可安全建立→调用 B2Q_COMPLETE_TO_QUAD_STAND；两种路径均不可行、机构卡死或状态离开验证包络→DAMPING_SAFE/PASSIVE_OUTPUT。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - QUAD_STAND
+    - DAMPING_SAFE
+    - B2Q_COMPLETE_TO_QUAD_STAND
+    - PASSIVE_OUTPUT
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - safety_manager
+    source_text: 安全管理器
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: B2Q_ABORT_TO_BIPED_BALANCE
+    source_group: 异常恢复与安全
+    source_requirement_refs: D1-01; D1-03
+    source_recommended_switching: RECOVERY_HANDOFF；先冻结 B2Q 输出，再捕获 q/dq、机身状态、轮速、支撑估计和机构锁止状态；按 phase 选择新的恢复轨迹，不倒放原轨迹。
+    source_notes: 回到双轮构型后，BIPED_RL_BALANCE_BASE 需从当前实测状态初始化；可在后台准备策略，但不能与 abort Action 同时写关节。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: DAMPING_SAFE
+  display_name: 受控阻尼安全模式
+  category: 安全接管 Action / 模式
+  priority: P0
+  form_scope: multi_form
+  control_mode: 主动阻尼；可配置纯速度阻尼 τ=-Kd·dq，或在模型可信且支撑条件允许时使用重力补偿+阻尼 τ=τg-Kd·dq。
+  control_scope:
+    scope_refs:
+    - SCOPE_SAFETY_CONTROLLED_CHANNELS
+    source_description: 可按故障范围选择上肢局部、当前形态全身或轮端；每个控制通道独立定义阻尼、力矩/电流限制和制动策略。
+  ownership_spec_id: OWN_DAMPING_SAFE
+  entry_guard_set_id: G_DAMPING_SAFE_ENTRY
+  exit_guard_set_id: G_DAMPING_SAFE_EXIT
+  stable_guard_set_id: G_DAMPING_SAFE_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 阻尼控制本身无法保证安全、反馈/驱动不可信或主动输出风险更高→PASSIVE_OUTPUT/硬件保护。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-05
+    candidate_failure_action_refs:
+    - PASSIVE_OUTPUT
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - safety_manager
+    source_text: 安全管理器
+  terminal: true
+  latched: true
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: DAMPING_SAFE
+    source_group: 异常恢复与安全
+    source_requirement_refs: D1-03; D10-04; D11-01
+    source_recommended_switching: SAFETY_OVERRIDE；独立安全链路抢占普通 Action。
+    source_notes: 纯阻尼 τ=-Kd·dq 不抵消重力；重力补偿+阻尼 τ=τg-Kd·dq 需要可信模型和支撑状态。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: Q2B_COMPLETE_TO_BIPED_BALANCE
+  display_name: Q2B 异常后受控完成至双轮足平衡
+  category: 形态变换异常恢复 Action
+  priority: P1
+  form_scope: transition_quad_to_biped
+  control_mode: 相位感知的受限 PD/WBC 动作序列；必要时使用已验证的目标侧恢复策略。
+  control_scope:
+    scope_refs:
+    - SCOPE_FORM_TRANSITION
+    source_description: Q2B 当前 phase 涉及的变形机构、目标支撑轮端和相关关节；按 phase 声明 owns_mask。
+  ownership_spec_id: OWN_Q2B_COMPLETE_TO_BIPED_BALANCE
+  entry_guard_set_id: G_Q2B_COMPLETE_TO_BIPED_BALANCE_ENTRY
+  exit_guard_set_id: G_Q2B_COMPLETE_TO_BIPED_BALANCE_EXIT
+  stable_guard_set_id: G_Q2B_COMPLETE_TO_BIPED_BALANCE_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 目标支撑也无法建立、机构卡死或超时→DAMPING_SAFE/PASSIVE_OUTPUT。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - DAMPING_SAFE
+    - PASSIVE_OUTPUT
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - safety_manager
+    source_text: 安全管理器
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: Q2B_COMPLETE_TO_BIPED_BALANCE
+    source_group: 异常恢复与安全
+    source_requirement_refs: D1-01; D1-03
+    source_recommended_switching: RECOVERY_HANDOFF；从当前实测状态选择 phase-specific forward_completion_profile，不盲目继续原策略输出。
+    source_notes: 它不是 Q2B_ABORT 的反向分支，而是回退不可行时的目标侧安全完成路径。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: B2Q_COMPLETE_TO_QUAD_STAND
+  display_name: B2Q 异常后受控完成至四轮足站立
+  category: 形态变换异常恢复 Action
+  priority: P1
+  form_scope: transition_biped_to_quad
+  control_mode: 相位感知的受限 PD/WBC 动作序列；必要时使用已验证的目标侧恢复策略。
+  control_scope:
+    scope_refs:
+    - SCOPE_FORM_TRANSITION
+    source_description: B2Q 当前 phase 涉及的变形机构、四足支撑关节和轮端；按 phase 声明 owns_mask。
+  ownership_spec_id: OWN_B2Q_COMPLETE_TO_QUAD_STAND
+  entry_guard_set_id: G_B2Q_COMPLETE_TO_QUAD_STAND_ENTRY
+  exit_guard_set_id: G_B2Q_COMPLETE_TO_QUAD_STAND_EXIT
+  stable_guard_set_id: G_B2Q_COMPLETE_TO_QUAD_STAND_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 四足目标支撑无法建立、机构卡死或超时→DAMPING_SAFE/PASSIVE_OUTPUT。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - DAMPING_SAFE
+    - PASSIVE_OUTPUT
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - safety_manager
+    source_text: 安全管理器
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: B2Q_COMPLETE_TO_QUAD_STAND
+    source_group: 异常恢复与安全
+    source_requirement_refs: D1-01; D1-03
+    source_recommended_switching: RECOVERY_HANDOFF；从当前实测状态选择 phase-specific forward_completion_profile，不盲目继续原策略输出。
+    source_notes: 它不是 B2Q_ABORT 的反向分支，而是回退不可行时的目标侧安全完成路径。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: UPPER_BODY_RETURN_HOME_PD
+  display_name: 上肢恢复标准姿态 PD 过渡
+  category: 上肢姿态过渡 Action
+  priority: P0
+  form_scope: biped
+  control_mode: 从实测 q/dq 生成限速 PD 轨迹；可选经过验证的专用 return profile。
+  control_scope:
+    scope_refs:
+    - SCOPE_BIPED_BASE_BALANCE
+    - SCOPE_BIPED_UPPER_BODY
+    source_description: 仅声明的上肢关节；不接管下肢平衡、轮端或支撑腿。
+  ownership_spec_id: OWN_UPPER_BODY_RETURN_HOME_PD
+  entry_guard_set_id: G_UPPER_BODY_RETURN_HOME_PD_ENTRY
+  exit_guard_set_id: G_UPPER_BODY_RETURN_HOME_PD_EXIT
+  stable_guard_set_id: G_UPPER_BODY_RETURN_HOME_PD_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 外力仍存在则不启动或暂停并进入 BIPED_UPPER_BODY_COMPLIANT_HOLD；轨迹不可达/执行器异常→受影响关节 DAMPING_SAFE。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - DAMPING_SAFE
+    - BIPED_UPPER_BODY_COMPLIANT_HOLD
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: UPPER_BODY_RETURN_HOME_PD
+    source_group: 通用动作
+    source_requirement_refs: D5-01; D5-04; D5-05; D5-07
+    source_recommended_switching: RECOVERY/POSE_ACTION；默认 PD 从当前实测状态规划，不默认倒放原 CSV；只有经验证可逆的 CSV 才能选 reverse profile。
+    source_notes: 统一复用给 CSV 正常结束/中断、TEACH_DRAG 中断、动作库上肢动作结束和全身 RL 交还后的上肢回位。若已在 home 包络内可跳过并直接交接。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: BIPED_UPPER_BODY_COMPLIANT_HOLD
+  display_name: 双足上肢外力柔顺保持
+  category: 异常接管 Action
+  priority: P0
+  form_scope: biped
+  control_mode: 重力补偿 + 低刚度/低阻尼阻抗控制；冻结动作轨迹时间，不生成底座速度命令。
+  control_scope:
+    scope_refs:
+    - SCOPE_BIPED_BASE_BALANCE
+    - SCOPE_BIPED_UPPER_BODY
+    source_description: 仅上肢关节；BIPED_RL_BALANCE_BASE 继续拥有下肢/躯干平衡控制。
+  ownership_spec_id: OWN_BIPED_UPPER_BODY_COMPLIANT_HOLD
+  entry_guard_set_id: G_BIPED_UPPER_BODY_COMPLIANT_HOLD_ENTRY
+  exit_guard_set_id: G_BIPED_UPPER_BODY_COMPLIANT_HOLD_EXIT
+  stable_guard_set_id: G_BIPED_UPPER_BODY_COMPLIANT_HOLD_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 上肢驱动/反馈异常→上肢局部 DAMPING_SAFE；下肢平衡异常→独立双足安全链路；不因上肢外力直接关闭平衡基座。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - DAMPING_SAFE
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - safety_manager
+    source_text: 安全管理器
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: BIPED_UPPER_BODY_COMPLIANT_HOLD
+    source_group: 异常恢复与安全
+    source_requirement_refs: D5-01; D5-04; D5-07; D1-10
+    source_recommended_switching: RECOVERY_HANDOFF；CSV 立即暂停时间推进，原 CSV 不再写上肢关节；柔顺保持单独拥有上肢。
+    source_notes: 该 Action 只负责安全让位/柔顺，不把外力自动解释为牵手移动命令。持续受阻时禁止自动反向拉回，避免与人对抗。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: BIPED_FULLBODY_ABORT_TO_BALANCE
+  display_name: 双足全身 RL 异常退出至平衡基座
+  category: 全身异常恢复 Action
+  priority: P2
+  form_scope: biped
+  control_mode: 经过训练/验证的全身恢复策略或受限 WBC 恢复序列。
+  control_scope:
+    scope_refs:
+    - SCOPE_BIPED_FULL_BODY
+    source_description: 全身 RL 当前拥有的关节范围；恢复过程中由单一 Runner 拥有输出，禁止平衡基座并行写同一关节。
+  ownership_spec_id: OWN_BIPED_FULLBODY_ABORT_TO_BALANCE
+  entry_guard_set_id: G_BIPED_FULLBODY_ABORT_TO_BALANCE_ENTRY
+  exit_guard_set_id: G_BIPED_FULLBODY_ABORT_TO_BALANCE_EXIT
+  stable_guard_set_id: G_BIPED_FULLBODY_ABORT_TO_BALANCE_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 不在恢复包络、无进展、超时或双轮平衡不可重建→DAMPING_SAFE/PASSIVE_OUTPUT。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - DAMPING_SAFE
+    - PASSIVE_OUTPUT
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - safety_manager
+    source_text: 安全管理器
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: BIPED_FULLBODY_ABORT_TO_BALANCE
+    source_group: 异常恢复与安全
+    source_requirement_refs: D5-01; D5-07; D5-08; D1-03
+    source_recommended_switching: RECOVERY_HANDOFF；需专门定义技能级 abort_profile，不把原全身 RL 动作时间倒放。
+    source_notes: P2 条目：在训练和实机验证完成前不开放。若产品不要求全身 RL 运行时异常自恢复，可首版只保留安全接管。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: PASSIVE_OUTPUT
+  display_name: 驱动输出撤销/被动安全状态
+  category: 终端安全状态（安全管理器调用）
+  priority: P0
+  form_scope: multi_form
+  control_mode: 驱动器定义的 disable、零输出、抱闸或其他硬件安全状态；语义需逐驱动器确认。
+  control_scope:
+    scope_refs:
+    - SCOPE_HARDWARE_OUTPUTS
+    source_description: 由硬件安全设计指定的驱动通道；不得假定所有电机的 Passive 语义相同。
+  ownership_spec_id: OWN_PASSIVE_OUTPUT
+  entry_guard_set_id: G_PASSIVE_OUTPUT_ENTRY
+  exit_guard_set_id: G_PASSIVE_OUTPUT_EXIT
+  stable_guard_set_id: G_PASSIVE_OUTPUT_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 无软件后继；按硬件急停/断能和人工处置流程处理。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs: []
+    candidate_failure_action_refs: []
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - safety_manager
+    source_text: 安全管理器
+  terminal: true
+  latched: true
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: PASSIVE_OUTPUT
+    source_group: 异常恢复与安全
+    source_requirement_refs: D1-03; D10-04; D11-01
+    source_recommended_switching: HARDWARE_SAFETY_TERMINAL；不是普通 Action Transition。
+    source_notes: Passive 可能导致机器人倒下；不能作为站立偏差、普通动作中断或 RL 起身失败的默认后继。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: BIPED_FULLBODY_PREPARE_PD
+  display_name: 双足全身 RL 技能初态准备
+  category: 技能姿态准备 Action
+  priority: P1
+  form_scope: biped
+  control_mode: 按技能 profile 执行受限 PD/WBC 姿态准备轨迹。
+  control_scope:
+    scope_refs:
+    - SCOPE_BIPED_FULL_BODY
+    source_description: 由技能 profile 声明的准备关节；如涉及下肢，必须与平衡基座明确划分 owns_mask 或采用经过验证的协调控制。
+  ownership_spec_id: OWN_BIPED_FULLBODY_PREPARE_PD
+  entry_guard_set_id: G_BIPED_FULLBODY_PREPARE_PD_ENTRY
+  exit_guard_set_id: G_BIPED_FULLBODY_PREPARE_PD_EXIT
+  stable_guard_set_id: G_BIPED_FULLBODY_PREPARE_PD_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 准备轨迹不可达、平衡余量不足或超时→取消技能启动，返回 BIPED_RL_BALANCE_BASE/BIPED_HAND_GUIDED；必要时安全接管。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - BIPED_RL_BALANCE_BASE
+    - BIPED_HAND_GUIDED
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: BIPED_FULLBODY_PREPARE_PD
+    source_group: 双足控制
+    source_requirement_refs: D5-01; D5-07; D5-08
+    source_recommended_switching: POSE_ACTION；这是可调用的准备动作序列，内部再由小脑执行状态捕获和控制权移交。
+    source_notes: 按技能资源配置 profile_id；不能用一个通用姿态覆盖所有全身 RL 技能。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable
+- action_id: BIPED_FULLBODY_TO_BALANCE
+  display_name: 双足全身 RL 终态回到平衡基座
+  category: 技能退出过渡 Action
+  priority: P1
+  form_scope: biped
+  control_mode: 技能专用受限 PD/WBC 退出轨迹；必要时分段恢复支撑姿态。
+  control_scope:
+    scope_refs:
+    - SCOPE_BIPED_FULL_BODY
+    source_description: 由退出 profile 声明的下肢/躯干关节；过渡期间单一 Runner 拥有输出，不能与全身 RL 或平衡基座双写。
+  ownership_spec_id: OWN_BIPED_FULLBODY_TO_BALANCE
+  entry_guard_set_id: G_BIPED_FULLBODY_TO_BALANCE_ENTRY
+  exit_guard_set_id: G_BIPED_FULLBODY_TO_BALANCE_EXIT
+  stable_guard_set_id: G_BIPED_FULLBODY_TO_BALANCE_STABLE
+  interruptibility:
+    mode: not_user_interruptible
+    source_text: 否
+  interrupt_handler_ref: null
+  failure_policy:
+    source_text: 退出 profile 不可达、平衡无法重建或超时→BIPED_FULLBODY_ABORT_TO_BALANCE（仅在其恢复包络内）或 DAMPING_SAFE/PASSIVE_OUTPUT。
+    runtime_mapping_status: pending
+    candidate_recovery_rule_refs:
+    - REC-04
+    - REC-05
+    candidate_failure_action_refs:
+    - DAMPING_SAFE
+    - BIPED_FULLBODY_ABORT_TO_BALANCE
+    - PASSIVE_OUTPUT
+    mapping_status: pending_owner_review
+  caller_policy:
+    allowed_initiators:
+    - brain
+    - mc_internal
+    source_text: 大脑/运控内部
+  terminal: false
+  latched: false
+  review_status: under_review
+  runtime_availability: blocked
+  parameter_refs: []
+  parameter_refs_status: pending
+  source_metadata:
+    source_file: session_mounted_legacy_workbook/Actions
+    source_action_id: BIPED_FULLBODY_TO_BALANCE
+    source_group: 双足控制
+    source_requirement_refs: D5-01; D5-07; D5-08
+    source_recommended_switching: POSE_ACTION + GATED_HANDOFF；先完成技能退出轨迹，再交给 BIPED_RL_BALANCE_BASE。
+    source_notes: 与 BIPED_FULLBODY_ABORT_TO_BALANCE 区分：本 Action 用于正常结束；ABORT 用于异常中止。
+    source_origin: V1.3 Action总表
+    source_key_parameters_column: 关键参数（需求清单 V0.83）
+    key_parameters_mapping_status: source CSV column mapped to structured parameter refs; not imported as executable
+      values
+    legacy_id_alias: BIPED_FULLBODY_TO_BALANCE_PD
+    repository_cross_check: Action ID checked against repository data/Actions.csv; one legacy ID alias normalized
+    source_interrupt_handling_text: null
+  interrupt_handler_status: not_applicable

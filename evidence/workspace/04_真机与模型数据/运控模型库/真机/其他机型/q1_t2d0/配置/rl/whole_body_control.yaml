@@ -1,0 +1,197 @@
+BaseConfig:
+  model_type: "Wbc"
+
+  use_debug: true
+  dt: 0.01  # 100Hz
+
+  policy:
+    type: "onnx"
+    device: "cpu"
+    path: "./rl_models/q1_wbc_v11.0_20260916.onnx"
+    
+  # obs-action nums will be obtained by urdf
+  obs_nums: 73
+  q_nums: 22       # 关节位置数量
+  action_nums: 12  # 模型输出action数量
+
+  #define the obs sequence
+  seq:
+    [
+      'left_hip_pitch_joint',
+      'left_hip_roll_joint',
+      'left_hip_yaw_joint',
+      'left_knee_joint',
+      'left_ankle_pitch_joint',
+      'left_ankle_roll_joint',
+
+      'right_hip_pitch_joint',
+      'right_hip_roll_joint',
+      'right_hip_yaw_joint',
+      'right_knee_joint',
+      'right_ankle_pitch_joint',
+      'right_ankle_roll_joint',
+
+      'waist_roll_joint',
+      'waist_yaw_joint',
+
+      'left_shoulder_pitch_joint',
+      'left_shoulder_roll_joint',
+      'left_shoulder_yaw_joint',
+      'left_elbow_joint',
+
+      'right_shoulder_pitch_joint',
+      'right_shoulder_roll_joint',
+      'right_shoulder_yaw_joint',
+      'right_elbow_joint',
+    ]
+
+  # define the action sequence
+  action_seq:
+    [
+      'left_hip_pitch_joint',
+      'left_hip_roll_joint',
+      'left_hip_yaw_joint',
+      'left_knee_joint',
+      'left_ankle_pitch_joint',
+      'left_ankle_roll_joint',
+
+      'right_hip_pitch_joint',
+      'right_hip_roll_joint',
+      'right_hip_yaw_joint',
+      'right_knee_joint',
+      'right_ankle_pitch_joint',
+      'right_ankle_roll_joint'
+    ]
+
+  action_scale: [ 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
+                  0.5, 0.5, 0.5, 0.5, 0.5, 0.5
+                ]
+  imu_pitch_offset: 0.0
+
+
+ACConfig:
+  infer:
+    frame_stack: 10
+
+  clips:
+    obs_clip: 18
+    action_clip: 18.0
+
+  reduction:   
+    wheel_reduction: 0.25
+    hip_reduction: 0.5
+
+  robot:
+    # seq same as action_seq
+    # real params
+    kps: [ 
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+    ]
+    kds: [ 
+      1., 1., 1., 1., 0.8, 0.8,
+      1., 1., 1., 1., 0.8, 0.8
+    ]
+    
+    default_dof_pos: [ 
+      -0.09, -0.02, -0.02, 0.22, -0.13, 0.0,
+      -0.09,  0.02,  0.02, 0.22, -0.13, 0.0,
+      0.0, 0.0,
+      0.0, 0.18,  0.0, 1.4,
+      0.0, -0.18, 0.0, 1.4,]
+    default_kp: 30
+    default_kd: 1.0
+
+
+WbcConfig:
+  max_cycle_time: 0.7 # t_set
+  min_cycle_time: 0.25
+  step_length: 0.6
+
+  # define obs index
+  obs_index:
+    imu_omega: 0
+    imu_gravity: 3
+    command: 6
+    pose: 9
+    pos: 13
+    vel: 35
+    action: 57
+    cpg: 69
+
+  walk:
+    switch_stand_walk: false
+    walk_mode: true
+    stand_cmd_threshold: 0.05
+
+  obs_scales:
+    dof_pos: 1.0
+    dof_vel: 0.05
+    lin_vel: 2.0
+    ang_vel: 1.0
+    pose_roll: 2.0
+    pose_pitch: 2.0
+    pose_yaw: 0.5
+    delta_base_height: 5.0
+
+  command_scales:
+    cmd_x_scale: 0.5
+    cmd_y_scale: 0.3
+    cmd_yaw_scale: 1.2
+    pose_roll_scale: 0.244
+    pose_yaw_scale: 1.553
+    delta_base_height_min: -0.05
+    delta_base_height_max: 0.0
+    pose_pitch_at_low_height_min: 0.0
+    pose_pitch_at_low_height_max: 0.523
+    pose_pitch_at_high_height_min: 0.0
+    pose_pitch_at_high_height_max: 0.174
+
+    cmd_y_threshold_zeroing: 0.3    # y 方向死区阈值
+    cmd_yaw_threshold_zeroing: 0.8  # yaw 方向死区阈值
+
+  filter:
+    imu_vel_cutoff_freq: 100
+    q_vel_cutoff_freq: [
+      100, 100, 100, 
+      100, 100, 100, 
+      100, 100, 100, 10, 
+      100, 100, 100, 10]
+
+  custom:
+    transition_window_duration: 0.2
+
+  stand_actions: [ 'QUADRUPED_STAND_DEFAULT']
+  acc_x: 5.0
+  acc_y: 2.0
+  acc_yaw: 3.0
+  acc_step_x: 3.0
+  acc_step_y: 3.0
+  acc_step_yaw: 1.5
+
+  # 离地检测窗口帧数
+  detect_window_frames: 20
+  # 恢复窗口帧数
+  recover_window_frames: 10
+
+  cpg_settings:
+    near_zero_motion: 0.1
+    euler_stand_x_abs: 0.1
+    euler_stand_y_min: -0.05
+    euler_stand_y_max: 0.125
+    euler_need_stand_x_abs: 0.05
+    euler_need_stand_y_min: -0.03
+    euler_need_stand_y_max: 0.100
+    move_cmd_min: -0.01
+    move_cmd_max: 0.01
+
+  # 足端对齐配置（不含腰部平衡，balance 在代码中传极宽松值使其不生效）
+  foot_align:
+    enable: true
+    alignment:
+      x_walk_to_stand: 0.065      
+      x_stand_to_walk: 0.075      
+      y_min_walk_to_stand: 0.15   # Y轴内扣: >15cm
+      y_max_walk_to_stand: 0.23   # Y轴外八: <23cm
+      y_min_stand_to_walk: 0.13   # Y轴完成: >13cm
+      y_max_stand_to_walk: 0.25   # Y轴完成: <25cm

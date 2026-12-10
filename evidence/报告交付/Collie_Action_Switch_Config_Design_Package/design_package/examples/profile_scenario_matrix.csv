@@ -1,0 +1,9 @@
+﻿Scenario,DIRECT,GATED,RAMP_CMD,OVERLAY,SEQUENCE,RECOVERY,HARDWARE,说明
+S01 Rolling→Biped CSV,末态兼容后,Q2B 门控,命令域,CSV 上肢 scope,Rolling 站定序列,异常时,硬件触发,评审样例
+S02 Stepping→Sit,末态兼容后,步态退出门,非主机制,不适用,落脚/站定后坐下,失败时,硬件触发,评审样例
+S03 Q2B ABORT,不适用,phase 门控,不适用,不适用,phase 恢复步骤,主机制,最终升级,分支锁定
+S04 B2Q COMPLETE,不适用,phase 门控,不适用,不适用,目标支撑重建,主机制,最终升级,从实测状态规划
+S05 CSV 受阻→柔顺→回位,不适用,目标就绪门控,不适用,上肢 scope,不作为默认,外力接管,硬件触发,外力未解除禁止强制回位
+S06 全身 RL 退出,兼容时,目标接管门控,非 Actor 混合,不适用,技能专用退出,异常时,硬件触发,退出 Action 未验证
+S07 楼梯→站定,锚点兼容后,平地/停驻门,命令域,不适用,楼梯退出步骤,失败时,硬件触发,停驻待验证
+S08 牵绳→停车,末态兼容后,源模式门控,牵引命令渐变,输入 scope 释放,移动→站定,失败时,硬件触发,ROLLING/STEPPING 区分

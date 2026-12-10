@@ -1,0 +1,2 @@
+uint64 action_instance_id
+bool should_stop

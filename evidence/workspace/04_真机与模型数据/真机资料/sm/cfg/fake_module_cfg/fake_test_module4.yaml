@@ -1,0 +1,5 @@
+FakeTestModule:
+  name: "module4"  # 模块名
+  depends: ["module3"]  # 依赖模块
+  enable_activate: true
+  # reserved: ""

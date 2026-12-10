@@ -1,0 +1,11 @@
+﻿hook,minimum_contract,owner,acceptance
+Snapshot,signal value/unit/frame/timestamp/seq/validity/confidence,框架团队 + 信号提供方,过期/无效/unknown 可区分；单调时间戳
+Guard evaluator,pass/wait/reject/unknown + reason_code + signal version,框架团队,同一输入快照回放结果确定
+Target prepare / first tick,资源准备、初始化、首拍有效性、超时,框架团队 + 运控,未 ready 不 handoff；首拍失败有明确事件
+Source exit,ready/wait/refuse；wait 时 source writer 保持,框架团队 + 运控,等待期间没有控制空窗
+Atomic ownership / epoch,控制周期边界提交 writer map + epoch；旧 epoch 拒绝,框架团队,双 writer/旧 epoch 注入均被拦截
+OutputGuard,输出 action_id/scope/epoch、有限值、限幅/有效性,框架团队 + 安全,非法输出不写入驱动通道
+Safety bypass,独立硬件/安全保护可旁路普通准入,安全/驱动团队,普通 Admission 卡住时硬件保护仍按硬件合同执行
+Recovery selector,候选规则列表、优先级/具体性/tie/unknown 结果、decision lock,安全管理器 + 框架,REC-01..05 重叠测试结果唯一；不按文件顺序
+Event/status publish,request/edge/phase/gate/reason/elapsed/owner/epoch/recovery/switch_ready,框架团队,可按 transition_instance_id 回放
+Config load,schema/semantic/compatibility/hash；失败不半加载,框架团队,坏包不覆盖旧配置

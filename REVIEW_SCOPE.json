@@ -1,0 +1,33 @@
+{
+  "files": 1476,
+  "total_bytes": 27857822,
+  "groups": {
+    "action_design": 98,
+    "deliverables": 17,
+    "device": 8,
+    "historical_device_case": 12,
+    "prior_review": 1,
+    "project": 30,
+    "reading_view": 3,
+    "reference": 55,
+    "reference_code": 34,
+    "review_history": 119,
+    "specialty_inputs": 360,
+    "t1_analysis": 28,
+    "t1_evidence": 434,
+    "t1_idl": 152,
+    "t1_new_snapshot": 86,
+    "workbook": 39
+  },
+  "text_renormalizations_or_redactions": {
+    "ip": 152,
+    "mac": 2,
+    "email": 2,
+    "local_root": 1173,
+    "credentials": 0,
+    "token_literal": 0,
+    "url_auth": 0,
+    "private_key": 0
+  },
+  "skipped_explicit_candidates": []
+}

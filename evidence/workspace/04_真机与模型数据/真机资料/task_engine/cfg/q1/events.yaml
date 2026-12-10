@@ -1,0 +1,153 @@
+# events.yaml
+# Q1 post-process trigger events.
+#
+# Context key:
+#   post_process_signal_value (0~255)
+#
+# Rule:
+#   one signal value corresponds to one trigger event.
+#   EventManager only processes when signal value changes.
+
+events:
+  - name: "q1_pp_invalid"
+    id: 1000
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 0
+    trigger_func: "q1_pp_invalid"
+
+  - name: "q1_pp_emergency_shutdown"
+    id: 1011
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 17
+    trigger_func: "q1_pp_emergency_shutdown"
+
+  - name: "q1_pp_damping_fall"
+    id: 1042
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 42
+    trigger_func: "q1_pp_damping_fall"
+
+  - name: "q1_pp_fold_shutdown"
+    id: 1052
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 52
+    trigger_func: "q1_pp_fold_shutdown"
+
+  - name: "q1_pp_squat_lock"
+    id: 1062
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 62
+    trigger_func: "q1_pp_squat_lock"
+
+  - name: "q1_pp_stand_lock"
+    id: 1072
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 72
+    trigger_func: "q1_pp_stand_lock"
+
+  - name: "q1_pp_motion_disable"
+    id: 1088
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 88
+    trigger_func: "q1_pp_motion_disable"
+
+  - name: "q1_pp_upper_lock"
+    id: 1094
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 94
+    trigger_func: "q1_pp_upper_lock"
+
+  - name: "q1_pp_motion_limit"
+    id: 1099
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 99
+    trigger_func: "q1_pp_motion_limit"
+
+  - name: "q1_pp_perception_disable"
+    id: 1132
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 132
+    trigger_func: "q1_pp_perception_disable"
+
+  - name: "q1_pp_perception_limit"
+    id: 1141
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 141
+    trigger_func: "q1_pp_perception_limit"
+
+  - name: "q1_pp_voice_disable"
+    id: 1161
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 161
+    trigger_func: "q1_pp_voice_disable"
+
+  - name: "q1_pp_restore_default"
+    id: 1255
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 255
+    trigger_func: "q1_pp_restore_default"

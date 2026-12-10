@@ -1,0 +1,30 @@
+action_limits:
+  recent_window_days: 30
+  recent_limit: 30
+  lifetime_limit: 720
+  lifetime_warning_threshold: 648
+
+persistence:
+  state_path: /robot/persist/config/high_speed_unlock_state.json
+
+humanoid:
+  stages:
+    - distance_m: 0.0
+      speed_limit_mps: 1.6
+    - distance_m: 3000.0
+      speed_limit_mps: 1.9
+    - distance_m: 6000.0
+      speed_limit_mps: 2.2
+    - distance_m: 9000.0
+      speed_limit_mps: 2.5
+
+quadruped:
+  stages:
+    - distance_m: 0.0
+      speed_limit_mps: 1.6
+    - distance_m: 3000.0
+      speed_limit_mps: 2.0
+    - distance_m: 6000.0
+      speed_limit_mps: 2.5
+    - distance_m: 9000.0
+      speed_limit_mps: 3.0

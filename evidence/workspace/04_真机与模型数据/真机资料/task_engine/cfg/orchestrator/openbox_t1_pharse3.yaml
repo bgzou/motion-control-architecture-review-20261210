@@ -1,0 +1,439 @@
+name: T1_OpenBox_Pharse3
+description: T1开箱流程第三阶段
+robot_type: T1
+speech_mode: nlg
+default_retry_count: 1
+constants:
+  default_volume: 40
+  system_wait_seconds: 0
+  passive_default_action_id: 1
+  quadruped_stand_action_id: 101
+  quadruped_locomotion_default_action_id: 102
+  quadruped_locomotion_terrain_action_id: 103
+  quadruped_to_biped_rotate_action_id: 11
+  biped_locomotion_wbc_action_id: 300
+touch_triggers:
+  triple_tap:
+    count: 3
+    window_ms: 2000
+    consume_cooldown_ms: 500
+paths:
+  audio_resource_path: ${audio_resource_path}
+  state_file: ${state_dir}/openbox_t1_state.json
+monitors:
+  - name: FallDownWatchdog
+    type: fallen
+    enabled: true
+    critical_step: S13_FallDownGuide
+  - name: Phase3AllowRunWatchdog
+    type: openbox_phase3_allow_run
+    enabled: true
+    critical_step: S98_EndOnPhase3Interrupt
+steps:
+  - name: S_ResumeGate
+    timeout: 90
+    critical: true
+    sequential_actions:
+      - type: case_switch
+        name: DispatchResumeTarget
+        case_variable: resume_target_step
+        case_branches:
+          - case_value: S04_ContinueInteraction
+            actions:
+              - type: goto_step
+                name: GotoS04
+                goto_step_name: S04_ContinueInteraction
+          - case_value: S05_TouchEventDetection
+            actions:
+              - type: goto_step
+                name: GotoS05
+                goto_step_name: S05_TouchEventDetection
+          - case_value: S05A_TouchResponse
+            actions:
+              - type: goto_step
+                name: GotoS05A
+                goto_step_name: S05A_TouchResponse
+          - case_value: S05B_NoTouchResponse
+            actions:
+              - type: goto_step
+                name: GotoS05B
+                goto_step_name: S05B_NoTouchResponse
+          - case_value: S06_ContinueTalking
+            actions:
+              - type: goto_step
+                name: GotoS06
+                goto_step_name: S06_ContinueTalking
+          - case_value: S07_TransformToBiped
+            actions:
+              - type: goto_step
+                name: GotoS07
+                goto_step_name: S07_TransformToBiped
+          - case_value: S08_FinalInteraction
+            actions:
+              - type: goto_step
+                name: GotoS08
+                goto_step_name: S08_FinalInteraction
+        case_default_actions:
+          - type: goto_step
+            name: GotoNormalPharse3
+            goto_step_name: S04_ContinueInteraction
+
+  - name: S04_ContinueInteraction
+    timeout: 10
+    critical: false
+    total_duration: 6
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: state_set
+            name: RecordFallResumeStep_S04
+            state_key: resume_step_boot
+            state_value: S04_ContinueInteraction
+      #     - type: motion
+      #       name: NoTouchMotion
+      #       motion_name: "QUAD_MIMIC_TALK_FIVE"
+      #     - type: emoticon
+      #       name: TalkEmoticon
+      #       emoticon_id: 102
+      - time_seconds: 1
+        actions:
+          - type: nlg
+            name: TouchInteractionVoice
+            nlg:
+              key: "Self_introduction_03"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: "第一次到新家，我还有一点点紧张，你可以轻轻摸一下我的后脑勺吗？"
+
+  - name: S05_TouchEventDetection
+    timeout: 12
+    critical: false
+    sequential_actions:
+      - type: state_set
+        name: RecordFallResumeStep_S05
+        state_key: resume_step_boot
+        state_value: S05_TouchEventDetection
+      - type: wait_loop
+        name: WaitTouchSignal
+        wait_loop_timeout: 3
+        wait_loop_check_interval: 1
+        retry_count: 1
+        success_goto_step: S05A_TouchResponse
+        failure_goto_step: S05B_NoTouchResponse
+        wait_loop_conditions:
+          - check_touch
+
+  - name: S05A_TouchResponse
+    timeout: 10
+    critical: false
+    sequential_actions:
+      - type: state_set
+        name: RecordFallResumeStep_S05A
+        state_key: resume_step_boot
+        state_value: S05A_TouchResponse
+      - type: mc_action
+        name: QuadrupedStandForTouch
+        action_id: 102
+        action_check_set: true
+        action_must_connect: true
+        critical: true
+      - type: parallel
+        name: TouchResponseBundle
+        retry_count: 1
+        parallel_actions:
+          - type: motion
+            name: RhythmMotion
+            motion_name: "QUAD_MIMIC_RHYTHM"
+          - type: audio_file
+            name: TouchCuteSound
+            audio_file: 撒娇.wav
+          - type: wait
+            name: WaitTouchEnergyVoice
+            wait_duration: 3000
+          - type: nlg
+            name: TouchEnergyVoice
+            nlg:
+              key: "touch_interaction_02"
+            playback_policy: wait
+            wait_for_completion: false
+            playback_timeout_ms: 30000
+            tts:
+              text: "哇，感觉我能量被你加满了。"
+          - type: emoticon
+            name: ConfidentEmoticon
+            emoticon_id: 240
+            emoticon_loop: 1
+          - type: wait
+            name: WaitTouchEnergyVoice
+            wait_duration: 3000
+      - type: goto_step
+        name: ContinueAfterTouch
+        goto_step_name: S06_ContinueTalking
+
+  - name: S05B_NoTouchResponse
+    timeout: 10
+    critical: false
+    sequential_actions:
+      - type: state_set
+        name: RecordFallResumeStep_S05B
+        state_key: resume_step_boot
+        state_value: S05B_NoTouchResponse
+      - type: mc_action
+        name: QuadrupedStandForNoTouch
+        action_id: 101
+        action_check_set: true
+        action_must_connect: true
+        critical: true
+      - type: parallel
+        name: NoTouchResponseBundle
+        retry_count: 1
+        parallel_actions:
+          - type: nlg
+            name: NoTouchVoice
+            nlg:
+              key: "Self_introduction_04"
+            playback_policy: wait
+            wait_for_completion: false
+            playback_timeout_ms: 30000
+            tts:
+              text: "没关系，我会乖乖等你熟悉我的。"
+          - type: emoticon
+            name: TalkEmoticon
+            emoticon_id: 102
+          # - type: motion
+          #   name: NoTouchMotion
+          #   motion_name: "QUAD_MIMIC_TALK_FIVE"
+          #   duration_ms: 2500
+      - type: goto_step
+        name: ContinueAfterNoTouch
+        goto_step_name: S06_ContinueTalking
+
+  - name: S06_ContinueTalking
+    timeout: 30
+    critical: false
+    sequential_actions:
+      - type: state_set
+        name: RecordFallResumeStep_S06
+        state_key: resume_step_boot
+        state_value: S06_ContinueTalking
+      - type: parallel
+        name: CountdownBundle
+        retry_count: 1
+        parallel_actions:
+          - type: wait
+            name: WaitCountdownGuideVoice
+            wait_duration: 3000
+          - type: nlg
+            name: CountdownGuideVoice
+            nlg:
+              key: "touch_interaction_03"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: "我有一个超厉害的小技能一直想给你看。表演之前，请给我留出1米活动空间吧，不要眨眼哦。"
+          - type: emoticon
+            name: TalkEmoticon
+            emoticon_id: 102
+
+  - name: S07_TransformToBiped
+    timeout: 30
+    critical: true
+    skip_condition: check_transform_obstacle
+    skip_goto_step: S12_EndOnObstacle
+    sequential_actions:
+      - type: goto_step
+        name: GotoS07TransformExecute
+        goto_step_name: S07A_TransformToBipedExecute
+
+  - name: S07A_TransformToBipedExecute
+    timeout: 30
+    critical: true
+    sequential_actions:
+      - type: state_set
+        name: RecordFallResumeStep_S07
+        state_key: resume_step_boot
+        state_value: S07_TransformToBiped
+      - type: mc_action
+        name: QuadrupedStandPreTransform
+        action_id: 102
+        action_check_set: true
+        action_must_connect: true
+        critical: true
+      - type: motor
+        name: SetBipedMotorAfterRotate
+        motor_type: Biped
+      - type: audio_file
+        name: TransformSound
+        audio_file: T1_TRANSFORM.wav
+      - type: mc_action
+        name: QuadrupedToBipedRotate
+        action_id: 11
+        action_check_set: true
+        action_must_connect: true
+        critical: true
+
+  - name: S08_FinalInteraction
+    timeout: 60
+    critical: false
+    total_duration: 45
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: state_set
+            name: RecordFallResumeStep_S08
+            state_key: resume_step_boot
+            state_value: S08_FinalInteraction
+          - type: mc_action
+            name: BipedWBC
+            action_id: 300
+            action_check_set: true
+            action_must_connect: true
+      - time_seconds: 1
+        actions:
+          - type: mc_preset_motion
+            name: DebutPresetMotion
+            preset_motion_id: 2025
+          - type: emoticon
+            name: ConfidentEmoticon
+            emoticon_id: 240
+            emoticon_loop: 1
+          - type: nlg
+            name: DebutVoice
+            nlg:
+              key: "transform_show"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: "闪亮登场！我这个样子帅气吧！"
+      - time_seconds: 8
+        actions:
+          - type: nlg
+            name: DanceInviteVoice
+            nlg:
+              key: "Icebreak_done_01"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: "最后我可以给你跳支舞吗？"
+      - time_seconds: 13
+        actions:
+          - type: motion
+            name: DanceMotion
+            motion_name: "BIPED_MIMIC_SKATING"
+          - type: emoticon
+            name: JoyEmoticon
+            emoticon_id: 18
+            emoticon_loop: 1
+      - time_seconds: 14
+        actions:
+          - type: audio_file
+            name: IcebreakerSong
+            audio_file: 人形舞蹈A-30s.wav
+      - time_seconds: 43
+        actions:
+          - type: mc_preset_motion
+            name: StopPresetMotion
+            preset_motion_id: 0
+          - type: mc_action
+            name: BipedWBCAfterDance
+            action_id: 300
+            action_check_set: false
+            action_must_connect: true
+          - type: nlg
+            name: IcebreakDoneVoice
+            nlg:
+              key: "Icebreak_done_02"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: "这支舞送给你！远仔正式报到，以后请多多关照呀。"
+          - type: emoticon
+            name: ShyEmoticon
+            emoticon_id: 33
+            emoticon_loop: 1
+          - type: file_touch
+            name: MarkOpenboxDone
+            file: ${flags.openbox_done}
+            critical: true
+            retry_count: 1
+    sequential_actions:
+      - type: goto_step
+        name: EndAfterFinalInteraction
+        goto_step_name: S99_End
+
+  - name: S12_EndOnObstacle
+    timeout: 20
+    critical: false
+    sequential_actions:
+      - type: nlg
+        name: OutOfBoxOverOnObstacle
+        nlg:
+          key: "Openbox_Finish"
+        playback_policy: wait
+        wait_for_completion: true
+        playback_timeout_ms: 30000
+      - type: goto_step
+        name: EndOnObstacle
+        goto_step_name: S99_End
+
+  - name: S13_FallDownGuide
+    timeout: 40
+    critical: false
+    sequential_actions:
+      - type: state_increment
+        name: IncrementFallenCount
+        state_key: fallen_count
+      - type: nlg
+        name: FallDownGuideVoice
+        nlg:
+          key: "Safe_stand_up_03"
+        playback_policy: wait
+        wait_for_completion: true
+        playback_timeout_ms: 30000
+        tts:
+          text: "嗯……我现在好像还没完全放稳。可以帮我放到平地吗？这样我就能站起来啦。"
+      - type: goto_step
+        name: EndOnFallen
+        goto_step_name: S99_End
+
+  - name: S98_EndOnPhase3Interrupt
+    timeout: 20
+    critical: false
+    sequential_actions:
+      - type: nlg
+        name: OutOfBoxOverOnPhase3Interrupt
+        nlg:
+          key: "out_of_box_over"
+        playback_policy: wait
+        wait_for_completion: true
+        playback_timeout_ms: 30000
+      - type: goto_step
+        name: EndOnPhase3Interrupt
+        goto_step_name: S99_End
+
+  - name: S99_End
+    timeout: 10
+    critical: false
+    sequential_actions:
+      - type: emoticon
+        name: CalmEmoticon
+        emoticon_id: 10
+      - type: light
+        name: WhiteConstantLight
+        light:
+          r: 255
+          g: 255
+          b: 255
+          period: 0
+          mode: 255
+      - type: file_touch
+        name: MarkOpenboxDoneOnPhase3Interrupt
+        file: ${flags.openbox_done}
+        critical: true
+        retry_count: 1

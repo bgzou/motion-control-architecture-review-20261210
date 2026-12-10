@@ -1,0 +1,74 @@
+# 扁平 joints[{name,kp,kd}]：按关节名匹配，运行时根据 robot_model 写入
+# Q: arm/waist/leg；T: upper/lower（T 机型各自填自己的关节名即可，schema 相同）
+joints:
+  # ARM
+  - name: "left_shoulder_pitch_joint"
+    kp: 0.0
+    kd: 6.0
+  - name: "left_shoulder_roll_joint"
+    kp: 0.0
+    kd: 6.0
+  - name: "left_shoulder_yaw_joint"
+    kp: 0.0
+    kd: 6.0
+  - name: "left_elbow_joint"
+    kp: 0.0
+    kd: 6.0
+  - name: "right_shoulder_pitch_joint"
+    kp: 0.0
+    kd: 6.0
+  - name: "right_shoulder_roll_joint"
+    kp: 0.0
+    kd: 6.0
+  - name: "right_shoulder_yaw_joint"
+    kp: 0.0
+    kd: 6.0
+  - name: "right_elbow_joint"
+    kp: 0.0
+    kd: 6.0
+
+  # WAIST
+  - name: "waist_yaw_joint"
+    kp: 0.0
+    kd: 6.0
+  - name: "waist_roll_joint"
+    kp: 0.0
+    kd: 5.0
+
+  # LEG
+  - name: "left_hip_pitch_joint"
+    kp: 0.0
+    kd: 4.0
+  - name: "left_hip_roll_joint"
+    kp: 0.0
+    kd: 5.0
+  - name: "left_hip_yaw_joint"
+    kp: 0.0
+    kd: 5.0
+  - name: "left_knee_joint"
+    kp: 0.0
+    kd: 4.0
+  - name: "left_ankle_pitch_joint"
+    kp: 0.0
+    kd: 5.0
+  - name: "left_ankle_roll_joint"
+    kp: 0.0
+    kd: 5.0
+  - name: "right_hip_pitch_joint"
+    kp: 0.0
+    kd: 4.0
+  - name: "right_hip_roll_joint"
+    kp: 0.0
+    kd: 5.0
+  - name: "right_hip_yaw_joint"
+    kp: 0.0
+    kd: 5.0
+  - name: "right_knee_joint"
+    kp: 0.0
+    kd: 4.0
+  - name: "right_ankle_pitch_joint"
+    kp: 0.0
+    kd: 5.0
+  - name: "right_ankle_roll_joint"
+    kp: 0.0
+    kd: 5.0

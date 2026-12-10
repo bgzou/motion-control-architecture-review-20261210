@@ -1,0 +1,99 @@
+state_actions:
+  "STARTING":
+
+  "STABLE":
+    - name: BIPED_STAND_DEFAULT
+      auto_transition: false
+    - name: STORE_DEFAULT
+      auto_transition: false
+    - name: MIMIC
+      auto_transition: false
+    - name: MIMIC_V2
+      auto_transition: false
+    - name: MIMIC_OPENSOURCE
+      auto_transition: false
+    - name: MIMIC_OPENSOURCE_V2
+      auto_transition: false
+    - name: LIE_FACE_UP
+      auto_transition: false
+    - name: LIE_FACE_DOWN
+      auto_transition: false
+    # - name: STAND_UP_FACE_DOWN
+    #   auto_transition: true
+    # - name: STAND_UP_FACE_UP
+    #   auto_transition: true
+    - name: STAND_UP
+      auto_transition: false
+    - name: BIPED_RECOVERY
+      auto_transition: false
+    - name: BIPED_GROUND_POSE
+      auto_transition: false
+    - name: LYING_DEFAULT
+      auto_transition: false
+    - name: MIMIC_LINKCRAFT
+      auto_transition: false
+    - name: BIPED_WHOLE_BODY_CTRL
+      auto_transition: false
+    - name: BIPED_BLIND_TERRAIN
+      auto_transition: false
+    - name: STAND_UP
+      auto_transition: true
+    - name: BIPED_FOLD_UP
+      auto_transition: false
+    - name: BIPED_RECORD_UPPER
+      auto_transition: false
+    - name: BIPED_CUSTOM_UPPER
+      auto_transition: false
+    - name: BIPED_RUN
+      auto_transition: false
+    - name: BIPED_TAKE_SEAT
+      auto_transition: false
+    - name: BIPED_LEAVE_SEAT
+      auto_transition: false
+
+  "MOVING":
+    - name: BIPED_WALK_RUN
+      auto_transition: false
+
+  "SAFE":
+    - name: PASSIVE_DEFAULT
+      auto_transition: false
+    - name: DAMPING_DEFAULT
+      auto_transition: false
+
+  "SPECIAL":
+
+
+  "TEST":
+
+
+default_action:
+  stable: STAND_DEFAULT
+  moving: BIPED_WALK_RUN
+
+start_states:
+  lie_face_up: STAND_UP   # 仰卧
+  lie_face_down: STAND_UP   # 俯卧
+
+estimator:
+  check_fall: true
+  check_soar: true
+  secure_action: DAMPING_DEFAULT
+
+elapse_time: 2000  # ms
+
+# action的前置姿态要求
+action_posture_req:
+  STANDING:   # 站立
+    - BIPED_WALK_RUN
+    - BIPED_WHOLE_BODY_CTRL
+    - BIPED_RECORD_UPPER
+    - BIPED_CUSTOM_UPPER
+  exclude:    # 当前处于这些 action 时，跳过上述姿态检查（mimic 打断恢复可能短暂 UNKWON）
+    - MIMIC
+    - MIMIC_V2
+
+# 特定action
+recovery_behaviors:
+  recovery_action: BIPED_GROUND_POSE
+  actions: ["STAND_UP", "STORE_DEFAULT"]

@@ -1,0 +1,70 @@
+# 开箱引导场景（SceneEngine 编排）
+# 启动前走框架仲裁，层次 1 仅用于前置检查（电量、充电状态、告警）；
+task_base:
+  enable: true
+  task_name: openbox
+  task_type: long_task
+  real_task_type: Unknown
+  behavior_kind: long_task
+  priority: 90
+  permission_level: system
+  allow_preempt: false
+  track_running_state: false
+  timing_cycle_ms: 0
+  need_confirm: false
+function_name_aliases: [start_up, startup_scene]
+allow_source: [SOURCE_SYSTEM]
+allow_velocity_source: []
+velocity_source_block_robots: []
+precondition:
+  allow_posture: []
+  block_posture: []
+  # battery_min_percent: 20
+  battery_min_percent: 5
+  allow_charging_state: false
+  check_app_conn: false
+  check_cloud_conn: false
+  check_network: false
+  check_log_sync: false
+alarm_condition:
+  allow_mode: all
+  allow_levels: []
+  exclude_levels: []
+motion_condition:
+  allow_motion_state: []
+  allow_preempt_running_task: false
+arbitration_policy:
+  - task_name: follow
+    action: reject
+  - task_name: move
+    action: reject
+  - task_name: app_joystick_ctrl
+    action: reject
+  - task_name: app_gyro_ctrl
+    action: reject
+  - task_name: upper_body
+    action: reject
+  - task_name: whole_body
+    action: reject
+  - task_name: posture
+    action: reject
+  - task_name: navigation
+    action: reject
+  - task_name: camera_move
+    action: reject
+  - task_name: wake_turn
+    action: reject
+  - task_name: touch
+    action: reject
+  - task_name: app_canvas
+    action: reject
+  - task_name: app_teach_demo
+    action: reject
+  - task_name: motion_playback
+    action: reject
+  - task_name: motion_record
+    action: reject
+  - task_name: mapping
+    action: reject
+  - task_name: localization
+    action: reject

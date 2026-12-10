@@ -1,0 +1,173 @@
+# Q1 内置动作列表
+# 包含以 BIPED_WHOLE_BODY_CTRL 执行的内置上肢动作，通过 CSV 路径加载。
+
+# ─── 本文件使用的黑名单锚点 ─────────────────────────────────────────────────
+
+action_black_lists:
+  q1_upper_body: &q1_upper_body_black_list
+    - PASSIVE_DEFAULT
+    - DAMPING_DEFAULT
+    - STORE_DEFAULT
+    - STAND_UP
+    - BIPED_RECOVERY
+    - LYING_DEFAULT
+    - LIE_FACE_DOWN
+    - LIE_FACE_UP
+    - BIPED_SIT_DOWN
+
+# ─── 内置动作共有默认值 ─────────────────────────────────────────────────────
+defaults:
+  skill_lowest_battery: 5
+  obstacle_check: false
+  safety_check_param:
+    height: 1.0
+    radius: 0.7
+    quad_directions: [15, 30]
+    quad_servo_angle: [0, 90]
+    biped_direction: 15
+    timeout_ms: 1000
+
+# ─── 内置动作列表 ───────────────────────────────────────────────────────────
+motions:
+  - animation_id: 3061    # 打电话
+    min_post_process_signal: 95
+    animation_name: "phone_call"
+    animation_name_zh: "打电话"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/q1_motion/打电话_1786622856_11.csv"
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3062    # 打篮球/投篮
+    min_post_process_signal: 95
+    animation_name: "basketball"
+    animation_name_zh: "打篮球"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/q1_motion/打篮球_1786622992_8.csv"
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3063    # 唱歌
+    min_post_process_signal: 95
+    animation_name: "singing"
+    animation_name_zh: "唱歌"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/q1_motion/唱歌_1786623032_10.csv"
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3064    # 敲门
+    min_post_process_signal: 95
+    animation_name: "knock_door"
+    animation_name_zh: "敲门"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/q1_motion/敲门_1786623080_7.csv"
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3065    # 敲锣
+    min_post_process_signal: 95
+    animation_name: "knock_gong"
+    animation_name_zh: "敲锣"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/q1_motion/敲锣_1786623117_10.csv"
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3066    # 擦汗
+    min_post_process_signal: 95
+    animation_name: "wipe_sweat"
+    animation_name_zh: "擦汗"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/q1_motion/擦汗_1786623152_10.csv"
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3067    # 打鼓/敲鼓
+    min_post_process_signal: 95
+    animation_name: "drumming"
+    animation_name_zh: "打鼓"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/q1_motion/打鼓_1786620951_8.csv"
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3068    # 羽毛球/打羽毛球
+    min_post_process_signal: 95
+    animation_name: "badminton"
+    animation_name_zh: "打羽毛球"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/q1_motion/羽毛球_1786623245_10.csv"
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3069    # 开车
+    min_post_process_signal: 95
+    animation_name: "driving"
+    animation_name_zh: "开车"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/q1_motion/开车_1786623283_12.csv"
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3070    # 拳击/打拳
+    min_post_process_signal: 95
+    animation_name: "boxing"
+    animation_name_zh: "拳击"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/q1_motion/拳击_1786623397_14.csv"
+        support_app: true
+        action_black_list: *q1_upper_body_black_list
+
+  - animation_id: 3071    # 指挥
+    min_post_process_signal: 95
+    animation_name: "conducting"
+    animation_name_zh: "指挥"
+    interrupt: true
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "upper_body"
+        motion_path: "/robot/software/task_engine/bin/q1_motion/指挥_1786623483_12.csv"
+        support_app: true
+        action_black_list: *q1_upper_body_black_list

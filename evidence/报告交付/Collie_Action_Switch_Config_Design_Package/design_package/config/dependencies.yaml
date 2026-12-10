@@ -1,0 +1,38 @@
+document_type: dependencies
+schema_version: '1.0'
+dependencies:
+- action: BIPED_HAND_GUIDED
+  depends_on: BIPED_RL_BALANCE_BASE
+  kind: 持续基座
+  condition: 下肢平衡持续
+  status: 待评审
+- action: BIPED_BALANCE_CSV_OVERLAY
+  depends_on: BIPED_RL_BALANCE_BASE
+  kind: 持续基座
+  condition: 下肢平衡持续
+  status: 待评审
+- action: BIPED_UPPER_BODY_COMPLIANT_HOLD
+  depends_on: BIPED_RL_BALANCE_BASE
+  kind: 持续基座
+  condition: 仅当平衡可维持
+  status: 待评审
+- action: UPPER_BODY_RETURN_HOME_PD
+  depends_on: BIPED_RL_BALANCE_BASE
+  kind: 条件依赖
+  condition: 仅双足上下文；四足不适用
+  status: 待评审
+- action: QUAD_LEASH_FOLLOW
+  depends_on: QUAD_ROLLING
+  kind: 择一基座
+  condition: source_mode=ROLLING
+  status: 待评审
+- action: QUAD_LEASH_FOLLOW
+  depends_on: QUAD_STEPPING
+  kind: 择一基座
+  condition: source_mode=STEPPING
+  status: 待评审
+- action: TEACH_DRAG
+  depends_on: BIPED_RL_BALANCE_BASE
+  kind: 条件依赖
+  condition: 仅双轮足非承载上肢示教；四足形态不开放
+  status: 待评审

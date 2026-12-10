@@ -1,0 +1,160 @@
+T1 Pro 实验报告
+
+
+
+# 实验一：T1 Pro 实机测试
+
+87 段视频57 分 29 秒 总时长1× 原速回放6 张独立曲线 / 段2026-10-27、2026-10-28、2026-10-30、2026-11-02 录制
+
+浏览实验一全部视频 →模型与功能清单（实验二） →专题：三种跟随状态对比 →历史 74 段视频内日志检查 →专题：避障日志补充 →11 月 2 日新增 13 段回放 →
+
+## 默认四足前进：任务中断与阻尼保护
+
+关注第 9.307 秒
+
+定位回放 →
+
+拍摄日期 2026-10-28对齐起点 15:26:06.358系统模式 开发者模式时间依据 已校准，约 ±0.10 s时长 / 倍速 12.10 s / 1×
+
+## 画面与实时反馈
+
+IMG_2146.MOV
+
+播放−1 帧+1 帧视频进度0.000 / 12.100 s
+
+MC 状态默认四足
+
+任务 Worker并行任务分行显示
+
+当前任务无运行中运动任务
+
+Worker 状态读取任务记录
+
+
+
+### 实时反馈
+
+15:26:06.358
+
+#### 左前肢 FL
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 右前肢 FR
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 左后肢 RL
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 右后肢 RR
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 左右轮反馈力矩 N·m
+
+左轮 RL —右轮 RR —
+
+#### 左右轮速 rad/s · 反馈 / 目标
+
+左轮 RL — / —右轮 RR — / —
+
+当前 MC 状态QUADRUPED_LOCOMOTION_DEFAULT
+
+调用模型（配置映射）读取配置映射
+
+控制器 / 切换就绪读取控制器状态
+
+快速定位9.307 s · 姿态保护检测到跌倒3.364 s · 平移 v=[0.6,0,0]，目标5m（MoveTask） 启动9.307 s · 姿态保护检测到跌倒9.317 s · MC 控制器切换完成：阻尼保护
+
+## 关节力矩与左右轮速
+
+全采样 · 未平滑 · 11310 个反馈样本
+
+双足形态（自身视角）：左前肢为右臂；右前肢为左臂；左后肢为右腿；右后肢为左腿。图中保留原通道名，左右轮也沿用 RL / RR 通道命名。
+
+播放曲线同步进度0.000 s默认四足
+
+红线跟随当前视频帧移入读取数值，单击定位视频；图例可开关曲线实线：反馈 · 虚线：目标
+
+### 左前肢 FL
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG plots/IMG_2146/01.png 左前肢 FL全采样曲线预览]
+
+### 右前肢 FR
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG plots/IMG_2146/02.png 右前肢 FR全采样曲线预览]
+
+### 左右轮反馈力矩
+N·m
+
+左轮 RL—右轮 RR—
+
+[IMG plots/IMG_2146/03.png 左右轮反馈力矩全采样曲线预览]
+
+### 左后肢 RL
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG plots/IMG_2146/04.png 左后肢 RL全采样曲线预览]
+
+### 右后肢 RR
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG plots/IMG_2146/05.png 右后肢 RR全采样曲线预览]
+
+### 左右轮速
+rad/s
+
+左轮 RL反馈—左轮 RL目标—右轮 RR反馈—右轮 RR目标—
+
+[IMG plots/IMG_2146/06.png 左右轮速全采样曲线预览]
+
+## 这段视频发生了什么
+
+下载本段依据 JSON ↓
+
+01 / 任务记录
+### 本段匹配 2 项任务
+
+02 / 保护与处理
+### 录包反馈进入阻尼保护
+
+03 / 日志与对齐
+### 已校准，约 ±0.10 s
+
+| 视频时间 | 机器人时钟 | 来源层 | 记录内容 | 文件与行号 || 0.000s | 15:26:06.358 | MCAP | 录制起点 MC 状态：默认四足查看原始记录/aima/mc/common/state → action_info.action_desc = QUADRUPED_LOCOMOTION_DEFAULT<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/bag/aimrtbag_20261028_150530/aimrtbag_20261028_150750.mcap | aimrtbag_20261028_150750.mcap || 3.364s | 15:26:09.721 | Worker | 平移 v=[0.6,0,0]，目标5m（MoveTask） 启动查看原始记录[2026-10-28 15:26:09.721853][Info][4613][worker.cpp:44] [trace:tr_play_move_1793172369720_531] [Worker] task=MoveTask started, task_priority=70, resource_priority=70<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610281651/orin/persist/log/task_engine/task_engine.log_6 | task_engine.log_6:22231 || 9.307s | 15:26:15.664 | 保护 | 姿态保护检测到跌倒查看原始记录[2026-10-28 15:26:15.664554][Error][5480][security_guard_t1.cc:157] 检测到T1机器人已经摔倒 form: 1 action: QUADRUPED_LOCOMOTION_DEFAULT trigger=ch1_delta delta=95.29deg omega_norm=4.202rad/s (ch1:delta>60.0, ch2:|w|>6.00且delta>48.0)<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/log/mc/mc.log_4 | mc.log_4:271657 || 9.317s | 15:26:15.675 | MC | MC 控制器切换完成：阻尼保护查看原始记录[2026-10-28 15:26:15.675410][Info][5481][action_manager.cc:536] 🔁🔁🔁 id: 0, Transition action from 🟥[QUADRUPED_LOCOMOTION_DEFAULT]🟥 to 🟩[DAMPING_DEFAULT]🟩 finished ...<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/log/mc/mc.log_4 | mc.log_4:271658 || 9.323s | 15:26:15.680 | MCAP | MC 状态反馈：阻尼保护查看原始记录/aima/mc/common/state → action_info.action_desc = DAMPING_DEFAULT<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/bag/aimrtbag_20261028_150530/aimrtbag_20261028_150750.mcap | aimrtbag_20261028_150750.mcap || 9.327s | 15:26:15.684 | Worker | 任务被外部打断查看原始记录[trace:tr_play_move_1793172369720_531] MoveSkill被外部打断, 发送停止消息, is_running=false, move_direction=255<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610281651/orin/persist/log/task_engine/task_engine.log_6 | task_engine.log_6:22302 || 9.327s | 15:26:15.684 | Worker | 平移 v=[0.6,0,0]，目标5m（MoveTask） Worker 返回查看原始记录[2026-10-28 15:26:15.684709][Info][4613][worker.cpp:55] [trace:tr_play_move_1793172369720_531] [Worker] task=MoveTask completed<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610281651/orin/persist/log/task_engine/task_engine.log_6 | task_engine.log_6:22304 || 9.430s | 15:26:15.788 | 运动请求 | 当前状态不支持该预设运动请求查看原始记录[2026-10-28 15:26:15.788378][Error][3588][preset_motion_service.cc:49] Current action: DAMPING_DEFAULT is not support preset motion<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/rk/log/mc/mc.log_4 | mc.log_4:271683 || 9.458s | 15:26:15.816 | Worker | 跌倒后处理（SelfCheckTask） 启动查看原始记录[2026-10-28 15:26:15.816195][Info][4614][worker.cpp:44] [trace:tr_mc_state_1793172375815_537] [Worker] task=SelfCheckTask started, task_priority=0, resource_priority=50<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610281651/orin/persist/log/task_engine/task_engine.log_6 | task_engine.log_6:22314 || 9.672s | 15:26:16.029 | 跌倒处理 | 跌倒提示音播放调用成功查看原始记录[2026-10-28 15:26:16.029936][Info][4614][audio_skill.cpp:186] [trace:tr_mc_state_1793172375815_537] AudioSkill::执行AudioSkill执行成功--播放Nlg成功, scene_id: fall_enter_damping_mode, request_trace_id: interaction_slave_nlg_<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610281651/orin/persist/log/task_engine/task_engine.log_6 | task_engine.log_6:22331 || 9.684s | 15:26:16.041 | 跌倒处理 | 电机处理调用返回成功查看原始记录[2026-10-28 15:26:16.041508][Info][4614][motor_skill.cpp:64] [trace:tr_mc_state_1793172375815_537] MotorSkill: 执行MotorSkill成功, motor_type: 1<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610281651/orin/persist/log/task_engine/task_engine.log_6 | task_engine.log_6:22334 || 9.684s | 15:26:16.042 | Worker | 跌倒后处理（SelfCheckTask） Worker 返回查看原始记录[2026-10-28 15:26:16.042339][Info][4614][worker.cpp:55] [trace:tr_mc_state_1793172375815_537] [Worker] task=SelfCheckTask completed<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610281651/orin/persist/log/task_engine/task_engine.log_6 | task_engine.log_6:22335 |
+
+## 实验一视频列表 87 段
+
+下载命名列表 JSON ↓
+
+搜索视频拍摄日期全部日期2026-10-272026-10-282026-10-302026-11-02内容分类全部内容目标跟随拍摄动作形态切换移动与转向保护与恢复动作交互状态记录87 / 87 段
+
+| 内容名称 / 原文件 | 对齐起点 / 时长 | 模式 / MC 状态 | 任务与日志 | 时间依据 | 查看 |

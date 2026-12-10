@@ -1,0 +1,1038 @@
+跳到正文
+← 所有专题目录T1运行机制
+搜索完整报告⌘ / Ctrl K
+
+A−17pxA+深色打印
+
+R运行C配置D静态I推断U未知
+查阅 253 条证据
+
+← 返回图表目录
+
+# 从启动到身体执行，沿着一条主线读懂T1
+
+启动与进程任务与感知动作与模型端到端流程排障与边界
+
+阅读方式图表速读完整报告展开各章收起各章
+
+图 1 · 1.2 一张图：管理链、业务链、运动闭环放大查看
+
+```
+flowchart TB
+    BOOT[Linux启动环境<br/>完整服务依赖边界未闭合] -. 外部调起顺序待证 .-> ENTRY[entry<br/>环境、模式、配置选择]
+    BOOT -. 外部服务调起待证 .-> PM0[RK进程管理器PM]
+    BOOT -. 外部服务调起待证 .-> PM1[Orin进程管理器PM]
+    ENTRY -. 初始化结果与环境约定 .-> PM0
+    ENTRY -. 初始化结果与环境约定 .-> PM1
+    PM0 --> RK[RK应用进程<br/>SM / task_engine / MC / device_manager等]
+    PM1 --> OR[Orin应用进程<br/>tracking / follow / navigation等]
+    SM[SM系统模式] -->|运行中通过应用管理接口| PM0
+    SM -->|运行中跨板管理配置| PM1
+    INPUT[App / 遥控 / 语音 / 触摸 / SDK等] --> INGRESS[入口、语义或业务服务]
+    INGRESS --> TASK[task_engine<br/>任务创建、仲裁、Worker、Skill]
+    TASK -->|动作/动画服务| ACT[MC动作与Runner管理]
+    TASK -->|跟随/导航/轨迹任务| ALGO[Orin自主算法]
+    CAMERA[T1自身相机 / ToF点云] --> PER[目标与障碍感知]
+    PER --> ALGO
+    ALGO -->|速度指令，常见source=pnc| ARB[MC速度输入与仲裁]
+    TASK -->|MoveSkill等速度| ARB
+    RC[遥控/外部速度入口] --> ARB
+    CF[coreon_fusion<br/>独立修正/保护通路] --> ARB
+    ARB -->|仲裁后速度| RUN
+    ACT --> RUN[当前Action的执行组<br/>RL / 经典位控 / 动画 / 自定义上肢]
+    RUN -->|关节命令| DM[device_manager]
+    DM --> HW[CAN-FD电机 / 本体]
+    HW --> DM
+    DM -->|关节反馈 / 躯干IMU| RUN
+    DM --> ODOM[legged_odom]
+    ACT -->|common state| ODOM
+    ODOM -->|odom / tf| ALGO
+    ACT -->|动作、形态、状态反馈| TASK
+    TASK -->|相机控制服务| INSVC[RK insta360服务]
+    INSVC -->|BLE GATT命令| INSTA[Insta相机及云台<br/>T1外设]
+```
+
+## 先掌握五个关键判断
+
+| 判断 | 当前有依据的结论 || 谁把应用拉起来？ | PM按每板应用表启动；SM运行中又通过PM管理功能组，两者职责不同 || 自检后自动Ready吗？ | 所引启动批次self-check关闭，task_engine启动任务通过SysSkill请求Ready；SM自动Ready开关为false || 业务任务完成＝身体完成吗？ | 不成立：10:12:00.116 Worker完成，MC到04.029才转WBC，FSM到04.772才回报STABLE || 三种运镜都换模型吗？ | 三种运镜窗口均Action300/WBC；真正行走策略接替发生在更早的103→121→102→11→300准备链 || 速度发布＝实际执行吗？ | 不成立：还需MC源仲裁、当前Action准入、Runner输出及设备反馈；外设另有自己的完成判据 |
+
+| 报告信息 | 内容 || 更新 | 2026-11-03 || 对象 | 本地T1-2X / v2d2双板快照；RK3576=soc0，Orin=soc1 || 组织方式 | 先全景，再生命周期、任务、执行，最后用真实案例和排障图连起来 || 证据 | C配置/接口；R日志/消息；D可读脚本控制流或留存静态指令；I关联推断；U未知 || 阅读边界 | 离线重建主要机制；不把所有闭源分支、实时保证和物理效果写成已验证事实 |
+
+## 阅读地图
+
+| 顺序 | 本报告章节 | 阅读后能回答 || 1 | 整机全景 | 各板、各管理者和状态空间怎样分工 || 2 | 启动与生命周期 | 从entry/PM到SM Ready、低功耗、OTA与关机 || 3 | 任务与自主能力 | 输入怎样变成Worker/Skill、目标/规划和下游请求 || 4 | 身体执行 | Action、Runner、模型、仲裁与设备反馈如何接力 || 5 | 十个端到端案例 | 用实际请求、状态与时间线核对整条链 || 6 | 观测排障与边界 | “成功”究竟证明哪一步，下一步该查什么 |
+
+## 第1章 整机运行全景与概念地图
+
+### 1.1 阅读对象与口径
+
+| 项目 | 本报告采用的口径 || 设备 | 本地快照的T1-2X／部署名T1高配，硬件v2d2；RK3576=soc0，Orin=soc1 || 软件基线 | 整包v1.0.0.5-R-202610050335；接口/应用release-v1.2.1.patch1004，具体包commit各异 || 材料 | 双板software配置/脚本、persist日志、实际解码MCAP及已留存静态证据 || 补充现场 | 2026-10-30下午persist导出，仅用于对应会话；不能假定与上午所有运行参数相同 || 方法 | C配置/接口；R运行记录；D静态程序证据；I关联推断；U尚未闭合 || 完整性 | 覆盖主要运行子系统及生命周期；闭源内部、硬件固件、全部异常组合仍有明确边界 || 时间 | Asia/Shanghai；不同日志需按正文/epoch对齐，不能按文件名或mtime直接配对 |
+
+本机身份基线。本报告没有启动板端程序、回放控制指令或改动原始快照。
+
+### 1.2 一张图：管理链、业务链、运动闭环
+
+查看页首整机运行总图
+
+| 图中的链路 | 回答的问题 | 阅读章节 || 启动/管理链 | 谁启动应用、谁决定系统模式、谁执行启停？ | 第2章 || 业务链 | 请求怎样变成任务和技能，谁能打断谁？ | 第3章 || 控制/反馈闭环 | 谁获得速度控制权，哪个Runner运行，关节怎样响应？ | 第4章 || 端到端实例 | 同一请求怎样跨越上述链路？ | 第5章 || 观测与排障 | 哪些状态/日志证明了哪一步，失败怎样定位？ | 第6章 |
+
+### 1.3 各管理者管到哪里
+
+| 管理者 | 主要管理对象 | 典型动作 | 不等同于 || OS/服务管理 | 进程的最外层启动环境 | 执行entry、运行时服务、PM；完整服务单元顺序待补 | 业务动作调度 || PM | 可执行应用、环境、PID、scope、退出/重启 | 分stage拉起、StartApps、StopApps、应用状态 | 任务成功、传感器首帧到达 || SM：L1 | 系统模式、功能组、资源动作 | Startup/Ready/低功耗/OTA/Shutdown等 | 身体站稳、相机已锁人 || task_engine：L3 | 任务、技能、资源冲突、阶段 | 创建Worker、发SetMcAction、启停算法/相机 | 直接决定每个电机的控制输出 || MC：L2 | McAction、执行组、输入源、安全准入 | 路径寻找、Runner接替、速度仲裁、关节输出 | 相机录像或任务全过程的状态机 || Orin算法 | 目标选择、场景理解、规划及控制参考 | 生成目标/路径/速度，算法task_finished | MC已执行、关节已到位 || HAL/device_manager | 设备通信、驱动与反馈 | 图像/点云采集、CAN命令、状态回传 | 所有业务规则和模式决策 || DRP/HDS/sys_guard | 记录、诊断、系统监测 | 录制、告警、资源监测 | 同一个控制器或同一种安全保证 |
+
+### 1.4 状态至少有八个坐标轴
+
+| 状态轴 | 例子/接口 | 所属者 | 最常见误读 || 应用生命周期 | running、exit、重启次数、PID | PM/OS | 进程活着＝服务可用 || 系统模式 | cur_state=Startup/Ready/OTA | SM L1 | Ready＝所有模块完全就绪 || 系统迁移状态 | cur_status=IN_READY/IN_MOVE等 | SM L1 | Startup[READY]＝已经切到Ready模式 || 业务任务状态 | Worker started/completed、取消/失败 | task_engine L3 | Worker completed＝身体动作结束 || 算法子任务/目标状态 | task_running/finished、TRACKING/COASTING等 | Orin算法 | 跟踪成功＝同一人物在相机中也锁定 || 当前运动动作 | current_action=300/WBC或11/变身 | MC L2 | pnc切源或速度反向＝换Action || MC分类/生命周期/形态 | FSM STABLE/MOVING、status RUNNING/TRANSITION、form1/2 | MC L2 | FSM STABLE＝机器人不移动 || 物理/外设状态 | 关节反馈、IMU、云台/录像/视频资源 | 设备与外设 | 发出指令或返回URI＝物理效果验收通过 |
+
+图 2 · 1.4 状态至少有八个坐标轴放大查看
+
+```
+flowchart LR
+    A[请求已接收] --> B[RPC返回成功]
+    B --> C[目标Action或算法任务已进入]
+    C --> D[该执行阶段完成]
+    D --> E[物理反馈满足判据]
+    E --> F[整个业务完成]
+    G[某些业务Worker可先结束<br/>下层长动作仍继续] -.现场例证.-> C
+```
+
+R：准备链证据。
+
+### 1.5 “模型”和“调度”分别指什么
+
+| 名称 | 实际对象 | 典型例子 | 如何证明正在用 || 人物检测/ReID网络 | 神经网络权重与推理引擎 | YOLO、CLIP TensorRT engine | 加载日志＋该阶段管线启用/实际处理记录 || 目标深度估计 | 深度/点云几何处理 | 目标跟踪管线pointcloud估深 | 输入类型配置＋运行日志；不能补称单目深度网络 || 跟随/路径控制算法 | 规划与控制实现 | MPPI、距离控制、预设轨迹控制 | 生效配置＋实际输出分支日志 || 行走策略网络 | MC Runner使用的ONNX | WBC配置的wbcterrain2026092602.onnx | Action/Runner运行＋配置映射；权重内存身份另证 || 动画/轨迹资源 | 帧、曲线、动作数据 | 上肢姿态、CSV圆轨迹、motion.mcap | 资源实际选择、播放/执行记录 || 本体几何/动力学模型 | URDF、标定、轴向、增益 | 关节/坐标模型 | 选用配置和消费者实现；不同于RL权重 || 相机内部算法 | Insta或手机云台固件内实现 | 人像追踪、稳像 | T1控制日志通常不足以识别内部网络和带宽 |
+
+| “调度”所在层 | 调度什么 | 与其他层的关系 || PM stage | 进程启动批次和阶段延时 | 不替代业务数据就绪屏障 || Worker/仲裁 | 哪个业务任务并行、覆盖、拒绝 | 优先级数值不等于MC速度源优先级 || MC Action/执行组 | 当前动作的Runner组与运行周期 | 一个Action可以挂多组，不是一进程一模型 || 算法控制循环 | 感知处理、重规划、速度发布 | 内部规划dt与输出频率不是同一数值 || OS线程调度 | CPU亲和性、优先级、实际时间片 | 配置SCHED_RR和10ms周期不构成最坏执行时间保证 |
+
+### 1.6 全生命周期的阅读路线
+
+| 阶段 | 核心问题 | 典型下一步 || 上电/初始化 | 选对哪个机型、板端、DDS及参数？ | entry、PM || 应用启动 | 进程与接口是否建立？ | PM、各模块启动报告 || 系统可用 | 当前模式及迁移是否完成？ | SM、task_engine启动任务 || 接收业务 | 请求是否创建任务、是否被仲裁拒绝？ | 入口服务、Worker/Skill || 自主或直接运动 | 谁生成目标/速度、谁获得控制？ | Orin或MoveSkill、MC仲裁 || 执行动作 | 当前Action、Runner、策略是否正确？ | MC配置/转换日志 || 身体反馈 | 指令是否到设备，关节/IMU是否有效？ | device_manager、MC、odom || 正常收尾 | 零速、取消、资源回收、相机停录是否分别完成？ | 业务、算法、MC、外设 || 异常/维护 | 是任务失败、进程退出、L2保护还是L1模式迁移？ | 第6章分层定位 || 休眠/升级/关机 | 停资源、停进程、板端下电是否分别确认？ | SM、PM、HAL、OTA |
+
+## 第2章 启动、进程管理与系统模式
+
+R 是保存日志的运行观察，C 是快照配置，D 是可读交付脚本控制流或留存二进制指令证据（本章以脚本为主，协议声明按C读取），I 是有边界的推断，U 是尚未取得的证据。证据编号可点击到原始绝对路径和起始行；逐条范围、限制见 证据_L.json。日志里的 start_up.cpp、system_context.cc、构建路径等是程序写出的编译位置线索，不表示快照提供了这些业务实现源码。
+
+### 2.1. 从 Linux 到应用：已知链路与外部边界
+
+图 3 · 2.1. 从 Linux 到应用：已知链路与外部边界放大查看
+
+```
+flowchart TD
+    OS[Linux 启动管理器<br/>具体单元、依赖与 Restart 策略 U]
+    INIT[entry/system_entry.sh]
+    PHASE[first_boot → data_reset_boot → every_boot]
+    ROUDI[entry/run_roudi.sh<br/>iox-roudi + mempool 配置]
+    PMENTRY[每板 start_process_manager.sh]
+    ENV[entry/cfg/env.sh<br/>basic_env → mode → data/setup → env.d]
+    ID[ROBOT_SKU : ROBOT_NAME : ROBOT_SOC_INDEX]
+    PMCFG[PM 主配置 + soc0 / soc1 应用表]
+    PM[每板 PM<br/>stage、进程、scope、状态文件]
+    APPS[应用入口 → 二进制与模块配置]
+    SM[RK SM<br/>模式、功能组、资源动作]
+    OS -. 外部调用关系待闭合 .-> INIT
+    OS -.-> PMENTRY
+    OS -.-> ROUDI
+    INIT --> PHASE
+    PMENTRY --> ENV --> ID --> PMCFG --> PM --> APPS
+    ROUDI --> ENV
+    APPS --> SM
+    SM -->|StartApps / StopApps| PM
+```
+
+#### 2.1.1 不能把 system_entry 当成整个机器人主进程
+
+system_entry.sh 的直接工作是执行初始化阶段：没有调用 PM，也没有调用 RouDi。阶段内仅选择当前目录下的 NNN-*.sh 并排序执行。脚本带 set -e；某个子脚本若以未被处理的非零状态退出，入口可能提前结束，不能把文件存在视为本批次初始化成功。〔D，L01〕
+
+| 入口 | 能从快照确定的职责 | 外部边界 || system_entry.sh | first_boot、data_reset_boot 仅在对应 flag 不存在时执行，完成后创建 flag；every_boot 每次执行 | 谁调用它、失败是否重试、与 PM 的依赖顺序未取得 || start_process_manager.sh | 加载环境、选择应用配置、等待 DDS 地址、运行 PM 二进制 | PM 自身的 Linux 服务用户、Restart=、启动超时未取得 || run_roudi.sh | T1 分支检查 /opt/iceoryx/bin/iox-roudi 与 TOML，启动共享内存管理服务 | 不能仅凭脚本断言它在两板何时运行、是否先于相机 |
+
+wait_for_dds_ips.sh 注释称 em.service 以 root 拉起该脚本，随后切换为 run 用户检查地址；这是一条交付脚本线索，不能代替板端 em.service 的实际单元定义。图中虚线不宣称三条入口的真实先后。〔D/U，L02、L03〕
+
+#### 2.1.2 初始化产生的是环境与数据基线
+
+data_reset_boot/300-upgrade_param.sh 从 /robot/software/param 按清单复制到 /robot/data：rn 保留已有文件，rf 覆盖，缺失来源则跳过；随后还处理 f 清单。身份和参数会进入后续环境加载链，不能把软件分区模板与当前 data 状态混为一谈。〔D，L04〕
+
+### 2.2. entry 环境如何决定本机配置
+
+#### 2.2.1 顺序与覆盖位置
+
+| 次序 | 输入/动作 | 对启动的实际意义 || 1 | PM 入口 source entry/cfg/env.sh | PM 和子应用获得共同环境入口 || 2 | env.sh source basic_env.sh | 设置 /robot 路径、安全开关、ROS Humble 路径、QoS 等 || 3 | basic_env.sh source mode/mode_config.env.sh | RUNNING_MODE 决定 standard/develop DDS 目录；当前用户决定 privileged/普通 DDS profile || 4 | source /robot/data/setup.bash | 读取 series、hardware_version、sku，组合 ROBOT_NAME=${ROBOT_SERIES}_${ROBOT_HARDWARE_VERSION} || 5 | env.sh source env.d/*.sh | 板级环境覆盖；RK 强制 soc0，Orin 强制 soc1；此处 find 没有排序 || 6 | PM 的公共 cfg/env 与每个 app 的 env | 为子应用设置或覆盖 DDS profile、LOG_PATH 等；不能把 PM 自己的 profile 当成所有子应用最终值 |
+
+L05–L09；子应用公共环境见 L10。basic_env.sh 默认 ROBOT_SECURITY_ENABLED=1，与系统模式 Ready/Business、运行模式 standard/develop 是三个独立概念。〔C/D〕
+
+#### 2.2.2 实际选择键，而非文件名中的硬件版本
+
+| 板/模块 | 本机选择键 | 最终应用/模式配置 || RK PM | T1-2X:T1_v2d2:0 | process_manager/bin/cfg/t1_v2d0_soc0_config.yaml || Orin PM | T1-2X:T1_v2d2:1 | process_manager/bin/cfg/t1_v2d0_soc1_config.yaml || RK SM | T1-2X:T1_v2d2 | sm/bin/cfg/qy3576_t1_v2d1_2X.yaml |
+
+process_manager_config.yaml 进入，以 PMModule.run_robot_file=${RUN_ROBOT_FILE} 引用应用表。〔D/C，L11–L13〕
+
+CFG_MAP；CERT_CFG_MAP 虽已声明，当前赋值没有使用它。日志文案 using certification config 不能证明选择了 cfg/cert/。默认安全分支将 RK PM 的 HTTP 地址设为 127.0.0.1，Orin 设为 0.0.0.0。〔D，L11〕
+
+entry/cfg/run_robot.yaml 不是上述选择链使用的应用表。各应用自己的 em_run.sh 还可按产品选择配置、覆盖变量；进入某个进程后应继续跟踪该入口，不能停留在全局环境。
+
+#### 2.2.3 standard/develop 是可持久化设置
+
+SetDevSettings，写入 develop + basic，并返回 reboot_required=true；11:18 启动日志记录 develop_mode=true。这解释了为什么配置快照与更早启动批次可能不同。PM 日志前缀 sm rpc 是接口实现的日志标签，本身不识别最终用户/调用应用。〔R，L14、L15〕
+
+L13、L16、L17〕
+
+### 2.3. PM 管进程：分阶段拉起、跟踪与失败处理
+
+#### 2.3.1 定义的应用、默认启动的应用与功能组是不同集合
+
+| 板 | 应用定义数 | 列入启动阶段 | 本章采用的核对依据 || RK | 35 | 28 | YAML 的 apps/startup_stages；PM 运行时 load app_info 35 || Orin | 40 | 13 | YAML 的 apps/startup_stages；PM 运行时 load app_info 40 |
+
+poweroff 是 oneshot 应用，通过请求触发，未列入开机阶段。〔C/R，L18–L21〕
+
+| 板 | stage | 应用 | 配置的阶段后延时 || RK | 1 | sys_guard、mc、hal_rgbd、audio_manager、device_manager、hal_sensor、sm、hds、agent、display_ui | 1500 ms || RK | 2 | task_engine、housekeeper、app_proxy、rc、data_exporter、hal_camera、rtsp_server、drp、ota、odom、lumina、scene_engine、insta360、connx、resource_manager、abox | 5000 ms || RK | 3 | conduit_router | 5000 ms || RK | 4 | cloud_proxy | 8000 ms || Orin | 1 | sys_guard、hal_rgbd、hal_camera、hal_sensor | 1500 ms || Orin | 2 | data_exporter、ota、coreon_fusion、follow、path_follow、tracking、brightness_detection、navigation、percep | 8000 ms |
+
+L18、L19。末阶段配置中的延时不能机械计入“总就绪耗时”：没有下一阶段，且 PM 日志的应用结果收集、异步启动与阶段推进不是硬件健康屏障。
+
+L22〕
+
+#### 2.3.2 PM 启动前只有有界 DDS 地址等待
+
+wait_for_dds_ips.sh 200 0.1，名义等待窗口约 20 s，实际还含每轮命令开销；检查是所需 IP 是否出现，不是 DDS 发现成功或 RPC 就绪。超时写 timeout-continue 后仍 exit 0。本地快照未取得 /tmp/wait_for_dds_ips.log，因此不能把某次开机多出的耗时精确归因于它。〔D/U，L23〕
+
+#### 2.3.3 创建、记录、检查进程的证据链
+
+图 4 · 2.3.3 创建、记录、检查进程的证据链放大查看
+
+```
+flowchart LR
+    REQ[stage 或 StartApps 请求] --> PARENT[PM 父进程]
+    PARENT --> MID[fork 中间进程]
+    MID --> APP[fork 应用进程]
+    APP --> SCOPE[app.scope / robot_*.slice]
+    APP --> REPORT[domain socket 回报真实 app_pid]
+    REPORT --> STATE[process/app.state<br/>PID、启动时间、hash]
+    STATE --> MON[PM 存活监视]
+    MON --> LOST[PID 丢失 / 启动身份不匹配]
+    LOST --> POLICY[按应用重启策略与模式处理<br/>默认策略细节 U]
+    STOP[StopApps 请求] --> SCOPESTOP[终止应用 scope]
+    SCOPESTOP --> RESULT[记录 scope 已消失]
+```
+
+L24–L28〕
+
+| 机制 | 可核对的行为 | 限制 || 用户与入口 | app 表定义 path、args、sudo、stderr、env；默认普通应用 uid/gid 为 1000/1000 | 每个 app 的 sudo 配置应单独读取；PM 自身服务用户仍未知 || cgroup | RK mc/device_manager 放入 robot_realtime.slice，交互模块单独 slice；未匹配的应用实测进入 robot_system.slice | scope 建立不证明模块内部初始化成功 || OOM | 实测 mc/device_manager 的 oom_score_adj=-1000 | 不是进程不会退出、硬件不会故障的保证 || 状态回收 | PM 启动读取旧 state；PID 不存在或 hash 不同会清理 | 启动时 open /proc/<pid>/stat failed 可来自上次残留，不能都归类为本次崩溃 || 正常停止 | StopApps 经 PM 停止 scope，日志记录 scope mc.scope is gone | 不能与硬件电气断电合并 || 显式重启上限 | RK agent/display_ui 各 500 次，sm 5 次 | 未配置项的默认次数、退避间隔、耗尽后策略未闭合 |
+
+L18、L24–L29。同一 stage 不代表按 YAML 文本顺序等前一个应用完全就绪：例如 11:18 启动中多个 scope 已创建，而 sys_guard 到 11:18:11.076 才监听 cgroup 通知 socket，并扫描已有 scope 补登记。早期通知失败标注为 non-blocking/ignored，不能等同 PM 启动失败。〔R，L24、L30〕
+
+#### 2.3.4 失败必须按层判读
+
+| 现象 | 可以得出的结论 | 不能顺带得出的结论 || PM Start Process success | 当时创建/记录应用进程成功 | 所有子模块、传感器和模型已经就绪 || PM app_id is lost | PM 跟踪的 PID 在检查时丢失 | 所有后代/守护进程同时退出；服务完全不可用 || SM Heartbeat dead | 对该 SM 看护窗口，未见预期心跳 | 必然崩溃、必然被 PM 重启、整个系统模式立即失败 || SM Transition ... successfully | 转换请求进入执行路径；该批次日志尚可处于 MOVE | 模式动作已完成、内部 READY 已发布 || RPC 成功 | 这次调用得到对应结果 | 模块长期健康、实物动作必然完成 |
+
+L31〕
+
+### 2.4. SM 管模式：FG 差异转换后委派 PM
+
+#### 2.4.1 三种名称必须分清
+
+| 名称层级 | 例子 | 本机含义 || 系统模式 | Startup、Ready、Business、OTA | 整机当前生命周期阶段 || 功能组 FG | HAL、Business、Motion、Diagnosis | 模式选中的模块集合 || 应用进程 | audio_manager、task_engine、mc、hds | PM 识别并启停的应用名 |
+
+Business 功能组不等于 Business 系统模式。 Startup 和 Ready 的 active_FG_list 已含 Business；该 FG 的唯一成员是 task_engine。Business 系统模式仅额外激活空的 Perception FG，因此在当前配置下它与 Ready 的实际活跃模块集相同。不能写成“必须先进入 Business 才可执行业务”。具体任务能否执行还要满足任务层规则、资源与模块就绪条件。〔C，L32、L33〕
+
+#### 2.4.2 FG、板分组与 PM 地址
+
+| FG | 成员 | 默认所在 PM || Diagnosis | hds | RK master || HAL | audio_manager | RK master || Motion | mc | RK master || Business | task_engine | RK master || OTA、EStop、Perception、ProductionTest、Gateway、Poweroff | 空 | 无 FG 成员可启停 |
+
+em_modules.master 另列 hds、mc、task_engine、hal_camera、audio_manager，目标 http://127.0.0.1:50081；slave0 列 hal_rgbd、coreon_fusion，目标 http://192.0.2.101:50081。组与地址配置见 L12、L32。
+
+L34〕
+
+#### 2.4.3 转换的完整收口
+
+[task_engine,mc,hds,audio_manager]，其中若已有进程由 PM stage 启动，这仍是对 PM 发出的生命周期请求，不能据此累计为四个额外实例。〔R/I，L35〕
+
+L36〕
+
+### 2.5. 启动收口：关闭自检，仍由 task_engine 请求 Ready
+
+#### 2.5.1 五个“已启动/已就绪”并不相同
+
+| 判据 | 实际证明的范围 | 10:06 批次的对照 || Linux/PM 进程已创建 | 进程存在、入口已开始执行 | PM/应用级事件 || SM 为 Startup[READY] | 模式仍是 Startup；本次模式转换已结束、内部状态 READY | 10:06:57.398 后出现 || SelfCheckTask completed | 名为 SelfCheckTask 的这条任务链执行完成 | 自检关闭仍有这条任务 || SM 为 Ready[READY] | 模式 Ready 且其转换完成 | 10:07:04.243 后出现 || 某模块/能力可用 | 该模块的数据、RPC、模型等已满足需要 | 仍需该能力自己的证据 |
+
+Startup[READY]、Ready[MOVE]、Ready[READY] 中左边是模式，方括号是转换执行状态。保留日志原拼写 Invaild，不把它翻译为另一种配置模式。〔R，L35、L40〕
+
+#### 2.5.2 10-30 10:06 启动批次的可复核时间线
+
+| 本地时间 | 组件与观察 | 证据 || 10:06:53.913 | SM 收到 Startup，trigger=SYSTEM_AUTO，从 INITIAL 进入 MOVE | R，L35 || 10:06:53.928 | SM 经 PM 请求 StartApps task_engine/mc/hds/audio_manager | R，L35 || 10:06:57.398 | SM Startup[MOVE] UpdateSystemState to READY | R，L37 || 10:06:58.342 | task_engine 收到系统模式 Startup | R，L38 || 10:06:58.656 | 明确输出 Startup self-check disabled, continue with normal startup flow | R，L38 || 10:06:58.656–.657 | 仍创建启动任务、分派 SelfCheckTask；参数包含表情、Start_Audio.wav、MigrateSystemStateParam: target_state = Ready | R，L39 || 10:07:03.232 | SM 收到 Ready，trigger=RPC_REQUEST，进入 MOVE | R，L40 || 10:07:03.235 | task_engine 的 SysSkill 报 Ready 执行成功，随后启动任务完成 | R，L41 || 10:07:03.242 | SM DIFF 前后模块集合相同，开/关模块均为空；Startup 来源不匹配 PowerSave，跳过 TOF stream/on | R，L40 || 10:07:04.243 | SM 将 Ready 的内部执行状态更新为 READY | R，L42 || 10:07:04.371 | task_engine 收到 Ready；亮度/感知服务尚未就绪，调用失败 | R，L43 || 10:07:09.754 | task_engine 另行记录 MC ready，同步 mode=1、speed=0.5 | R，L44 |
+
+decision.Auto_transToReady=false 禁止的是 SM 自身决策自动切入 Ready，不禁止外部 RPC。task_engine 这条启动任务中的 Ready 参数、SysSkill 成功与 SM 同时收到的 Ready RPC 构成收口链；据此可将该批次的 Ready 请求归因到 task_engine 的启动任务。这个调用方判断是跨日志强关联 I，不是网络抓包结果。〔C/R/I，L16、L39–L41、L45〕
+
+图 5 · 2.5.2 10-30 10:06 启动批次的可复核时间线放大查看
+
+```
+sequenceDiagram
+    participant PM as RK PM
+    participant SM as RK SM
+    participant TE as task_engine
+    PM->>SM: stage 1 启动应用
+    PM->>TE: stage 2 启动应用
+    SM->>SM: SYSTEM_AUTO → Startup / MOVE
+    SM->>PM: StartApps(task_engine, mc, hds, audio_manager)
+    SM->>SM: Startup / READY
+    SM-->>TE: system_state = Startup
+    TE->>TE: 启动自检关闭，继续启动流程
+    TE->>TE: SelfCheckTask：表情、开机音、SysSkill(Ready)
+    TE->>SM: Ready 转换 RPC（跨日志关联）
+    SM-->>TE: 请求返回
+    TE->>TE: SysSkill 成功，任务完成
+    SM->>SM: DIFF 无模块变化，转换完成
+    SM-->>TE: Ready / READY 对应的模式发布
+    Note over SM,TE: Ready 不是所有摄像头、模型、RPC 就绪的屏障
+```
+
+SelfCheckTask 名称反推自检开启，也不把 task completed 写成“所有硬件自检通过”。本章未取得该开关的直接配置来源。〔R/C/U，L38、L46〕
+
+#### 2.5.3 下午补充日志复现，Ready 仍不保证全能力可用
+
+L47、L48〕
+
+[coreon_fusion,hal_rgbd] 心跳缺失，task_engine 对 /perception/set_brightness_enable、/perception/enable 和 SetAvoidance 的调用也失败；MC ready 是之后单独出现的事件。下午 Ready 后同样仍有 Orin 模块心跳缺失。因此 Ready 表示模式转换完成，不证明所有相机创建成功、模型装载完成或感知链路可用。具体失败根因须继续看对应模块，SM 心跳缺失本身不识别根因。〔R，L42–L44、L48〕
+
+### 2.6. 九种模式的配置契约
+
+A={audio_manager,hds,mc,task_engine}；不包括 PM 另行启动但不在非空 FG 内的其余应用。〔C，L32、L33〕
+
+| 系统模式 | 允许转入 | FG 展开后的模块 | 进入动作与边界 || Startup | Ready、OpenBox | A | DIFF；本机观察到 SYSTEM_AUTO 进入 || OpenBox | Ready、Shutdown、Business、EStop | A | action_list 空；保留阶段标记，不等于另拉一套应用 || Ready | Business、EStop、OTA、Shutdown、StandbyPowerSave、IdlePowerSave、OpenBox | A | 从 PowerSave 返回时 TOF stream/on，随后 DIFF || Business | Ready、EStop、OTA、Shutdown | A | 多出的 Perception FG 为空；DIFF 无新增模块 || StandbyPowerSave | Ready、IdlePowerSave、Shutdown、OTA | A | TOF stream/off，随后 DIFF || IdlePowerSave | Ready、StandbyPowerSave、Shutdown、OTA | A | 同上；当前 YAML 未配置关节下电或整板休眠 || OTA | Ready、EStop、Shutdown | 空 | OTA FG 本身为空；DIFF 停 A，不代表停掉 ota 应用 || EStop | Ready、OTA | audio_manager、hds | DIFF 去掉 mc/task_engine；不由此保证所有硬件急停路径 || Shutdown | 无 | audio_manager、task_engine | DIFF 去掉 mc/hds；另有双板关机动作 |
+
+### 2.7. 低功耗与唤醒：模式动作和算法动作分层
+
+#### 2.7.1 SM 层的实测是 TOF 停流/恢复
+
+tof/stream/off，记录 mask=1、success=true；前后模块集合都是 A，DIFF 不启停应用，10:36:45 收口内部 READY。10:38:10 请求 Ready：执行 tof/stream/on，mask=31、success=true；随后 DIFF 仍为空，10:38:12 收口 READY。〔R，L49、L50〕
+
+L33、L49、L50〕
+
+#### 2.7.2 配置允许容忍流控制失败
+
+ignore_stream_set_failure=true 允许耗尽或后续查询失败被忽略。因此即使模式转换完成，也应单独核对资源动作结果；不能把 READY 当作 TOF 一定停流成功的唯一证明。关节重试、5000 ms 上电等待、鱼眼 30000 ms 切换等待是可用参数，本机这两种低功耗模式的 action_list 没有调用这些关节/鱼眼动作。〔C，L51〕
+
+L43〕
+
+### 2.8. OTA 与关机：生命周期委派的终点
+
+#### 2.8.1 OTA 模式先收缩 FG，OTA 进程由 PM 另外管理
+
+[task_engine,mc,hds,audio_manager]；15:08:15 收口为 OTA[READY]，Orin 三个被看护模块的心跳仍可见。〔R，L52〕
+
+L18、L19、L52〕
+
+#### 2.8.2 正常关机是先请求 Orin，再请求 RK
+
+http://192.0.2.101:50081 的 poweroff；Orin PM 同时记录收到 StartApps poweroff 并创建该应用。
+
+按“已关机”处理。
+
+http://127.0.0.1:50081 的 poweroff，随后收到进程关闭信号。
+
+L53；Orin 侧收到并执行请求的独立日志为 L54。DIFF 停模块和 Orin pre-action 的日志几乎同时出现，因此不宣称“已等到所有 StopApps 完成才开始请求 Orin”。
+
+poweroff 应用配置是 oneshot: true、sudo: true，指向 entry/cfg/pm/poweroff.sh，脚本直接执行 Linux poweroff。这把 SM 模式动作接回 Linux 关机管理。〔C/D，L21、L55〕
+
+不可达是软件采用的判据，不是电源轨检测。 Orin PM 日志证明关机请求确实抵达，但没有电气测量，无法据此证明实际下电完成的毫秒时刻。〔C/R/U，L16、L53、L54〕
+
+power_request=5 去抖 5000 ms，并启用 MCU 下电处理。它与上述正常 Shutdown 模式流程应分别核对；该配置本身不证明某次日志断点就是 BMS 触发。〔C，L56〕
+
+### 2.9. 排障入口与尚未闭合的证据
+
+| 问题 | 第一条应核对的链路 | 当前边界 || 上电后 PM 没出现 | Linux 单元 → entry/PM 入口 → DDS 等待日志 | 缺实际 em.service、依赖与 journal 启动序列 || 某应用没启动 | 本机映射 → apps 定义 → startup_stages → PM StartApps/进程记录 | 定义数、stage 数、FG 成员数不能互换 || PM success 但功能失败 | 该模块入口/配置、设备与 RPC/模型日志 | PM success 不证明功能就绪 || 长期停在 Startup[READY] | TE 是否收到 Startup → 启动任务 → SysSkill Ready → SM RPC | 本机已证 TE 正常收口；不能用 Auto_transToReady=false 单独解释为故障 || Ready 后算法不可用 | 模块心跳、服务可用性、算法 enable 返回、MC ready 等 | SM 模式不作为全能力健康屏障 || 进程退出后未拉起 | PM 应用 restart 字段、低层二开排除、PM MonitorLoop | 缺默认重试策略、间隔、耗尽逻辑；未做故障注入 || 低功耗后无法唤醒 | 谁请求 Ready、SM stream/on 返回、TE 算法恢复返回 | 需分别识别模式、资源流、算法三层失败 || Orin 关机异常 | 双板 PM 与 SM 同时刻日志 | PM 不可达不能替代电气下电确认 |
+
+## 第3章 业务任务、感知规划与通信
+
+运行主线：输入解析 → 可适用的业务准入 → 任务/资源仲裁 → Worker/Skill → 下游服务或速度 → 状态反馈 → 分支收尾。 App摇杆、物理手柄还存在直达MC的路径。task_engine负责业务编排，Orin产生目标/障碍信息与规划速度，MC执行机身动作并仲裁速度来源；三个层次的“成功”“结束”“优先级”须分别读取。
+
+| 阅读口径 | 本章约束 || 样本 | 发布包/配置快照；主要运行样本为2026-10-30上午，其他日期逐条注明；时间为Asia/Shanghai || C | 发布配置、脚本、接口定义：证明声明与选择条件 || R | 历史日志/录制观测：只对已记录窗口成立 || D | 二进制静态分析；本章复用知识库留存反汇编，不重跑分析器 || I | 多项证据连接的推断；明确连接范围 || U | 尚未闭合：只列缺口，不填成实际行为 || 源码边界 | 本地有脚本/YAML/接口，但多数实现是ELF/so/pyc。日志里的*.cpp:行号、/builds/...只是编译时位置，本文链接指向本地原始日志行，不能当作可读源码 || 查证 | 每项Txx链接给出原始绝对路径与行号；证据_T.json登记观察、适用范围和限制。少量D/I/U项链接留存分析记录，并在JSON中列出原始二进制/运行定位 |
+
+### 3.1. 谁把用户输入变成机器人业务
+
+图 6 · 3.1. 谁把用户输入变成机器人业务放大查看
+
+```
+flowchart TD
+    APP["App业务请求"] --> AP["RK app_proxy<br/>MQTT / TRRO业务桥"]
+    VOICE["麦克风 / 语音"] --> AG["RK aimrt_agent<br/>AEC / VAD / 本地与云端语义"]
+    RC["物理手柄"] --> RCN["RK rc<br/>按键/摇杆映射"]
+    AP -->|"ControlTask / FollowTaskCtrl等"| ENTRY["task_engine服务插件"]
+    AG -->|"AmRequest / PlayMove / PlayAnimation等"| ENTRY
+    RCN -. "技能脚本HTTP" .-> ENTRY
+    ENTRY --> RULE["适用入口的RuleManager<br/>状态/前置条件/冲突"]
+    RULE --> DISPATCH["dispatcher / WorkerManager<br/>ActionManager任务与资源策略"]
+    ENTRY -->|"ControlTask样本直接创建；规则检查未观察到"| DISPATCH
+    DISPATCH --> W["Worker运行Task<br/>Task组织Skill与阶段"]
+    W --> RPC["MC动作 / 相机 / 音频 / 表情等服务"]
+    W --> ALG["Orin follow / path_follow"]
+    ALG -->|"规划速度 source=pnc"| MC["RK MC<br/>速度输入仲裁 / 当前Action执行"]
+    W -->|"MoveSkill速度"| MC
+    AP -->|"App速度直达"| MC
+    RCN -->|"摇杆 / MC动作服务"| MC
+    RPC --> FB["RPC应答及异步状态"]
+    MC --> FB
+    ALG --> FB
+    FB --> W
+    W --> END["完成 / 取消 / 失败分支收尾"]
+```
+
+ControlTask旁路箭头只表达当前观测边界。证据：T02 R、T05 C、T07 C、T08 C、T14 R、T25 R、T69 I。
+
+| 输入 | 业务解析位置 | 典型下游 | 已证明与边界 || App：运镜/跟随/动作 | app_proxy按服务白名单桥接，task_engine对应服务插件解释task/type等字段 | ControlTask、FollowTaskCtrl、InteractWithId等 | 10:17 ControlTask、10:27 FollowTaskCtrl有入站、ROS2调用和成功回执；回执不表示业务已结束。T01 C、T02 R || App：摇杆速度 | app_proxy订阅App channel并发布MC速度 | /aima/mc/locomotion/velocity | 实际样本source=app_proxy_t_mode；这条流不必先创建Task。T25 R || 语音 | aimrt_agent：AEC/VAD/唤醒/本地命令词；云端ASR/NLU/NLG与本地语义仲裁 | 业务ROS2客户端，例如AmRequest、PlayMove、PlayEmotion、ControlTask | online_priority为NLU选择策略；VAD/AEC、RPC及媒体启动另有R证据。不能把它解释成MC优先级。T03 C、T04 R、T05 C、T06 R || 物理手柄 | rc映射按键、摇杆与技能脚本 | MC动作服务、速度/姿态话题；部分脚本HTTP调用task_engine | C级可证直接MC及脚本能力；本批日志没有证实手柄蓝牙/USB连接或实际source=rc接管。T07 C、T08 C || Quanji/PrimeTag | connx接入外设BLE检测与Abox ELink/UWB/语音等 | /quanji/*话题、ControlQuanji | 与Insta相机是不同外设通路；当前tracking选择视觉模块，不能由UWB接口存在推定已运行UWB跟随。T27 C、T62 C、T63 R |
+
+### 3.2. 任务引擎内部：三套优先级、两类“SceneEngine”
+
+#### 3.2.1 准入、并发和执行不是同一个检查
+
+| 层 | 管理对象 / 条件 | 当前证据 | 不能作的等同 || RuleManager | 业务名、来源、姿态、电量/充电、告警、里程计、运行任务冲突 | follow规则priority50，camera_move45；app_joystick_ctrl实际被code28拒绝。T09 C、T10 C、T15 R | 规则配置存在 ≠ 每个RPC已执行该规则 || WorkerManager / ActionManager | 当前Task与来Task、资源/类别、TaskType；parallel/override/reject | 缺省parallel；运行日志可见SelfCheckTask与EmotionTask并行。T11 C、T12 R | priority大 ≠ 无条件覆盖；策略矩阵仍有作用 || Worker | Task生命周期与Skill序列/状态机执行 | worker_pool配置5线程；FollowTask记录50/50，Hitchcock与OrbitShot记录0/50。T13 R、T14 R、T20 C | task_priority与resource_priority ≠ RuleManager的priority || MC InputManager | 同一速度话题中不同source谁能接管 | rc/interaction/pnc80，App90，coreon100另为硬编码。T21 C、T22 D | 业务优先级 ≠ 速度源优先级；SetMcAction也不是速度源仲裁 |
+
+运镜准入的具体边界： camera_move.yaml声明了15%电量等条件，但10:17 Hitchcock和10:26 OrbitShot接收至Worker启动的原始窗口只见服务插件→factory→Worker，未见RuleManager行。现有材料不足以认定这两个请求实际执行了camera_move检查，也不足以排除静默检查。T10 C、T14 R、T69 I
+
+#### 3.2.2 从Task到Skill：只有相应动作路径才用转换图
+
+| 业务步骤 | 角色 | 接口 / 输出例 | 反馈依据 || 解析请求并创建Task | service plugin、task_factory、dispatcher | ControlTask12→HitchcockTask、PHOTO8→FollowTask | 请求字段与factory/Worker日志。T14 R、T50 R || 执行机身准备/动作 | ActionSkill、MotionSkill、T1MotionEngine | SetMcAction；动作/动画资源 | actions_transfer.yaml是部分McAction准备路径的有向图，不能把每个Task画成必走一条边。T16 C、T65 R || 移动/跟随/运镜 | MoveSkill、FollowSkill、OrbitSkill | 发布速度，或调用SetFollowTaskBiped/SpawnIntelligentMotionTask | 子任务ID、follow/state、intelligent_task_state，另核MC速度源。T39 C、T40 R、T41 R、T50 R || 相机/表现/系统 | PhotoSkill、AudioSkill、EmoticonSkill、SysSkill等 | ControlInsta360、NLG/音频、HTTP表情、系统迁移 | 各下游应答、状态、Task日志；这些结束语义彼此不同。T06 R、T19 R、T50 R、T51 R、T59 C |
+
+#### 3.2.3 同名组件与启动自检的边界
+
+| 名称 | 所在进程 | 实际职责 / 样本 | 当前配置与限制 || SceneManager/SceneEngine内部类 | RK task_engine | 开箱脚本编排；10-11加载26步openbox_t1.yaml，SceneTask result=true。T17 R | 当前enable_openbox_flow=false，历史运行与快照不可混用。T71 C || 独立scene_engine包 / TaskTriggerModule | RK scene_engine | 定时/条件触发；10-30启动加载0任务、群控关闭。T18 R | 不是本次三个运镜的编排进程 || SelfCheckTask类名 | RK task_engine | 10-30打印“启动自检禁用”，仍以此类名执行启动音频、Ready迁移及Worker完成。T19 R | 名称存在不证明全面自检已执行/通过 |
+
+#### 3.2.4 速度仲裁落在MC，业务任务不直接决定谁在控制
+
+| 速度source | priority / timeout | 来源与适用证据 || vr | 70 / 1000ms | C配置项，现场使用另查。T21 C || rc / interaction / pnc | 80 / 1000ms | 分别为遥控配置源、业务移动源、规划控制源；pnc标签不能唯一识别follow/path_follow/navigation。T21 C、T38 I、T39 C、T44 R || app_proxy / app_proxy_t_mode / insta360 | 90 / 1000ms | C配置；App实测见t_mode。Insta速度能力不等于运镜速度由外部相机直接产生。T21 C、T25 R || coreon_fusion | 100 / 500ms | YAML未列；D级留存反汇编硬编码，R日志确认最高源接管。T22 D、T24 R |
+
+| 速度接管规则（留存D） | 对本章业务链的意义 || 普通不同源：检查来源/使能及非零，再比较优先级 | 单看“发布过速度”不能判断MC已采用它 || 普通高优先可接管；同/低优先需当前源最后非零命令的占用窗口到期后，由新非零命令接管 | task_engine转身与Orin规划阶段起点不必等于MC实际换源时刻 || coreon特殊分支接受其零速并夺取控制 | 可以用0速覆盖原本前进的interaction输入，现场有对应样本 || InputManager timeout是惰性接管窗口，不自动回退或清零 | 1000ms不能写成“1秒必停车”；命令过期清零由独立security_guard负责（留存记录为200ms） |
+
+T23 D、T24 R、T44 R。这些D结论来自知识库留存指令级记录；不对未取得的上层调度代码补写算法。
+
+### 3.3. 感知→目标/障碍→规划→速度
+
+图 7 · 3.3. 感知→目标/障碍→规划→速度放大查看
+
+```
+flowchart LR
+    CAM["Orin HAL<br/>头部左右双目"] -->|"左目 / 板内iceoryx"| TRACK["tracking / TargetFollowPerception<br/>YOLO检测 + CLIP ReID + OC-SORT"]
+    TOF["Orin hal_rgbd<br/>ToF点云"] -->|"主ToF"| DEP["DepthEstimator<br/>非对齐点云几何深度"]
+    DEP --> TRACK
+    ODOM["里程计 / MC形态状态"] --> TRACK
+    CAM --> PER["percep<br/>双目视差 + 语义分割<br/>ToF/障碍融合"]
+    TOF --> PER
+    TRACK --> TI["/perception/target_info<br/>目标框 / 深度 / 状态"]
+    TI -->|"目标剔除等输入"| PER
+    PER --> COST["/percep/local_costmap<br/>/percep/fused_obstacle_cloud"]
+    TI --> FOLLOW["follow_node<br/>Dog: hybrid A* + PID<br/>Human: MPPI实际输出"]
+    COST --> FOLLOW
+    ODOM --> FOLLOW
+    TI --> DIST["path_follow action1<br/>距离闭环"]
+    PER --> FILTER["navigation内点云过滤<br/>/pointcloud_filter"]
+    FILTER --> PATH["path_follow action2/3<br/>CSV轨迹 / 停障"]
+    DIST --> VEL["速度 / source=pnc"]
+    PATH --> VEL
+    FOLLOW --> VEL
+    VEL --> MC["RK MC<br/>速度仲裁与机身Action执行"]
+    CTRL["task_engine启停/选框"] --> FOLLOW
+    FOLLOW -->|"enable_follow / target_selection"| TRACK
+```
+
+T26 C、T27 C、T30 R、T32 R、T33 R、T34 C、T37 R、T38 I、T39 C、T40 R、T42 C。Dog策略来自部署follow参数与运行摘要（T75 C、T76 R）；Human的MPPI出口由R日志直接确认。target_info类型留存推断为vision_msgs/Detection2DArray（T78 I），不要因消息名含2D就忽略日志已携带的深度/3D信息，也不要自行补齐未证实的xyz坐标系。
+
+#### 3.3.1 按进程认清模型、几何算法与控制器
+
+| 模块 | 输入 → 处理 → 输出 | 已证实实际 / 配置 | 执行设备与边界 || tracking | 左目RGB+主ToF+odom → YOLOv8n检测、CLIP-ReID特征、跟踪与点云深度 → target_info、候选框 | YOLO及ReID b1/b3/b5实际加载；实例分割关闭；PHOTO帧有检测/深度/ReID/跟踪耗时及target locked。T28 R、T29 R、T30 R、T31 R、T32 R | TensorRT支持所见神经推理；未取得逐算子CPU/GPU归属，不能把深度几何、OC-SORT、消息调度统称GPU运算 || percep | 双目+ToF → Segment/Stereo模型及融合 → 语义costmap/障碍云 | 同次启动模型初始化与Disp/Seg/Fusion worker运行可证。T33 R、T34 C | 其双目深度网不同于tracking的点云DepthEstimator；模型常驻不等于每帧所有worker均推理 || follow | target_info+odom+障碍信息 → 局部规划 → pnc速度 | 双足样本有HumanModeConfig与MPPI direct，且MPPI实际收到PercepCostmap。T35 R、T36 R、T37 R、T38 I | MPPI/Hybrid A*/PID是规划/控制算法名称；无证据说它们就是专用RL网络或全部运行在GPU || path_follow | 目标距离或起始位姿锚定CSV+TF+停障云 → pnc速度 | action1距离保持；2圆轨迹；3往返；实际task_id与完成日志齐全。T39 C、T40 R、T41 R、T42 C | 几何轨迹与Stanley/heading等配置不等于更换神经网络；action_type不是MC Action || coreon_fusion | ToF+遥控/交互速度 → 阻挡/限速修正 → 另一个source速度 | interaction1.2→0可证；无触发时pub skip；只证实避障场景运行。T43 C、T44 R、T45 R、T46 R、T67 R | 不将“注册人员跟随场景”写成实际执行；pnc是否所有模式参与修正仍未闭合。T47 I |
+
+#### 3.3.2 同一速度话题上的避障修正是另一条控制分支
+
+图 8 · 3.3.2 同一速度话题上的避障修正是另一条控制分支放大查看
+
+```
+flowchart LR
+    RAW["App / task_engine<br/>原始遥控或交互速度"] --> TOP["/aima/mc/locomotion/velocity"]
+    TOP --> MC["RK MC输入仲裁"]
+    TOP --> CO["Orin coreon_fusion<br/>ToF避障"]
+    CO --> Q{"触发阻挡或限速?"}
+    Q -->|"是"| OUT["回发source=coreon_fusion<br/>可覆盖为零速"]
+    OUT --> MC
+    Q -->|"否 / 输入零 / 关闭"| SKIP["相应分支不发布修正速度"]
+    PN["follow / path_follow<br/>pnc速度"] --> MC
+    PN -. "通道recv可见；修正调用未闭合" .-> CO
+```
+
+T24 R、T43 C、T44 R、T45 R、T47 I、T67 R。不是先把每条pnc无条件送coreon再送MC；也不能反过来声称全部运镜没有规划避障。follow自身使用costmap/障碍链，path_follow另有/pointcloud_filter停障输入，过滤节点归属navigation（T82 C）。
+
+### 3.4. FACE3与PHOTO8：已核四项Human参数相同，相机生命周期不同
+
+| 比较项 | 普通FACE跟随（type3） | PHOTO跟随（入口type8） | 证据 / 限定 || 入口语义 | 请求可携带id、框x/y/h/w及timestamp | 业务类型PHOTO | 接口枚举与字段。T48 C || 目标选择 | 实际发送follow_target_selection，含显式框与timestamp | 样本转为Orin FOLLOW=1，由tracking产生本机目标 | FACE显式选框样本；PHOTO不是把8原样发送给follow。T49 R、T50 R || 相机准备 | 所列10:25:39样本证据集中在选框与跟随启动 | PrepareCamera：关闭旧追踪→回正→OpenTracking→开录 | 未由普通样本外推“永不控制相机”；PHOTO准备流程有直接日志。T50 R、T52 R || 双足控制 | Human / MPPI direct | Human / MPPI direct | 两个同形态运行窗口：10:25:40与10:27:32。T35 R、T36 R || 实际参数 | 目标0.7m；停止0.4m；最大1.2m/s、1.5rad/s | 完全相同四项值 | 不是PHOTO专用低速配置；静态yaml中target_distance1.0不替代有效日志（T77 C）。T35 R、T36 R || 停止收尾 | 需要该样本自己的取消/资源日志 | 收到stop→停录→FollowSkill(false)→Worker completed | PHOTO本窗口未另记最后CloseTracking，不能补画。T51 R || 模型差异 | 所见同一已加载YOLO/ReID管线 | 同一启动期已加载模型；按启停门控运行 | 已加载与推理使能不同；未证实PHOTO专用RL或专用检测网络。T28 R、T29 R、T31 R、T36 R |
+
+图 9 · 3.4. FACE3与PHOTO8：已核四项Human参数相同，相机生命周期不同放大查看
+
+```
+sequenceDiagram
+    participant AP as RK app_proxy
+    participant TE as RK task_engine / FollowTask
+    participant IN as RK insta360模块
+    participant EXT as 外部Insta相机/云台
+    participant FO as Orin follow_node
+    participant TR as Orin tracking
+    participant MC as RK MC
+    AP->>TE: FollowTaskCtrl(type8, trigger=true)
+    TE->>IN: 准备：关旧追踪 / 回正 / 开追踪 / 开录
+    IN->>EXT: BLE GATT命令
+    EXT-->>IN: 命令应答；追踪进入DETECTING
+    IN-->>TE: RPC成功（不保证锁人）
+    TE->>FO: 开启FOLLOW1 / form2
+    FO->>TR: enable_follow=1
+    TR-->>FO: 本机target_info（另有target locked记录）
+    FO->>MC: Human / MPPI，source=pnc速度
+    AP->>TE: FollowTaskCtrl(type8, trigger=false)
+    TE->>IN: 停止录像
+    IN->>EXT: BLE停止录像
+    EXT-->>IN: 停录应答/URI
+    IN-->>TE: StopRecord done
+    TE->>FO: 取消跟随
+    FO->>TR: enable_follow=0
+    TE->>TE: Worker completed
+```
+
+T02 R、T31 R、T50 R、T51 R、T52 R、T53 R。Insta是外部相机/云台；T1的insta360模块是RK进程（T83 C）。T1三级管理的系统模式、MC动作和业务任务属于本体；不能把外设画成其中一级。相机DETECTING、T1 target locked、MC当前动作、Worker completed是四种独立事实。
+
+#### 3.三种运镜中，实际切换的对象
+
+| 场景 | task_engine编排 | Orin工作 | 必须保持的边界 || PHOTO跟随 | 相机准备→跟随→停录→取消→完成 | 普通FOLLOW1、Human/MPPI | 录制生命周期变化，不证明换了底层RL/特殊低速控制器。T36 R、T50 R、T51 R || OrbitShot环绕 | 距离调整→相机准备→转身→圆轨迹→转回→短跟随→收尾 | action1距离闭环→action2圆周→短Human跟随 | action1的0.30m/s是距离调整速度，不是PHOTO限速；调用tracking感知不等于完整MPPI跟随worker。T40 R、T41 R || Hitchcock希区柯克 | 相机准备→记录起始odom→去程放大/回程缩小→清理 | action3往返CSV轨迹 | 三种任务不是三套ReID模型，也不是算法action3→MC Action3。T14 R、T29 R、T41 R |
+
+场景流程分析、上午三种运镜模型与切换_Orin证据、三种运镜三级状态流程_图表版。本章说明业务/算法边界，MC的驻留动作与Runner交接应沿对应状态记录另查。
+
+### 3.5. 通信按平面拆开：数据类型不等于传输后端
+
+| 平面 | 承载内容 | 归属 / 典型方向 | 当前证据与限制 || ROS2 / AimRT控制与状态 | 请求应答、任务/系统/MC状态、速度、odom等 | RK task_engine↔Orin算法；算法→RK MC | 服务实际调用、目标状态、MC切源可分别核；服务注册仅证明接口存在。T02 R、T39 C、T42 C、T68 R || iceoryx板内高带宽传感器 | 双目图像、ToF点云 | Orin HAL→tracking/percep/coreon | 明确路由为iceoryx；ROS消息类型仍可为Image/PointCloud2。共享内存不证明全部预处理、跨进程、跨设备均零拷贝。T26 C、T34 C、T43 C || dmabuf局部图像链 | RK左目BGR图像 | RK hal_camera→aimrt_agent | agent路由见agent.yaml:143；不能套到Orin所有点云/图像传输。T73 C || MQTT业务接入 | App RPC/channel、连接/状态镜像；另有云端模块 | 外部App→broker→RK app_proxy；本地client连127.0.0.1:1883 | 当前安全配置8883 TLS、8884 mTLS；具体App端口未直接闭合。agent另指192.0.2.40且有超时。T01 C、T54 C、T55 C、T56 C、T57 R || HTTP本地服务 | task_engine RPC、表情、导出、PM、OTA等 | 回环地址上的应用间调用 | 57881 task_engine、50091 app_proxy；18080表情、51260同步导出。端口存在不是实际被调用。T01 C、T58 C、T59 C || 媒体 | 实时音视频、语音云端会话 | agent TRRO/WebRTC；RTSP服务向客户端；语音另有WSS（T80 C） | TRRO启动及两路RTSP URL就绪可证；具体RTSP消费者未见。媒体流不等于速度/任务状态流。T04 R、T60 C、T61 R || BLE / BlueZ / D-Bus外设控制 | Insta录像、云台、追踪、变焦与通知 | RK insta360→BlueZ/D-Bus→外部相机，通知反向 | GATT写与stream_id应答匹配可证；不是Insta视频经BLE回传的证明。T52 R、T53 R || ELink / Quanji外设 | UWB/IMU/音频/雷达接入 | RK connx↔Abox回环网关↔外设；本机ROS2话题 | 网关127.0.0.1:7777；PrimeTag检测与未ready样本可见，独立于Insta。T62 C、T63 R |
+
+#### 3.常用接口：谁发给谁
+
+| 接口 / 名称 | 形态与主要方向 | 证据状态 / 语义 || ControlTask、FollowTaskCtrl | App→app_proxy→RK task_engine；ROS2 RPC，task_engine也声明HTTP后端 | 本次两条链实际调用已证实；type11/12是业务任务，FACE3/PHOTO8是跟随类型。T02 R、T14 R、T48 C、T50 R、T58 C || AmRequest / AmCancel | agent/App等→task_engine；业务准入与取消 | app_joystick_ctrl的AmRequest拒绝实际可证；不能用它替代MC动作服务本身。T05 C、T15 R || SetFollowTaskBiped | RK task_engine客户端→Orin follow服务（链路I+R） | 配置有客户端、两侧同窗有FollowSkill/收到请求；没有线级trace，不把服务注册行单独当调用证据。T50 R、T74 C || /follow_node/enable_follow、/follow_node/follow_target_selection | follow/path_follow→tracking；ROS2 topic | FACE实际选框、PHOTO实际enable、action1实际开关有记录。T31 R、T40 R、T49 R || /perception/set_follow_perception_task | tracking预览服务；供选人业务使用的能力 | 与task_engine的AimRT逻辑客户端名存在不一致，实际直连待核。T64 U || /perception/target_info | tracking→follow；也供距离保持与percep使用 | 已见实际带框/深度/状态样本；全类型与坐标系仍受边界约束。T32 R、T34 C、T40 R || /percep/local_costmap / /percep/fused_obstacle_cloud | percep→follow；环境障碍表达 | MPPI收costmap为R；并非tracking目标框的同名替身。T33 R、T34 C、T37 R || SpawnIntelligentMotionTask / /aima/motion/intelligent_task_state | task_engine→Orin trajectory_tracker；状态反向 | 起停RPC/算法task_id/finished；算法枚举与MC Action分开。T14 R、T40 R、T41 R、T42 C || /aima/mc/locomotion/velocity | app_proxy/task_engine/算法/coreon等→MC；ROS2 topic | source影响MC仲裁；pnc不是唯一进程身份。T21 C、T23 D、T25 R、T38 I、T39 C、T44 R || SetMcAction / /aima/mc/common/state | 上层→RK MC动作RPC；MC→上层状态topic | 动作请求失败有实测；状态用于机身执行确认，不能替代L3任务完成。T16 C、T65 R || ControlInsta360 | task_engine等→RK insta360进程→BLE外设 | 实际相机操作；逻辑ros2:/aimdk_msgs/...可映射成/aimdk_5Fmsgs/...。T50 R、T52 R、T53 R、T68 R || /insta360/task_state / /insta360/track_frame | Insta模块→task_engine/App等状态消费者 | 前者为相机模块合照等长任务状态（T81 C）；后者接口/订阅存在不等于本窗口有有效追踪框。T70 U || trro_push_message / trro_pull_message | app_proxy发布push、订阅pull；agent为相反方向的对端 | 状态镜像/远控消息，与WebRTC媒体承载分开。T60 C || /aima/task_engine/task_status、/aima/interaction/state | task_engine→状态订阅者；ROS2发布 | 启动表注册可证；不直接等同App已收到，也不与/aima/interaction/task_status自动合名。T79 R || SetAvoidance / ObstacleCheck | 上层→Orin coreon；开关/动作前空间检查 | 实际关闭分支可证；不是所有导航/跟随共用的一次通用校验。T67 R |
+
+### 3.6. 反馈、失败与取消：只归纳已证实分支
+
+| 观察位置 | 可以判定 | 不能替代 || app_proxy ros2_call DONE / Success | 该次RPC调用收到成功结果 | 长任务已到终点、录像文件已写完。T02 R || Orin target locked / target_info TRACKING | T1本机感知在该帧锁定且输出目标 | Insta内部ACTIVE、两者锁定同一人。T31 R、T32 R、T52 R、T70 U || Spawn... success + task_id | 算法子任务受理 | task_finished=true或身体停住。T14 R、T40 R、T41 R || 距离保持/轨迹finished/completed | 该算法分支结束 | 相机停录、连续变焦release、外层Worker资源回收。T40 R、T41 R、T66 R || Worker completed | 外层该Worker的完成事件 | 所有硬件动作或外设异步任务都完成。T19 R、T51 R || 相机停录返回URI | 相机返回资源标识 | 已导出、文件完整可播放；当前sizes/duration为0。T52 R |
+
+| 已见失败 / 取消情况 | 实际记录 | 有限结论 || 规则拒绝 | app_joystick_ctrl code28：动画不可打断 | 该AmRequest未通过准入；不等于所有App速度通道都被同层拦截。T15 R || 动作技能失败 | SetMcAction state−1008，随后Task skill execution failed，再继续后续技能 | 不能宣称所有Task遇错立即取消/回滚。T65 R || PHOTO正常停止 | stop请求→登记清除→停录→取消跟随→Worker completed | 不把接收stop时刻当作所有子系统停止；该窗口未记录末尾单独CloseTracking。T51 R、T52 R || 算法清理stop | 已completed后收到stop，报告no active task | 此样本为完成后的清理，不是新失败；不能外推全部取消协议。T66 R || 规划暂时无costmap | 内部2→7→2、empty trajectory、MPPI_BLOCKED文本，随后costmap到达 | 可证启动期规划受阻；内部编号、诊断文本、外部消息未证实原子同步，Worker未因此被证明失败。T37 R、T72 R || 避障关闭 | SetAvoidance(false)停止输出线程、取消scene_avoidance | 是明确关闭分支；不等于任意故障都自动执行同样收尾。T67 R || 外设未ready | Quanji没有已连接设备、等待UWB/IMU就绪 | 只限该外设；不能推定Insta/视觉跟随也失效。T63 R |
+
+### 3.7. 保留的未知与继续核验入口
+
+| 未知 | 为什么当前不能闭合 | 需要的证据 || ControlTask是否静默执行camera_move规则 | 配置存在、Worker已启动，但所查窗口无规则日志 | 对应服务插件调用图或受限条件下运行记录。T69 I || 规则priority如何赋给Worker task/resource priority | Follow值相同，运镜Worker0/50与规则45明显不在同一数轴 | 创建/赋值点；不要用大小比较替代实现。T09 C、T10 C、T13 R、T14 R || follow/pnc每个分支的字段赋值及发布端QoS | 当前为留存符号/字符串与切源联合证据；同名pnc还用于其他规划模块 | 发布者级录包/字段序列或完整赋值点。T38 I || Orin计算设备与全链零拷贝 | 仅有TensorRT加载、阶段耗时和iceoryx路由 | 逐算子profiler、buffer所有权/拷贝链、CPU/GPU传输记录；当前不声称全部GPU或全零拷贝。T26 C、T28 R、T31 R、T33 R || SetFollowPerceptionTask实际桥接 | AimRT客户端名与tracking sidecar服务名不同 | ROS2服务图、remap/调用实现。T64 U || coreon是否在其他路径修正pnc | 通道收到了pnc，但保留日志没有对应module raw/直接可归因输出 | 具体处理调用图或带关联ID的收发录制。T47 I || Insta共同目标与断链补偿 | 无有效框序列/共用ID、空口或断链故障样本 | 同窗track_frame、HCI、固件或调用路径；不得用“RPC成功”补齐。T70 U |
+
+02_双板部署与启动配置；实例相机协议及边界复用T1与Insta通信机制。
+
+## 第4章 运动执行、Runner、模型与反馈
+
+qd1_t2d0，主要实证为 2026-10-30 上午；所有时刻为 Asia/Shanghai。MC 接受动作请求、进入目标 Action、Runner 执行、业务 Worker 完成、物理到位，是不同事件。 本章只解释已证实的连接与条件，不将部署支持等同实际执行。
+
+| 标记 | 含义 | 阅读边界 || C | 配置、协议定义 | 表示本地快照声明，不能单独证明运行 || R | 历史日志或已解码消息 | 只覆盖该次记录和采样范围 || D | 留存的二进制静态指令证据 | 说明本版函数行为，不等同线上时序 || I | 多证据之间的解释/示意 | 明确保留推断条件 || U | 尚未证实 | 给出缺少的证据，避免补造闭环 |
+
+证据_M.json。全动作清单沿用运控动作配置表；本章按机制和模型族解释，不重复穷举 Action 名。
+
+### 4.1. 先把六种“状态”分开
+
+| 对象 | 回答的问题 | 现场/配置例子 | 不能替代的判据 || McAction | 当前使用哪套运控行为与执行组？ | 300=BIPED_LOCOMOTION_WBC；11=旋转四足变双足 | 不是L3业务类型，也不是速度是否非零 || MC FSM 分组 | 运控把当前阶段归到哪一组？ | STABLE=2、MOVING=3、SAFE=4；WBC在STABLE组 | STABLE不等于物理静止；SAFE是分类名 || Action lifecycle | 动作运行还是迁移中？ | RUNNING=100、TRANSITION=200、IDLE=0 | 不等同RPC响应CommonState；未定义的300不擅自命名 || form | 逻辑形态是什么？ | 四足1、双足2 | 刚写form2时仍可能处于变身Action11 || is_moving | MC广播的运动标志是什么？ | 同一Action300/FSM2内可true/false | 不是单独的Action，不是精确地面速度真值 || 业务 Worker / SM | 编排完成了吗；系统模式是什么？ | Worker completed；SM Ready心跳 | 不替代L2动作到位，也不等于所有诊断通过 |
+
+M03·C McCommonState.idl:23、M04·C McFsmState.idl:8、M05·C McActionStatus.idl:8、M06·C McFormState.idl:8。分组依据：M07·C action_state.yaml:12。runtime_model在common state里是腰/手运行状态结构，不应仅因名字就解释为ONNX权重版本；motion播放状态也独立于Action。 M71·C McRuntimeModel.idl:13
+
+### 4.2. SetMcAction：目标意图如何变成可执行的迁移
+
+#### 4.2.1 请求、回执、三份配置
+
+| 层次 | 输入/产物 | 作用 | 证据 || ROS2服务入口 | header + source + command(action, action_desc) | 发送目标Action意图；在common_server服务执行器处理 | M01·C SetMcAction.srv:1、M16·C mc_T1.yaml:246 || RPC任务回执 | 响应头/code、task_id、CommonState | 关联异步任务；不能用transport success直接断言到位 | M02·C CommonTaskResponse.idl:12、M17·R mc.log:101062 || action_ruler.yaml | next_actions有向边、全局出口、skip规则 | 约束目标可达性；必要时补中间动作 | M08·C action_ruler.yaml:1、M09·C action_ruler.yaml:39 || action_state.yaml | STABLE/MOVING/SAFE分组、估计器、恢复目标 | 管理分类和条件恢复，不是完整业务编排表 | M07·C action_state.yaml:12、M61·C action_state.yaml:161 || action_setting.yaml | Action→多个执行组→runner/配置/周期/优先级 | 将Action落到具体运控任务组合 | M10·C action_setting.yaml:244、M44·C action_setting.yaml:1 |
+
+图 10 · 4.2.1 请求、回执、三份配置放大查看
+
+```
+flowchart TD
+  A["SetMcAction：目标 Action + source"] --> B["服务/状态管理：就绪与目标检查"]
+  B --> C["动作图可达性：直接边或多跳路径"]
+  C --> D["当前 Runner 的退出/阻挡条件"]
+  D -->|暂不允许| H["拒绝、等待或保留当前动作\n具体策略依路径而定"]
+  D -->|允许交接| E["ActionManager：执行组交接"]
+  E --> F["Runner PreRunOnce / 周期运行"]
+  F --> G["common state / task_id / 关节反馈"]
+  C -.无路径.-> H
+  B -.尚未就绪.-> H
+```
+
+图为C/R支持的责任流程示意（I），不是恢复的完整函数调用图；也不声称图内检查在所有分支都严格按同一顺序执行。
+
+#### 4.2.2 “安全可达”有两道门
+
+| 门 | 已证实什么 | 运行中的反例/边界 || 图上可达 | 请求103→102时，运行日志补出103→121→102 | 没有直接边不等于不可达；有路径也不等于可以立刻退出当前runner。M11·R mc.log:101049 || Runner允许退出/交接 | STEP的ExitCheck initially stable使这次中间动作快速退出 | 历史quad_sit_down阻挡目标行走并跳过迁移。M12·R mc.log:101350、M13·R mc.log:61737 || 条件保护/恢复 | 配置有IMU校验、跌倒/提起检查、恢复目标；并非所有Action相同 | 不应把某一Action的检查扩张为全局准入算法。M61·C action_state.yaml:161 || 服务已就绪 | 预载期间GetMcAction实际返回“MC未启动/1008” | 这是该服务的历史观察，不能补全所有SetMcAction前置分支。M14·R mc.log:113598 |
+
+BFS的证据等级：可以按无权动作图的BFS/最短路径思想理解“插入必要中间Action”；日志直接证明的是多跳路径被找到并执行。本次复用的留存指令没有完整覆盖ActionRuler，所以队列实现、skip/优先级规则的先后及同长度路径选择保留为U。M25·I mc.log:101059
+
+SetMcAction.source与速度InputManager的源名单不能直接合并。默认速度列表没有task_engine，历史动作请求却大量成功；动作是否依赖调用时完整注册表仍未证实。source也是来源标识，不能当认证凭据。M15·U 30_运动控制链与输入源.md:76
+
+### 4.3. 10月30日准备链：真实发生的103→121→102→11→300
+
+图 11 · 4.3. 10月30日准备链：真实发生的103→121→102→11→300放大查看
+
+```
+sequenceDiagram
+  participant TE as L3 AnimationTask Worker
+  participant MC as L2 MC 动作管理
+  participant RU as Runner 执行组
+  participant CS as common state
+  TE->>MC: 10:11:58.443 请求102
+  MC-->>TE: 58.445 RPC成功 + task_id
+  MC->>RU: 找到103→121→102路径
+  RU-->>MC: 59.462进入121；59.470 ExitCheck稳定
+  MC->>RU: 59.470进入102
+  TE->>MC: 59.604 请求11
+  MC->>RU: 59.612进入旋转变身11
+  CS-->>TE: 59.634 form2；仍Action11
+  Note over TE: 10:12:00.116 Worker completed
+  Note over RU: 变身执行仍继续
+  MC->>RU: 10:12:04.029 转入300/WBC
+  CS-->>TE: 04.048 Action300/FSM3
+  CS-->>TE: 04.772 FSM回STABLE2
+```
+
+| 时刻（10:xx） | 直接观察 | 应当怎样读 | 证据 || 11:58.444请求、11:59.462进入121 | 目标102，MC补STEP121 | 上层只请求目标；中间动作由L2寻路插入 | M11·R mc.log:101049、M12·R mc.log:101350 || 11:59.470 | STEP已稳定，转102 | ExitCheck是运行条件，不是固定睡眠 | M12·R mc.log:101350 || 11:59.612日志；59.634状态样本 | 进入11；status100、switch_ready=false、form2 | form2已先广播，变身未结束；59.772 FSM才转MOVING3 | M19·R 运镜前三级准备链证据.json:139 || 12:00.116 | 业务AnimationTask完成 | 仅说明该Worker按自身完成条件结束 | M18·R task_engine.log:21237 || 12:04.029附近 | WBC PreRunOnce；11→300完成 | L2目标驻留Action建立，比Worker完成晚约3.91秒 | M21·R mc.log:101437 || 12:04.048 / 04.772 | Action300仍FSM3；随后FSM2 | 各状态字段不是原子地同时换值 | M20·R 运镜前三级准备链证据.json:205 |
+
+status.value=300，而本地IDL只命名0/100/200。保留“原值300、未映射”，不能自行称为STOPPED或动作完成。Action11→300有日志实证，其精确内部触发调用链仍未完整闭合。M05·C McActionStatus.idl:8、准备链原值记录。
+
+#### 4.3.1 五个Action分别绑定什么模型
+
+| Action | 实际/配置职责 | runner → 配置 | 启用的本地ONNX（C） || 103 | 四足越野，原驻留动作 | rl_quad_loco_terrain → quad_walk_terrain.yaml | t2_quad_terrain_push_0926.onnx M26·C quad_walk_terrain.yaml:15 || 121 | 多跳过渡中的踏步/稳定检查 | rl_quad_step → quad_step.yaml | t2_quad_walk_lite_0713.onnx M27·C quad_step.yaml:14 || 102 | 四足默认行走，供后续变身入口使用 | rl_quad_loco → quad_walk.yaml | t2_quad_walk_0902.onnx M28·C quad_walk.yaml:15 || 11 | 旋转四足变双足 | rl_quad_to_bi_rotate → quad_to_bi_rotate_run.yaml | t2_quad2bi_yaw_6837.onnx M29·C quad_to_bi_rotate_run.yaml:18 || 300 | 双足WBC驻留运动 | rl_bi_loco_wbc → bi_wbc_run.yaml；另挂动画组 | wbcterrain2026092602.onnx M30·C bi_wbc_run.yaml:11 |
+
+精确权重名是部署映射C。没有记录运行时WBC完整权重路径和内存字节哈希；本地模型文件摘要不能冒充运行中权重身份。M64·U 上午三种运镜底层模型证据.json:4
+
+#### 4.3.2 六个运镜窗口没有重复换行走Action
+
+| 精确窗口 | 状态条数 | Action/form | is_moving=true条数 | 当前速度输入源计数 || 希区柯克1：10:17:12.532–27.206 | 734 | 全300/2 | 549 | pnc597、interaction137 || 希区柯克2：10:18:32.570–46.014 | 672 | 全300/2 | 549 | pnc672 || 希区柯克3：10:19:35.501–48.975 | 672 | 全300/2 | 563 | pnc672 || 希区柯克4：10:21:18.904–34.281 | 769 | 全300/2 | 614 | pnc769 || 环绕：10:26:26.710–10:27:11.114 | 2218 | 全300/2 | 1884 | pnc1923、interaction295 || 拍摄跟随：10:27:30.749–10:28:17.002 | 2311 | 全300/2 | 1890 | pnc2311 || 合计 | 7376 | 全300/2 | 6049 | 同一底层Action接收不同来源/速度 |
+
+M22·R 上午三种运镜底层模型证据.json:9、M23·R MCAP精确窗口状态.json:2。相应状态序列存在Action300、lifecycle RUNNING100、FSM STABLE2、form2、is_moving=true组合；运动标志变化与停车可以都发生在WBC内。M24·R MCAP状态变化.json:5720
+
+interaction提供角速度，不能因“转”字就认作专项特技Action BIPED_LOCOMOTION_ROTATE_LOCAL。
+
+BIPED_GIMBAL；六窗实测保持300。
+
+### 4.4. Runner、执行组、线程、模型池：四个不同对象
+
+#### 4.4.1 一个Action可以有多个执行组
+
+| 对象 | 本机具体含义 | 例子 / 证据 || Action | 一套运动行为及其任务组合 | WBC300挂两个执行组。M10·C action_setting.yaml:244 || 执行组/任务 | 配置的一组runner及period/priority/cpu_affinity | WBC组10ms；animation_player组4ms；运行日志分别出现t0/TID5050和t1/TID5051。M21·R mc.log:101437 || runner实例 | 按runner名/配置路径/周期标识创建并缓存的控制组件 | WBC缓存键rl_bi_loco_wbc|./rl/bi_wbc_run.yaml|10。M37·R mc.log:98308 || ONNX policy/session | 神经策略及推理上下文 | 由runner配置或motion表选权重；不是每个runner都用ONNX。M30·C bi_wbc_run.yaml:11、M40·C motion_list.yaml:18 || motion/animation | 具体轨迹/技能播放及其状态 | ANIMATION映射upper/WBC；可保持末帧，底层行走Action不必更换。M40·C motion_list.yaml:18、M68·R mc.log:101858 |
+
+#### 4.4.2 启动缓存不等于执行，执行不等于冷加载
+
+| 日志/配置事件 | 证明了什么 | 不能推出什么 || 10:06:53.616创建并缓存WBC实例 | 进程初始化时已构建组件 | 当时已经在Action300运动。M37·R mc.log:98308 || 10:06:59.300复用WBC、跳过重新初始化 | 其他Action组合共享同一个缓存实例 | 每次切Action都重新加载模型。M38·R mc.log:98547 || SessionPool预载5个PRESET Session | motion模型池有预热资源 | 全MC只有5个模型，或5个同时推理。M39·R mc.log:113144 || max_dynamic_sessions=10 | 动态Session缓存容量配置 | 当前运行10个模型。M40·C motion_list.yaml:18 || 预载78个ANIMATION CSV，约1.729秒 | 一批资源读取与初始化实际发生 | 播放过78个动作；六次运镜分别冷加载1.729秒。M41·R mc.log:113601 || 10:12:04.029 WBC PreRunOnce | 本次确实进入WBC执行阶段 | 首次加载权重恰在此刻发生。M21·R mc.log:101437 |
+
+#### 4.4.3 多速率与调度边界
+
+| 执行/发布角色 | 配置或初始化报告 | 证据 / 限制 || MC进程入口 | taskset -c 3启动；默认低层后端iceoryx | 子线程可再设策略/亲和性；不能推断终身全部只跑CPU3。M72·C em_run.sh:26 || ROS2 executor | MultiThreaded、2线程、CPU3 | 上层消息与服务后端配置。M42·C mc_T1.yaml:31 || common_server | 2线程 | 服务执行器；完整串行化/锁关系未恢复。M42·C mc_T1.yaml:31 || iceoryx listener | 合并配置报告RR85/CPU3 | 覆盖主配置RR80；不是OS线程实测。M43·R mc.log:112843 || joint_command周期发布 | 200Hz，rt_joint_pub单线程RR80/CPU3 | 另有同步发布日志，两条路径触发/去重关系未完全闭合 || common state | 50Hz | 不是所有内部状态或反馈更新速率 || 常见RL组 / WBC动画组 | 10ms / 4ms，多数priority80 | 动作各有配置，GIMBAL/四足反向行走等有例外 || 位控站立等 / 阻尼 / NPZ mimic | 常见1ms / 2ms / 20ms | 不能将所有Runner统一成100Hz || security_guard | 50ms、priority0 | 周期是检查配置，不是异常到电机响应上界。M44·C action_setting.yaml:1 |
+
+M42·C mc_T1.yaml:31；NPZ的20ms见M35·C bi_npz_mimic.yaml:6。本次切入WBC时动画任务出现8510us≥4000us、skip wait，直接表明名义周期可超期；这不足以定位根因或估计整体超期率。M45·R mc.log:101441
+
+### 4.5. 主要模型族：控制的对象、输入和输出各不相同
+
+| 族 | 主要用途与输入/输出关系 | 代表配置 | 使用范围边界 || 经典位控/被动/阻尼 | 根据目标姿态、阶段轨迹和增益生成关节命令；可没有神经网络 | stand、lie_down、damping等Action组；阻尼kp0/kd非零 | “动作”不必等于“模型”；见M44·C action_setting.yaml:1、M69·C damping_default.yaml:1 || 四足持续运动 | 接收速度、关节/IMU反馈及历史观测，输出关节控制量；行走/越野/跑步各自策略 | walk0902、terrain_push0926、step/walk_lite0713 | STEP可用作迁移稳定化中间动作；不等于上层规划器。M26·C quad_walk_terrain.yaml:15–M28·C quad_walk.yaml:15 || 双足持续运动/WBC | 后腿/轮维持移动与平衡，同时与上肢控制组合 | Action202的lift0514_swing；Action300的wbcterrain2026092602 | 本次三种运镜是300；不能以“BIPED_DEFAULT”字样替换枚举。M30·C bi_wbc_run.yaml:11、M31·C bi_walk.yaml:20 || 形态转换 | 从反馈/姿态进入有限时程的变身控制，完成后再移交驻留策略 | Action11的q2b_yaw6837 | 与同形态内的原地转向分开。M29·C quad_to_bi_rotate_run.yaml:18 || 恢复与专项技能 | 恢复策略以稳定/姿态条件退出；空翻、舞蹈等有专用策略和轨迹 | quad_recovery0814；quad_frontflip0703 | 部署资源不等于本次触发；退出条件按runner核对。M32·C quad_recovery.yaml:18、M36·C quad_frontflip_run.yaml:16、M63·R mc.log:100035 || mimic / motion驱动策略 | motion表可同时选模型与CSV/NPZ轨迹，维度/周期不同；有Session缓存 | 灵创mimic默认path空、obs264/stack1；NPZ obs83/stack1/dt0.02 | 空默认路径不等于无模型；按请求motion与模型池确认实际策略。M34·C bi_lingchuang_mimic.yaml:8、M35·C bi_npz_mimic.yaml:6、M40·C motion_list.yaml:18 || 上肢组合/持相机 | WBC+动画，WBC+custom_upper，或GIMBAL独立runner；输入通路不同 | ANIMATION→upper/WBC；CUSTOM_UPPER两组10ms；GIMBAL用wbc2026071201 | 三者不能互称，Insta云台内部模型未知。M33·C bi_gimbal.yaml:8、M40·C motion_list.yaml:18、M65·C action_setting.yaml:466 |
+
+#### 4.5.1 WBC的可证数据通路
+
+图 12 · 4.5.1 WBC的可证数据通路放大查看
+
+```
+flowchart LR
+  J["joint位置/速度反馈"] --> O["按名称/顺序组织观测"]
+  I["躯干IMU角速度/姿态"] --> O
+  V["仲裁后速度命令"] --> O
+  A["前次动作/历史帧"] --> O
+  O --> S["缩放/滤波/裁剪\nobs49，stack10（配置）"]
+  S --> N["CPU ONNX\nwbcterrain2026092602"]
+  N --> P["动作缩放/默认姿态/增益"]
+  U["上肢动画或定制控制\n由当前Action决定"] --> G["UPPER/LOWER/WHEEL命令汇集"]
+  P --> G
+  G --> H["JointCommandArray → HAL/device_manager"]
+```
+
+没有逐算子/逐tick trace，处理顺序和跨组写入优先级不能仅凭图认定已经还原。
+
+| 项 | 本机WBC配置 | 解释与边界 || 基本规格 | dt0.01、obs49、q/action14、stack10 | 策略参数；不是运行时张量检查。M30·C bi_wbc_run.yaml:11 || 观测索引 | IMU omega0、Euler3、pos6、vel18、前action32、command46 | 名称/顺序必须一致，不能把关节反馈当未排序数组直接送模型。M58·C bi_wbc_run.yaml:144 || 前后处理 | obs/action clip20；关节速度等缩放/滤波；action_scale与default_dof_pos、kps/kds | 支持“反馈/命令→策略→关节命令”的解释；具体运算关系尚未逐式恢复。M59·C bi_wbc_run.yaml:94 || 轮输出特征 | 轮action_scale2、kp0、kd0.5 | 14维输出不等于14个关节全由网络自由控制；不能从kp0推导固件控制律。M59·C bi_wbc_run.yaml:94 || 内部运动整形 | 加减速、yaw加速度、退出等待、局部odom补偿参数 | 20–100步等是配置；不换算成物理停车保证。M60·C bi_wbc_run.yaml:189 |
+
+### 4.6. 多源速度仲裁：谁的消息会写入当前命令
+
+/aima/mc/locomotion/velocity订阅、Converts、订阅器使能和JudgeInputSource<LocomotionVelocity>，被接受后才写入MC速度。以下规则有本版函数级静态证据：M46·D 运控静态证据.json:299。
+
+#### 4.6.1 默认源和隐藏特判
+
+| 源 | 默认priority / timeout | 处理特点 || app_proxy、app_proxy_t_mode、insta360 | 90 / 1000ms | 普通仲裁；insta360转换另受GIMBAL动作条件约束 || rc、interaction、pnc | 80 / 1000ms | 普通仲裁；同优先级不会仅凭新消息立即抢占 || vr | 70 / 1000ms | 普通仲裁 || coreon_fusion | 100 / 500ms，代码内置 | 独立分支接受，绕过普通源使能/优先级/零速过滤 |
+
+mc_T1.yaml:264（C）；coreon_fusion来自M47·D 运控静态证据.json:5（D）。
+
+#### 4.6.2 判定表
+
+| 收到的速度消息 | 本版仲裁函数结果 || coreon_fusion | 接受并刷新占用；零速也接受；普通DISABLE不阻断这个特判分支 || 普通源为空，或不在使能表/已DISABLE | 拒绝 || 不同于当前源的普通源未在注册表登记 | 拒绝；同源接受分支在后续注册表查找之前，动态删除当前源的完整行为仍待验证 || 普通源就是当前源 | 接受；仅五个分量forward/lateral/angular/pitch/level任一绝对值≥1e−4时刷新占用时间 || 普通源不同于当前源，五分量全小于1e−4 | 拒绝：零速不能抢占 || 不同普通源、非零、priority更高 | 立即切换并接受 || 不同普通源、非零、priority不更高 | 当前源占用年龄elapsed_ms ≥ timeout才切换，否则拒绝 || 仅时间经过、没有竞争消息 | 此函数不自动回退旧源，也不因timeout主动清零速度 |
+
+M46·D 运控静态证据.json:299。订阅器总开关、切换时的源表访问仍存在；“coreon分支接受”不等于任何Action下都保证电机执行。新增源经字符串→枚举转换是否正常、动态删改当前源和并发竞争仍需验证。M70·U 30_运动控制链与输入源.md:139
+
+insta360速度转换只有在BIPED_GIMBAL才写入时间戳与速度；其他Action下该转换不会提供正常非零速度。这个限制不适用于“所有相机运镜”：六窗底盘实际由pnc/interaction控制WBC。M48·D 运控静态证据.json:1110、M22·R 上午三种运镜底层模型证据.json:9
+
+McCustomJointCommand，消息只有header和joints、没有source；其回调不调用这套速度仲裁。有效输出受当前BIPED_CUSTOM_UPPER组合、FL/FR六关节白名单与200ms时效约束。按名称复制position/velocity/effort/stiffness/damping，部分关节未更新时沿用已有值，本runner没有额外限幅；设备层约束另算。M50·D 运控静态证据.json:1257、M65·C action_setting.yaml:466。
+
+#### 4.6.3 还有两种不同的优先级
+
+| 优先级所在层 | 管理什么 | 不该混用 || L3任务/资源仲裁 | 哪个Worker/技能获得业务资源 | task_priority70不能拿来与MC pnc80直接比较 || MC输入源priority | 哪个速度源占用当前速度命令 | 不决定Runner线程实时调度等级 || 执行组/线程priority | RR线程的调度倾向 | RR80不是来源pnc80的授权级别，也不保证80ms延迟 |
+
+task_engine.log:21210，输入仲裁与线程分别见M46·D 运控静态证据.json:299、M42·C mc_T1.yaml:31。
+
+### 4.7. 四种timeout必须分开
+
+| 机制 | 阈值 / 计时对象 | 达到阈值的已知作用 | 不能解释成 || 速度源占用timeout | 普通源1000ms；coreon500ms；通常以当前源最后一次非零命令接收记录算年龄 | 有竞争消息时，决定同/低优先级源能否接管 | 发布者停发后1000ms必停车；到时回退上一源 || cmd_guard命令过期 | 200ms；MC接收后内部stamp，system_clock | 对被检查的超龄内部速度命令清零；stamp0有跳过分支 | 机器人已物理静止，或SM已EStop || custom_upper命令时效 | 200ms；上肢命令接收时刻 | 超时/缺命令时，本周期不写上肢输出 | 必然松手、立即清零、或必然自动交回WBC || joint/IMU数据timeout | 两者10ms；反馈接收年龄；HDS上报间隔1000ms | 数据超时检查/诊断配置 | 保证10ms完成停机，或每个10ms都上报一次HDS |
+
+M46·D 运控静态证据.json:299、命令清零M49·D 运控静态证据.json:1679、custom行为M50·D 运控静态证据.json:1257及M52·C custom_upper.yaml:1、反馈配置M51·C security_guard.yaml:1。安全任务本身50ms运行配置是检查周期，不是第五个命令timeout；实际响应还经过调度、模式/runner交接、命令汇集、HAL/CAN与机构。仍有其他源持续发令时，一个发布者停发也不等于底盘停速。
+
+### 4.8. 关节、IMU和里程计：内环与上层反馈通路
+
+图 13 · 4.8. 关节、IMU和里程计：内环与上层反馈通路放大查看
+
+```
+flowchart TD
+  V["上层速度/Action/motion意图"] --> MC["MC：仲裁 + 当前Runner"]
+  MC --> CMD["JointCommandArray\nUPPER / LOWER / WHEEL"]
+  CMD -->|默认iceoryx| DM["device_manager / HAL映射"]
+  DM --> CAN["CAN0：FL/FR六关节\nCAN1：RL/RR六关节+两轮"]
+  CAN --> ROB["电机与机器人机构"]
+  ROB --> DM
+  DM -->|joint state / torso IMU，iceoryx| MC
+  DM -->|同一反馈通路| ODOM["独立legged_odom"]
+  MC -->|common state，ROS2| ODOM
+  ODOM -->|odom / torso / TF，ROS2| UP["上层任务/规划的反馈消费"]
+  UP --> V
+```
+
+| 通路 | 具体数据 / 处理 | 证据和边界 || MC输出 | name、position(q)、velocity(dq)、effort、stiffness、damping | M54·C JointCommand.idl:8；这些字段不能直接证明电机内部采用某一力矩公式 || HAL设备映射 | 按URDF关节名映射CAN端点，并配置零偏、方向、运动限位、MIT编码范围 | M53·C t1_v2d0_config.yaml:165；MC模型限制与设备层限制是不同层 || 三类命令tag | UPPER/LOWER/WHEEL分别汇集/发布 | 同步发布记录（R）；同一时刻三条tag不能数成三帧完整总线控制周期 || joint/IMU反馈 | MC显式订阅并wait_ready；默认iceoryx；反馈检查数值均10,000,000ns | M66·C mc_T1.yaml:215；注释中8ms与数值不一致，应按10ms读 || device_manager反馈发布 | joint1ms、IMU2ms；Motor manager另有2ms配置 | M53·C t1_v2d0_config.yaml:165；配置周期不是新鲜样本率实测 || legged_odom | 独立消费joint/IMU及common state，输出/odom等 | M55·C legged_odom_qd1.yaml:138；不是MC订阅外部odom的证据 || odom状态门控 | 按Action列表区分足式、轮式、形态转换、跌倒；本地配置有平面约束 | M56·C params_legged_odometry_qd1.yaml:24；不能把平面odom直接当完整6DoF机身轨迹 || 上层反馈使用 | OdomPlugin实际收到x/y/yaw；场景按距离/轨迹条件推进 | M57·R task_engine.log:21238；精确场景算法闭环在相应章节展开 |
+
+#### 4.8.1 “topic有路由”不等于“控制入口已开启”
+
+/aima/mc/body_pose在路由表出现，但显式订阅列表和11:18初始化订阅表只包含joint、IMU、速度、custom关节四项。二进制存在BodyDesireSubscriber实现，仍不能把未注册入口写成已验证的6DoF机身控制接口。M66·C mc_T1.yaml:215、M67·R mc.log:113081；完整边界见MC接口准入记录。
+
+### 4.9. 保护、阻尼与恢复：已证实到哪一步
+
+| 保护/出口 | 配置或历史实证 | 可证边界 || 全局请求出口 | PASSIVE、DAMPING、QUAD_LIE_DOWN列为全局可切目标 | 配置规则不等于任意姿态下瞬时或安全完成。M08·C action_ruler.yaml:1 || 命令断流保护 | cmd_guard200ms清内部速度 | 不等于跌倒保护或整机EStop。M49·D 运控静态证据.json:1679 || 姿态/角速度检测 | 双足x为上、四足z为上；角差阈60°/计数3；另一通道角速度>6rad/s且角差>48°/计数3 | 检测按Action监控表启用；计数、检查周期不能机械换算物理上界。M51·C security_guard.yaml:1 || 脚相对躯干FK | URDF+关节反馈；双足脚相对|z|>0.8m或|x|<0.4m、计数阈20 | 是相对几何保护配置，不是外部定位跌倒真值。M51·C security_guard.yaml:1 || 安全目标 | estimator配置secure_action=DAMPING_DEFAULT | 这不代表每种诊断失败都必经同一迁移链。M61·C action_state.yaml:161 || 真实异常例 | 10/28 16:09:20.707326 WBC检测ch1_delta跌倒；20.712441报告转DAMPING完成 | 局部软件日志差5.115ms，不含物理跌倒起点或电机响应；绝不能当通用保证。M62·R mc.log_4:306090 || 阻尼行为 | kp0、kd非零，FL/FR不再按位置增益保持 | 持物/相机支撑可能受影响，但具体释放/支撑效果需机构实测。M69·C damping_default.yaml:1 || 真实恢复例 | 10/30 10:07:54恢复runner达到norm阈值并稳定1秒；随后Recovery→STEP→Stand | 已证实条件恢复和多跳出口；不保证所有倒姿均可恢复。M63·R mc.log:100035 |
+
+is_fallen=false及Action未退到阻尼，只说明这些记录没有对应异常状态；不是“本次自检、安全保护、避障、锁人全部正常”。**系统EStop、MC阻尼、速度零命令、Worker停止、相机停止录制必须分别由对应日志/状态确认，不能用其中一个词替代其余事件。恢复后的业务是否自动重启、续拍，当前材料未闭合。M23·R MCAP精确窗口状态.json:2、M70·U 30_运动控制链与输入源.md:139
+
+### 4.10. 证据闭合表与后续缺口
+
+| 问题 | 当前状态 | 关闭剩余边界所需证据 || SetMcAction是否会插中间动作、runner是否能阻挡？ | 已证实R：路径103→121→102、STEP ExitCheck、历史阻挡反例 | 完整准入/限频/错误码分支仍需服务与状态管理调用链 || BFS是否已逐指令恢复？ | I/U：多跳日志已证实；BFS最短路仅作理解示意，本版具体算法未完整验证 | ActionRuler指令/反编译及规则优先顺序 || 哪些模型用于本次三种运镜？ | R+C：Action300/runner实际进入+六窗全300/2；权重名由部署映射 | 运行时加载完整路径、权重哈希和推理trace || Worker completed是否代表本体到位？ | 已否定R：Worker先于WBC/FSM稳定 | 若产品需要“可拍摄”，应明确定义综合完成条件，而非仅取一个completed || 输入仲裁函数规则是否清楚？ | 已证实D：普通源/零速/优先级/timeout/coreon特判 | 动态增删/使能当前源、转换枚举映射、并发一致性与线上验证 || custom断流后输出由谁保持？ | 部分D/U：本runner不写输出已知；最终数据板归属未完全闭合 | 共享命令汇集实现或受控断流记录 || 配置周期能否保证实时停止？ | 不能：有实际超期；局部时差非上界 | 端到端时间戳、线程/总线/执行器测量及负载覆盖 || 关节/IMU/odom闭环是否全层验证？ | 配置连接明确，部分R | 反馈新鲜度、同步发布去重、固件编码/控制律及逐场景odom消费trace || 安全/恢复能否推断业务续拍？ | 不能：保护/恢复有历史实证，六窗无异常迁移证据 | 异常注入、完整安全路径、恢复后业务策略与相机状态闭环 |
+
+## 第5章 十个端到端流程图解
+
+### 5.0 先选案例
+
+| 案例 | 要理解的机制 | 证据范围 || S01 启动到Ready | PM、SM和启动任务如何接力 | 2026-10-30 10:06批次，R || S02 App来源“坐下” | 请求、候选拒绝、任务、动作服务如何衔接 | 2026-10-24，R；不单靠source字段认证真实App进程 || S03 四足到双足 | Action、Runner、策略接替与不同完成时间 | 2026-10-30 10:11–10:12，R+C || S04 拍摄跟随 | 相机准备、T1感知/规划、身体执行、收尾 | 2026-10-30 10:27，R+C；相机内部质量未知 || S05 环绕运镜 | 同一身体策略如何接受多个控制阶段 | 2026-10-30 10:26–10:27，R+C || S06 希区柯克 | 轨迹往返与变焦如何组织 | 2026-10-30上午4次，R+C || S07 FACE方向突变候选 | 目标选择、保持状态边界、最终指令怎样交叉诊断 | 2026-10-30下午，R；视频因果对齐另证 || S08 低功耗与唤醒 | 资源停流、模式迁移、业务恢复门控 | 2026-10-30 10:36–10:38，R+C || S09 跌倒切阻尼 | L2保护怎样接替业务运动，边界在哪里 | 2026-10-28，R；不保证完整最坏响应 || S10 升级/关机 | 业务请求、模式迁移、双板停机如何收口 | Shutdown 2026-10-30；OTA历史模式样本，R+C |
+
+证据_P.json，文件末尾给出原始文件点击入口。实线图表达已观察或有接口支撑的控制关系；硬件闭环中未逐消息追踪的部分会明确标C/I。
+
+### S01：开机进入Ready，不等于所有业务已经就绪
+
+图 14 · S01：开机进入Ready，不等于所有业务已经就绪放大查看
+
+```
+sequenceDiagram
+    participant PM as RK PM
+    participant SM as SM / L1
+    participant TE as task_engine启动流程
+    participant SYS as SysSkill
+    PM->>SM: 按启动配置拉起SM进程
+    SM->>SM: SYSTEM_AUTO进入Startup
+    SM->>PM: StartApps / 看护功能组应用
+    PM-->>SM: 应用管理结果
+    SM->>SM: Startup迁移完成，内部状态READY
+    SM-->>TE: 发布Startup模式
+    TE->>TE: 本次startup self-check disabled
+    TE->>TE: 仍创建SelfCheckTask，执行启动音/表情等
+    TE->>SYS: MigrateSystemStateParam target=Ready
+    SYS->>SM: RPC请求Ready
+    SM-->>SYS: 请求返回成功
+    SM->>SM: 执行目标动作与DIFF
+    SM->>SM: 最终模式Ready、内部状态READY
+    SM-->>TE: Ready反馈
+```
+
+| 里程碑 | 时间 | 说明 | 证据 || SM自动进入Startup | 10:06:53.913 | 触发为SYSTEM_AUTO | P03 || SM完成Startup收口 | 10:06:57.398 | Startup[READY]仍是Startup模式 | SM50940；第2章 || 启动任务跳过self-check | 10:06:58.657 | 名称SelfCheckTask不证明完整自检执行 | P01 || SysSkill请求Ready | 10:07:03.232–03.236 | SM之外的task_engine自动请求，不必用户点击 | P02、P04 || SM最终完成Ready | 10:07:04.243 | 同次Startup/Ready功能组应用相同，无需重新启停 | P05 || 算法模型实际加载 | 后续另有加载日志 | Ready不是“所有模型完成加载”的屏障 | 第3章及目标管线日志 |
+
+本例验收分层：进程启动成功 → 服务注册 → 系统迁移完成 → 相机首帧/模型推理/目标有效，需分别确认。当前SM的Auto_transToReady=false不排除task_engine主动发RPC完成自动启动流程。
+
+### S02：App来源坐下请求，从候选编排走到MC
+
+图 15 · S02：App来源坐下请求，从候选编排走到MC放大查看
+
+```
+sequenceDiagram
+    participant U as 上游业务请求
+    participant TE as task_engine
+    participant W as InteractionTask / ActionSkill
+    participant MC as MC动作服务
+    participant R as Runner
+    U->>TE: InteractWithId，source字段app
+    TE->>TE: 检查候选技能/转移；部分候选被拒
+    TE->>TE: 最终创建sit_down任务
+    TE->>W: Worker启动，执行技能
+    W->>MC: SetMcAction(111)，source=task_engine
+    MC-->>W: code0、task_id、state
+    MC->>R: GET_DOWN切换为SIT_DOWN
+    MC-->>TE: 当前Action等反馈
+    W->>W: curr_action_id=111，技能成功
+    W-->>TE: Worker完成
+```
+
+| 时间 | 阶段 | 能确认什么 | 不能替代什么 || 11:28:58.478 | 接收请求，候选skill拒绝 | 当前GET_DOWN不符合部分候选分支；最终请求仍继续 | 候选被拒≠整个请求失败 || 11:28:58.480 | 创建InteractionTask | 最终技能序列生成 | Worker创建≠MC已切换 || 11:28:58.729–58.735 | MC接收Action111并回应 | 有task_engine→MC服务调用 | code0≠已坐稳 || 11:28:58.737 | MC动作接替 | GET_DOWN→SIT_DOWN已在日志中完成 | 切入坐下动作≠机械坐下过程已结束 || 11:28:58.844 | ActionSkill与Worker完成 | 当前Action111已确认 | 不直接证明关节/姿态达标 |
+
+QUADRUPED_SIT_DOWN_DEFAULT(3)是交互ID，MC目标111是另一枚举空间；不要把界面交互ID3解释成MC Action3。
+
+### S03：实际模型接替发生在运镜前的身体准备
+
+图 16 · S03：实际模型接替发生在运镜前的身体准备放大查看
+
+```
+flowchart LR
+    A[103 四足越野<br/>rl_quad_loco_terrain<br/>terrain_push_0926策略] --> B[121 踏步<br/>rl_quad_step<br/>walk_lite_0713策略]
+    B --> C[102 四足行走<br/>rl_quad_loco<br/>walk_0902策略]
+    C --> D[11 旋转变身<br/>rl_quad_to_bi_rotate<br/>quad2bi_yaw_6837策略]
+    D --> E[300 双足WBC<br/>rl_bi_loco_wbc<br/>wbcterrain2026092602策略]
+```
+
+| 层/事件 | 时间 | 实际变化 | 证据 || L1 | 全段 | Ready持续，没有随变身切SM模式 | 第2章、准备链专题 || L3业务意图 | 10:11:58.434 | AnimationTask技能列表先请求102、再请求11 | P09 || L2寻路 | 10:11:58.444 | 目标102，实际路径103→121→102 | P10 || L2中间态 | 10:11:59.462–59.470 | 进入121；STEP稳定，ExitCheck快速通过后转102 | P11 || L3下一技能 | 10:11:59.604–59.708 | 请求11，确认当前11 | P12、任务日志21220 || L3业务序列结束 | 10:12:00.116 | Worker completed，11仍可继续执行 | P14 || L2变身结束接替 | 10:12:04.029 | 11→300，WBC组与动画组启动 | P13 || MCAP分类更新 | 10:12:04.772 | FSM字段从MOVING回到STABLE；Action300此前已可见 | 准备链JSON |
+
+三级准备链图表。
+
+### S04：PHOTO跟随，把机器人目标与相机目标分开
+
+图 17 · S04：PHOTO跟随，把机器人目标与相机目标分开放大查看
+
+```
+sequenceDiagram
+    participant TE as RK业务任务
+    participant IN as Insta相机
+    participant V as Orin T1自身感知
+    participant F as Orin跟随/规划
+    participant MC as RK MC
+    participant HW as device_manager / 本体
+    TE->>IN: 回正、开相机追踪、开录像
+    IN-->>TE: 命令应答
+    TE->>F: FOLLOW type1 / form2
+    F->>V: enable_follow
+    V-->>F: T1人物3D目标与状态
+    loop 自主移动
+        F->>MC: 速度指令，source=pnc
+        MC->>HW: 当前WBC组生成关节命令（接口链）
+        HW-->>MC: 关节/IMU反馈（接口链）
+    end
+    TE->>IN: 先停录像
+    IN-->>TE: 停录应答
+    TE->>F: 再取消T1跟随
+    F->>MC: 停速收尾
+```
+
+| 阶段 | T1状态 | Insta状态 | 证据 || 业务入口 | PHOTO8，FollowTask准备相机 | 尚未开始本次录像 | P16 || 相机准备完成 | 继续启动底层FOLLOW1 | 回正/追踪/开录命令应答；只证实DETECTING | P17 || 人物锁定 | T1 head_front/global_id1锁定，目标有效 | 不证明相机锁的是同一人 | P18、P19 || 持续控制 | Human/MPPI；实际action300/form2；速度自适应 | 自身追踪/录像过程内部细节未录 | MCAP专题、第3/4章 || 停止 | 10:28:14.227收到停止；16.915 Orin接收取消，16.992报告停止 | 16.910先完成停录像 | P20、P21 |
+
+### S05：环绕，控制阶段和速度来源切换，WBC不换
+
+图 18 · S05：环绕，控制阶段和速度来源切换，WBC不换放大查看
+
+```
+flowchart LR
+    A[目标距离调整<br/>pnc] --> B[相机准备/录像]
+    B --> C[正向转身90度<br/>interaction]
+    C --> D[圆轨迹<br/>pnc]
+    D --> E[反向转身<br/>interaction]
+    E --> F[约3秒目标跟随<br/>pnc]
+    F --> G[停录/关闭相机追踪/清理]
+```
+
+| 业务阶段 | Orin/任务操作 | MC变化 | 关键完成判据 || 调整距离 | Spawn算法action_type1，人物感知参与 | 同一WBC接收前后速度 | 算法报告目标2±0.1m范围达标 || 转身 | MoveSkill发角速度/停止脉冲 | interaction接管；仍action300 | 转身阶段完成日志 || 圆轨迹 | Spawn算法action_type2，加载实际圆CSV | pnc接管；仍action300 | 轨迹终点/算法finished || 返回 | 反向转身，再短时Human跟随 | 再次换源，不换Runner | 定时取消跟随；非世界坐标回原点保证 || 收尾 | 停录像/CloseTracking，回收任务 | 速度收尾，WBC继续待命 | 相机命令应答＋Worker完成分别核对 |
+
+### S06：希区柯克，轨迹控制与相机变焦按阶段配合
+
+图 19 · S06：希区柯克，轨迹控制与相机变焦按阶段配合放大查看
+
+```
+flowchart LR
+    A[相机准备/开录] --> B[T1保存起始odom]
+    B --> C[action_type3去程<br/>Insta连续放大]
+    C --> D[停止变焦<br/>T1轨迹切行进方向]
+    D --> E[T1回程阈值满足<br/>Insta连续缩小]
+    E --> F[Orin轨迹finished]
+    F --> G[停变焦/停录/关相机追踪<br/>算法与业务清理]
+```
+
+| 控制对象 | 本次机制 | 证据边界 || T1位移 | 预设往返轨迹锚定当前pose，途中方向切换 | CSV几何不等于实际行程 || T1身体策略 | 四个任务窗均action300/WBC | 正负速度改变不是换模型 || T1人物感知 | 这四个任务窗口目标跟随管线关闭 | 不代表独立障碍观测链或Insta自身追踪关闭 || Insta变焦 | 按任务记录的位移趋势/阈值启停放大/缩小 | distance不是已证实的相机到人深度；完整公式未得 || 结束 | Orin轨迹到终点，RK收到finished后继续收尾 | 后续“stopped before completion”告警不能单独判四次失败 |
+
+### S07：FACE目标与HOLD边界，怎样定位方向突变
+
+| 端到端位置 | 下午15点有效自主跟随的观测 | 机制含义 || 业务入口 | FACE3携带选择框，不是PHOTO8 | 入口初始化与相机编排不同 || 感知选人 | 消费框选择intent，按框与人体轨迹重叠匹配 | FACE不是已证实的“脸框直接转速PID” || 持续规划 | 同类Human/MPPI，目标/停车距离与上午相同摘要 | 同参数上限不保证相同输出 || 近目标保持 | 15:35:40在ALIGN_ONCE和HOLD_FREEZE间切换 | 需要检查状态出口连续性 || MC最终速度记录 | 同源pnc于40.210为−0.8，40.230变0，40.291回−0.8rad/s | 算法日志与MCAP交叉支持实际指令阶跃 || 身体/画面 | 躯干IMU另有转动，原始光轴/云台数据不在基础bag | 指令阶跃不等于已经证明成片哪一帧跳变 |
+
+图 20 · S07：FACE目标与HOLD边界，怎样定位方向突变放大查看
+
+```
+flowchart LR
+    A[FACE请求选框] --> B[T1选定人体轨迹]
+    B --> C[目标/运动状态更新]
+    C --> D[HOLD对齐与冻结切换]
+    D --> E[pnc角速度阶跃]
+    E --> F[MC仲裁与执行]
+    F --> G[机体与相机受扰动]
+    G -.需视频/光轴同步证据.-> H[画面突变因果闭合]
+```
+
+上午下午对比。这里采用机器人侧观测，不将“Luna连接”或“OM8未连接”直接推为唯一原因；两次任务入口、目标和运动激励并非完全相同。
+
+### S08：低功耗与唤醒，进程存活不等于传感流开启
+
+图 21 · S08：低功耗与唤醒，进程存活不等于传感流开启放大查看
+
+```
+sequenceDiagram
+    participant TE as 空闲/唤醒业务
+    participant SM as SM
+    participant HAL as HAL资源服务
+    participant ALG as 感知/亮度算法服务
+    TE->>SM: 请求StandbyPowerSave
+    SM->>HAL: ToF停流
+    HAL-->>SM: 返回状态
+    SM->>SM: DIFF应用列表相同，无需启停
+    SM-->>TE: StandbyPowerSave状态
+    TE->>TE: 用户活动触发唤醒
+    TE->>SM: 请求Ready
+    SM->>HAL: ToF恢复开流
+    HAL-->>SM: 返回状态
+    SM-->>TE: Ready + IN_READY
+    TE->>TE: 再延后算法请求1000ms
+    TE->>ALG: 后续恢复感知与亮度相关使能
+```
+
+| 时间 | 已观察事件 | 不应误读 || 10:36:44.025 | stationary≈180510ms、无交互≈61054ms等条件满足，提出低功耗请求 | 是本次请求条件快照，不证明所有低功耗触发完全相同 || 10:36:44.049–45.049 | 停流成功、DIFF无应用变化、进入低功耗模式 | 进程仍存活，不等于传感流一直开着 || 10:38:10.123 | 用户FollowTaskCtrl(false)触发wake；因为无跟随任务，停止请求本身被忽略 | 没执行新跟随任务也可以唤醒系统 || 10:38:10.124–12.125 | Ready请求、开流、模式迁移收口 | RPC成功不等于资源恢复已完成 || 10:38:12.375–13.388 | 任务层确认Ready+IN_READY，延迟算法请求1000ms，后续感知使能成功 | 资源、模式、算法恢复分为不同确认点 |
+
+恢复门控与感知使能原始日志。配置允许忽略某些流SET失败，不能从系统模式正常推出所有资源绝对正常；本例有具体成功响应，仍不是物理采样首帧测量。
+
+### S09：WBC运行中跌倒，L2可以先改身体动作
+
+图 22 · S09：WBC运行中跌倒，L2可以先改身体动作放大查看
+
+```
+flowchart LR
+    A[本例Action300 WBC] --> B[security_guard检测跌倒]
+    B --> C[MC切DAMPING动作2]
+    C --> D[damping Runner执行]
+    C --> E[common state与业务观察者]
+    E -.另有系统事件才可能迁移.-> F[SM EStop条件路径]
+```
+
+| 事件 | 2026-10-28时间 | 证据 || 检测日志 | 16:09:20.707326 | 当前WBC，delta≈90.54°，guard报告跌倒；P34 || 动作切换完成日志 | 16:09:20.712441 | WBC→DAMPING；P35 || damping任务调度日志 | 16:09:20.719114 | 报告damping任务SCHED_RR priority80设置成功；不是首次执行起点的证明；P36 |
+
+| 边界 | 正确结论 || 两条日志间5.115ms | 仅“检测日志→切换完成日志”的局部差值 || 完整停机时间 | 还包含实际发生→检测、数据传输、关节下发和电机响应，未在此测完 || L1模式 | 不能从L2 DAMPING直接推导SM已经EStop或进程已停 || 业务恢复 | 不保证自动继续原任务或相机录像 || 覆盖范围 | 这是一例可核对样本；不是声称整个日志集只有这一例或只有历史四例 |
+
+### S10：关机与OTA，模式请求后还有管理动作
+
+图 23 · S10：关机与OTA，模式请求后还有管理动作放大查看
+
+```
+sequenceDiagram
+    participant TE as task_engine / SysSkill
+    participant SM as SM
+    participant PM0 as RK PM
+    participant PM1 as Orin PM
+    TE->>SM: 请求Shutdown
+    SM-->>TE: 请求接受
+    SM->>PM0: 请求DIFF停止mc/hds
+    SM->>PM1: poweroff请求
+    Note over SM,PM1: 与停止应用请求近同时推进，不表示已等停进程完成
+    SM->>SM: 等待/检查从板可达性
+    SM->>PM0: 本机poweroff请求
+    SM->>SM: 记录迁移完成
+```
+
+| 子流程 | 实际记录/配置 | 观测边界 || 10月30日10:06关机 | SysSkill发PowerDown/Shutdown，SM开始迁移、请求停mc/hds、请求Orin后再请求本机poweroff | P37–P41；同次有电源业务与系统模式步骤；停应用和从板pre-action为并发/近同时路径，不补画完成屏障 || 从板状态 | SM检查PM是否可达，记录reachable=false | 不等于已直接测量从板电气掉电；通信异常也可能影响可达性；配置3000ms等待不是包含首次RPC超时的整次关机上界 || 系统状态 | Shutdown模式和内部迁移状态继续更新 | 不应把进程还在输出的最后一条日志当所有硬件已完全断电 || OTA管理 | 有历史Ready→OTA样本，OTA模式功能组配置不同 | P42；升级包校验、安装、回滚与重启另属OTA子流程，不由单条SM模式日志证明全程成功 |
+
+### 5.11 同一套观察方法适用于所有流程
+
+| 层 | 要关联的主键/状态 | 看到这一层成功后，还应看什么 || 请求入口 | 请求时间、trace、source/交互ID | 最终任务是否创建、仲裁是否接受 || Worker/Skill | task类型、技能目标、Worker状态 | 下游服务是否被调用与接受 || SM | cur_state、cur_status、next_state | 目标资源/进程实际状态 || 算法任务 | uint64 task_id、目标状态、finished/failed | MC输入源和实际输出 || MC | Action、status、FSM、form、switch_ready、source | 当前Runner、指令新鲜度、关节/IMU反馈 || 设备与外设 | 关节状态、资源查询、URI/相机状态 | 物理或画面效果；不能用相邻时间直接替代因果关联 |
+
+### 5.12 原始文件复查入口
+
+| 案例 | 原始入口 || S01 | task_engine启动任务、SM自动Startup、Ready请求 || S02 | App来源请求、MC接收111 || S03 | L3生成变身序列、MC多跳路径、转WBC || S04 | PHOTO入口、相机命令、机器人跟随 || S05 / S06 | 环绕入口、Hitchcock入口 || S07 | 下午保持状态边界 || S08 | 低功耗请求、唤醒、开流与Ready收口 || S09 | 跌倒检测及DAMPING切换 || S10 | Shutdown迁移、从板下电请求 |
+
+## 第6章 观测排障、覆盖与边界
+
+### 6.1 先判断问题落在哪一层
+
+图 24 · 6.1 先判断问题落在哪一层放大查看
+
+```
+flowchart TD
+    A[业务没有预期效果] --> B{目标进程/会话是否存在?}
+    B -->|否| C[查PM阶段、入口退出、PID身份、重启策略]
+    B -->|是| D{请求到达入口并创建最终任务?}
+    D -->|否| E[查连接/服务、字段、准入、仲裁、候选与最终分支]
+    D -->|是| F{下游动作或算法任务被接受?}
+    F -->|否| G[查服务后端/就绪、动作可达性、状态/形态]
+    F -->|是| H{MC收到并采用了目标输入?}
+    H -->|否| I[查实际source、零速、抢占、当前Action、超时]
+    H -->|是| J{关节/IMU反馈支持实际执行?}
+    J -->|否| K[查设备、CAN、反馈新鲜度、策略/输出、保护]
+    J -->|是| L{整个任务与外设分别收尾?}
+    L -->|否| M[查取消、异步任务、相机/音频/资源应答与回收]
+    L -->|是| N[转入物理效果/画面/目标一致性测量]
+```
+
+### 6.2 “看到什么，最多能证明什么”
+
+| 证据 | 最多可直接证明 | 仍需补证 || software目录/模型文件存在 | 快照含部署资产 | 默认启动、运行加载、实际使用 || PM定义apps | 进程管理器知道入口与环境 | 是否列入stage、实际启动是否成功 || PM启动success/PID | 当时进程创建/登记成功 | 服务、首帧、模型、资源已就绪 || ROS2/AimRT服务注册表 | 当前模块注册的接口与后端 | 业务窗口是否真的调用/完成 || SM Ready + IN_READY | 模式与迁移状态已收口 | 所有设备/算法可用、身体站稳 || Worker started/completed | 某业务对象开始/结束日志 | 对应长动作的物理完成 || SetMcAction code0 | 请求收到相应成功响应 | 下层完成路径、Runner到位、机械过程结束 || McCommonState | 当时动作/输入源/分类/形态等发布状态 | 字段原子同步、实际世界坐标姿态 || pnc速度 | 录到了某源发布的控制命令 | 唯一发布进程、实际仲裁采用、机体同速执行 || 关节state/IMU | 设备发布了对应测量 | 完整校准、外参正确、镜头光轴运动 || 模型初始化/缓存 | 某模型/Runner对象已创建或加载 | 每帧调用、当前Action正在使用、内存权重哈希 || Insta OpenTracking成功 | 控制命令应答，进入检测状态记录 | 已ACTIVE、目标与T1相同、画面稳定 || 摄像资源URI | 相机返回资源标识 | 文件完整、已导出、可播放、画质合格 || safety切换日志 | 软件动作确已接替 | 完整触发到电机/物体停稳的时间保证 |
+
+### 6.3 关联流程时使用哪些主键
+
+| 范围 | 优先主键 | 时间的用法 | 风险 || 业务入口到Worker | trace_id、业务类型、请求参数 | 建立触发与创建顺序 | source字段是声明，不一定认证实际发送者 || 算法任务 | 完整uint64 task_id | 同ID跨板匹配 | 不能只按ID尾部截断后跨会话复用 || MC动作请求 | source、目标Action、MC task_id、状态 | 请求/受理/切换完成/反馈分别记录 | 重复请求可能生成不同task_id，不能把第一次RPC当完整动作执行 || MC速度 | source、header时间、记录时间、common输入源 | 同窗口比对指令与仲裁 | 多个Orin进程都可能写pnc；不能唯一归因 || 图像/点云/odom | header/frame_id、时间戳和外参 | 检查帧龄、同步和坐标变换 | 同一文件中的字段不一定是独立发送端/接收端时钟 || 相机指令 | control_type、stream_id、命令应答 | 关联具体发送与回复 | 不等于单向BLE延迟或实际光学动作完成时间 || PM进程 | 板端、app、PID、启动身份/时间 | 区分重启前后会话 | 导出目录名、mtime、state文件的旧时间不可当同一在线时刻 |
+
+### 6.4 日志与数据的最短查阅路线
+
+| 问题 | 第一入口 | 第二入口 | 核验点 || “开机卡住” | PM std会话与process_manager.log | entry/应用入口、SM、模块启动报告 | 是OS边界、脚本退出、进程创建，还是数据就绪等待 || “明明Ready却不能跟随” | SM两轴、follow/tracking日志 | 模型/首帧/odom/costmap、任务规则 | Ready不是算法屏障 || “任务发了但身体没动” | Task/Skill目标、MC服务回执 | common action/source、velocity、设备反馈 | 是请求被拒、切换等待、零输入、抢占，还是执行层问题 || “运动时突然转向” | target_info/follow状态与最终velocity | common source、IMU/odom、视频 | 丢失搜索、近目标HOLD切换、控制源变化分别排查 || “更换了什么模型” | 当前Action、Runner日志 | action_setting和实际cfg policy路径、进程模型加载 | 预加载与执行接替分开 || “停止不及时” | 停止入口时间、Skill收尾 | 算法取消、速度清零、MC状态、关节/IMU | 是否先等录像/音频，是否有不同超时层 || “进程为什么重启” | PM退出/丢失/重启记录 | 当前应用restart设置、入口/崩溃输出 | 不用所有应用同一个默认策略解释 || “低功耗后无画面” | SM流控制结果、Ready状态 | task_engine恢复门控、HAL首帧 | 资源请求成功、资源确认、有效数据三者分开 || “跌倒后是否急停” | guard检测与动作转移 | damping输出、设备/物理测量、SM事件 | L2保护与L1 EStop独立；局部日志差不代表完整时延 || “录像完成在哪里” | Insta StopCapture响应 | resource_manager/导出与实际视频 | URI与文件大小0不足以验收保存成功 |
+
+原软件模块索引、知识库查询索引。本报告按运行关系重组，不重复复制全部包清单。
+
+### 6.5 本次覆盖审计
+
+| 用户关心的主题 | 覆盖位置 | 当前可回答程度 || 从启动开始 | 第2章、S01 | 已解释交付脚本/配置/真实启动收口；OS完整单元依赖部分未知 || 进程管理 | 第2章 | stage、入口、scope、PID、功能组委派、已配置重启策略；未配置默认重试细节未知 || 任务调度 | 第3章、S02/S03 | 多入口、适用规则、仲裁、Worker/Skill、下游/反馈/取消；完整闭源所有分支未得 || 三级状态流转 | 第1/2/4章、S01/S03/S08 | 模式与内部状态、业务与动作状态分离，附真实时序 || Action/Runner/模型切换 | 第4章、S03/S05/S06 | 原始转换与配置映射已闭合；运行时模型字节身份未知 || 感知与规划 | 第3章、S04/S05/S07 | 模型、几何、规划、输入输出及使能门控；逐算子CPU/GPU执行尚未全面定位 || 通信机制 | 第3/4章 | ROS2/RPC、共享内存、HTTP/MQTT、媒体与BLE分平面；实时网络拓扑/QoS覆盖值未知 || 硬件执行/反馈 | 第4章 | 关节/CAN/IMU/odom契约与已观察链；电机固件控制律、所有机械效果未知 || 保护/失败/恢复 | 第2/4/6章、S07/S09 | 分层异常与实际保护例证；最坏停止时延及所有异常组合未验证 || 维护/升级/关机 | 第2章、S08/S10 | 录制/导出/诊断/低功耗/OTA/关机职责；所有电气状态与升级失败分支未闭合 |
+
+### 6.6 已解决的误读与仍需保留的未知
+
+| 类型 | 项目 | 当前结论 || 已纠正 | “SM自动自检通过后Ready” | 本次self-check关闭，task_engine启动任务通过SysSkill请求Ready；不排除其他配置路径 || 已纠正 | “Business才有task_engine/MC” | Startup/Ready已含对应非空FG；现场Ready可执行所述业务 || 已纠正 | “三场景全用bi_walk模型” | 实际Action300/WBC，映射wbcterrain2026092602；Action202是另一路 || 已纠正 | “普通跟随与PHOTO必然两套低速模型” | 入口/相机生命周期不同，已比较双足样本的Human参数和WBC动作并无专用换模证据 || 已纠正 | “1秒速度源timeout就是1秒停车” | 仲裁占用窗口、cmd guard、上肢断流、反馈timeout是不同机制 || 已纠正 | “机器人追踪锁定就是Insta已锁同一人” | 两套视觉管线，未有共同identity闭合 || 已纠正 | “所有点云处理都在GPU、全程零拷贝” | 需要逐边/逐调用证据；不能从Orin或某后端名称推出整链属性 || 未闭合 | Linux实际服务依赖和启动恢复 | 缺板端启用单元、依赖关系与相应journal事件链 || 未闭合 | 完整任务/动作准入与BFS实现 | 有路径与部分静态证据；全部内部优先级/锁/skip语义仍未知 || 未闭合 | 11→300内部续接调用来源 | 切换本身已观察，不能补画为L3再次发300或必等150ms || 未闭合 | 运行时模型精确身份/ABI | 需要进程映射、build-id、加载文件/内存身份；快照路径/哈希不足以保证 || 未闭合 | 物理急停及断链安全上界 | 需同步采集输入、策略输出、总线、电机与物体响应；不由配置周期或局部日志差推导 || 未闭合 | 外设与画面效果 | 需要相机/云台状态、原视频、光轴/目标框、安装与时钟对齐 |
+
+### 6.7 如何安全复用结论
+
+### 6.8 记录、诊断、导出与云端：主控制链旁的支撑服务
+
+图 25 · 6.8 记录、诊断、导出与云端：主控制链旁的支撑服务放大查看
+
+```
+flowchart LR
+    APPS[业务/算法/MC/设备进程] --> LOG[模块日志与PM标准输出]
+    APPS -->|选定话题| DRP[DRP录制MCAP]
+    APPS -->|诊断/状态| HDS[HDS诊断汇总]
+    SCOPE[进程scope/资源] --> SG[sys_guard系统监测]
+    LOG --> EX[data_exporter]
+    DRP --> EX
+    EX -->|配置的任务/文件传输| CLOUD[云端运维服务]
+    HDS -.诊断与事件链需按具体接口核对.-> CP[cloud_proxy事件/告警通路]
+```
+
+| 支撑模块 | 输入与职责 | 与主控制链的边界 | 进一步查证入口 || drp | 按启用话题录制MCAP，保留消息schema、时间、分段元数据 | 录制是订阅旁路；没有录到某类数据不能倒推出它没有在运行 | DRP配置回显、话题清单 || hds | 本体与应用诊断汇总；实际接口和故障条件按模块核查 | 不等于MC的security_guard，不从诊断模块名字推导所有故障会切EStop | HDS卡片及原始证据 || sys_guard | scope/系统资源监测与相关管理通路 | PM创建scope与sys_guard收到通知有时间差；不是业务Worker调度器 | sys_guard卡片及原始证据 || data_exporter | 日志/bag/文件任务，配置跨板转发与上传下载服务 | 文件任务完成不等于原业务成功；一次导出可能覆盖多个会话 | 导出配置、跨板remap || cloud_proxy | 云连接、事件/告警及相关队列 | 本地队列存在不等于已上传成功；与动作实时控制分开 | 云代理卡片及原始证据 || resource_manager | 拍照等资源服务、保存/处理/上传分支 | 头部相机保存成功与Insta分支响应分别验收，不把URI空值补成成片成功 | 资源服务卡片及原始证据 || ota | 升级包、版本与安装/重启相关任务，配合系统模式和双板角色 | 有OTA模式/升级目标日志不等于所有安装/回滚/固件分支均成功 | 第2章及OTA卡片 |
+
+ros2消息序列化类型与接收后端不同：当前DRP配置明确含iceoryx和ROS2两类订阅，不能从schema名字推导底层传输。
+
+### 6.9 SDK与外部控制在运行链中的位置
+
+| 外部接入意图 | 对应运行边界 | 仍需遵守的判据 || 发起动作 | SetMcAction或上层业务动作入口 | 不能跳过Action可达性、当前状态和异步完成判据 || 持续底盘速度 | McLocomotionVelocity及source管理 | 消息类型、来源转换/使能/仲裁、时效、当前Action分别核对 || 上肢关节流 | McCustomJointCommand及CUSTOM_UPPER组合 | 与速度源仲裁不是同一入口；关节白名单、200ms时效与最终输出归属另查 || 机身姿态控制 | 路由/消息/订阅器/运行注册逐层判断 | BodyPose类型或发布样本存在，不等于本版MC已启用该订阅入口 || 图像/点云/定位订阅 | DDS、媒体、共享内存各通路 | 本机路由、跨板/外部DDS profile、类型支持、坐标与同步都要匹配 |
+
+SDK专题、MC接口准入。
+
+## 流程图
+关闭
+
+缩小放大适合宽度100%
+
+## 证据与原始定位
+关闭
+
+按编号、模块或关键词搜索证据证据类型所有类型R 运行C 配置D 静态I 推断U 未知

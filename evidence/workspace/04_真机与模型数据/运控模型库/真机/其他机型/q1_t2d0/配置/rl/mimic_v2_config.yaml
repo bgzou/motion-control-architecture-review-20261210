@@ -1,0 +1,526 @@
+BaseConfig:
+  model_type: "BMIMIC"
+
+  use_debug: true
+  dt: 0.02  # 50Hz
+
+  policy:
+    type: "onnx"
+    device: "cpu"
+
+  # obs-action nums will be obtained by urdf
+  obs_nums: 74
+  q_nums: 22
+  action_nums: 22 # 关节指令
+
+  #define the obs sequence
+  seq:
+    [
+      'left_hip_pitch_joint',
+      'left_hip_roll_joint',
+      'left_hip_yaw_joint',
+      'left_knee_joint',
+      'left_ankle_pitch_joint',
+      'left_ankle_roll_joint',
+
+      'right_hip_pitch_joint',
+      'right_hip_roll_joint',
+      'right_hip_yaw_joint',
+      'right_knee_joint',
+      'right_ankle_pitch_joint',
+      'right_ankle_roll_joint',
+
+      'waist_roll_joint',
+      'waist_yaw_joint',
+
+      'left_shoulder_pitch_joint',
+      'left_shoulder_roll_joint',
+      'left_shoulder_yaw_joint',
+      'left_elbow_joint',
+
+      'right_shoulder_pitch_joint',
+      'right_shoulder_roll_joint',
+      'right_shoulder_yaw_joint',
+      'right_elbow_joint',
+    ]
+
+  # define the action sequence
+  action_seq:
+    [
+      'left_hip_pitch_joint',
+      'left_hip_roll_joint',
+      'left_hip_yaw_joint',
+      'left_knee_joint',
+      'left_ankle_pitch_joint',
+      'left_ankle_roll_joint',
+
+      'right_hip_pitch_joint',
+      'right_hip_roll_joint',
+      'right_hip_yaw_joint',
+      'right_knee_joint',
+      'right_ankle_pitch_joint',
+      'right_ankle_roll_joint',
+
+      'waist_roll_joint',
+      'waist_yaw_joint',
+
+      'left_shoulder_pitch_joint',
+      'left_shoulder_roll_joint',
+      'left_shoulder_yaw_joint',
+      'left_elbow_joint',
+
+      'right_shoulder_pitch_joint',
+      'right_shoulder_roll_joint',
+      'right_shoulder_yaw_joint',
+      'right_elbow_joint',
+    ]
+
+  action_scale: [ 
+    0.25, 0.25, 0.25,
+    0.25, 0.25, 0.25,
+    0.25, 0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25, 
+    0.25, 0.25,
+    0.25, 0.25,
+    ]
+
+  imu_roll_offset: 0.00
+  imu_pitch_offset: 0.00
+
+BmimicConfig:
+
+  print_frame: false
+
+  infer:
+    frame_stack: 0
+
+  clips:
+    obs_clip: 18.0
+    action_clip: 18.0
+    yaw_diff_clip: 0.1
+
+  obs_scales:
+    ang_vel: 1.0
+    dof_pos: 1.0
+    dof_vel: 0.05
+    actions: 1.0
+    history_actor: 1.0
+    lin_vel: 1.0
+
+  robot:
+    # seq same as action_seq
+    # real params
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    default_dof_pos: [  
+      -0.09, -0.02, -0.02, 0.22, -0.13, 0.0,
+      -0.09, 0.02, 0.02, 0.22, -0.13, 0.0,
+      0.0, 0.0,
+      0.0, 0.18, 0.0, 1.4,
+      0.0, -0.18, 0.0, 1.4,
+    ]
+
+    default_kp: 20
+    default_kd: 1
+  
+  phase:
+    start_count: 0
+    end_count: 0
+
+  action_filter:
+    enable: false
+    cut_off_freq: 10
+    sample_time: 0.02
+  
+  vel_filter:
+    enable: false
+    q_vel_cutoff_freq: [
+      10, 10, 10, 10, 10, 10,
+      10, 10, 10, 10, 10, 10,
+      10, 10,
+      10, 10, 10, 10,
+      10, 10, 10, 10
+    ]
+    q_vel_sample_time: [
+      0.02, 0.02, 0.02, 0.02, 0.02, 0.02,
+      0.02, 0.02, 0.02, 0.02, 0.02, 0.02,
+      0.02, 0.02,
+      0.02, 0.02, 0.02, 0.02,
+      0.02, 0.02, 0.02, 0.02
+    ]
+
+  transition_window_duration: 0.4  # 过渡时间
+  tn_clip: true
+
+  auto_next_actions: true
+  default_next_action: BIPED_WALK_RUN
+  specific_next_actions: 
+    BIPED_STAND_DEFAULT: [
+      STANDING_TO_LYING_FACE_UP,
+      STANDING_TO_LYING_FACE_DOWN
+    ]
+
+  gravity_record:
+    enable: false
+    output_dir: ""
+
+CustomConfigs:
+  - motion_name: "SPINNING_CRESCENT_KICK"
+    imu_roll_offset: 0.01
+    imu_pitch_offset: -0.04
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    interrupt_frame: []
+    interrupt_frame_offset: 10
+
+  - motion_name: "BACKFLIP_SQUAT"
+    imu_roll_offset: 0.00
+    imu_pitch_offset: -0.04
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    interrupt_frame: []
+    interrupt_frame_offset: 10
+
+  - motion_name: "DANCE_LOCKING"
+    imu_roll_offset: 0.00
+    imu_pitch_offset: -0.0
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    interrupt_frame: [250,309,350,487,510,680,720,810]
+    interrupt_frame_offset: 1
+  
+  - motion_name: "BOXING"
+    imu_roll_offset: 0.00
+    imu_pitch_offset: -0.0
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    interrupt_frame: [100,266,420,537]
+    interrupt_frame_offset: 1
+
+  - motion_name: "LADING"
+    imu_roll_offset: 0.00
+    imu_pitch_offset: -0.0
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    interrupt_frame: [153,240,317,400,722,919,1150,1596,1813,1957,2368,2548,2853,3050,3363,3540,3871,4050,4250,4503,4761,5128,5280,5625,5841,6385,6433,6795,6942]
+    interrupt_frame_offset: 1
+
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/LADING.csv"
+      threshold_deg: 30.0
+      count_threshold: 1
+
+  - motion_name: "RUN_JUMP"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/RUN_JUMP.csv"
+      threshold_deg: 45.0
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_run_jump_v1.1_20260728.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24],[342,366]]   # 屏蔽开始
+
+  - motion_name: "DANCE_GO"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/q1_t2d0_DANCE_GO_20260818_110842.csv"
+      threshold_deg: 45.0
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_danceGo_v2.0_20260817.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24],[1528,1552]]   # 屏蔽开始
+
+  - motion_name: "SHOW_ENTER"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/q1_t2d0_SHOW_ENTER_20260819_114537.csv"
+      threshold_deg: 45.0
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_5mKeai_v2.0_20260818.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24],[1004,1028]]   # 屏蔽开始
+
+  - motion_name: "DANCE_Q"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/q1_t2d0_DANCE_Q_20260826_092016.csv"
+      threshold_deg: 45.0
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_qzhiwu_v2.1_20260825.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24],[183,185],[1448,1472]]   # 屏蔽开始
+
+  - motion_name: "SHOW_RETURN"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/q1_t2d0_SHOW_RETURN_20260819_114556.csv"
+      threshold_deg: 45.0
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_5mKeaihui_v2.0_20260818.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24],[826,850]]   # 屏蔽开始
+
+  - motion_name: "HAPPY_PICK"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/q1_t2d0_HAPPY_PICK_20260824_174139.csv"
+      threshold_deg: 45.0
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_kuaileshiqu2_v3.0_20260824.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24],[1935,1959]]   # 屏蔽开始
+
+  - motion_name: "SIUZHUAN"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/q1_t2d0_SIUZHUAN_20260828_185814.csv"
+      threshold_deg: 45.0
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_cluoSiuZhuanShou_v1.0_20260618.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24],[150,180],[396,420]]   # 屏蔽开始
+
+  - motion_name: "DREAM_FLY"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/q1_t2d0_DREAM_FLY_20260831_033104.csv"
+      threshold_deg: 45.0
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_zhimemgfeiyang_v1.0_20260829.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24],[1987,2011]]   # 屏蔽开始
+
+  - motion_name: "DANCE_BABYQ"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/q1_t2d0_DANCE_BABYQ_20260831_055514.csv"
+      threshold_deg: 45.0
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_babyQ_v1.0_20260831.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24],[1643,1667]]   # 屏蔽开始
+
+  - motion_name: "TAIJI"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/q1_t2d0_TAIJI_20260831_055551.csv"
+      threshold_deg: 45.0
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_chenshitaiji_v1.0_20260831.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24],[1607,1631]]   # 屏蔽开始
+
+  - motion_name: "EXPLOSIVE_GUNFIRE"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/q1_t2d0_EXPLOSIVE_GUNFIRE_20260831_080406.csv"
+      threshold_deg: 45.0
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_baozhaqianghuo-nan_v3.0_20260831.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24],[1606,1630]]   # 屏蔽开始
+    
+  - motion_name: "XINBAODAO"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/q1_t2d0_XINBAODAO_20260906_090502.csv"
+      threshold_deg: 45.0
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_xinbaodao_v2.0_20260906.detector.onnx"
+      obs_start_index: 0
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24],[198,224],[1577,1587],[2159,2183]]  # 屏蔽开始
+
+  - motion_name: "KULI"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/q1_t2d0_KULI_20260909_152034.csv"
+      threshold_deg: 45.0
+      count_threshold: 1

@@ -1,0 +1,9 @@
+{
+  "case_id": "BAD-11",
+  "mutation": "scenario_discontinuity",
+  "bad_fragment": {
+    "description": "场景上一边 to != 下一边 from"
+  },
+  "expected_error": "ASW-G004",
+  "expected_behavior": "配置拒绝加载或请求拒绝；不允许降级放行。"
+}

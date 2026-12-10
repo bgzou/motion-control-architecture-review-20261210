@@ -1,0 +1,31 @@
+global:
+  paths:
+    state_dir: "/robot/data/keyinfo/flag"
+    audio_resource_path: "/robot/software/task_engine/resource/resource_audios"
+  flags:
+    openbox_done: "${state_dir}/openbox_done"
+    tutorial: "${state_dir}/tutorial.json"
+    daily_state: "${state_dir}/daily_state.json"
+
+  conditions:
+    first_boot:
+      enable: true
+      description: "判断是否首次开机"
+      type: "file_exists"
+      file: "${state_dir}/openbox_done"
+      invert: true
+
+    is_network_connected:
+      enable: true
+      description: "App是否在线连接"
+      type: "recent_state"
+      state_key: "last_app_heart_time"
+      timeout_seconds: 30
+
+    check_imu:
+      enable: true
+      description: "IMU姿态是否在安全范围内"
+      type: "posture"
+      state_key: "mc_common_state.posture"
+      max_abs_roll: 30
+      max_abs_pitch: 30

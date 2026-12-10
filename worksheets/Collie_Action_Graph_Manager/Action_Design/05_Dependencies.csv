@@ -1,0 +1,9 @@
+excel_row,"values in original column order, starting at A"
+1,action,depends_on,kind,condition,status
+2,BIPED_HAND_GUIDED,BIPED_RL_BALANCE_BASE,持续基座,下肢平衡持续,待评审
+3,BIPED_BALANCE_CSV_OVERLAY,BIPED_RL_BALANCE_BASE,持续基座,下肢平衡持续,待评审
+4,BIPED_UPPER_BODY_COMPLIANT_HOLD,BIPED_RL_BALANCE_BASE,持续基座,仅当平衡可维持,待评审
+5,UPPER_BODY_RETURN_HOME_PD,BIPED_RL_BALANCE_BASE,条件依赖,仅双足上下文；四足不适用,待评审
+6,QUAD_LEASH_FOLLOW,QUAD_ROLLING,择一基座,source_mode=ROLLING,待评审
+7,QUAD_LEASH_FOLLOW,QUAD_STEPPING,择一基座,source_mode=STEPPING,待评审
+8,TEACH_DRAG,BIPED_RL_BALANCE_BASE,条件依赖,仅双轮足非承载上肢示教；四足形态不开放,待评审

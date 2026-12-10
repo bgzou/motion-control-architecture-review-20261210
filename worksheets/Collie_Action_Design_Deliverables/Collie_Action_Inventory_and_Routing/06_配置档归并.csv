@@ -1,0 +1,12 @@
+excel_row,"values in original column order, starting at A"
+1,基座Action,配置档,优先级,用途,控制差异,说明
+2,QUAD_LOCOMOTION,standard,P0,普通四轮足移动,基础速度跟踪；受场景速度包络限制,权重/参数待定
+3,QUAD_LOCOMOTION,terrain_adaptive,P0,D1-06单点地形通过,地形识别输入驱动参数/策略切换,感知契约待定义
+4,QUAD_LOCOMOTION,loaded_0_5kg,P0,四轮足≤5kg载荷,质量/质心进入配置或观测,是否需独立权重待验证
+5,QUAD_LOCOMOTION,quiet,P1,静音/夜间模式,降低触地速度和高频啸叫,噪声测试工况待定义
+6,QUAD_LOCOMOTION,high_speed_unlock,P2,开阔平整无障碍高速档,放开经批准的速度/加速度包络,不是独立Action
+7,BIPED_LOCOMOTION,balance_hold,P0,双轮足静态站立,cmd_vel=0，平衡闭环持续运行,不另建BIPED_STAND Runner
+8,BIPED_LOCOMOTION,velocity_track,P0,双轮足移动,非零速度参考,普通自主导航是否开放待确认
+9,MOTION_PLAYBACK,upper_body_clip,P0,挥手/握手/比心/撒娇,轨迹资源+PD，声明owns_mask/return_to,原型优先简单上肢动作
+10,MOTION_PLAYBACK,beat_sync,P2,音乐节拍律动,节拍事件驱动动作片段,复用播放机制
+11,MOTION_PLAYBACK,whole_body_skill,待定,全身才艺/舞蹈,需全身所有权和安全中止点,默认不可立即打断

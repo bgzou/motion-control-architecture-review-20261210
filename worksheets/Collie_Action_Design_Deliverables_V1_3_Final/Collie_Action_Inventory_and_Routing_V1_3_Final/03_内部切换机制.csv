@@ -1,0 +1,10 @@
+excel_row,"values in original column order, starting at A"
+1,机制ID,机制名称,适用对象,小脑内部执行步骤,约束/边界
+2,M-01,状态捕获与 Runner 初始化,所有策略/Action 切换,在控制周期边界读取 q/dq、机身姿态/角速度、轮速和必要状态；用实测状态初始化目标 Runner 的观测历史、滤波器和参考量；检查首拍输出后再移交控制权。,禁止用旧 Runner 缓存目标角代替实测状态；同一关节同一时刻只有一个有效输出源。
+3,M-02,Gated handoff,移动策略、形态变换、姿态 Action,持续检查源退出条件和目标入口范围；满足后才初始化/切换；等待期间源控制器保持可控输出。,定义超时、状态恶化和等待期间的安全策略。
+4,M-03,Command/reference ramp,速度命令、关节参考、经验证增益,从交接时实际参考/反馈出发，按 linear/cubic/quintic 或 rate-limited profile 逐周期生成参考；检查跟踪误差和稳定窗口。,Ramp 是小脑内部机制，不是 Action；默认不混合两个 RL Actor 的原始输出。初始速度非零时必须满足真实边界条件。
+5,M-04,Overlay ownership handoff,BIPED_HAND_GUIDED、CSV Overlay、TEACH_DRAG、上肢回位,下肢 BIPED_RL_BALANCE_BASE 持续运行；上肢 owns_mask 在柔顺控制、CSV、示教和回位 Action 之间原子移交。,任何上肢关节不能被两个 Runner 同时写；Overlay 退出前确认 handback pose。
+6,M-05,Recovery handoff,异常恢复 Action,安全管理器中止普通 Action、冻结时间推进、捕获当前状态、检查恢复 Action 起点包络，再将 owns_mask 原子移交给恢复 Action。,不按上一个 Action 名称盲目回退；恢复 Action 必须匹配当前物理状态、形态和 phase。
+7,M-06,Pose trajectory executor,Action 总表中的 PD 姿态过渡 Action,调用具体 Action 的 profile_id；从当前实测 q/dq 生成有限速度/加速度/jerk 的轨迹；按关节限位、力矩和姿态约束执行。,执行器可复用，但每条有向 Action 仍需独立 profile、入口范围、末态和异常路径。
+8,M-07,RL 策略切换,QUAD_ROLLING、QUAD_STEPPING、BIPED_RL_BALANCE_BASE、全身 RL,加载/预热目标模型；按目标 ObsSpec 构造观测；检查动作维度、关节映射和首拍输出；在约定周期边界切换 Runner ownership。,不得直接对不同策略原始 action tensor 做 Ramp；策略融合需专门训练和验证。
+9,M-08,安全输出仲裁,所有 Action 与安全 Action,安全链路优先级高于普通 Action；异常时冻结普通输出并将关节所有权交给 DAMPING_SAFE 或硬件保护。,安全链路不得依赖普通 Action 正常运行；急停/硬件保护优先级最高。

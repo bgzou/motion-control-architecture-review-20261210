@@ -1,0 +1,9 @@
+{
+  "case_id": "BAD-10",
+  "mutation": "recovery_tie",
+  "bad_fragment": {
+    "description": "REC-01 与 REC-02 同级同时命中，无优先级"
+  },
+  "expected_error": "ASW-RC001",
+  "expected_behavior": "配置拒绝加载或请求拒绝；不允许降级放行。"
+}

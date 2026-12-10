@@ -1,0 +1,289 @@
+## 表情配置组，屏蔽机器人形态给交互调用
+
+# 平静-1
+- name: CLAM
+  id: 10
+  type: "meta"
+  emotion_ids: [10]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "平静-1"
+
+# 平静-2
+- name: CLAM_2
+  id: 11
+  type: "meta"
+  emotion_ids: [11]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "平静-2"
+
+# 平静-3
+- name: CLAM_3
+  id: 12
+  type: "meta"
+  emotion_ids: [12]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "平静-3"
+
+# 轻微喜悦-1
+- name: HAPPY
+  id: 90
+  type: "meta"
+  emotion_ids: [90]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "轻微喜悦-1"
+
+# 轻微喜悦-2
+- name: SLIGHT_HAPPY_2
+  id: 16
+  type: "meta"
+  emotion_ids: [16]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "轻微喜悦-2"
+
+# 轻微喜悦-3
+- name: SLIGHT_HAPPY_3
+  id: 17
+  type: "meta"
+  emotion_ids: [17]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "轻微喜悦-3"
+
+# 轻微喜悦-4（原开心）
+- name: CHEERING
+  id: 102
+  type: "meta"
+  emotion_ids: [102]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "轻微喜悦-4（原开心）"
+
+# 中等喜悦
+- name: MODERATE_HAPPY
+  id: 18
+  type: "meta"
+  emotion_ids: [18]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "中等喜悦"
+
+# 非常喜悦
+- name: VERY_HAPPY
+  id: 19
+  type: "meta"
+  emotion_ids: [19]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "非常喜悦"
+
+# 自信
+- name: CONFIDENT
+  id: 240
+  type: "meta"
+  emotion_ids: [240]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "自信"
+
+# 无聊
+- name: BORING
+  id: 60
+  type: "meta"
+  emotion_ids: [60]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "无聊"
+
+# 困惑
+- name: CONFUSE
+  id: 130
+  type: "meta"
+  emotion_ids: [130]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "困惑"
+
+# 疲惫
+- name: TIRED
+  id: 230
+  type: "meta"
+  emotion_ids: [230]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "疲惫"
+
+# 害怕
+- name: FEAR
+  id: 20
+  type: "meta"
+  emotion_ids: [20]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "害怕"
+
+# 难过
+- name: SAD
+  id: 21
+  type: "meta"
+  emotion_ids: [21]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "难过"
+
+# 害羞
+- name: SHY
+  id: 33
+  type: "meta"
+  emotion_ids: [33]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "害羞"
+
+# 无奈
+- name: HELPLESS
+  id: 34
+  type: "meta"
+  emotion_ids: [34]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "无奈"
+
+# 思考态
+- name: THINKING_CALM
+  id: 260
+  type: "meta"
+  emotion_ids: [260]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "思考态"
+
+# 聆听态
+- name: LISTENING_CALM
+  id: 250
+  type: "meta"
+  emotion_ids: [250]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "聆听态"
+
+# 说话态
+- name: SPEAKING_CALM
+  id: 270
+  type: "meta"
+  emotion_ids: [270]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "说话态"
+
+# 空表情
+- name: EMPTY
+  id: 13
+  type: "meta"
+  emotion_ids: [13]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "空表情"
+
+# 睁眼
+- name: OPEN_EYES
+  id: 14
+  type: "meta"
+  emotion_ids: [14]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "睁眼"
+
+# 闭眼
+- name: CLOSE_EYES
+  id: 15
+  type: "meta"
+  emotion_ids: [15]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "闭眼"
+
+# 四处看
+- name: LOOK_AROUND
+  id: 22
+  type: "meta"
+  emotion_ids: [22]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "四处看"
+
+# 静音表情
+- name: MUTE_EXPRESSION
+  id: 24
+  type: "meta"
+  emotion_ids: [24]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "静音表情"
+
+# 眨眼
+- name: BLINK
+  id: 35
+  type: "meta"
+  emotion_ids: [35]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "眨眼"
+
+# 左右环顾
+- name: LOOK_LEFT_RIGHT
+  id: 36
+  type: "meta"
+  emotion_ids: [36]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "左右环顾"
+
+# 低电量表情：高于默认/闲时表情，低于普通内容表情
+- name: LOW_BATTERY_EXPRESSION
+  id: 40
+  emotion_ids: [40]
+  emotion_mod: 1
+  emotion_priority: -500
+  priority: 60
+  description: "低电量30%表情"
+
+# 极低电量表情：最高优先级，由 Emotion Server 持续循环
+- name: EXTREMELY_LOW_BATTERY_EXPRESSION
+  id: 41
+  emotion_ids: [41]
+  emotion_mod: 0
+  emotion_priority: 1000
+  priority: 60
+  description: "极低电量5%表情"
+
+# 充电接入表情：高于默认/闲时表情，低于普通内容表情
+- name: CHARGING_EXPRESSION
+  id: 42
+  emotion_ids: [42]
+  emotion_mod: 1
+  emotion_priority: -500
+  priority: 60
+  description: "充电中表情"
+
+# QQ音乐听音乐
+- name: QQ_MUSIC
+  id: 43
+  type: "meta"
+  emotion_ids: [43]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "QQ音乐听音乐"
+
+# 喜马拉雅听书
+- name: XIMALAYA_AUDIOBOOK
+  id: 44
+  type: "meta"
+  emotion_ids: [44]
+  emotion_mod: 1 # 单次
+  priority: 60 # 优先级
+  description: "喜马拉雅听书"

@@ -1,0 +1,74 @@
+# Q1 动作公共黑名单定义（供参考，实际加载由各分类文件自包含）
+# 各分类文件在文件头部自行定义所需的锚点；本文件作为权威文档记录全部黑名单。
+
+action_black_lists:
+  # 上肢动作要求机器人处于可稳定切到 WBC 的站立相关状态。
+  q1_upper_body: &q1_upper_body_black_list
+    - PASSIVE_DEFAULT
+    - DAMPING_DEFAULT
+    - STORE_DEFAULT
+    - STAND_UP
+    - BIPED_RECOVERY
+    - LYING_DEFAULT
+    - LIE_FACE_DOWN
+    - LIE_FACE_UP
+    - BIPED_SIT_DOWN
+
+  # 全身预设动作要求机器人处于可稳定切到 WALK_RUN 的站立相关状态。
+  q1_whole_body: &q1_whole_body_black_list
+    - PASSIVE_DEFAULT
+    - DAMPING_DEFAULT
+    - STORE_DEFAULT
+    - STAND_UP
+    - BIPED_RECOVERY
+    - LYING_DEFAULT
+    - LIE_FACE_DOWN
+    - LIE_FACE_UP
+    - BIPED_SIT_DOWN
+
+  # 躺下(LIE_FACE_UP) / 趴下(LIE_FACE_DOWN) 黑名单
+  q1_lie_down: &q1_lie_down_black_list
+    - DAMPING_DEFAULT
+    - BIPED_RECOVERY
+    - STAND_UP
+    - LIE_FACE_UP
+    - LIE_FACE_DOWN
+    - BIPED_SIT_DOWN
+
+  # 折叠(STORE_DEFAULT) 黑名单
+  q1_fold: &q1_fold_black_list
+    - DAMPING_DEFAULT
+    - BIPED_RECOVERY
+    - STAND_UP
+    - LIE_FACE_UP
+    - LIE_FACE_DOWN
+    - BIPED_SIT_DOWN
+    - STORE_DEFAULT
+
+  # 站起(STAND_UP) 黑名单：仅从仰卧/俯卧/折叠/失稳态触发
+  q1_stand_up: &q1_stand_up_black_list
+    - BIPED_STAND_DEFAULT
+    - BIPED_WHOLE_BODY_CTRL
+    - BIPED_RECORD_UPPER
+    - BIPED_WALK_RUN
+    - BIPED_BLIND_TERRAIN
+    - BIPED_QUIET_WALK
+    - MIMIC
+    - MIMIC_LINKCRAFT
+    - MIMIC_OPENSOURCE
+    - STAND_UP
+    - LIE_FACE_UP
+    - LIE_FACE_DOWN
+    - BIPED_SIT_DOWN
+
+  # 模式切换只从稳定站立相关状态进入。
+  q1_mode_switch: &q1_mode_switch_black_list
+    - PASSIVE_DEFAULT
+    - DAMPING_DEFAULT
+    - STORE_DEFAULT
+    - STAND_UP
+    - BIPED_RECOVERY
+    - LYING_DEFAULT
+    - LIE_FACE_DOWN
+    - LIE_FACE_UP
+    - BIPED_SIT_DOWN

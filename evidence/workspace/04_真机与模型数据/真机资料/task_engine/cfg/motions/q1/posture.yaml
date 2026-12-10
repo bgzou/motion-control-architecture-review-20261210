@@ -1,0 +1,281 @@
+# Q1 姿态变换动作列表
+# 包含躺下/趴下/站起、折叠/收纳、模式切换等姿态/状态切换动作。
+# 字段说明参见 cfg/q1/motions.yaml 文件头注释。
+
+# ─── 本文件使用的黑名单锚点 ─────────────────────────────────────────────────
+
+action_black_lists:
+  q1_lie_down: &q1_lie_down_black_list
+    - DAMPING_DEFAULT
+    - BIPED_RECOVERY
+    - STAND_UP
+    - LIE_FACE_UP
+    - LIE_FACE_DOWN
+    - BIPED_SIT_DOWN
+
+  q1_fold: &q1_fold_black_list
+    - DAMPING_DEFAULT
+    - BIPED_RECOVERY
+    - STAND_UP
+    - BIPED_SIT_DOWN
+    - STORE_DEFAULT
+
+  q1_stand_up: &q1_stand_up_black_list
+    - BIPED_STAND_DEFAULT
+    - BIPED_WHOLE_BODY_CTRL
+    - BIPED_RECORD_UPPER
+    - BIPED_WALK_RUN
+    - BIPED_BLIND_TERRAIN
+    - BIPED_QUIET_WALK
+    - MIMIC
+    - MIMIC_LINKCRAFT
+    - MIMIC_OPENSOURCE
+    - STAND_UP
+    - LIE_FACE_UP
+    - LIE_FACE_DOWN
+    - BIPED_SIT_DOWN
+
+  q1_mode_switch: &q1_mode_switch_black_list
+    - PASSIVE_DEFAULT
+    - DAMPING_DEFAULT
+    - STORE_DEFAULT
+    - STAND_UP
+    - BIPED_RECOVERY
+    - LYING_DEFAULT
+    - LIE_FACE_DOWN
+    - LIE_FACE_UP
+    - BIPED_SIT_DOWN
+
+# ─── 姿态变换动作列表 ───────────────────────────────────────────────────────
+# 该类动作的电量要求因动作不同差异较大，不设统一默认值；各 skill 均显式配置。
+motions:
+  - animation_id: 3044    # kLieDown   躺下
+    min_post_process_signal: 100
+    animation_name: "lie_down"
+    animation_name_zh: "躺下"
+    motion_name_code: 1288
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    action_type: 4
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "posture"
+        transfer_context: "kLieDown"
+        motion_action_name: "LIE_FACE_UP"
+        support_app: true
+        lowest_battery: 0
+        obstacle_check: true
+        safety_check_param:
+          height: 1.0
+          obstacle_range: 1.0
+          radius: 0.7
+          quad_directions: [15, 30]
+          quad_servo_angle: [0, 90]
+          biped_direction: 15
+          timeout_ms: 1000
+        action_black_list: *q1_lie_down_black_list
+      - action_name: "STORE_DEFAULT"
+        motion_part: "posture"
+        transfer_context: "kLieDown"
+        motion_action_name: "LIE_FACE_UP"
+        support_app: true
+        lowest_battery: 0
+        action_black_list: *q1_lie_down_black_list
+      - action_name: "PASSIVE_DEFAULT"
+        motion_part: "posture"
+        transfer_context: "kLieDown"
+        motion_action_name: "LIE_FACE_UP"
+        support_app: true
+        lowest_battery: 0
+        action_black_list: *q1_lie_down_black_list
+
+  - animation_id: 3045    # kStandUp   站起
+    min_post_process_signal: 255
+    animation_name: "stand_up"
+    animation_name_zh: "站起"
+    motion_name_code: 1289
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    action_type: 4
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "PASSIVE_DEFAULT"
+        motion_part: "posture"
+        transfer_context: "kStandUp"
+        motion_action_name: "STAND_UP"
+        support_app: true
+        lowest_battery: 5
+        action_black_list: *q1_stand_up_black_list
+
+  - animation_id: 3057    # kFoldPose  收纳/折叠姿态
+    min_post_process_signal: 52
+    animation_name: "fold_pose"
+    animation_name_zh: "收纳/折叠姿态"
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    action_type: 4
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "posture"
+        transfer_context: "kFoldPose"
+        motion_action_name: "STORE_DEFAULT"
+        support_app: true
+        lowest_battery: 0
+        obstacle_check: true
+        safety_check_param:
+          height: 1.0
+          obstacle_range: 1.0
+          radius: 0.7
+          quad_directions: [15, 30]
+          quad_servo_angle: [0, 90]
+          biped_direction: 15
+          timeout_ms: 1000
+        action_black_list: *q1_fold_black_list
+      - action_name: "BIPED_WHOLE_BODY_CTRL"
+        motion_part: "posture"
+        transfer_context: "kFoldPose"
+        motion_action_name: "STORE_DEFAULT"
+        support_app: true
+        lowest_battery: 0
+        action_black_list: *q1_fold_black_list
+      - action_name: "BIPED_BLIND_TERRAIN"
+        motion_part: "posture"
+        transfer_context: "kFoldPose"
+        motion_action_name: "STORE_DEFAULT"
+        support_app: true
+        lowest_battery: 0
+        action_black_list: *q1_fold_black_list
+      - action_name: "BIPED_STAND_DEFAULT"
+        motion_part: "posture"
+        transfer_context: "kFoldPose"
+        motion_action_name: "STORE_DEFAULT"
+        support_app: true
+        lowest_battery: 0
+        action_black_list: *q1_fold_black_list
+      - action_name: "PASSIVE_DEFAULT"
+        motion_part: "posture"
+        transfer_context: "kFoldPose"
+        motion_action_name: "STORE_DEFAULT"
+        support_app: true
+        lowest_battery: 0
+        action_black_list: *q1_fold_black_list
+      - action_name: "LIE_FACE_DOWN"
+        motion_part: "posture"
+        transfer_context: "kFoldPose"
+        motion_action_name: "STORE_DEFAULT"
+        support_app: true
+        lowest_battery: 0
+        action_black_list: *q1_fold_black_list
+      - action_name: "LIE_FACE_UP"
+        motion_part: "posture"
+        transfer_context: "kFoldPose"
+        motion_action_name: "STORE_DEFAULT"
+        support_app: true
+        lowest_battery: 0
+        action_black_list: *q1_fold_black_list
+
+  - animation_id: 3060    # kLieFaceDown   趴下
+    min_post_process_signal: 100
+    animation_name: "lie_face_down"
+    animation_name_zh: "趴下"
+    motion_type: "app"
+    motion_list_type: ["mimic"]
+    action_type: 4
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "posture"
+        transfer_context: "kLieFaceDown"
+        motion_action_name: "LIE_FACE_DOWN"
+        support_app: true
+        lowest_battery: 0
+        obstacle_check: true
+        safety_check_param:
+          height: 1.0
+          obstacle_range: 1.0
+          radius: 0.7
+          quad_directions: [15, 30]
+          quad_servo_angle: [0, 90]
+          biped_direction: 15
+          timeout_ms: 1000
+        action_black_list: *q1_lie_down_black_list
+      - action_name: "STORE_DEFAULT"
+        motion_part: "posture"
+        transfer_context: "kLieFaceDown"
+        motion_action_name: "LIE_FACE_DOWN"
+        support_app: true
+        lowest_battery: 0
+        action_black_list: *q1_lie_down_black_list
+      - action_name: "PASSIVE_DEFAULT"
+        motion_part: "posture"
+        transfer_context: "kLieFaceDown"
+        motion_action_name: "LIE_FACE_DOWN"
+        support_app: true
+        lowest_battery: 0
+        action_black_list: *q1_lie_down_black_list
+
+  - animation_id: 4001  # MODE_INDOORS  室内模式
+    min_post_process_signal: 100
+    animation_name: "mode_indoors"
+    animation_name_zh: "室内模式"
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "posture"
+        transfer_context: "MODE_INDOORS"
+        motion_action_name: "BIPED_WALK_RUN"
+        support_app: false
+        lowest_battery: 5
+        action_black_list: *q1_mode_switch_black_list
+
+  - animation_id: 4002  # MODE_OUTDOORS  户外模式
+    min_post_process_signal: 100
+    animation_name: "mode_outdoors"
+    animation_name_zh: "户外模式"
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "posture"
+        transfer_context: "MODE_OUTDOORS"
+        motion_action_name: "BIPED_BLIND_TERRAIN"
+        support_app: false
+        lowest_battery: 5
+        action_black_list: *q1_mode_switch_black_list
+
+  - animation_id: 4003  # MODE_SUPERPOWER  超能力模式（越障）
+    min_post_process_signal: 100
+    animation_name: "mode_superpower"
+    animation_name_zh: "超能力模式"
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "posture"
+        transfer_context: "MODE_SUPERPOWER"
+        motion_action_name: "BIPED_LOCOMOTION_DEFAULT"
+        support_app: false
+        lowest_battery: 5
+        action_black_list: *q1_mode_switch_black_list
+
+  - animation_id: 4004  # MODE_CARRY  搬运模式
+    min_post_process_signal: 100
+    animation_name: "mode_carry"
+    animation_name_zh: "搬运模式"
+    interrupt: false
+    extreme_motion: false
+    skill_list:
+      - action_name: "BIPED_WALK_RUN"
+        motion_part: "posture"
+        transfer_context: "MODE_CARRY"
+        motion_action_name: "STORE_DEFAULT"
+        support_app: false
+        lowest_battery: 5
+        action_black_list: *q1_mode_switch_black_list

@@ -1,0 +1,9 @@
+{"status": "requested", "phase": "request", "edge_id": "E001", "from_action_id": "QUAD_STAND", "to_action_id": "QUAD_ROLLING", "result": "pending", "reason_code": null, "epoch": "pending", "switch_ready": false}
+{"status": "accepted", "phase": "static_check", "edge_id": "E001", "result": "pending", "reason_code": null, "config_version": "0.1.0-design"}
+{"status": "waiting", "phase": "G0-G6", "gate_id": "G3/G4/G5/G6", "result": "pending", "reason_code": "PENDING_GUARD_OR_PARAMETER"}
+{"status": "admitted", "phase": "admission", "result": "pending", "reason_code": null}
+{"status": "source_exit_ready", "phase": "source_exit", "result": "pending", "reason_code": null}
+{"status": "handoff_committed", "phase": "ownership_commit", "writer_map_ref": "pending", "epoch": "pending", "result": "pending"}
+{"status": "entered", "phase": "target_first_tick", "result": "pending", "reason_code": null}
+{"status": "stabilizing", "phase": "stable_guard", "result": "pending", "reason_code": null}
+{"status": "completed", "phase": "complete", "result": "pending", "switch_ready": false}

@@ -1,0 +1,304 @@
+{
+  "package_name": "Collie Action Switch Config Design Package",
+  "package_version": "0.1.0-design",
+  "source_repository": "https://github.com/bgzou/action-switch-config-design-20261208",
+  "source_commit": "607338313fee874b6a39899b97d613a72dd78124",
+  "release_state": "design_only_blocked_not_runtime_loadable",
+  "validation": {
+    "result": "PASS",
+    "actions": 36,
+    "transition_examples": 13,
+    "profiles": 7,
+    "signals": 54,
+    "guard_sets": 133,
+    "scopes": 11,
+    "ownership_specs": 36,
+    "recovery_rules": 5,
+    "recovery_audit_expansions": 98,
+    "bad_configs": 12,
+    "error_codes": 46,
+    "runtime_enabled": 0
+  },
+  "files": [
+    {
+      "path": "ACTION_SWITCH_CONFIG_DESIGN.html",
+      "size_bytes": 69594,
+      "sha256": "c1f05d3f326a911aab372d20d7c52a16c63612d8cd45f5a9a0747a178f0a9cc0"
+    },
+    {
+      "path": "AGENTS.md",
+      "size_bytes": 2652,
+      "sha256": "772669124b83abccf95b04313273f8ac0b781ac8c871c92ba445687192661604"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 4965,
+      "sha256": "a3ecba8a1464b76174d3d48ae5a08a235216fe37197e18c0364ff9a50c0875d5"
+    },
+    {
+      "path": "config/actions.yaml",
+      "size_bytes": 84506,
+      "sha256": "effe477abff353ce7cc19190b29c6db207939731df696ceff104551124e6e3cd"
+    },
+    {
+      "path": "config/contexts.yaml",
+      "size_bytes": 1163,
+      "sha256": "36aa4799ae73c0628ccd98bb1875b4463edf043db461093287e3af4e087835be"
+    },
+    {
+      "path": "config/dependencies.yaml",
+      "size_bytes": 1092,
+      "sha256": "f19ced8d5952c5fbc4cebf44ed39896457c5517c65b4d6ba71848d6e332d1278"
+    },
+    {
+      "path": "config/events.yaml",
+      "size_bytes": 1074,
+      "sha256": "7c9d9f88b2de8c3ab2cee51983c105d15678695de110598947b8dd08a3e914b4"
+    },
+    {
+      "path": "config/guards.yaml",
+      "size_bytes": 168074,
+      "sha256": "9b7aa1a55f2ce316cba6f5f503e893d1e87ca971c080927cf1e25eb0ef315c67"
+    },
+    {
+      "path": "config/id_registry.yaml",
+      "size_bytes": 44614,
+      "sha256": "70cfb1606970ad5c812331dcd3e999aa34f0dc09dbd55b48c403047446cb088f"
+    },
+    {
+      "path": "config/index.yaml",
+      "size_bytes": 1809,
+      "sha256": "8860b4ba2412ec6ba4c0b4fe95fe3be12021fb311cbb1569dd1b075f415b5a91"
+    },
+    {
+      "path": "config/migrations.yaml",
+      "size_bytes": 1339,
+      "sha256": "114fc8ee3deed9060962d80509925c311103ece0d7a8d55201ab91140d13ec23"
+    },
+    {
+      "path": "config/ownership.yaml",
+      "size_bytes": 24441,
+      "sha256": "c1ff27eeafeb9667afbe85bbf227ccb3e3001078bb9cdaba4e76c99f94bcaa06"
+    },
+    {
+      "path": "config/profiles.yaml",
+      "size_bytes": 9691,
+      "sha256": "e179e502f76a1e785a0b0566dbf73829aee35fd5603881f080ea0ad1c35e67ed"
+    },
+    {
+      "path": "config/recovery_rules.yaml",
+      "size_bytes": 6300,
+      "sha256": "eb25d1fa3bda7c840514d510f693bf36cc0f8b00355f94ed132d10555ea1dbb1"
+    },
+    {
+      "path": "config/scenarios.yaml",
+      "size_bytes": 1448,
+      "sha256": "7876877bf3b6245ca733b909c34457cf3c1dcf0dca8db9f273de9f616ef45234"
+    },
+    {
+      "path": "config/sequences.yaml",
+      "size_bytes": 2870,
+      "sha256": "d4d71206f40f20a01b2b61b6b455d0912895ded80b9213bd7cc93fecc4b4d778"
+    },
+    {
+      "path": "config/signals.yaml",
+      "size_bytes": 51205,
+      "sha256": "383db9a8c80686db06d8a1e2e93b44d96ce7bbb9e26268cc347c1c932d313d82"
+    },
+    {
+      "path": "config/status_events.yaml",
+      "size_bytes": 2278,
+      "sha256": "7dff24a509b89ad5d211e1c1d7250039125ae20c070f5e9bb82d4b386ca7703d"
+    },
+    {
+      "path": "config/transitions.yaml",
+      "size_bytes": 38381,
+      "sha256": "e925ce89218a1aa54c5997c1bb87f0b205399494e69d37907030584b62d49391"
+    },
+    {
+      "path": "examples/bad_configs/BAD-01.json",
+      "size_bytes": 256,
+      "sha256": "5436224824f6a836e9257bbc34a4167cd2c6d8db1f70911573f8b149b483b02e"
+    },
+    {
+      "path": "examples/bad_configs/BAD-02.json",
+      "size_bytes": 246,
+      "sha256": "07223b7f765baf0af1ca188315b42565f3ad463eb0d166480ce06f20fc7f9a7f"
+    },
+    {
+      "path": "examples/bad_configs/BAD-03.json",
+      "size_bytes": 252,
+      "sha256": "94ee1505da8a913174955d7f9192abaa9e4385c910ecb28a31f81687f01ba902"
+    },
+    {
+      "path": "examples/bad_configs/BAD-04.json",
+      "size_bytes": 268,
+      "sha256": "1ee46ad4671bcb38aa16ce000ae44f0e1255266f2f30224475c7fa18db09c898"
+    },
+    {
+      "path": "examples/bad_configs/BAD-05.json",
+      "size_bytes": 263,
+      "sha256": "d7feb6cf489403b95818169d5c554127492ed9cd01e8994bafb28c93f2b11a31"
+    },
+    {
+      "path": "examples/bad_configs/BAD-06.json",
+      "size_bytes": 265,
+      "sha256": "ce4c40cefb2f56b90e3b6699b50f2548750dec0b115aec73fb753e8999505c76"
+    },
+    {
+      "path": "examples/bad_configs/BAD-07.json",
+      "size_bytes": 274,
+      "sha256": "6d5b09d4e29254571b2033afcc6e47c4ab2340627a26bfd43b419ff40ddff80d"
+    },
+    {
+      "path": "examples/bad_configs/BAD-08.json",
+      "size_bytes": 258,
+      "sha256": "4ce3dd32d58a4db9b3cc866b430702ad3bd46aaebf55a6f83e5686800768b171"
+    },
+    {
+      "path": "examples/bad_configs/BAD-09.json",
+      "size_bytes": 271,
+      "sha256": "fe17bd672e9bbc048b34dc06a9e4a174fd086eb7237fd2bb28d3897fedc4ac0d"
+    },
+    {
+      "path": "examples/bad_configs/BAD-10.json",
+      "size_bytes": 274,
+      "sha256": "9f391c6d211098f00703ddaba6fd696f907dc20b5023d582c6ea1c6464a8d584"
+    },
+    {
+      "path": "examples/bad_configs/BAD-11.json",
+      "size_bytes": 268,
+      "sha256": "d4c296e4662236345c5540f2dbc402d8bdfcbe3ddf9d7661d63ac6d08a2e2513"
+    },
+    {
+      "path": "examples/bad_configs/BAD-12.json",
+      "size_bytes": 244,
+      "sha256": "fba075e00822a39a710be9327ff8f50790ff0e06ad1b12ddba103577d6607790"
+    },
+    {
+      "path": "examples/bad_configs/expected_error.md",
+      "size_bytes": 1574,
+      "sha256": "fa803a5dad6d07ceca401169e09933f126ad383ce41642441cee012ef933f9b8"
+    },
+    {
+      "path": "examples/expanded_recovery_rules.yaml",
+      "size_bytes": 35309,
+      "sha256": "e586479f2504401646c67f677d7b273c762ed080cd0e34b93347eb69b135f156"
+    },
+    {
+      "path": "examples/full_example.yaml",
+      "size_bytes": 440471,
+      "sha256": "bce9883c78e27e3ec166b522143bdffd36647077929551b4e91ecdf80aa3878f"
+    },
+    {
+      "path": "examples/golden_trace_template.jsonl",
+      "size_bytes": 1079,
+      "sha256": "120b901cf5d4a59404d50e7889f907f4944fc5ee64cfd53edcf671c56dba11c1"
+    },
+    {
+      "path": "examples/profile_scenario_matrix.csv",
+      "size_bytes": 1178,
+      "sha256": "d7adb5967f8f17ef963eb0492af88612b34b04258eaee2a72141a61e54b56c18"
+    },
+    {
+      "path": "examples/transition_examples.md",
+      "size_bytes": 2899,
+      "sha256": "bc07daee3e022e798d30730d138e4256babc8af2a5101427da682928fd23aa32"
+    },
+    {
+      "path": "implementation/build_py_change_list.md",
+      "size_bytes": 3140,
+      "sha256": "0f65e2dd95dfc06f45041580c34466fdd7c1b04a739a8e3651ad40240f812a8f"
+    },
+    {
+      "path": "implementation/excel_change_list.md",
+      "size_bytes": 2529,
+      "sha256": "7bdd9118cb5088389139ede13660e0eeaa45a30f26943fab406215a730177fe3"
+    },
+    {
+      "path": "implementation/hook_gap_matrix.csv",
+      "size_bytes": 1431,
+      "sha256": "89348004245c9426fe123c9f204b8fcade57e0abd455c0386acd28e47cfc2e6c"
+    },
+    {
+      "path": "implementation/runtime_contract.md",
+      "size_bytes": 3741,
+      "sha256": "00d133bc217722d25b1d9e0eb8004eeadf23ef8afedd7ae3d4ed6fccd6efd425"
+    },
+    {
+      "path": "mapping/action_id_migration.csv",
+      "size_bytes": 260,
+      "sha256": "647308ead6ae8c90fe831de5e5f4915e7db5f73f956e5f706f615f7a654152c1"
+    },
+    {
+      "path": "mapping/enum_mapping.csv",
+      "size_bytes": 2457,
+      "sha256": "cd91f2caceeb0594d86720fb0e0bc15e1a17eb3066c9d3714908914df63dc17f"
+    },
+    {
+      "path": "mapping/excel_to_config.csv",
+      "size_bytes": 6272,
+      "sha256": "3f49efa9bcf95619e03df25a63ddfda698747689769910043460c1f1ac42f898"
+    },
+    {
+      "path": "mapping/source_counts.csv",
+      "size_bytes": 649,
+      "sha256": "43f0fe02bee631360e2414453ac0e1937b327824283ac98c695337a865a29a0e"
+    },
+    {
+      "path": "mapping/source_route_inventory.csv",
+      "size_bytes": 5822,
+      "sha256": "946a4f60ed3ea386bf724b62df1e76e00d9b84d043619808f08f53c4effbf76d"
+    },
+    {
+      "path": "mapping/t1_migration.csv",
+      "size_bytes": 1632,
+      "sha256": "ac6420b24c0591a05bb7bfea5bef1fca8dd81ab2f388be05afecffb559ae8b2e"
+    },
+    {
+      "path": "open_questions.md",
+      "size_bytes": 10882,
+      "sha256": "3b9d296e43a4656795a395a7826487851b710591e5302ce1fac985ae91fc1363"
+    },
+    {
+      "path": "requirements.txt",
+      "size_bytes": 29,
+      "sha256": "a29cce48584ff23d9081f4c255c883d866943107863daed51b5a52d98f1e03c2"
+    },
+    {
+      "path": "schema/action_switch.schema.json",
+      "size_bytes": 32953,
+      "sha256": "387ccfddc6704cb90f4022481028e679220b21c0bb0fc5e809d9b3ab37fb06f9"
+    },
+    {
+      "path": "source_reading.md",
+      "size_bytes": 2386,
+      "sha256": "a3258dac9e45fc397fa4369976bc806f6c900c827e0647014c36579efecd4c2c"
+    },
+    {
+      "path": "validation/Validation_Report.md",
+      "size_bytes": 1344,
+      "sha256": "7d373071941466c5c620d21230774c2d524240174e5f090329629469a18825ff"
+    },
+    {
+      "path": "validation/error_codes.csv",
+      "size_bytes": 3004,
+      "sha256": "ec02204d647a39315ebe62c9411f459c9cd3815b9f66529bfabf3251620c7835"
+    },
+    {
+      "path": "validation/test_cases.md",
+      "size_bytes": 2619,
+      "sha256": "92b600d8592e5087d4fd46884cab88eb58268a954f9a8935908d454b44652608"
+    },
+    {
+      "path": "validation/validate_package.py",
+      "size_bytes": 10930,
+      "sha256": "1386329c5bd863c062ab2161c92aff0a058e2d09861ca32afc523fd917dacd50"
+    },
+    {
+      "path": "validation/validation_rules.md",
+      "size_bytes": 1852,
+      "sha256": "61050c54512324716b1eb2818b3a32945177afdba798b9b32ed00944ee8a541f"
+    }
+  ]
+}

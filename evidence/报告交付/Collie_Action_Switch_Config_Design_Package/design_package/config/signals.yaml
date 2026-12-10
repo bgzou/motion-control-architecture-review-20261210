@@ -1,0 +1,1569 @@
+document_type: signals
+schema_version: '1.0'
+signals:
+- signal_id: robot.form
+  value_type: string
+  unit: '-'
+  frame: robot
+  source: RobotState
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: robot.active_action
+  value_type: string
+  unit: '-'
+  frame: robot
+  source: ActionState
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: robot.source_mode
+  value_type: string
+  unit: '-'
+  frame: robot
+  source: ActionState
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: robot.transform_phase
+  value_type: string
+  unit: '-'
+  frame: mechanism
+  source: TransformState
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: base.roll
+  value_type: number
+  unit: rad
+  frame: base_link
+  source: StateEstimator
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: base.pitch
+  value_type: number
+  unit: rad
+  frame: base_link
+  source: StateEstimator
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: base.angular_velocity
+  value_type: vector3
+  unit: rad/s
+  frame: base_link
+  source: IMU/StateEstimator
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: base.linear_velocity
+  value_type: vector3
+  unit: m/s
+  frame: odom
+  source: StateEstimator
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: wheel.angular_velocity
+  value_type: vector4
+  unit: rad/s
+  frame: wheel_joint
+  source: MotorFeedback
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: joint.position
+  value_type: vector
+  unit: rad
+  frame: joint
+  source: MotorFeedback
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: joint.velocity
+  value_type: vector
+  unit: rad/s
+  frame: joint
+  source: MotorFeedback
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: joint.torque_estimate
+  value_type: vector
+  unit: N*m
+  frame: joint
+  source: MotorFeedback
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: joint.current
+  value_type: vector
+  unit: A
+  frame: joint
+  source: MotorFeedback
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: joint.tracking_error
+  value_type: vector
+  unit: rad
+  frame: joint
+  source: CommandFeedback
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: support.contact_probability
+  value_type: vector
+  unit: '1'
+  frame: foot_or_wheel
+  source: ContactEstimator
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: support.margin
+  value_type: number
+  unit: m
+  frame: support_polygon
+  source: SupportEstimator
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: support.confidence
+  value_type: number
+  unit: '1'
+  frame: robot
+  source: SupportEstimator
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: resource.first_tick_ready
+  value_type: boolean
+  unit: '-'
+  frame: resource
+  source: ResourceManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: resource.csv_first_frame_error
+  value_type: vector
+  unit: rad
+  frame: upper_body_joint
+  source: TrajectoryPlayer
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: input.hand_guidance_enabled
+  value_type: boolean
+  unit: '-'
+  frame: input
+  source: InputMux
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: input.external_force_estimate
+  value_type: vector3
+  unit: N
+  frame: hand_frame
+  source: ForceEstimator
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: safety.fault_cleared
+  value_type: boolean
+  unit: '-'
+  frame: safety
+  source: SafetyManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: safety.reset_authorized
+  value_type: boolean
+  unit: '-'
+  frame: safety
+  source: SafetyManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: safety.recovery_authorized
+  value_type: boolean
+  unit: '-'
+  frame: safety
+  source: SafetyManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: safety.hardware_protection_triggered
+  value_type: boolean
+  unit: '-'
+  frame: hardware
+  source: HardwareSafety
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: ownership.writer_map_valid
+  value_type: boolean
+  unit: '-'
+  frame: joint_scope
+  source: JointMux
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: ownership.epoch
+  value_type: integer
+  unit: '-'
+  frame: control_cycle
+  source: JointMux
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: control.output_finite
+  value_type: boolean
+  unit: '-'
+  frame: joint_scope
+  source: OutputGuard
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: control.feedback_valid
+  value_type: boolean
+  unit: '-'
+  frame: robot
+  source: FeedbackMonitor
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: control.drive_health
+  value_type: string
+  unit: '-'
+  frame: drive
+  source: DriveMonitor
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: safety.external_force_blocked
+  value_type: boolean
+  unit: '-'
+  frame: upper_body
+  source: SafetyManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: safety.upright_recoverable
+  value_type: boolean
+  unit: '-'
+  frame: base_link
+  source: SafetyManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: safety.fall_recovery_domain
+  value_type: boolean
+  unit: '-'
+  frame: base_link
+  source: SafetyManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: safety.support_rebuild_possible
+  value_type: boolean
+  unit: '-'
+  frame: robot
+  source: SafetyManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: safety.target_complete_possible
+  value_type: boolean
+  unit: '-'
+  frame: robot
+  source: SafetyManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: safety.transform_abort_possible
+  value_type: boolean
+  unit: '-'
+  frame: robot
+  source: SafetyManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: safety.active_damping_safe
+  value_type: boolean
+  unit: '-'
+  frame: joint_scope
+  source: SafetyManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: safety.passive_required
+  value_type: boolean
+  unit: '-'
+  frame: hardware
+  source: HardwareSafety
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: safety.manual_reset_required
+  value_type: boolean
+  unit: '-'
+  frame: safety
+  source: SafetyManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: battery.percentage
+  value_type: number
+  unit: '%'
+  frame: battery
+  source: PowerManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: terrain.slope_angle
+  value_type: number
+  unit: rad
+  frame: world
+  source: TerrainEstimator
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: terrain.step_height
+  value_type: number
+  unit: m
+  frame: world
+  source: TerrainEstimator
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: load.mass_estimate
+  value_type: number
+  unit: kg
+  frame: robot
+  source: LoadEstimator
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: motion.gait_phase
+  value_type: string
+  unit: '-'
+  frame: locomotion
+  source: LocomotionPolicy
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: motion.command_velocity
+  value_type: vector3
+  unit: m/s
+  frame: base_link
+  source: CommandMux
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: motion.command_acceleration
+  value_type: vector3
+  unit: m/s^2
+  frame: base_link
+  source: CommandMux
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: transform.mechanism_locked
+  value_type: boolean
+  unit: '-'
+  frame: mechanism
+  source: MechanismState
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: transform.support_state
+  value_type: string
+  unit: '-'
+  frame: robot
+  source: ContactEstimator
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: resource.csv_asset_valid
+  value_type: boolean
+  unit: '-'
+  frame: resource
+  source: ResourceManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: resource.action_asset_valid
+  value_type: boolean
+  unit: '-'
+  frame: resource
+  source: ResourceManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: null
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: safety.recovery_attempt_count
+  value_type: integer
+  unit: count
+  frame: safety
+  source: SafetyManager
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: null
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: control.command_age
+  value_type: number
+  unit: ms
+  frame: control_cycle
+  source: CommandMonitor
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: control.feedback_age
+  value_type: number
+  unit: ms
+  frame: control_cycle
+  source: FeedbackMonitor
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值
+- signal_id: robot.estimator_confidence
+  value_type: number
+  unit: '1'
+  frame: robot
+  source: StateEstimator
+  nominal_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 测量实际发布频率与时间戳语义
+    evidence_ref: null
+  freshness_ms:
+    value: null
+    unit: ms
+    status: pending
+    owner: 信号提供方/框架团队
+    validation_method: 端到端测量最大数据年龄
+    evidence_ref: null
+  missing_policy: unknown
+  unknown_policy: fail_closed
+  status: pending
+  timestamp_field: source_stamp
+  sequence_field: source_seq
+  timebase: monotonic
+  validity_signal_id: control.feedback_valid
+  confidence_signal_id: robot.estimator_confidence
+  validity_semantics: 由信号生产方定义；无效/缺失时返回 unknown，不得沿用旧值冒充有效
+  confidence_semantics: 连续估计信号可引用置信度；无置信度定义时不允许伪造置信值

@@ -1,0 +1,8 @@
+CommonRequest header
+
+---
+
+CommonResponse header
+
+bool success
+string message

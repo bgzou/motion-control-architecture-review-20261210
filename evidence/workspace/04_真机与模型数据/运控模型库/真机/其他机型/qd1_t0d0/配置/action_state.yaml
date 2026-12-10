@@ -1,0 +1,99 @@
+state_actions:
+  "STARTING":
+    - name: JOINT_DEFAULT
+      auto_transition: false
+    - name: CROUCH_DOWN_DEFAULT
+      auto_transition: false
+    - name: SIT_UP_DEFAULT
+      auto_transition: false
+    - name: SIT_DOWN_DEFAULT
+      auto_transition: false
+
+  "STABLE":
+    - name: STAND_DEFAULT
+      auto_transition: false
+    - name: QUADRUPED_LOCOMOTION_DEFAULT  # Note(chuan): 放这里的理由是action测试下来比较稳定
+      auto_transition: false  
+    - name: BIPED_LOCOMOTION_DEFAULT
+      auto_transition: false
+
+  "MOVING":
+    - name: LOCOMOTION_DEFAULT
+      auto_transition: false
+    - name: LOCOMOTION_STEP
+      auto_transition: false
+    - name: SQUAT_DEFAULT
+      auto_transition: false
+    - name: BIPED_LOCOMOTION_TERRAIN
+      auto_transition: false
+    - name: QUADRUPED_READY_STAND_DEFAULT
+      auto_transition: false
+    - name: QUADRUPED_TO_BIPED
+      auto_transition: false
+    - name: QUADRUPED_TO_BIPED_FRONTFLIP
+      auto_transition: false
+    - name: BIPED_TO_QUADRUPED
+      auto_transition: false
+    - name: QUADRUPED_LOCOMOTION_TERRAIN
+      auto_transition: false
+    - name: BIPED_TO_QUADRUPED_FRONTFLIP
+      auto_transition: false
+    - name: QUADRUPED_LOCOMOTION_FRONTFLIP
+      auto_transition: false
+    - name: QUADRUPED_LOCOMOTION_BACKFLIP
+      auto_transition: false
+    - name: BIPED_LOCOMOTION_ROTATE_LOCAL
+      auto_transition: false
+    - name: BIPED_LOCOMOTION_BACKBEND
+      auto_transition: false
+    - name: BIPED_LOCOMOTION_WBC
+      auto_transition: false
+    
+
+  "SAFE":
+    - name: PASSIVE_DEFAULT
+      auto_transition: false
+    - name: DAMPING_DEFAULT
+      auto_transition: false
+    - name: QUADRUPED_RECOVERY
+      auto_transition: false
+    - name: QUADRUPED_STAND_DEFAULT
+      auto_transition: false
+    - name: BIPED_RECOVERY
+      auto_transition: false
+    - name: BIPED_STAND_DEFAULT
+      auto_transition: false
+    - name: QUADRUPED_LOCOMOTION_BIONIC
+      auto_transition: false
+
+
+  "SPECIAL":
+    - name: MANIPULATE_DEFAULT
+      auto_transition: false
+    - name: VR_REMOTE_CONTROLLER
+      auto_transition: false
+    - name: GROUNDUP
+      auto_transition: false
+
+  "TEST":
+    - name: TEST_PLATFORM
+      auto_transition: false
+    - name: TRAJECTORY_GENERATOR
+      auto_transition: false
+    - name: TEST_FOURIER
+      auto_transition: false
+
+default_action:
+  stable: STAND_DEFAULT
+  moving: LOCOMOTION_DEFAULT
+
+start_states:
+  sit: SIT_UP_DEFAULT
+  lie_down: CROUCH_DOWN_DEFAULT
+
+estimator:
+  check_fall: true
+  check_soar: true
+  secure_action: DAMPING_DEFAULT
+
+elapse_time: 2000  # ms

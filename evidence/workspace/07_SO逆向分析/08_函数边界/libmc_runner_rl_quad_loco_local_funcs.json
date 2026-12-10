@@ -1,0 +1,2796 @@
+{
+  "lib": "libmc_runner_rl_quad_loco.so",
+  "functions": [
+    {
+      "addr": "0x9b218",
+      "size": 56,
+      "calls_named": [],
+      "calls_local": [
+        "sub_99310"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b250",
+      "size": 252,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9aba0",
+        "sub_e8b80",
+        "sub_99310",
+        "sub_97550",
+        "sub_9a8a0",
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b3a0",
+      "size": 84,
+      "calls_named": [],
+      "calls_local": [
+        "sub_981e0",
+        "sub_9a700"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b4e0",
+      "size": 172,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a1e0",
+        "sub_996f0",
+        "sub_992b0",
+        "sub_99310",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "untu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b590",
+      "size": 172,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a1e0",
+        "sub_996f0",
+        "sub_992b0",
+        "sub_99310",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "quad_loco.so.0.0.0.dbg"
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b640",
+      "size": 60,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a1e0"
+      ],
+      "strings": [
+        "strtab"
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b680",
+      "size": 112,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a1e0",
+        "sub_996f0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b6f0",
+      "size": 64,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a1e0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b730",
+      "size": 128,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a1e0",
+        "sub_996f0",
+        "sub_975a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b7b0",
+      "size": 36,
+      "calls_named": [],
+      "calls_local": [
+        "sub_99ef0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b7f0",
+      "size": 48,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [
+        "GCC: (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b820",
+      "size": 60,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [
+        "GCC: (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b860",
+      "size": 72,
+      "calls_named": [],
+      "calls_local": [
+        "sub_986f0",
+        "sub_9b7f0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b8b0",
+      "size": 4,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b8c0",
+      "size": 116,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97c10",
+        "sub_98220"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9b934",
+      "size": 256,
+      "calls_named": [],
+      "calls_local": [
+        "sub_990c0",
+        "sub_98220"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9ba34",
+      "size": 384,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9ba34",
+        "sub_99310"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9bbb4",
+      "size": 796,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_98470"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9bed0",
+      "size": 388,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98c90",
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_97e10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9c054",
+      "size": 216,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_97650",
+        "sub_97e10",
+        "sub_98ab0",
+        "sub_983d0"
+      ],
+      "strings": [
+        "basic_string::_M_construct null not valid",
+        "basic_string::_M_create"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0x9c130",
+      "size": 68,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97c10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9c174",
+      "size": 20,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9c190",
+      "size": 640,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9c190",
+        "sub_99310"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9c430",
+      "size": 248,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97740",
+        "sub_97c10",
+        "sub_9c054",
+        "sub_98170",
+        "sub_99310",
+        "sub_99f30",
+        "sub_97db0",
+        "sub_97550"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9c530",
+      "size": 36,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9c554",
+      "size": 64,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98d80"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9c594",
+      "size": 36,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9c5c0",
+      "size": 64,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98d80"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9c600",
+      "size": 36,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9c624",
+      "size": 64,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98d80"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9c664",
+      "size": 36,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9c690",
+      "size": 64,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98d80"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9c6d0",
+      "size": 668,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a110",
+        "sub_99780",
+        "sub_992b0",
+        "sub_97650",
+        "sub_98d80",
+        "sub_14c590",
+        "sub_98c90",
+        "sub_97e10"
+      ],
+      "strings": [
+        "basic_string::_M_construct null not valid",
+        "basic_string::_M_create",
+        "SecurityData: data is null"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0x9c970",
+      "size": 700,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a110",
+        "sub_99780",
+        "sub_992b0",
+        "sub_97650",
+        "sub_98d80",
+        "sub_14c590",
+        "sub_98c90",
+        "sub_97e10"
+      ],
+      "strings": [
+        "basic_string::_M_construct null not valid",
+        "basic_string::_M_create",
+        "SecurityData: data is null"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0x9cc30",
+      "size": 36,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9cc54",
+      "size": 64,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98d80"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9cc94",
+      "size": 36,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9ccc0",
+      "size": 64,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98d80"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9cd00",
+      "size": 36,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9cd24",
+      "size": 64,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98d80"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9cd64",
+      "size": 36,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9cd90",
+      "size": 64,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98d80"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9cdd0",
+      "size": 36,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9cdf4",
+      "size": 64,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98d80"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9ce34",
+      "size": 36,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9ce60",
+      "size": 64,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98d80"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9cea0",
+      "size": 36,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9cec4",
+      "size": 64,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98d80"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9cf04",
+      "size": 288,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_9a110",
+        "sub_99780",
+        "sub_98d80",
+        "sub_14c590",
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9d024",
+      "size": 112,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98d80",
+        "sub_14c590"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9d094",
+      "size": 6932,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a3d0",
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_9bed0",
+        "sub_98b50",
+        "sub_99bc0",
+        "sub_98c90"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9ebb0",
+      "size": 696,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a690",
+        "sub_9a770",
+        "sub_98aa0",
+        "sub_98260",
+        "sub_99700",
+        "sub_98dd0",
+        "sub_97e90",
+        "sub_99310"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9ee70",
+      "size": 696,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a690",
+        "sub_9a770",
+        "sub_98aa0",
+        "sub_982f0",
+        "sub_99700",
+        "sub_98dd0",
+        "sub_97e90",
+        "sub_99310"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9f190",
+      "size": 1860,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98530",
+        "sub_981e0",
+        "sub_98180",
+        "sub_9aa90",
+        "sub_9a700",
+        "sub_983a0",
+        "sub_97bc0",
+        "sub_99c10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9f8d4",
+      "size": 520,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a920",
+        "sub_97db0",
+        "sub_981e0",
+        "sub_98180",
+        "sub_9aa90",
+        "sub_9a700",
+        "sub_97f80",
+        "sub_9c130"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x9fae0",
+      "size": 1860,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98530",
+        "sub_981e0",
+        "sub_98180",
+        "sub_9aa90",
+        "sub_9a700",
+        "sub_983a0",
+        "sub_97bc0",
+        "sub_99c10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xa0224",
+      "size": 516,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98be0",
+        "sub_993f0",
+        "sub_9c054",
+        "sub_99310",
+        "sub_14c590",
+        "sub_97db0",
+        "sub_981e0",
+        "sub_97d70"
+      ],
+      "strings": [
+        "Could not cast to map!"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0xa0430",
+      "size": 1336,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98e90",
+        "sub_97bc0",
+        "sub_99c10",
+        "sub_9ae00",
+        "sub_9c054",
+        "sub_99b10",
+        "sub_97e50",
+        "sub_98490"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xa0970",
+      "size": 1484,
+      "calls_named": [],
+      "calls_local": [
+        "sub_981e0",
+        "sub_98180",
+        "sub_9aa90",
+        "sub_9a700",
+        "sub_97bc0",
+        "sub_99c10",
+        "sub_9ae00",
+        "sub_9c054"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xa0f40",
+      "size": 256,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97650",
+        "sub_99d10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xa1040",
+      "size": 288,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0",
+        "sub_981e0",
+        "sub_9aba0",
+        "sub_97550",
+        "sub_9a700",
+        "sub_98ad0",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "Reference is null."
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xa1160",
+      "size": 284,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0",
+        "sub_981e0",
+        "sub_9aba0",
+        "sub_97550",
+        "sub_9a700",
+        "sub_98ad0",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "Reference is null."
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xa1280",
+      "size": 288,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0",
+        "sub_981e0",
+        "sub_9aba0",
+        "sub_97550",
+        "sub_9a700",
+        "sub_98ad0",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "Reference is null."
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xa1750",
+      "size": 296,
+      "calls_named": [],
+      "calls_local": [
+        "sub_a1040",
+        "sub_97db0",
+        "sub_981e0",
+        "sub_9aba0",
+        "sub_97550",
+        "sub_9a700",
+        "sub_98ad0",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "Reference is null."
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xa2250",
+      "size": 240,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9aba0",
+        "sub_99880",
+        "sub_99310",
+        "sub_97db0",
+        "sub_97550",
+        "sub_9a8a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xa2340",
+      "size": 244,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9aba0",
+        "sub_99880",
+        "sub_99310",
+        "sub_97db0",
+        "sub_97550",
+        "sub_9a8a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xa4630",
+      "size": 2304,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98230",
+        "sub_98c20",
+        "sub_98d80",
+        "sub_992b0",
+        "sub_97650",
+        "sub_98be0",
+        "sub_99310",
+        "sub_981e0"
+      ],
+      "strings": [
+        "basic_string::_M_create",
+        "basic_string::_M_construct null not valid"
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xa5e00",
+      "size": 616,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_98be0",
+        "sub_97830",
+        "sub_9ab10",
+        "sub_99310",
+        "sub_99b40",
+        "sub_98b30",
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xa6070",
+      "size": 72,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98be0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xa60c0",
+      "size": 3436,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a590",
+        "sub_98e50",
+        "sub_9a2e0",
+        "sub_97550",
+        "sub_9a020",
+        "sub_97700",
+        "sub_993f0",
+        "sub_987c0"
+      ],
+      "strings": [
+        "Read param failed: {}",
+        "std::visit: variant is valueless",
+        "_TType_ = mc::data::OmniPicker; std::string_view = std::basic_string_view<char>]"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0xa7e70",
+      "size": 1356,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xb89c0",
+      "size": 2464,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97590",
+        "sub_997f0",
+        "sub_9a120",
+        "sub_98ff0",
+        "sub_9a760",
+        "sub_98020",
+        "sub_99310",
+        "sub_9a580"
+      ],
+      "strings": [
+        "0123456789ABCDEF",
+        "0123456789abcdef",
+        "invalid type specifier"
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xbc240",
+      "size": 860,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97bc0",
+        "sub_99c10",
+        "sub_9ae00",
+        "sub_99700",
+        "sub_989d0",
+        "sub_98dd0",
+        "sub_99310",
+        "sub_99e10"
+      ],
+      "strings": [
+        "operator[] call on a scalar",
+        " (key: \"",
+        "l::ACRLController::FillJointCommandParams(const mc::data::JointStateArray&, mc::ctx::RW<mc::data::JointCommandArray>&) [with mc::data::JointAreaTag tag = mc::data::JointAreaTag::UPPER_JOINT]",
+        "ctx::RW<mc::data::JointCommandArray>&) [with mc::data::JointAreaTag tag = mc::data::JointAreaTag::UPPER_JOINT]"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0xbce60",
+      "size": 536,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a690",
+        "sub_9a770",
+        "sub_98aa0",
+        "sub_977d0",
+        "sub_9a780",
+        "sub_98dd0",
+        "sub_97e90",
+        "sub_99310"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xc17a0",
+      "size": 704,
+      "calls_named": [],
+      "calls_local": [
+        "sub_99290",
+        "sub_98d80",
+        "sub_99310",
+        "sub_14c590",
+        "sub_981e0",
+        "sub_97d70",
+        "sub_9a700",
+        "sub_98220"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xc26e0",
+      "size": 2996,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97cd0",
+        "sub_97590",
+        "sub_9a130",
+        "sub_9a120",
+        "sub_98ff0",
+        "sub_9a580",
+        "sub_98da0",
+        "sub_9a760"
+      ],
+      "strings": [
+        "0123456789ABCDEF",
+        "0123456789abcdef",
+        "invalid type specifier"
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xd1e60",
+      "size": 580,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97810",
+        "sub_97740",
+        "sub_9c054",
+        "sub_98170",
+        "sub_99310",
+        "sub_9ebb0",
+        "sub_9a6a0",
+        "sub_9c430"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe3d90",
+      "size": 236,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98420"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe3e80",
+      "size": 92,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe3ee0",
+      "size": 116,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97c10",
+        "sub_98220"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe3f54",
+      "size": 256,
+      "calls_named": [],
+      "calls_local": [
+        "sub_990c0",
+        "sub_98220"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe4120",
+      "size": 384,
+      "calls_named": [],
+      "calls_local": [
+        "sub_e4120",
+        "sub_99310"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe42a0",
+      "size": 800,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_98470"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe45c0",
+      "size": 388,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98c90",
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_97e10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe4744",
+      "size": 216,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_97650",
+        "sub_97e10",
+        "sub_98ab0",
+        "sub_983d0"
+      ],
+      "strings": [
+        "basic_string::_M_construct null not valid",
+        "basic_string::_M_create"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0xe4820",
+      "size": 68,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97c10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe4864",
+      "size": 20,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe48d4",
+      "size": 248,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97740",
+        "sub_97c10",
+        "sub_e4744",
+        "sub_98170",
+        "sub_99310",
+        "sub_99f30",
+        "sub_97db0",
+        "sub_97550"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe49d0",
+      "size": 236,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97740",
+        "sub_97c10",
+        "sub_e4744",
+        "sub_98170",
+        "sub_99310",
+        "sub_97db0",
+        "sub_97550",
+        "sub_97b50"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe4ac0",
+      "size": 668,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a110",
+        "sub_99780",
+        "sub_992b0",
+        "sub_97650",
+        "sub_98d80",
+        "sub_14c590",
+        "sub_98c90",
+        "sub_97e10"
+      ],
+      "strings": [
+        "basic_string::_M_construct null not valid",
+        "basic_string::_M_create",
+        "SecurityData: data is null"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0xe4d60",
+      "size": 6744,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a3d0",
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_e45c0",
+        "sub_98b50",
+        "sub_99bc0",
+        "sub_98c90"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe67c0",
+      "size": 536,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a690",
+        "sub_9a770",
+        "sub_98aa0",
+        "sub_977d0",
+        "sub_9a780",
+        "sub_98dd0",
+        "sub_97e90",
+        "sub_99310"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe69e0",
+      "size": 1292,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98530",
+        "sub_981e0",
+        "sub_98180",
+        "sub_9aa90",
+        "sub_9a700",
+        "sub_983a0",
+        "sub_97bc0",
+        "sub_99c10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe6ef0",
+      "size": 1676,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98530",
+        "sub_981e0",
+        "sub_98180",
+        "sub_9aa90",
+        "sub_9a700",
+        "sub_983a0",
+        "sub_97bc0",
+        "sub_99c10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe7580",
+      "size": 520,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a920",
+        "sub_97db0",
+        "sub_981e0",
+        "sub_98180",
+        "sub_9aa90",
+        "sub_9a700",
+        "sub_97f80",
+        "sub_e4820"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe7790",
+      "size": 1664,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98530",
+        "sub_981e0",
+        "sub_98180",
+        "sub_9aa90",
+        "sub_9a700",
+        "sub_983a0",
+        "sub_97bc0",
+        "sub_99000"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe7e10",
+      "size": 488,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98c20",
+        "sub_98e90",
+        "sub_98d80",
+        "sub_9a1f0",
+        "sub_98600",
+        "sub_98130",
+        "sub_997c0",
+        "sub_e4120"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe8000",
+      "size": 396,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a020",
+        "sub_993f0",
+        "sub_e4744",
+        "sub_98be0",
+        "sub_99310",
+        "sub_97db0",
+        "sub_981e0",
+        "sub_97d70"
+      ],
+      "strings": [
+        "Could not cast to map!"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0xe8190",
+      "size": 1292,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98e90",
+        "sub_97bc0",
+        "sub_99c10",
+        "sub_9ae00",
+        "sub_e4744",
+        "sub_99b10",
+        "sub_97e50",
+        "sub_98490"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe86a0",
+      "size": 696,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a690",
+        "sub_9a770",
+        "sub_98aa0",
+        "sub_98260",
+        "sub_99700",
+        "sub_98dd0",
+        "sub_97e90",
+        "sub_99310"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe8960",
+      "size": 256,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97650",
+        "sub_99d10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe8a60",
+      "size": 288,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0",
+        "sub_981e0",
+        "sub_9aba0",
+        "sub_97550",
+        "sub_9a700",
+        "sub_98ad0",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "Reference is null."
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe8b80",
+      "size": 284,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0",
+        "sub_981e0",
+        "sub_9aba0",
+        "sub_97550",
+        "sub_9a700",
+        "sub_98ad0",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "Reference is null."
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe8ca0",
+      "size": 288,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0",
+        "sub_981e0",
+        "sub_9aba0",
+        "sub_97550",
+        "sub_9a700",
+        "sub_98ad0",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "Reference is null."
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xe90c0",
+      "size": 248,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9aba0",
+        "sub_e8b80",
+        "sub_99310",
+        "sub_97db0",
+        "sub_97550",
+        "sub_9a8a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xea460",
+      "size": 2156,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98230",
+        "sub_98c20",
+        "sub_98d80",
+        "sub_98be0",
+        "sub_99310",
+        "sub_981e0",
+        "sub_97d70",
+        "sub_9a700"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xeae90",
+      "size": 324,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a230",
+        "sub_97650",
+        "sub_97db0",
+        "sub_9a1a0",
+        "sub_97f80",
+        "sub_99d30",
+        "sub_9a000",
+        "sub_9a4b0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xebae0",
+      "size": 72,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98be0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xed390",
+      "size": 152,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xee5e0",
+      "size": 696,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a690",
+        "sub_9a770",
+        "sub_98aa0",
+        "sub_982f0",
+        "sub_99700",
+        "sub_98dd0",
+        "sub_97e90",
+        "sub_99310"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xff284",
+      "size": 116,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97c10",
+        "sub_98220"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xff300",
+      "size": 384,
+      "calls_named": [],
+      "calls_local": [
+        "sub_ff300",
+        "sub_99310"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xff480",
+      "size": 800,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_98470"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xff7a0",
+      "size": 388,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98c90",
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_97e10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xff924",
+      "size": 216,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_97650",
+        "sub_97e10",
+        "sub_98ab0",
+        "sub_983d0"
+      ],
+      "strings": [
+        "basic_string::_M_construct null not valid",
+        "basic_string::_M_create"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0xffa00",
+      "size": 68,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97c10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0xffc40",
+      "size": 6744,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a3d0",
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_ff7a0",
+        "sub_98b50",
+        "sub_99bc0",
+        "sub_98c90"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x101e90",
+      "size": 1540,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98530",
+        "sub_981e0",
+        "sub_98180",
+        "sub_9aa90",
+        "sub_9a700",
+        "sub_97bc0",
+        "sub_99c10",
+        "sub_9ae00"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x102494",
+      "size": 488,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98c20",
+        "sub_98e90",
+        "sub_98d80",
+        "sub_9a1f0",
+        "sub_98600",
+        "sub_98130",
+        "sub_997c0",
+        "sub_ff300"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x102680",
+      "size": 520,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98240",
+        "sub_97db0",
+        "sub_981e0",
+        "sub_98180",
+        "sub_9aa90",
+        "sub_9a700",
+        "sub_97f80",
+        "sub_ffa00"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x102890",
+      "size": 644,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98530",
+        "sub_98be0",
+        "sub_ff924",
+        "sub_978a0",
+        "sub_97db0",
+        "sub_981e0",
+        "sub_97d70",
+        "sub_9a700"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x102b14",
+      "size": 1480,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98e90",
+        "sub_97bc0",
+        "sub_99c10",
+        "sub_9ae00",
+        "sub_ff924",
+        "sub_99b10",
+        "sub_97e50",
+        "sub_98490"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1030e0",
+      "size": 288,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0",
+        "sub_981e0",
+        "sub_9aba0",
+        "sub_97550",
+        "sub_9a700",
+        "sub_98ad0",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "Reference is null."
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x103200",
+      "size": 284,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0",
+        "sub_981e0",
+        "sub_9aba0",
+        "sub_97550",
+        "sub_9a700",
+        "sub_98ad0",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "Reference is null."
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x103320",
+      "size": 288,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0",
+        "sub_981e0",
+        "sub_9aba0",
+        "sub_97550",
+        "sub_9a700",
+        "sub_98ad0",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "Reference is null."
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x103440",
+      "size": 244,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9aba0",
+        "sub_99880",
+        "sub_99310",
+        "sub_97db0",
+        "sub_97550",
+        "sub_9a8a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x103534",
+      "size": 2124,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98230",
+        "sub_98c20",
+        "sub_98d80",
+        "sub_98be0",
+        "sub_99310",
+        "sub_981e0",
+        "sub_97d70",
+        "sub_9a700"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x103d80",
+      "size": 72,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98be0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x106350",
+      "size": 248,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97740",
+        "sub_97c10",
+        "sub_ff924",
+        "sub_98170",
+        "sub_99310",
+        "sub_99f30",
+        "sub_97db0",
+        "sub_97550"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1067d0",
+      "size": 696,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a690",
+        "sub_9a770",
+        "sub_98aa0",
+        "sub_98260",
+        "sub_99700",
+        "sub_98dd0",
+        "sub_97e90",
+        "sub_99310"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x107730",
+      "size": 4112,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97c30",
+        "sub_97740",
+        "sub_ffa00",
+        "sub_98170",
+        "sub_97550",
+        "sub_ff924",
+        "sub_99310",
+        "sub_99d50"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1111c0",
+      "size": 360,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x111330",
+      "size": 44,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x111360",
+      "size": 88,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97e10",
+        "sub_983d0"
+      ],
+      "strings": [
+        "basic_string::_M_create"
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1113c0",
+      "size": 256,
+      "calls_named": [],
+      "calls_local": [
+        "sub_990c0",
+        "sub_98220"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1114c0",
+      "size": 124,
+      "calls_named": [],
+      "calls_local": [
+        "sub_974f0",
+        "sub_99710",
+        "sub_99a40"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x111540",
+      "size": 324,
+      "calls_named": [],
+      "calls_local": [
+        "sub_999e0",
+        "sub_992b0",
+        "sub_99310",
+        "sub_98c90",
+        "sub_97e10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x111684",
+      "size": 68,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1116d0",
+      "size": 324,
+      "calls_named": [],
+      "calls_local": [
+        "sub_999e0",
+        "sub_992b0",
+        "sub_99310",
+        "sub_98c90",
+        "sub_97e10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x111814",
+      "size": 228,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x111900",
+      "size": 236,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1119f0",
+      "size": 236,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x111ae0",
+      "size": 104,
+      "calls_named": [],
+      "calls_local": [
+        "sub_111ae0",
+        "sub_98420",
+        "sub_99310"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x111b50",
+      "size": 60,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x111b90",
+      "size": 216,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_97650",
+        "sub_97e10",
+        "sub_98ab0",
+        "sub_983d0"
+      ],
+      "strings": [
+        "basic_string::_M_construct null not valid",
+        "basic_string::_M_create"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0x111c70",
+      "size": 108,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x111ce0",
+      "size": 108,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x111d50",
+      "size": 108,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x111dc0",
+      "size": 476,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a230",
+        "sub_98420",
+        "sub_9a1a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x111fa0",
+      "size": 476,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a230",
+        "sub_98420",
+        "sub_9a1a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x112180",
+      "size": 544,
+      "calls_named": [],
+      "calls_local": [
+        "sub_111b50",
+        "sub_9a230",
+        "sub_98420",
+        "sub_9a1a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1123a0",
+      "size": 460,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a230",
+        "sub_98420",
+        "sub_9a1a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x112570",
+      "size": 652,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a230",
+        "sub_98420",
+        "sub_9a1a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x112800",
+      "size": 348,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a230",
+        "sub_992b0",
+        "sub_97650",
+        "sub_97e10",
+        "sub_98ab0",
+        "sub_983d0",
+        "sub_9a1a0",
+        "sub_97f80"
+      ],
+      "strings": [
+        "basic_string::_M_construct null not valid",
+        "basic_string::_M_create"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0x112960",
+      "size": 1184,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98420",
+        "sub_99310",
+        "sub_112800",
+        "sub_112960",
+        "sub_9a230",
+        "sub_97650",
+        "sub_992b0",
+        "sub_97e10"
+      ],
+      "strings": [
+        "basic_string::_M_construct null not valid",
+        "basic_string::_M_create"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0x112e00",
+      "size": 908,
+      "calls_named": [],
+      "calls_local": [
+        "sub_1116d0",
+        "sub_99310",
+        "sub_992b0",
+        "sub_999e0",
+        "sub_98c90",
+        "sub_97e10",
+        "sub_97f80",
+        "sub_976e0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1134d4",
+      "size": 504,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_97650",
+        "sub_99580",
+        "sub_1111c0",
+        "sub_97fe0",
+        "sub_97e10",
+        "sub_97db0",
+        "sub_98ab0"
+      ],
+      "strings": [
+        "basic_string::_M_construct null not valid",
+        "basic_string::_M_create"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0x1136d0",
+      "size": 520,
+      "calls_named": [],
+      "calls_local": [
+        "sub_99820",
+        "sub_9a230",
+        "sub_97650",
+        "sub_98420",
+        "sub_97db0",
+        "sub_9a1a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x113bd0",
+      "size": 176,
+      "calls_named": [],
+      "calls_local": [
+        "sub_99f00",
+        "sub_97f80",
+        "sub_9ad40",
+        "sub_9a000",
+        "sub_9a4b0",
+        "sub_9a8a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x113c80",
+      "size": 720,
+      "calls_named": [],
+      "calls_local": [
+        "sub_980b0",
+        "sub_9ad40",
+        "sub_9a230",
+        "sub_113bd0",
+        "sub_98420",
+        "sub_99f00",
+        "sub_97f80",
+        "sub_9a000"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x113f50",
+      "size": 160,
+      "calls_named": [],
+      "calls_local": [
+        "sub_99ea0",
+        "sub_97f80",
+        "sub_978c0",
+        "sub_9a000",
+        "sub_9a4b0",
+        "sub_9a8a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x113ff0",
+      "size": 616,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98800",
+        "sub_978c0",
+        "sub_9a230",
+        "sub_113f50",
+        "sub_98420",
+        "sub_99ea0",
+        "sub_97f80",
+        "sub_9a000"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x114260",
+      "size": 4060,
+      "calls_named": [],
+      "calls_local": [
+        "sub_113ff0",
+        "sub_111dc0",
+        "sub_111fa0",
+        "sub_112180",
+        "sub_112570",
+        "sub_1136d0",
+        "sub_97650",
+        "sub_99340"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x118260",
+      "size": 144,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1182f0",
+      "size": 304,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1186e0",
+      "size": 252,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1187e0",
+      "size": 372,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x118960",
+      "size": 408,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x118b00",
+      "size": 472,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x118ce0",
+      "size": 316,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x118e20",
+      "size": 316,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x118f60",
+      "size": 320,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1190a0",
+      "size": 320,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1191e0",
+      "size": 320,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x119320",
+      "size": 496,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98420",
+        "sub_9a230",
+        "sub_97db0",
+        "sub_9a1a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x119960",
+      "size": 436,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97650",
+        "sub_992b0",
+        "sub_97e10",
+        "sub_98ab0",
+        "sub_983d0",
+        "sub_97f80",
+        "sub_97550",
+        "sub_9a000"
+      ],
+      "strings": [
+        "basic_string::_M_construct null not valid",
+        "basic_string::_M_create"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0x11e790",
+      "size": 176,
+      "calls_named": [],
+      "calls_local": [
+        "sub_99f00",
+        "sub_97f80",
+        "sub_9ad40",
+        "sub_9a000",
+        "sub_9a4b0",
+        "sub_9a8a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x11f990",
+      "size": 160,
+      "calls_named": [],
+      "calls_local": [
+        "sub_99ea0",
+        "sub_97f80",
+        "sub_978c0",
+        "sub_9a000",
+        "sub_9a4b0",
+        "sub_9a8a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x120c00",
+      "size": 232,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97f40",
+        "sub_97650",
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x125fb0",
+      "size": 916,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a230",
+        "sub_99ea0",
+        "sub_978c0",
+        "sub_990b0",
+        "sub_989b0",
+        "sub_97600",
+        "sub_98420",
+        "sub_992b0"
+      ],
+      "strings": [
+        "cannot create std::vector larger than max_size()"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0x1399c0",
+      "size": 28,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x1399e0",
+      "size": 236,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97650"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x139ad0",
+      "size": 308,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98220",
+        "sub_98290",
+        "sub_99310",
+        "sub_97db0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x139c04",
+      "size": 796,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_98470"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x139f20",
+      "size": 388,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98c90",
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_97e10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x13a2c0",
+      "size": 6928,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a3d0",
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_139f20",
+        "sub_98b50",
+        "sub_99bc0",
+        "sub_98c90"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x13c364",
+      "size": 288,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0",
+        "sub_981e0",
+        "sub_9aba0",
+        "sub_97550",
+        "sub_9a700",
+        "sub_98ad0",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "Reference is null."
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x13c484",
+      "size": 284,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0",
+        "sub_981e0",
+        "sub_9aba0",
+        "sub_97550",
+        "sub_9a700",
+        "sub_98ad0",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "Reference is null."
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x13c5a0",
+      "size": 288,
+      "calls_named": [],
+      "calls_local": [
+        "sub_97db0",
+        "sub_981e0",
+        "sub_9aba0",
+        "sub_97550",
+        "sub_9a700",
+        "sub_98ad0",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "Reference is null."
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x13c6c0",
+      "size": 272,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9aba0",
+        "sub_13c484",
+        "sub_99310",
+        "sub_97db0",
+        "sub_97550",
+        "sub_9a8a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x13c7d0",
+      "size": 296,
+      "calls_named": [],
+      "calls_local": [
+        "sub_13c364",
+        "sub_97db0",
+        "sub_981e0",
+        "sub_9aba0",
+        "sub_97550",
+        "sub_9a700",
+        "sub_98ad0",
+        "sub_9a8a0"
+      ],
+      "strings": [
+        "Reference is null."
+      ],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x13c900",
+      "size": 240,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9aba0",
+        "sub_99880",
+        "sub_99310",
+        "sub_97db0",
+        "sub_97550",
+        "sub_9a8a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x13c9f0",
+      "size": 244,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9aba0",
+        "sub_99880",
+        "sub_99310",
+        "sub_97db0",
+        "sub_97550",
+        "sub_9a8a0"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x144350",
+      "size": 548,
+      "calls_named": [],
+      "calls_local": [
+        "sub_99310"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x144630",
+      "size": 216,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_97650",
+        "sub_97e10",
+        "sub_98ab0",
+        "sub_983d0"
+      ],
+      "strings": [
+        "basic_string::_M_construct null not valid",
+        "basic_string::_M_create"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0x144710",
+      "size": 800,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_98470"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x144a30",
+      "size": 388,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98c90",
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_97e10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x144d54",
+      "size": 6932,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a3d0",
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_144a30",
+        "sub_98b50",
+        "sub_99bc0",
+        "sub_98c90"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x149fc0",
+      "size": 216,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_97650",
+        "sub_97e10",
+        "sub_98ab0",
+        "sub_983d0"
+      ],
+      "strings": [
+        "basic_string::_M_construct null not valid",
+        "basic_string::_M_create"
+      ],
+      "role_hint": "log"
+    },
+    {
+      "addr": "0x14a0a0",
+      "size": 800,
+      "calls_named": [],
+      "calls_local": [
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_98470"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x14a3c0",
+      "size": 388,
+      "calls_named": [],
+      "calls_local": [
+        "sub_98c90",
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_97e10"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x14a544",
+      "size": 6932,
+      "calls_named": [],
+      "calls_local": [
+        "sub_9a3d0",
+        "sub_992b0",
+        "sub_999e0",
+        "sub_99310",
+        "sub_14a3c0",
+        "sub_98b50",
+        "sub_99bc0",
+        "sub_98c90"
+      ],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x14c520",
+      "size": 52,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x14c560",
+      "size": 44,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    },
+    {
+      "addr": "0x14c590",
+      "size": 48,
+      "calls_named": [],
+      "calls_local": [],
+      "strings": [],
+      "role_hint": "?"
+    }
+  ]
+}

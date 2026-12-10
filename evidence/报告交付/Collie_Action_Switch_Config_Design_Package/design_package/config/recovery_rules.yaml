@@ -1,0 +1,219 @@
+document_type: recovery_rules
+schema_version: '1.0'
+rules:
+- rule_id: REC-01
+  source_action_ids:
+  - QUAD_STAND
+  - QUAD_ROLLING
+  - QUAD_STEPPING
+  - Q_MOVING_TO_STAND_PD
+  - QUAD_LEASH_FOLLOW
+  - QUAD_ACTION_PLAYBACK
+  target_action_id: QUAD_STAND_RECOVERY_PD
+  event:
+    event_id: EV_REC-01
+    display_name: 四足直立可恢复
+  guard_set_id: G_REC-01
+  profile_id: RECOVERY
+  precedence_class: recovery_general
+  specificity_class: general_upright
+  exclusive_group: ONE_RECOVERY_TARGET_PER_TRANSITION_INSTANCE
+  decision_lock: true
+  context_requirements:
+    required_keys: []
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/RecoveryRules.csv
+    source_rule_id: REC-01
+    source_guard_text: 仍直立、可靠支撑、状态位于已验证恢复域；楼梯/半变身/承载示教排除
+- rule_id: REC-02
+  source_action_ids:
+  - QUAD_STAND
+  - QUAD_SIT
+  - QUAD_LIE_DOWN
+  - Q_STAND_TO_SIT_PD
+  - Q_SIT_TO_STAND_PD
+  - Q_STAND_TO_LIE_PD
+  - Q_LIE_TO_STAND_PD
+  - Q_SIT_TO_LIE_PD
+  - Q_LIE_TO_SIT_PD
+  - QUAD_ROLLING
+  - QUAD_STEPPING
+  - Q_MOVING_TO_STAND_PD
+  - QUAD_STAIR_CLIMB
+  - QUAD_LEASH_FOLLOW
+  - QUAD_ACTION_PLAYBACK
+  - QUAD_STAND_RECOVERY_PD
+  - QUAD_POSE_ABORT_TO_SUPPORT_PD
+  target_action_id: QUAD_FALL_RECOVERY
+  event:
+    event_id: EV_REC-02
+    display_name: 四足跌倒
+  guard_set_id: G_REC-02
+  profile_id: RECOVERY
+  precedence_class: recovery_state_specific
+  specificity_class: state_specific
+  exclusive_group: ONE_RECOVERY_TARGET_PER_TRANSITION_INSTANCE
+  decision_lock: true
+  context_requirements:
+    required_keys: []
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/RecoveryRules.csv
+    source_rule_id: REC-02
+    source_guard_text: 已经落地稳定、无严重机械故障；起身域匹配且有恢复授权；楼梯仅已到安全平地且验证覆盖
+- rule_id: REC-03
+  source_action_ids:
+  - Q_STAND_TO_SIT_PD
+  - Q_SIT_TO_STAND_PD
+  - Q_STAND_TO_LIE_PD
+  - Q_LIE_TO_STAND_PD
+  - Q_SIT_TO_LIE_PD
+  - Q_LIE_TO_SIT_PD
+  target_action_id: QUAD_POSE_ABORT_TO_SUPPORT_PD
+  event:
+    event_id: EV_REC-03
+    display_name: 姿态过渡异常
+  guard_set_id: G_REC-03
+  profile_id: RECOVERY
+  precedence_class: recovery_transition_specific
+  specificity_class: transition_specific
+  exclusive_group: ONE_RECOVERY_TARGET_PER_TRANSITION_INSTANCE
+  decision_lock: true
+  context_requirements:
+    required_keys:
+    - source_action_id
+    - phase
+    - recovery_anchor
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/RecoveryRules.csv
+    source_rule_id: REC-03
+    source_guard_text: 源过渡自身重规划不可行或异常升级；当前状态位于对应源锚点的回退包络
+- rule_id: REC-04
+  source_action_ids:
+  - QUAD_STAND
+  - QUAD_SIT
+  - QUAD_LIE_DOWN
+  - Q_STAND_TO_SIT_PD
+  - Q_SIT_TO_STAND_PD
+  - Q_STAND_TO_LIE_PD
+  - Q_LIE_TO_STAND_PD
+  - Q_SIT_TO_LIE_PD
+  - Q_LIE_TO_SIT_PD
+  - QUAD_ROLLING
+  - QUAD_STEPPING
+  - Q_MOVING_TO_STAND_PD
+  - QUAD_STAIR_CLIMB
+  - Q2B_TRANSITION
+  - BIPED_RL_BALANCE_BASE
+  - B2Q_TRANSITION
+  - BIPED_BALANCE_CSV_OVERLAY
+  - BIPED_FULL_BODY_RL
+  - BIPED_HAND_GUIDED
+  - QUAD_LEASH_FOLLOW
+  - QUAD_ACTION_PLAYBACK
+  - TEACH_DRAG
+  - QUAD_STAND_RECOVERY_PD
+  - QUAD_FALL_RECOVERY
+  - QUAD_POSE_ABORT_TO_SUPPORT_PD
+  - Q2B_ABORT_TO_QUAD_STAND
+  - B2Q_ABORT_TO_BIPED_BALANCE
+  - Q2B_COMPLETE_TO_BIPED_BALANCE
+  - B2Q_COMPLETE_TO_QUAD_STAND
+  - UPPER_BODY_RETURN_HOME_PD
+  - BIPED_UPPER_BODY_COMPLIANT_HOLD
+  - BIPED_FULLBODY_ABORT_TO_BALANCE
+  - BIPED_FULLBODY_PREPARE_PD
+  - BIPED_FULLBODY_TO_BALANCE
+  target_action_id: DAMPING_SAFE
+  event:
+    event_id: EV_REC-04
+    display_name: 安全接管：主动阻尼适用
+  guard_set_id: G_REC-04
+  profile_id: RECOVERY
+  precedence_class: safety_takeover
+  specificity_class: safety_takeover
+  exclusive_group: ONE_RECOVERY_TARGET_PER_TRANSITION_INSTANCE
+  decision_lock: true
+  context_requirements:
+    required_keys: []
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/RecoveryRules.csv
+    source_rule_id: REC-04
+    source_guard_text: 主动阻尼/局部接管确实降低风险且反馈可信；双足不得默认切全身阻尼
+- rule_id: REC-05
+  source_action_ids:
+  - QUAD_STAND
+  - QUAD_SIT
+  - QUAD_LIE_DOWN
+  - Q_STAND_TO_SIT_PD
+  - Q_SIT_TO_STAND_PD
+  - Q_STAND_TO_LIE_PD
+  - Q_LIE_TO_STAND_PD
+  - Q_SIT_TO_LIE_PD
+  - Q_LIE_TO_SIT_PD
+  - QUAD_ROLLING
+  - QUAD_STEPPING
+  - Q_MOVING_TO_STAND_PD
+  - QUAD_STAIR_CLIMB
+  - Q2B_TRANSITION
+  - BIPED_RL_BALANCE_BASE
+  - B2Q_TRANSITION
+  - BIPED_BALANCE_CSV_OVERLAY
+  - BIPED_FULL_BODY_RL
+  - BIPED_HAND_GUIDED
+  - QUAD_LEASH_FOLLOW
+  - QUAD_ACTION_PLAYBACK
+  - TEACH_DRAG
+  - QUAD_STAND_RECOVERY_PD
+  - QUAD_FALL_RECOVERY
+  - QUAD_POSE_ABORT_TO_SUPPORT_PD
+  - Q2B_ABORT_TO_QUAD_STAND
+  - B2Q_ABORT_TO_BIPED_BALANCE
+  - DAMPING_SAFE
+  - Q2B_COMPLETE_TO_BIPED_BALANCE
+  - B2Q_COMPLETE_TO_QUAD_STAND
+  - UPPER_BODY_RETURN_HOME_PD
+  - BIPED_UPPER_BODY_COMPLIANT_HOLD
+  - BIPED_FULLBODY_ABORT_TO_BALANCE
+  - BIPED_FULLBODY_PREPARE_PD
+  - BIPED_FULLBODY_TO_BALANCE
+  target_action_id: PASSIVE_OUTPUT
+  event:
+    event_id: EV_REC-05
+    display_name: 硬件保护
+  guard_set_id: G_REC-05
+  profile_id: HARDWARE
+  precedence_class: hardware_override
+  specificity_class: hardware_override
+  exclusive_group: ONE_RECOVERY_TARGET_PER_TRANSITION_INSTANCE
+  decision_lock: true
+  context_requirements:
+    required_keys:
+    - hardware_scope_ref
+  review_status: under_review
+  runtime_enabled: false
+  source_metadata:
+    source_file: data/RecoveryRules.csv
+    source_rule_id: REC-05
+    source_guard_text: 由独立硬件安全规则触发；具体断能/抱闸/局部通道语义待验证，不能等待软件动作
+runtime_selection:
+  precedence_order:
+  - hardware_override
+  - safety_takeover
+  - recovery
+  specificity_order:
+  - transition_specific
+  - state_specific
+  - general_upright
+  explicit_edge_precedence: explicit edge before public rule at same precedence/specificity
+  higher_precedence_unknown: block lower precedence; reclassify or hardware escalate
+  tie: never select by file order; reclassify and escalate
+  decision_lock: true
+  abort_complete: mutually exclusive; selected branch locked

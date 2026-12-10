@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Collie 运控模型技术方案与 PPT 版式设计｜2026-12-08</title>
+<style>
+:root{
+  --bg:#f4f6f9;--paper:#fff;--ink:#172235;--muted:#586579;--line:#dce2ea;
+  --blue:#174ea6;--blue-bg:#edf4ff;--green:#17643b;--green-bg:#e9f6ee;
+  --amber:#805400;--amber-bg:#fff4d9;--gray:#4b5563;--gray-bg:#f1f3f6;
+  --red:#a52323;--red-bg:#fff0ef;--shadow:0 8px 28px rgba(23,34,53,.06)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px;line-height:1.65}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{width:min(1160px,calc(100% - 40px));margin:0 auto;padding:28px 0 64px}
+.topline{display:flex;justify-content:space-between;gap:16px;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.topline .tag{border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:#fff}
+.hero{margin:22px 0 18px;padding:34px 36px 28px;background:linear-gradient(135deg,#fff 0%,#f8fbff 100%);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(30px,4vw,40px);line-height:1.2;letter-spacing:-.035em;margin:10px 0 12px;max-width:900px}
+.lead{font-size:17px;line-height:1.55;color:#334258;max-width:960px;margin:0}
+.scope{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0 28px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:15px 16px;min-height:104px;box-shadow:0 3px 12px rgba(23,34,53,.025)}
+.kpi .value{font-size:25px;font-weight:800;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.kpi .label{font-size:12px;color:var(--muted);margin-top:7px}
+.kpi .src{font-size:10px;color:#7a8798;margin-top:5px}
+.section{margin:30px 0}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 14px}
+.section-head h2{font-size:21px;line-height:1.25;margin:0;letter-spacing:-.02em}
+.section-head p{margin:0;color:var(--muted);font-size:12px;text-align:right}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 3px 12px rgba(23,34,53,.025)}
+.subtle{color:var(--muted)}
+.copyline{border-left:3px solid var(--blue);padding:10px 14px;margin:14px 0 0;background:#f7faff;border-radius:0 10px 10px 0}
+.copyline .kind{display:inline-block;min-width:62px;color:var(--blue);font-size:11px;font-weight:800;letter-spacing:.04em}
+.copyline p{display:inline;margin:0;font-size:13px}
+.copyline .data{display:block;margin:5px 0 0 66px;color:#3e4c60;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.deployed{color:var(--green);background:var(--green-bg)}
+.trained{color:var(--amber);background:var(--amber-bg)}
+.pending{color:var(--gray);background:var(--gray-bg);border:1px dashed #9aa4b2}
+.gap{color:var(--red);background:var(--red-bg)}
+.group-title{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font-size:14px;font-weight:800}
+.group-title:first-child{margin-top:0}
+.group-title .line{height:1px;background:var(--line);flex:1}
+.model-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.model{border:1px solid var(--line);border-radius:13px;padding:13px 14px;background:#fff;min-height:120px}
+.model.pending-card{border-style:dashed;background:#fcfcfd}
+.model .id{font-size:10px;color:#718096;font-weight:800;letter-spacing:.08em}
+.model h3{font-size:14px;margin:4px 0 7px;line-height:1.3}
+.model .kw{font-size:11px;color:var(--muted);margin-top:7px}
+.model .status{margin-top:8px}
+.countbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.countbar .count{padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:#fafbfd;font-size:12px}
+.count strong{font-size:16px;margin-right:4px}
+.note{font-size:12px;color:var(--muted);margin:12px 0 0}
+.rationale{margin-top:14px;padding:13px 15px;border:1px solid #d8e5f7;background:#f5f9ff;border-radius:12px;font-size:13px}
+.rationale strong{color:#1c4d8e}
+.scheme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.scheme{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px 19px}
+.scheme h3{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scheme .meta{color:var(--muted);font-size:11px;margin-bottom:10px}
+.scheme dl{display:grid;grid-template-columns:74px 1fr;gap:5px 10px;margin:0;font-size:12px}
+.scheme dt{color:#64748b;font-weight:700}
+.scheme dd{margin:0;color:#2c394d}
+.scheme .why{margin-top:11px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:#34445a}
+.scheme .why b{color:var(--blue)}
+.scheme .copyline{margin-top:11px;padding:8px 10px}
+.scheme .copyline .data{margin-left:0}
+.callout{border:1px solid #cbdcf3;background:var(--blue-bg);padding:13px 16px;border-radius:12px;margin-top:13px;font-size:12px;color:#25456f}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.5}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;color:#536176;background:#f8fafc;font-weight:800;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.table-note{font-size:11px;color:var(--muted);margin:8px 2px 0}
+details{border:1px solid var(--line);border-radius:13px;background:#fff;margin-top:12px}
+summary{cursor:pointer;padding:12px 15px;font-size:13px;font-weight:800;color:#334155}
+details .inside{padding:0 15px 15px}
+.gain-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.gain{border:1px solid var(--line);border-radius:11px;padding:11px;background:#fff}
+.gain h4{margin:0 0 6px;font-size:12px}
+.gain .big{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.gain p{font-size:11px;color:var(--muted);margin:4px 0 0}
+.gate-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:14px 0 16px}
+.gate{border:1px solid #cfe5d7;background:#f3fbf6;border-radius:10px;padding:10px 7px;text-align:center;min-height:82px}
+.gate .g{font-size:10px;font-weight:800;color:var(--green)}
+.gate b{display:block;font-size:11px;margin:3px 0}
+.gate small{display:block;font-size:10px;color:#526575;line-height:1.35}
+.gate.todo{border:1px dashed #d69b9b;background:#fff7f6}
+.gate.todo .g{color:var(--red)}
+.gap-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.gap-card{border:1px solid #f0caca;background:#fff8f7;border-radius:13px;padding:14px}
+.gap-card .big{font-size:22px;font-weight:850;color:var(--red);line-height:1.2;font-variant-numeric:tabular-nums}
+.gap-card h3{font-size:13px;margin:6px 0 4px}
+.gap-card p{font-size:11px;color:#6a4b4b;margin:0}
+.peer{margin-top:14px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#fafbfd;font-size:12px}
+.competitive-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.comp{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 18px}
+.comp .rank{font-size:10px;color:var(--blue);font-weight:900;letter-spacing:.1em}
+.comp h3{font-size:16px;margin:5px 0 3px}
+.comp .anchor{font-size:11px;color:var(--muted);margin-bottom:10px}
+.comp dl{margin:0;display:grid;grid-template-columns:65px 1fr;gap:6px 8px;font-size:11px}
+.comp dt{color:#68758a;font-weight:800}
+.comp dd{margin:0;color:#344256}
+.comp .risk{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:11px;color:#8c3030}
+.priority{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:13px 15px;background:#fafbfd}
+.priority ol{margin:7px 0 0;padding-left:19px;font-size:12px}
+.priority li{margin:4px 0}
+.copy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.copy-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px 15px}
+.copy-card h3{font-size:13px;margin:0 0 8px}
+.copy-card .headline{font-size:15px;font-weight:850;line-height:1.4;margin-bottom:7px}
+.copy-card .support{font-size:12px;color:#3d4b60}
+.copy-card .data-points{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:#5c6b80}
+.script{font-size:13px;line-height:1.85;color:#334155}
+.qtable td:first-child{white-space:nowrap;font-weight:800;color:#40516a}
+.qtable td:last-child{min-width:280px}
+.unknown li{margin:6px 0;font-size:12px;color:#435168}
+.sourcelist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.source{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:11px;color:#536176}
+.source b{color:#1d3557;margin-right:5px}
+.footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:#758195;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.smallcaps{font-size:10px;font-weight:800;letter-spacing:.1em;color:#7b8798}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}.model-grid{grid-template-columns:repeat(2,1fr)}.gate-grid{grid-template-columns:repeat(5,1fr)}.competitive-grid{grid-template-columns:1fr}.gain-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){.wrap{width:min(100% - 24px,1160px);padding-top:16px}.hero{padding:23px 19px}.kpis{grid-template-columns:repeat(2,1fr)}.scheme-grid,.copy-grid,.gap-grid,.sourcelist{grid-template-columns:1fr}.model-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gate-grid{grid-template-columns:repeat(3,1fr)}.gain-grid{grid-template-columns:repeat(2,1fr)}.section-head{display:block}.section-head p{text-align:left;margin-top:5px}}
+@media print{body{background:#fff}.wrap{width:100%;padding:0}.hero,.card,.kpi,.scheme,.comp{box-shadow:none;break-inside:avoid}details{break-inside:avoid}details:not([open])>.inside{display:block}a{color:inherit;text-decoration:none}.section{break-inside:auto}}
+
+/* v2: unified model comparison and technical architecture details */
+.model-matrix{min-width:1120px;table-layout:fixed}
+.model-matrix th:nth-child(1){width:13%}.model-matrix th:nth-child(2){width:18%}.model-matrix th:nth-child(3){width:17%}.model-matrix th:nth-child(4){width:17%}.model-matrix th:nth-child(5){width:10%}.model-matrix th:nth-child(6){width:10%}.model-matrix th:nth-child(7){width:15%}
+.model-matrix td{font-size:11px;line-height:1.55}
+.model-matrix td:first-child{font-weight:800;color:#24364e}
+.model-matrix .state-line{display:block;margin-top:5px}
+.model-matrix .small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.legend-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.legend-row>div{font-size:11px;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.matrix-intro{padding:12px 14px;background:#f7faff;border:1px solid #d8e5f7;border-radius:12px;margin:0 0 12px;font-size:12px;color:#334b68}
+.strategy-stack{display:grid;grid-template-columns:1fr;gap:14px}
+.strategy-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 19px;box-shadow:0 3px 12px rgba(23,34,53,.025)}
+.strategy-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:12px}
+.strategy-top h3{font-size:17px;line-height:1.3;margin:3px 0 4px}
+.strategy-top p{font-size:11px;color:var(--muted);margin:0}
+.strategy-body{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.4fr);gap:16px;align-items:start}
+.architecture{border:1px solid var(--line);border-radius:13px;padding:12px;background:#f8fafc}
+.arch-title{font-size:10px;font-weight:900;letter-spacing:.08em;color:#64748b;margin-bottom:8px}
+.arch-node{border:1px solid #cbd8e8;background:#fff;border-radius:9px;padding:8px 10px;text-align:center;font-size:11px;font-weight:800;color:#263b56;line-height:1.4}
+.arch-node em{display:block;font-style:normal;font-weight:500;color:#64748b;font-size:10px;margin-top:2px}
+.arch-node.blue{background:#edf4ff;border-color:#b9cfee;color:#174a8a}
+.arch-node.amber{background:#fff6df;border-color:#ecd49a;color:#73500b}
+.arch-node.green{background:#edf8f1;border-color:#c3e3ce;color:#1b623b}
+.arch-node.gray{background:#f2f4f7;border-style:dashed;color:#4b5563}
+.arch-arrow{text-align:center;color:#7b8ba0;font-size:16px;line-height:1.35}
+.arch-split{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.arch-caption{font-size:10px;color:#65748a;margin-top:7px;line-height:1.45}
+.strategy-details{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.detail{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff}
+.detail b{display:block;font-size:10px;color:#5d6c80;margin-bottom:3px}
+.detail p{font-size:11px;line-height:1.5;color:#2f3d51;margin:0}
+.detail.full{grid-column:1/-1}
+.strategy-bottom{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.deliverable,.failure{border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.55}
+.deliverable{background:#f0f7ff;border:1px solid #d2e2f7;color:#29496d}
+.failure{background:#fff7f6;border:1px solid #f0d1ce;color:#7c3834}
+.deliverable b,.failure b{display:block;margin-bottom:3px}
+.sequence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.sequence .seq{border:1px solid var(--line);border-radius:10px;background:#fafbfd;padding:10px}
+.sequence .n{font-size:10px;font-weight:900;color:var(--blue);letter-spacing:.08em}
+.sequence b{display:block;font-size:12px;margin:3px 0}
+.sequence small{font-size:10px;color:var(--muted);line-height:1.4;display:block}
+.callout-warn{border-left:3px solid var(--red);background:#fff7f6;padding:10px 13px;border-radius:0 9px 9px 0;color:#783a36;font-size:11px;margin-top:10px}
+.ppt-copy{border-left:3px solid var(--blue);background:#f7faff;padding:10px 13px;border-radius:0 9px 9px 0;margin-top:12px}
+.ppt-copy b{display:block;color:var(--blue);font-size:10px;margin-bottom:3px}
+.ppt-copy p{margin:0;font-size:12px;line-height:1.55}
+@media(max-width:900px){.strategy-body{grid-template-columns:1fr}.strategy-details{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.strategy-top{display:block}.strategy-details,.strategy-bottom,.sequence{grid-template-columns:1fr}.detail.full{grid-column:auto}}
+
+
+/* 2026-12-08: executive technical-scheme page and integrated specification/progress table */
+.scheme-lead{padding:15px 17px;border:1px solid #cdddf2;background:linear-gradient(135deg,#f4f8ff,#fff);border-radius:13px;margin-bottom:16px}
+.scheme-lead .tagline{font-size:11px;font-weight:800;color:var(--blue);letter-spacing:.06em}
+.scheme-lead p{margin:5px 0 0;font-size:14px;color:#2c3e57}
+.scheme-flow{display:flex;align-items:stretch;gap:7px;margin:14px 0 18px;flex-wrap:wrap}
+.scheme-step{flex:1 1 145px;min-width:130px;border:1px solid var(--line);background:#fbfcfe;border-radius:11px;padding:11px 12px}
+.scheme-step .n{display:block;color:var(--blue);font-size:10px;font-weight:800;letter-spacing:.08em}
+.scheme-step b{display:block;font-size:13px;margin:3px 0}
+.scheme-step span{display:block;font-size:11px;line-height:1.45;color:var(--muted)}
+.scheme-arrow{align-self:center;color:#7b8ba1;font-weight:800}
+.scheme-subhead{font-size:15px;font-weight:800;margin:20px 0 9px;color:#20344f}
+.scheme-table,.spec-progress{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;line-height:1.55}
+.scheme-table th,.spec-progress th{background:#eef3fa;color:#33445d;font-weight:800;text-align:left}
+.scheme-table th,.scheme-table td,.spec-progress th,.spec-progress td{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+.scheme-table tr:last-child td,.spec-progress tr:last-child td{border-bottom:0}
+.scheme-table td:first-child,.spec-progress td:first-child{font-weight:800;color:#213550;white-space:nowrap}
+.scheme-table .smallcell{color:var(--muted)}
+.scheme-note{padding:11px 13px;margin-top:13px;background:#f6f8fb;border:1px solid var(--line);border-radius:11px;font-size:12px;color:#40516a}
+.scheme-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.scheme-map article{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff}
+.scheme-map .label{font-size:10px;color:var(--blue);font-weight:800;letter-spacing:.07em}
+.scheme-map b{display:block;margin:4px 0;font-size:13px}
+.scheme-map p{font-size:11px;color:var(--muted);margin:0;line-height:1.5}
+.scheme-callout{border-left:4px solid var(--green);background:#f0f8f3;padding:12px 14px;border-radius:0 10px 10px 0;margin-top:14px;font-size:12px}
+.spec-progress{min-width:1060px;table-layout:fixed}
+.spec-progress th:nth-child(1){width:12%}
+.spec-progress th:nth-child(2){width:36%}
+.spec-progress th:nth-child(3){width:12%}
+.spec-progress th:nth-child(4){width:40%}
+.spec-progress .sub{display:block;color:var(--muted);font-size:10px;font-weight:400;margin-top:3px}
+.spec-progress .pill{margin:0 0 5px}
+@media(max-width:800px){
+  .scheme-map{grid-template-columns:1fr}
+  .scheme-arrow{display:none}
+  .scheme-step{flex-basis:44%}
+}
+
+
+/* 2026-12-08 v3: reusable one-slide PowerPoint composition */
+.ppt-meta-line{display:flex;align-items:center;gap:8px;min-height:0;font-size:clamp(6px,.62vw,8.5px);color:#627188;padding:0 2px}.ppt-meta-line b{color:#38516f;white-space:nowrap}.ppt-meta-line i{height:10px;width:1px;background:#d5dce6;display:block;flex:0 0 1px}
+
+.ppt-stage{padding:16px;background:#e9edf3;border:1px solid #d7dee8;border-radius:16px;overflow-x:auto}
+.ppt-slide{width:100%;aspect-ratio:16/9;min-width:900px;background:#fff;border:1px solid #d9e0e9;border-radius:9px;box-shadow:0 12px 30px rgba(26,43,66,.12);padding:1.65%;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:1.1%;overflow:hidden;color:#1a2a40}
+.ppt-slide-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;min-height:0}
+.ppt-eyebrow{font-size:clamp(7px,.72vw,10px);font-weight:900;letter-spacing:.14em;color:#174ea6}
+.ppt-slide-title{font-size:clamp(17px,2.1vw,29px);font-weight:900;letter-spacing:-.035em;line-height:1.12;margin:3px 0 4px}
+.ppt-slide-subtitle{font-size:clamp(8px,.85vw,12px);color:#53647b;line-height:1.4}
+.ppt-slide-mark{flex:0 0 105px;border-left:2px solid #174ea6;padding-left:10px;text-align:left;font-variant-numeric:tabular-nums}
+.ppt-slide-mark b,.ppt-slide-mark span,.ppt-slide-mark i{display:block}
+.ppt-slide-mark b{font-size:clamp(13px,1.3vw,18px);color:#174ea6;line-height:1.15}
+.ppt-slide-mark span,.ppt-slide-mark i{font-size:clamp(7px,.68vw,9px);font-style:normal;color:#607087;margin-top:3px}
+.ppt-tech-band{display:grid;grid-template-columns:1fr .9fr 1fr;gap:8px;min-height:0}
+.ppt-tech-card{border:1px solid #d8e2ef;border-radius:7px;background:#f6f9fd;padding:8px 10px;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.ppt-reference-card{background:#fbfcfe;border-style:dashed}
+.ppt-card-kicker{font-size:clamp(6px,.58vw,8px);font-weight:900;letter-spacing:.1em;color:#547096}
+.ppt-tech-card>b{font-size:clamp(10px,1vw,14px);margin:2px 0 5px;color:#203b60}
+.ppt-chip-row{display:flex;gap:4px;flex-wrap:wrap}
+.ppt-chip-row span,.ppt-reference-visual span{font-size:clamp(7px,.68vw,9px);font-weight:700;padding:3px 5px;border-radius:4px;background:#e6effb;color:#244b7b;border:1px solid #d2e0f3;white-space:nowrap}
+.ppt-tech-card small{font-size:clamp(7px,.68vw,9px);color:#66768c;line-height:1.3;margin-top:5px}
+.ppt-reference-visual{display:flex;gap:4px;flex-wrap:wrap}
+.ppt-reference-visual span{background:#f0f2f6;color:#49566a;border-color:#e0e5ec}
+.ppt-reference-card small strong{color:#9a5a0a}
+.ppt-table-zone{min-height:0;display:flex;flex-direction:column}
+.ppt-table-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:clamp(9px,.9vw,12px)}
+.ppt-table-title b{font-size:clamp(10px,1vw,14px);color:#203b60}
+.ppt-table-title span{font-size:clamp(7px,.68vw,9px);color:#586a80;background:#f0f4f8;padding:3px 7px;border-radius:20px}
+.ppt-mini-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(8px,.82vw,11px);line-height:1.24}
+.ppt-mini-table th{background:#eaf0f8;color:#344d6c;text-align:left;font-size:clamp(8px,.76vw,10px);padding:4px 6px;border-bottom:1px solid #cfd9e6}
+.ppt-mini-table td{padding:4px 6px;border-bottom:1px solid #e7ebf0;vertical-align:middle;color:#39485d}
+.ppt-mini-table tr:last-child td{border-bottom:0}
+.ppt-mini-table th:nth-child(1){width:15%}.ppt-mini-table th:nth-child(2){width:25%}.ppt-mini-table th:nth-child(3){width:24%}.ppt-mini-table th:nth-child(4){width:36%}
+.ppt-mini-table td b{display:inline-block;font-size:inherit;color:#20334d}
+.ppt-mini-table em{font-style:normal}
+.ppt-status{display:inline-block;margin-left:4px;padding:1px 4px;border-radius:3px;font-size:clamp(7px,.65vw,9px);font-weight:800;white-space:nowrap}
+.ppt-status.green{background:#e5f4eb;color:#17643b}.ppt-status.amber{background:#fff1d2;color:#805400}.ppt-status.gray{background:#f0f2f5;color:#5b6472;border:1px dashed #c3cad3}
+.ppt-slide-foot{font-size:clamp(7px,.7vw,9.5px);color:#3c506c;border-top:1px solid #dfe5ed;padding-top:5px;display:flex;justify-content:space-between;gap:12px;align-items:center;white-space:nowrap}
+.ppt-slide-foot b{color:#174ea6}.ppt-slide-foot span{font-size:clamp(6px,.58vw,8px);color:#78869a}
+.ppt-layout-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}
+.ppt-layout-notes>div{padding:11px 13px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.ppt-layout-notes b{font-size:12px;color:#23456e}.ppt-layout-notes p{font-size:11px;color:#5b687b;margin:4px 0 0;line-height:1.5}
+.asset-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.45fr;gap:8px;margin-top:9px}
+.asset-kind{padding:10px 11px;border:1px solid #d9e1eb;border-radius:9px;background:#f8fafc}
+.asset-kind b,.asset-kind span{display:block}.asset-kind b{font-size:12px;color:#344a66}.asset-kind span{font-size:10px;color:#6b7789;margin-top:3px}
+.asset-explain{padding:10px 12px;border-left:3px solid #b67b20;background:#fff8e9;border-radius:0 9px 9px 0;font-size:11px;color:#66502b;line-height:1.5}
+.asset-explain b{color:#83540e}
+.taxonomy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:9px}
+.taxonomy-grid article{border:1px solid var(--line);border-radius:9px;background:#fff;padding:11px 12px}
+.tax-label{font-size:9px;font-weight:900;letter-spacing:.08em;color:#547096}.taxonomy-grid b{display:block;font-size:12px;color:#2a405f;margin:4px 0}.taxonomy-grid p{font-size:10px;line-height:1.45;color:#657287;margin:0}
+@media(max-width:900px){.ppt-layout-notes{grid-template-columns:1fr}.asset-strip{grid-template-columns:1fr 1fr}.asset-explain{grid-column:1/-1}.taxonomy-grid{grid-template-columns:1fr 1fr}}
+@media print{.ppt-stage{background:#fff;padding:0;border:0}.ppt-slide{box-shadow:none;min-width:0}.ppt-layout-notes{break-inside:avoid}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><span>COLLIE · MOTION MODEL ARCHITECTURE</span><span class="tag">技术方案 + PPT 版式设计 / 2026-12-08</span></div>
+
+  <header class="hero">
+    <div class="eyebrow">技术选型结论 · 方案与进展</div>
+    <h1>控制器范式按任务选，网络构型按信息选</h1>
+    <p class="lead">Collie 运控不预设“一个网络覆盖所有动作”。先按动作目标选择反馈/模型控制或学习策略，再按动作流程与执行器分工决定独立、分层或分区混合组织；CSV、关键帧和动作片段属于参考轨迹资产，由跟踪控制器或策略消费。对于学习策略，再根据观测模态和时间依赖选择 MLP、时序编码器、感知编码器或专家融合结构。所有输出统一经过动作解码、执行器所有权检查与安全约束。</p>
+    <div class="scope">架构依据：《Collie 运控模型架构设计》（2026-11-23）。下方规格与开发进展表采用 AS2-W 2026-12-07 现役归档作为参考实现，不等于新本体参数已冻结；3 m/s、17 cm 台阶等为需求参照，不是现有实测成绩。</div>
+  </header>
+
+  <section class="section ppt-design-section" id="ppt-design">
+    <div class="section-head"><h2>一页 PPT 视觉设计稿｜可直接照此排版</h2><p>16:9 页面预览 · 技术方案在上 · 规格进展表在下</p></div>
+    <div class="ppt-stage">
+      <div class="ppt-slide" role="img" aria-label="Collie 运控模型技术方案一页PPT布局预览">
+        <div class="ppt-slide-head">
+          <div><div class="ppt-eyebrow">COLLIE MOTION CONTROL · MODEL STRATEGY</div><div class="ppt-slide-title">控制器范式按任务选，网络构型按信息选</div><div class="ppt-slide-subtitle">先选反馈/模型控制或学习策略，再确定独立、分层或分区混合组织；学习策略按观测与时序需求选网络，规格与进展按 AS2-W 现役证据列示。</div></div>
+          <div class="ppt-slide-mark"><b>16 AXIS</b><span>12 LEG + 4 WHEEL</span><i>50 Hz POLICY</i></div>
+        </div>
+        <div class="ppt-tech-band">
+          <div class="ppt-tech-card">
+            <div class="ppt-card-kicker">01 · CONTROLLER PARADIGM</div><b>控制器范式</b>
+            <div class="ppt-chip-row"><span>反馈 / 模型控制</span><span>学习策略</span></div>
+            <small>反馈/模型：约束清楚、时延可控；学习策略：处理复杂接触与多关节协调。</small>
+          </div>
+          <div class="ppt-tech-card ppt-reference-card">
+            <div class="ppt-card-kicker">02 · CONTROL ORGANIZATION & REFERENCE</div><b>控制组织 / 参考资产</b>
+            <div class="ppt-chip-row"><span>独立控制</span><span>分层调度</span><span>分区混合</span></div>
+            <div class="ppt-reference-visual"><span>CSV</span><span>关键帧</span><span>样条</span></div>
+            <small><strong>按阶段与关节归属分工：</strong>上层调度片段，下层跟踪执行</small>
+          </div>
+          <div class="ppt-tech-card">
+            <div class="ppt-card-kicker">03 · POLICY ARCHITECTURE</div><b>学习策略网络构型</b>
+            <div class="ppt-chip-row"><span>前馈 MLP</span><span>时序编码</span><span>感知编码</span><span>专家融合</span></div>
+            <small>MLP 先做基线；缺时间信息加时序编码，需预见地形加感知编码，多技能再评估 MoE。</small>
+          </div>
+        </div>
+        <div class="ppt-meta-line"><b>其他独立维度</b><span>观测组织：单帧 / 历史 / 相位 / 状态估计</span><i></i><span>训练方法：PPO / SAC / 模仿学习 / 非对称 Actor–Critic / Teacher–Student</span></div>
+        <div class="ppt-table-zone">
+          <div class="ppt-table-title"><b>模型规格与开发进展</b><span>4 已部署 · 1 已训 · 4 待建</span></div>
+          <table class="ppt-mini-table">
+            <thead><tr><th>模型位置</th><th>选型方案</th><th>规格基线</th><th>开发进展 / 下一步</th></tr></thead>
+            <tbody>
+              <tr><td><b>L1 平地移动</b><em class="ppt-status green">已部署</em></td><td>单帧 MLP</td><td>57→16 · 50 Hz · 195,984 参数 [S3][S5]</td><td>四策略包已构建；G1–G7 通过，G8 真机运动待做</td></tr>
+              <tr><td><b>L2 复杂地形</b><em class="ppt-status gray">待建</em></td><td>CENet 式本体历史编码 + Actor</td><td>H=5–10 起步；规模待测</td><td>先建盲走基线，按坡地/起伏/松散地面分层验收</td></tr>
+              <tr><td><b>L3 楼梯</b><em class="ppt-status gray">待建</em></td><td>双目高度图 + 本体融合 + 落点辅助</td><td>视觉帧率 / 网络规模待测</td><td>先验证深度质量、落点支撑和上下楼梯闭环</td></tr>
+              <tr><td><b>L4 双足滑行</b><em class="ppt-status green">已部署</em></td><td>历史编码器 + MLP Actor</td><td>50×10 历史 · 50 Hz · 约 35.8 万参数 [S3]</td><td>已入四策略包；核对张量拓扑并测 ARM64 P95/P99</td></tr>
+              <tr><td><b>M1 起身</b><em class="ppt-status green">已部署</em></td><td>独立 MLP</td><td>53→16 · 50 Hz · 约 19.4 万参数 [S3]</td><td>已入四策略包；按部署增益复测连续性与退出</td></tr>
+              <tr><td><b>M2 落地</b><em class="ppt-status green">已部署</em></td><td>独立 MLP</td><td>53→16 · 50 Hz · 约 19.4 万参数 [S3]</td><td>已入四策略包；补不同接触时序和中止测试</td></tr>
+              <tr><td><b>R1 摔倒恢复</b><em class="ppt-status amber">已训</em></td><td>独立 MLP · 轮部零速制动</td><td>42→12 · 50 Hz · 约 4 万参数 [S6]</td><td>俯卧恢复真机通过；仰卧翻身仍在优化</td></tr>
+              <tr><td><b>P1 双目感知</b><em class="ppt-status gray">待建</em></td><td>标定 + 立体匹配 + 局部高度图</td><td>深度 / 置信度 / 帧龄合同待定</td><td>先冻结相机参数与时序，验证楼梯近场几何</td></tr>
+              <tr><td><b>P2 落点预测</b><em class="ppt-status gray">待建</em></td><td>未来接触预测 Teacher 辅助头</td><td>接触分布 + 支撑评分；规模待测</td><td>先做训练期辅助监督，再决定是否部署 Student</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ppt-slide-foot"><b>下一步：</b>盲走地形基线 → 双目几何 / 落点辅助 → Latent MoE + sim2sim 评分卡 <span>注：AS2-W 进展，不代表新本体规格冻结；R1 与四合一主链分别统计。</span></div>
+      </div>
+    </div>
+    <div class="ppt-layout-notes">
+      <div><b>版式逻辑</b><p>上方约 1/3 用三块技术卡讲清“控制器范式”“控制组织与参考资产”“网络构型”；另用细字带标出观测组织和训练方法。下方约 2/3 用统一表格说明每个模型的方案、规格和进度。不要把方案解释写成大段正文。</p></div>
+      <div><b>视觉层级</b><p>标题用深蓝；三层技术块用浅蓝 / 浅灰区分；表格只用细分隔线；状态同时写文字和颜色。已部署用绿、已训用琥珀、待建用灰色虚线。</p></div>
+      <div><b>复用方式</b><p>将上方三块做成 PPT 里的三个横向圆角矩形；下方表格直接按四列重建。表格中的长解释可放备注或讲稿，PPT 单元格保留动作、网络、关键规格和当前进展。</p></div>
+    </div>
+  </section>
+
+  <section class="kpis" aria-label="方案与现役基线">
+    <div class="kpi"><div class="value">16 轴</div><div class="label">12 个腿部关节 + 4 个轮部关节</div><div class="src">Collie 架构基线</div></div>
+    <div class="kpi"><div class="value">50 Hz</div><div class="label">现有策略周期 20 ms；低层发布可更高频</div><div class="src">现役策略合同</div></div>
+    <div class="kpi"><div class="value">2 类控制器范式</div><div class="label">反馈/模型控制 · 学习策略</div><div class="src">分层/分区属于控制组织方式</div></div>
+    <div class="kpi"><div class="value">4 组网络构型</div><div class="label">前馈 · 时序 · 感知 · 专家/模块化</div><div class="src">PPO、相位、历史堆叠另属其他层级</div></div>
+    <div class="kpi"><div class="value">4 + 1 + 4</div><div class="label">AS2-W：4 已部署、1 已训、4 待建</div><div class="src">2026-12-07 归档口径</div></div>
+  </section>
+
+<section class="section" id="technical-scheme">
+  <div class="section-head">
+    <h2>技术方案｜模型如何选型，为什么这样选</h2>
+    <p>先区分控制器范式、控制组织、参考轨迹与网络构型；不是先定一个大网络</p>
+  </div>
+  <div class="card">
+    <div class="scheme-lead">
+      <div class="tagline">方案总述</div>
+      <p><b>先选控制器范式，再确定控制组织与参考轨迹，最后为学习策略选择网络构型。</b>可解释、约束清楚的任务优先采用反馈/模型控制；复杂接触和多关节协同采用 RL / 模仿学习。随后根据动作流程和执行器分区决定独立、分层或分区混合组织。CSV、关键帧和动作片段只是参考轨迹资产，必须由跟踪控制器或策略消费。网络先以 MLP 建立基线，只有在时间信息、视觉感知或技能分布确实需要时再增加对应模块。</p>
+    </div>
+
+    <div class="scheme-subhead">总体选型链路</div>
+    <div class="scheme-flow" aria-label="模型选型流程">
+      <div class="scheme-step"><span class="n">01 · DEFINE</span><b>定义动作与验收</b><span>运动目标、可控范围、准入/退出、成功判据</span></div>
+      <span class="scheme-arrow">→</span>
+      <div class="scheme-step"><span class="n">02 · CONTROL</span><b>选择控制架构</b><span>反馈/模型控制或学习策略；再选独立、分层或分区混合组织</span></div>
+      <span class="scheme-arrow">→</span>
+      <div class="scheme-step"><span class="n">03 · CONTRACT</span><b>定义参考与观测</b><span>轨迹资产、观测来源、单位、坐标系、时序</span></div>
+      <span class="scheme-arrow">→</span>
+      <div class="scheme-step"><span class="n">04 · NETWORK</span><b>选择网络构型</b><span>前馈 MLP、时序编码、感知编码、专家融合</span></div>
+      <span class="scheme-arrow">→</span>
+      <div class="scheme-step"><span class="n">05 · DEPLOY</span><b>解码与安全输出</b><span>动作解码、关节所有权、限幅、变化率和超时</span></div>
+      <span class="scheme-arrow">→</span>
+      <div class="scheme-step"><span class="n">06 · VERIFY</span><b>分层验证</b><span>仿真、逐帧对拍、跨仿真、故障注入、真机</span></div>
+    </div>
+
+    <div class="scheme-subhead">一、控制器范式：解决“控制目标如何计算”</div>
+    <div class="table-wrap">
+      <table class="scheme-table">
+        <thead><tr><th>控制器范式</th><th>基本原理 / 常见实现</th><th>适用条件</th><th>优势与限制</th><th>Collie 选型原则</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>反馈 / 模型控制</td>
+            <td>根据误差、运动学或动力学模型计算控制目标；常见实现包括 PD、阻抗/导纳、MPC、WBC，以及轮速解析映射。</td>
+            <td>状态反馈较充分，控制目标和约束可以明确描述，或需要确定性的安全行为。</td>
+            <td>响应可解释、约束容易检查；复杂接触、多关节耦合和大范围地形变化会增加建模与调参成本。</td>
+            <td>优先用于关节跟踪、阻尼/保持、轮部解析映射和安全保护；能用可靠基线解决的部分不强行上 RL。</td>
+          </tr>
+          <tr>
+            <td>学习策略</td>
+            <td>策略网络根据本体观测、运动命令和必要的感知特征生成动作；训练可采用 RL、模仿学习或教师策略监督。</td>
+            <td>复杂接触、高维状态和多关节协调难以由单一解析控制覆盖，且训练所需观测可在部署时获得。</td>
+            <td>能学习状态相关的协调行为；效果受训练分布、观测质量、执行器模型、时延和 Sim2Real 差异影响。</td>
+            <td>用于平地移动、复杂地形、楼梯、双足滑行、形态转换和恢复；按动作目标确定独立策略或共享策略。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="scheme-subhead">二、控制组织方式：解决“多个控制器如何分工”</div>
+    <div class="table-wrap">
+      <table class="scheme-table">
+        <thead><tr><th>组织方式</th><th>结构与例子</th><th>适用条件</th><th>关键约束</th><th>Collie 中的用途</th></tr></thead>
+        <tbody>
+          <tr><td>独立控制器 / 独立策略</td><td>一个动作或能力由一个控制器/策略负责，拥有明确输入输出合同。</td><td>动作动力学、初始状态或目标差异较大，独立验收和回滚更重要。</td><td>进入/退出条件、控制权、模型版本和失败回退。</td><td>起身、落地、摔倒恢复保持独立；不要为了减少模型数而强行合并。</td></tr>
+          <tr><td>分层控制</td><td>上层根据任务状态选择技能、动作阶段或轨迹片段；下层控制器/策略负责跟踪和执行。例如上层触发 CSV 动作片段，下层 PD / 阻抗控制关节目标。</td><td>动作包含多个阶段，或需要按地形/状态选择不同技能与参考片段。</td><td>技能切换条件、轨迹起止姿态、插值连续性、过渡状态和安全接管。</td><td>四足/双足形态转换、动作图调度、预设动作序列。轨迹回放是这类分层组织的一种具体实现，不是独立控制范式。</td></tr>
+          <tr><td>分区混合控制</td><td>按执行器或身体分区组合控制器，例如下肢 RL + 上肢 CSV 参考跟踪，或腿部 RL + 轮部解析控制。</td><td>不同关节组的控制目标和控制方式不同，且能定义不重叠的所有权。</td><td>同一关节不能被多路命令无规则叠加；需验证上肢动作对整机质心和下肢平衡的影响。</td><td>上肢动作与下肢移动并行、腿轮不同控制语义的轮足组合。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="scheme-subhead">三、参考轨迹资产：定义“要跟踪什么”，不属于控制器范式</div>
+    <div class="asset-strip">
+      <div class="asset-kind"><b>CSV / 关键帧</b><span>离散关节目标序列</span></div>
+      <div class="asset-kind"><b>样条 / 时间参数化轨迹</b><span>连续位置、速度或姿态参考</span></div>
+      <div class="asset-kind"><b>动作片段 / 示教轨迹</b><span>用于跟踪、模仿或策略训练</span></div>
+      <div class="asset-explain"><b>执行关系：</b>轨迹资产提供参考目标；PD / 阻抗 / WBC / 轨迹跟踪器或学习策略负责跟踪与修正。轨迹回放不是独立控制方法；由上层按状态调度轨迹片段、下层跟踪器执行时，它是分层控制的一种具体实现。</div>
+    </div>
+
+    <div class="scheme-subhead">四、主流网络构型：解决“学习策略内部如何编码信息并生成动作”</div>
+    <div class="table-wrap">
+      <table class="scheme-table">
+        <thead><tr><th>网络构型</th><th>典型结构</th><th>适用场景</th><th>主要代价 / 风险</th><th>Collie 选型建议</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>前馈网络</td>
+            <td>MLP；输入可为单帧，也可把固定长度历史帧拼接后送入 MLP。</td>
+            <td>单帧状态足以描述控制状态，或先建立低时延、易对拍的基线。</td>
+            <td>单帧 MLP 不会自动知道历史；历史拼接会增加输入维数，并依赖采样间隔与复位合同。</td>
+            <td>平地、起身、落地和恢复先用 MLP 基线；“历史堆叠 MLP”是输入组织 + MLP，不另算一种网络家族。</td>
+          </tr>
+          <tr>
+            <td>时序编码网络</td>
+            <td>TCN / 1D CNN、GRU / LSTM、时序 Transformer；也可使用专门的 proprioceptive history encoder（如 CENet 式编码器）。</td>
+            <td>速度、接触状态、执行器滞后或地形上下文需要从连续观测中估计。</td>
+            <td>需要严格处理历史时间戳、长度、状态复位和部署时延；Transformer 的计算与内存成本需按目标硬件评估。</td>
+            <td>双足滑行沿用历史编码；复杂地形先试轻量历史编码器，和历史堆叠 MLP 做同任务消融。</td>
+          </tr>
+          <tr>
+            <td>感知编码网络</td>
+            <td>图像/深度用 CNN 或 ViT；点云可用 PointNet 类结构；局部高度图可用小型 CNN 或几何特征 + MLP。</td>
+            <td>任务需要提前获取地形几何、障碍边缘、楼梯踏面或语义信息。</td>
+            <td>受相机标定、曝光、同步、深度误差、遮挡、帧龄和算力影响；训练真值不能直接替代部署传感器。</td>
+            <td>楼梯首版优先双目几何/局部高度图，再与本体时序特征融合；不先把 raw RGB 直接接大 Actor。</td>
+          </tr>
+          <tr>
+            <td>模块化 / 专家融合网络</td>
+            <td>共享 trunk、多头网络、条件策略、latent MoE；MoE 在表示层融合专家特征，再交给统一 Actor。</td>
+            <td>多个技能有不同观测分布，但部分表示或动作合同可以共享。</td>
+            <td>门控误判、专家负载不均和最坏时延；MoE 是网络内部的专家融合，不等同于上层选择技能、下层执行的分层控制。</td>
+            <td>技能数据积累后先在 L1/L2/L3 移动策略间评估 latent MoE；M1/M2/R1 和确定性安全路径保持独立。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="scheme-subhead">五、观测组织与训练方法：影响策略输入和学习过程，但不是网络构型</div>
+    <div class="taxonomy-grid">
+      <article><div class="tax-label">观测组织</div><b>单帧 / 历史堆叠 / 相位 / 状态估计</b><p>定义网络看到什么、按什么时间顺序看到；历史堆叠是输入组织，相位是条件变量，不是网络类型。</p></article>
+      <article><div class="tax-label">训练算法与训练组织</div><b>PPO / SAC / 非对称 Actor–Critic</b><p>PPO、SAC 是策略优化算法；非对称 Actor–Critic 是训练组织，Critic 可用特权量，部署 Actor 仍用真实可得观测。</p></article>
+      <article><div class="tax-label">监督与迁移方式</div><b>Teacher–Student / 蒸馏 / 行为克隆</b><p>描述监督信号和知识迁移流程，不是网络结构；Teacher 和 Student 可以采用不同网络。</p></article>
+      <article><div class="tax-label">参考运动表示</div><b>CSV / 关键帧 / 样条 / 动作片段</b><p>定义跟踪目标或训练示范；由控制器/策略消费，不与 MLP、GRU 等网络架构并列。</p></article>
+    </div>
+
+    <div class="scheme-note">
+      <b>分类边界：</b>控制器范式回答“控制目标如何计算”；控制组织回答“多个控制器如何分工”；参考轨迹回答“要跟踪什么”；观测组织回答“输入如何组织”；网络构型回答“函数如何编码信息”；训练方法回答“参数如何学出来”。例如“CENet + PPO + 非对称 Critic + 5 帧本体历史”是跨层组合方案，不是四种并列网络；“下肢 RL + 上肢 CSV”是分区混合控制，其中 CSV 是上肢参考轨迹资产。
+    </div>
+
+    <div class="scheme-subhead">六、映射到 Collie：当前选择与后续路线</div>
+    <div class="scheme-map">
+      <article><div class="label">现役基线</div><b>平地 / 形态转换：MLP</b><p>单帧信息足够时优先保持简单；起身和落地状态分布不同，先用独立策略便于单独验收与回滚。</p></article>
+      <article><div class="label">现役基线</div><b>双足滑行：历史编码器 + MLP</b><p>双足轮式支撑欠驱动，当前姿态相同但运动趋势可能不同；历史观测用于补充短时动态信息。</p></article>
+      <article><div class="label">待建方案</div><b>复杂地形：CENet 式历史编码</b><p>先用本体历史建立盲走基线，估计速度和隐式地形上下文；部署 Actor 不读取仿真真值。</p></article>
+      <article><div class="label">待建方案</div><b>楼梯：双目几何 + 本体融合</b><p>先用标定、立体匹配和局部高度图提供可测几何，再与本体历史融合；首版不直接采用 raw RGB 黑盒。</p></article>
+      <article><div class="label">待建辅助</div><b>落点预测：Teacher 辅助头</b><p>训练期预测未来接触位置和支撑质量；首版不输出关节目标，Student 在线风险门需另行验证。</p></article>
+      <article><div class="label">后续研究</div><b>Latent MoE：共享兼容移动技能</b><p>在平地、盲走地形、楼梯等移动任务间评估共享；形态转换、恢复和安全仍由独立策略/确定性流程负责。</p></article>
+    </div>
+
+    <div class="scheme-callout">
+      <b>统一安全边界：</b>策略模型只负责生成候选运动目标，不负责动作准入、控制权仲裁、急停或故障处理。所有输出经过动作解码、关节所有权检查、限位、变化率约束和超时处理；安全路径不依赖策略推理。网络原始归一化输出必须与物理执行器目标区分；动作缩放、默认姿态、滤波、增益、历史缓存和控制周期均属于同一部署合同并需版本化。
+    </div>
+    <p class="note">依据：《Collie 运控模型架构设计》§1–8。这里进一步按“控制器范式 / 控制组织 / 参考轨迹资产 / 观测组织 / 网络构型 / 训练方法”重排分类：轨迹回放不是独立控制器范式，而是上层调度轨迹片段、下层跟踪执行的一种分层控制实现；相位不是网络结构，PPO/SAC 不是网络结构；具体模型映射仍需实验验证。</p>
+  </div>
+</section>
+
+<section class="section" id="spec-progress-summary">
+  <div class="section-head">
+    <h2>模型规格与开发进展总表</h2>
+    <p>规格、当前状态和下一步放在同一行；未知项明确标待测</p>
+  </div>
+  <div class="card">
+    <p class="matrix-intro"><b>口径说明：</b>以下九个模型位置是当前方案地图。L1/L4/M1/M2 为 AS2-W 已部署策略，R1 为已训练恢复策略；L2/L3/P1/P2 为后续方案。AS2-W 现役参数用于说明已有实现，不应直接复制为新本体冻结参数。</p>
+    <div class="legend-row">
+      <div><span class="pill deployed">已部署</span>进入当前四策略部署包</div>
+      <div><span class="pill trained">已训练</span>有训练资产，真机能力按姿态分别验收</div>
+      <div><span class="pill pending">待建</span>方案或需求阶段，尚无可部署模型</div>
+    </div>
+    <div class="table-wrap">
+      <table class="spec-progress">
+        <thead><tr><th>模型位置 / 状态</th><th>规格摘要</th><th>频率 / 规模</th><th>详细进展 / 下一步</th></tr></thead>
+        <tbody>
+          <tr><td>L1 平地轮足移动<span class="state-line"><span class="pill deployed">已部署</span></span></td><td>MLP 512–256–128；57 维单帧观测 → 16 维动作（12 腿位置增量 + 4 轮速度目标）。</td><td>50 Hz；195,984 参数；ONNX 785,078 B。</td><td>已进入四策略 ARM64 部署包；G1–G7 离线链通过。sim2sim 归档 10 例 0 摔，但只覆盖既定仿真包线。下一步：完成四合一主链真机运动验收（G8），再测真实速度上限；1.6 m/s 是现有命令包线，不是 3 m/s 真机成绩。</td></tr>
+          <tr><td>L2 复杂地形通过<span class="state-line"><span class="pill pending">待建</span></span></td><td>CENet 式历史编码器 + MLP Actor；本体历史 → 速度估计 / 地形 latent → Actor；拟沿用 16 轴动作合同。</td><td>目标 50 Hz；H=5 起步、H=10 对照；参数量 / 时延待测。</td><td>尚无训练权重。下一步：先做不依赖相机的盲走基线，按坡度、起伏、草地/砂石和单点台阶分层测试；记录失败地形，判断瓶颈来自运动能力还是预见信息不足。</td></tr>
+          <tr><td>L3 连续上下楼梯<span class="state-line"><span class="pill pending">待建</span></span></td><td>双目局部高度图编码 + 本体历史编码 + 融合 Actor；P2 落点评分作为可选辅助头，不直接生成关节目标。</td><td>目标 50 Hz；相机帧率、帧龄、模型规模与 CPU 占用待测。</td><td>尚无楼梯策略。下一步：先冻结双目内外参、同步、曝光和视场；验证机身坐标高度图及近场盲区，再开展上楼、下楼、斜向接近和平台停驻训练/测试。</td></tr>
+          <tr><td>L4 双足轮式滑行 / 平衡<span class="state-line"><span class="pill deployed">已部署</span></span></td><td>历史编码器 + MLP Actor；50 维当前观测 + 10×50 历史；16 维策略输出，按 active/masked 通道执行。</td><td>50 Hz；ONNX 1,432,969 B；参数量约 35.8 万（文件大小估算）。</td><td>已进入四策略部署包。合同字段可核，但 `actor_size`、`mlp_velocity_size` 的内部层间语义仍需结构图确认。下一步：核对真实张量拓扑、历史复位，并测 ARM64 推理 P95/P99 与最坏时延。</td></tr>
+          <tr><td>M1 四足 → 双足起身<span class="state-line"><span class="pill deployed">已部署</span></span></td><td>MLP 512–256–128；53 维单帧观测 → 16 维动作；含前轮动作 mask 与航向补偿。</td><td>50 Hz；ONNX 776,681 B；约 19.4 万参数（同构反推）。</td><td>已进入四策略部署包；有独立准入/退出与后仰过冲保护。部署轮 Kd 与交付配置存在偏差，已在增益表中记录。下一步：按冻结增益复测起身连续性、姿态稳定和失败退出。</td></tr>
+          <tr><td>M2 双足 → 四足落地<span class="state-line"><span class="pill deployed">已部署</span></span></td><td>MLP 512–256–128；53 维单帧观测 → 16 维动作；落地锁存条件 `gravity_z≤-0.96` 连续 3 帧。</td><td>50 Hz；ONNX 776,689 B；约 19.4 万参数（同构反推）。</td><td>已进入四策略部署包。落地动作与起身独立，重点是慢降、膝部冲击和四足接触确认。下一步：覆盖不同初始姿态、接触不同步和中止路径。</td></tr>
+          <tr><td>R1 摔倒恢复<span class="state-line"><span class="pill trained">已训练</span></span></td><td>小型 MLP：42→128→128→128→12；42 维单帧观测 → 12 维腿部位置增量；轮部零速制动。</td><td>50 Hz；ONNX 161,459 B；约 4 万参数（按层宽估算）。</td><td><b>俯卧（趴下）恢复真机测试已通过；仰卧（背面倒地）翻身仍在优化。</b>当前不能表述为任意姿态恢复已通过。下一步：固定本轮权重 SHA、增益、起始姿态和成功判据，完成仰卧翻身分级测试，再补侧卧/斜倒地覆盖。</td></tr>
+          <tr><td>P1 双目视觉前端<span class="state-line"><span class="pill pending">待建</span></span></td><td>标定 → 极线校正 → SGBM / 硬件深度 → 置信度与无效掩码 → 机身坐标局部高度图。</td><td>不要求神经网络参数；相机帧率、运行耗时和 P95/P99 帧龄待测。</td><td>尚未冻结相机型号与参数。下一步：确认基线、焦距、分辨率、快门、曝光、左右同步误差、外参和时间戳链路；把帧龄和匹配有效率作为输入质量指标。</td></tr>
+          <tr><td>P2 落点 / 接触评分<span class="state-line"><span class="pill pending">待建</span></span></td><td>训练期 Teacher 预测未来接触分布（μ、σ）；由此计算候选接触 patch 的支撑面积与边缘裕量。在线 Student 为可选项。</td><td>Teacher 离线训练；Student 若部署则目标 50 Hz；参数量和时延待测。</td><td>尚无辅助头训练结果。下一步：先用仿真接触真值训练 Teacher，检查预测误差和不确定度校准；通过后再决定是否训练 Student 做在线减速/换落点/停车门，不让辅助头直接输出关节目标。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="scheme-note"><b>整体验收状态：</b>四策略主链 G1–G7（训练、导出、对拍、控制器 parity、sim2sim、构建/audit、CPRO dry-run）已有通过记录；G8 四合一主链真机运动验收未做，G9 长期可靠性与异常注入未做。R1 俯卧恢复是单独的真机测试结果，不替代 G8。</div>
+  </div>
+</section>
+
+  <section class="section">
+    <div class="section-head"><h2>阅读范围与本版判断</h2><p>本轮复核范围、用户新增进展与证据边界</p></div>
+    <div class="card">
+      <p><b>本轮新增设计依据：</b>你上传的《Collie 运控模型架构设计.md》（2026-11-23），用于补充控制方法选型、网络结构候选、Observation / Action 合同和安全边界。</p>
+      <p><b>本轮实际读取：</b>仓库 8 份核心文档（00、02–08）；`data/glide_contract.json`、`data/gain_table_1207.md`、`data/gate_table_1207.md`；`05_COMPETITIVENESS.md`；`docs/1207_README_change_and_repro.md`、`docs/recovery_README.md`、`docs/Collie_motion_model_architecture.md`；`reference/stereo_rgb_stairs_locomotion_plan.txt`、`reference/EXTERNAL_ANCHORS.md`、`reference/unified_sim_platform_plan.txt`、`reference/T1_strategy_matrix.md`。</p>
+      <p><b>未直接读取：</b>四份原始 deploy YAML、运行时 JSON、ONNX/parity/sim2sim 原始 JSON 与逐帧日志；Action Graph 的全部原始表格和测试记录；相机原始采集数据与训练 checkpoint。它们在证据地图中被引用，但本轮没有逐项复算。</p>
+      <p><b>新增进展输入：</b>你在本轮补充：R1 趴下（俯卧）状态的摔倒恢复真机测试已通过，当前正在优化背面（仰卧）倒地后的翻身恢复。仓库尚未附上这次测试对应的权重 SHA、增益、动作视频和成功判据，因此本文把它标为“用户补充的最新状态”，不伪装成已读取的仓库日志。</p>
+      <p class="note">S2–S6 的历史数字按仓库归档引用；本轮新增的 R1 进展按用户补充更新。对字段语义未解释、时延未测、推算参数量等项目，仍明确标为“待确认 / 约 / 反推”。</p>
+      <details>
+        <summary>与本地初稿的差异 + 理由</summary>
+        <div class="inside">
+          <ol class="unknown">
+            <li><b>R1 状态仍标“已训”，但补充真机分级结果。</b>俯卧恢复测试已通过，仰卧翻身仍优化；不能再笼统写“真机未通过”，也不能扩大成“任意姿态恢复已通过”。</li>
+            <li><b>把模型方案改成 9 行、统一 7 字段。</b>每个位置都按定位、网络、输入、输出、频率、规模、选型理由/状态描述，方便横向比较；未知参数明确写待测。</li>
+            <li><b>把 P1 与 P2 区分为感知模块和学习型辅助头。</b>P1 首版可用标定+立体匹配，不强行定义成神经网络；P2 预测未来接触位置和支撑质量，不直接输出关节控制命令。</li>
+            <li><b>把 MoE 首版范围收窄到动作合同接近的四足移动任务。</b>平地、盲走地形和楼梯优先共享；双足滑行待加入形态条件后再评估，起身、落地、恢复和安全不并入。理由是不同形态的支撑几何与动作分布差异较大。</li>
+            <li><b>把四合一主链 G8 与 R1 独立真机测试分开写。</b>G8 仍指 2026-12-07 四合一主链的真机运动验收；它未做，不代表 R1 没有任何真机测试。</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>01 / 模型地图：4 族、9 个位置</h2><p>状态只表示 AS2-W 当前证据，不表示产品能力已达标</p></div>
+    <div class="card">
+      <div class="group-title">A. 移动模型 <span class="line"></span><span class="subtle">4 个位置</span></div>
+      <div class="model-grid">
+        <article class="model"><div class="id">L1 · LOCOMOTION</div><h3>平地轮足移动</h3><div class="status"><span class="pill deployed">已部署</span></div><div class="kw">单帧 MLP · 57→16</div></article>
+        <article class="model pending-card"><div class="id">L2 · TERRAIN</div><h3>复杂地形通过</h3><div class="status"><span class="pill pending">待建</span></div><div class="kw">本体历史 · 盲走基线</div></article>
+        <article class="model pending-card"><div class="id">L3 · STAIRS</div><h3>连续上下楼梯</h3><div class="status"><span class="pill pending">待建</span></div><div class="kw">双目高度图 · 落点引导</div></article>
+        <article class="model"><div class="id">L4 · BIPED ROLL</div><h3>双足轮式滑行 / 平衡</h3><div class="status"><span class="pill deployed">已部署</span></div><div class="kw">10 帧历史编码 · MLP</div></article>
+      </div>
+      <div class="group-title">B. 形态转换 <span class="line"></span><span class="subtle">2 个位置</span></div>
+      <div class="model-grid">
+        <article class="model"><div class="id">M1 · RISE</div><h3>四足 → 双足起身</h3><div class="status"><span class="pill deployed">已部署</span></div><div class="kw">53→16 · 独立策略</div></article>
+        <article class="model"><div class="id">M2 · LAND</div><h3>双足 → 四足落地</h3><div class="status"><span class="pill deployed">已部署</span></div><div class="kw">53→16 · 独立策略</div></article>
+      </div>
+      <div class="group-title">C. 恢复 <span class="line"></span><span class="subtle">1 个位置</span></div>
+      <div class="model-grid">
+        <article class="model"><div class="id">R1 · RECOVERY</div><h3>摔倒恢复</h3><div class="status"><span class="pill trained">已训</span></div><div class="kw">42→12 · 只出腿 · 俯卧真机通过 / 仰卧优化</div></article>
+      </div>
+      <div class="group-title">D. 感知 / 估计 <span class="line"></span><span class="subtle">2 个位置</span></div>
+      <div class="model-grid">
+        <article class="model pending-card"><div class="id">P1 · PERCEPTION</div><h3>双目视觉前端</h3><div class="status"><span class="pill pending">待建</span></div><div class="kw">深度 / 置信度 / 局部高度图</div></article>
+        <article class="model pending-card"><div class="id">P2 · FOOTHOLD</div><h3>落点 / 接触评分</h3><div class="status"><span class="pill pending">待建</span></div><div class="kw">落点热图 · 支撑分数辅助头</div></article>
+      </div>
+      <div class="countbar">
+        <div class="count"><strong style="color:var(--green)">4</strong>已部署</div>
+        <div class="count"><strong style="color:var(--amber)">1</strong>已训</div>
+        <div class="count"><strong style="color:var(--gray)">4</strong>待建</div>
+        <div class="count"><strong>9</strong>模型位置，不等于 9 个独立 Actor</div>
+        <div class="note">状态统计依据：[S2][S3][S6]；待建能力依据：[S8][S10][S13]</div>
+      </div>
+      <div class="rationale"><strong>为什么不是 36 个模型？</strong>Action Graph 的 36 个 Action 是动作与状态管理清单，不是 36 个 RL 网络。约 7 个动作需要自有 RL 的判断来自 `control_mode` 筛选，属于可争议的推算；其余动作可由 PD、CSV、轨迹、过渡序列或安全逻辑完成。[S1][S7]</div>
+      <div class="copyline"><span class="kind">标题句</span><p>把 36 个动作收敛为 4 族、9 个模型位置</p><span class="data">支撑句：4 个策略已部署；R1 已训，俯卧真机测试通过，仰卧翻身仍优化。地形、楼梯、视觉与落点仍待建。模型位置不代表每个位置都要独立训练一个网络。</span><span class="data">数据点：4 已部署 · 1 已训 · 4 待建</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>02 / 每个模型用什么方案：统一口径对比</h2><p>9 个位置全部按同一字段描述；“待测”不是漏项，而是尚未冻结</p></div>
+    <div class="card">
+      <div class="matrix-intro"><b>统一比较口径：</b>模型定位 → 网络结构 → 输入 → 输出 → 运行频率 → 模型规模 → 选型理由与状态。控制策略输出写清腿/轮语义；感知和辅助模型写清它们提供什么信息。P1/P2 不等于两个独立 RL 控制器。</div>
+      <div class="legend-row"><div><span class="pill deployed">已部署</span> 已进入四合一二进制并有离线链证据</div><div><span class="pill trained">已训</span> 有训练资产；真机状态另行说明</div><div><span class="pill pending">待建</span> 只有方案或需求</div></div>
+      <div class="table-wrap">
+        <table class="model-matrix">
+          <thead><tr><th>模型 / 定位</th><th>网络结构</th><th>输入</th><th>输出</th><th>频率</th><th>规模</th><th>为什么这样选 / 当前状态</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>L1 平地轮足移动<span class="state-line"><span class="pill deployed">已部署</span></span><span class="small">平地速度跟踪、踏步/滚动基线</span></td>
+              <td>3 层 MLP：512–256–128，ELU。</td>
+              <td>57 维单帧本体观测；不堆叠历史。</td>
+              <td>16 维：12 腿关节位置增量 + 4 轮速度目标；腿 `q=default+0.25a`（髋 0.125），轮 `dq=5a`。</td>
+              <td>50 Hz / 20 ms。</td>
+              <td>195,984 参数；785,078 B ONNX（约 0.785 MB）。</td>
+              <td>先用最简单的单帧策略建立平地基线，减少历史状态与部署变量；现有 sim2sim 10 例 0 摔只证明当前仿真合同，不证明 3 m/s 真机能力。[S3][S5]</td>
+            </tr>
+            <tr>
+              <td>L2 复杂地形通过<span class="state-line"><span class="pill pending">待建</span></span><span class="small">坡、起伏、草地/砂石、单点台阶</span></td>
+              <td>CENet 式历史编码器 + MLP Actor；非对称 Actor–Critic PPO。编码器共享特征，分支估计机体速度与隐式地形上下文。</td>
+              <td>角速度、重力投影、q/dq、上一拍动作、速度命令的历史序列；建议 H=5 起步、H=10 对照。DreamWaQ 用 5 帧，T1 策略矩阵的四足移动配置采用 57 维×10 帧；二者都是参考，不是 AS2-W 已冻结值。Critic 训练时可额外读高度扫描/接触等特权量，部署 Actor 不读。</td>
+              <td>拟沿用 16 轴动作合同：12 腿位置目标 + 4 轮速度目标；具体动作缩放、轮腿分工待训练合同冻结。另输出速度估计与地形 latent 供 Actor 使用。</td>
+              <td>策略目标 50 Hz；历史长度需消融，不是已冻结参数。</td>
+              <td>参数量、ONNX 体积、推理时延均待测。</td>
+              <td>历史能从动作响应中提取地面接触和机体运动趋势，不加新传感器即可建立盲走上界；若理想地形都过不了，应先修动作空间/动力学/奖励，不应先加相机。[S10][S13]</td>
+            </tr>
+            <tr>
+              <td>L3 连续上下楼梯<span class="state-line"><span class="pill pending">待建</span></span><span class="small">上楼、下楼、斜向接近、平台停驻</span></td>
+              <td>视觉条件地形 Actor：双目高度特征编码器 + 本体历史编码器 + 融合层 + MLP Actor；可在共享 L2 地形基座上扩展。</td>
+              <td>本体历史 + 机身坐标局部高度图；附置信度、无效掩码、图像帧龄；楼梯方向/步态相位作为条件。</td>
+              <td>16 轴腿/轮运动目标；可接 P2 落点辅助输出，但落点分数不直接代替关节动作。</td>
+              <td>策略目标 50 Hz；相机帧率和端到端数据年龄待硬件测量。</td>
+              <td>网络规模、参数量、CPU 占用待测。</td>
+              <td>上楼重点看下一阶立面、踏面和抬脚净空；下楼重点看近场下降沿与下一踏面，近场盲区通常更危险。显式高度特征可逐层测误差，也便于区分视野、匹配和策略问题。先验证双目几何，不先做 raw RGB 黑盒。[S10][S13]</td>
+            </tr>
+            <tr>
+              <td>L4 双足轮式滑行 / 平衡<span class="state-line"><span class="pill deployed">已部署</span></span><span class="small">双足欠驱动平衡、零速保持、滑行</span></td>
+              <td>历史编码器 + MLP Actor；合同字段含 `actor_size=56`、`mlp_velocity_size=3`，内部层间语义未完全确认。</td>
+              <td>当前 50 维 + 10×50 历史；历史用于补足姿态变化趋势。</td>
+              <td>16 维策略动作；部署按 glide 合同的 active/masked 通道执行，不能把 16 维简单等同 16 个通道都在输出控制。</td>
+              <td>50 Hz / 20 ms。</td>
+              <td>ONNX 1,432,969 B；约 35.8 万参数（按文件大小估算，含图开销）。</td>
+              <td>双足轮式支撑欠驱动，单帧难区分“姿态相同但正在向哪边倒”；历史提供短时运动趋势。字段名可核，内部语义仍需结构图确认。[S3]</td>
+            </tr>
+            <tr>
+              <td>M1 四足→双足起身<span class="state-line"><span class="pill deployed">已部署</span></span><span class="small">受控抬身、建立双足直立</span></td>
+              <td>3 层 MLP：512–256–128；参数量由平地同构结构反推。</td>
+              <td>53 维单帧本体观测。</td>
+              <td>16 维：腿部位置目标 + 轮目标；含前轮动作 mask（12/13）与航向补偿环。</td>
+              <td>50 Hz / 20 ms。</td>
+              <td>约 19.4 万参数（反推）；776,681 B ONNX。</td>
+              <td>起身方向有后仰过冲、前轮动作约束和独立准入/退出条件；单独权重便于分级验收和回滚。部署轮 Kd 实测值与交付配置差异要保留记录。[S2][S3][S4]</td>
+            </tr>
+            <tr>
+              <td>M2 双足→四足落地<span class="state-line"><span class="pill deployed">已部署</span></span><span class="small">受控下降、四足接触确认</span></td>
+              <td>3 层 MLP：512–256–128；参数量由平地同构结构反推。</td>
+              <td>53 维单帧本体观测。</td>
+              <td>16 维：腿部位置目标 + 轮目标；`gravity_z≤-0.96` 连续 3 帧作为落地锁存条件。</td>
+              <td>50 Hz / 20 ms。</td>
+              <td>约 19.4 万参数（反推）；776,689 B ONNX。</td>
+              <td>落地方向主要风险是膝部冲击、接触确认和慢降控制，与起身失败方式不同；独立策略比先合并成一个形态变换 Actor 更容易验收。[S2][S3]</td>
+            </tr>
+            <tr>
+              <td>R1 摔倒恢复<span class="state-line"><span class="pill trained">已训</span></span><span class="small">跌倒后重新建立四轮支撑</span></td>
+              <td>小型 MLP：42→128→128→128→12；ELU + Hardtanh ±2。</td>
+              <td>42 维单帧本体观测。</td>
+              <td>12 维腿部位置增量（scale 0.35）；四轮零速制动，不让恢复策略同时驱动轮子滚动。</td>
+              <td>50 Hz。</td>
+              <td>161,459 B ONNX；约 4.0 万参数（按层宽推算）。</td>
+              <td>恢复姿态分布与正常行走不同，必须独立训练和验收。当前俯卧恢复真机测试通过；仰卧翻身仍在优化，不能写成任意姿态全部通过。[S6] + 本轮用户补充</td>
+            </tr>
+            <tr>
+              <td>P1 双目视觉前端<span class="state-line"><span class="pill pending">待建</span></span><span class="small">为 L3 提供可测的地形几何</span></td>
+              <td>首版不必是神经网络：相机标定 → 极线校正 → SGBM/硬件立体匹配 → 置信度与无效掩码 → 机身坐标局部高度图。</td>
+              <td>同步左右 RGB、内外参/基线/焦距、分辨率、快门与曝光；记录左右硬件同步偏差、capture/ready/use/effective 时间戳、帧龄和匹配有效率。</td>
+              <td>深度/视差、局部高度图、置信度、无效掩码、数据年龄；不是关节动作。</td>
+              <td>相机帧率待硬件冻结；策略每 20 ms 读取最新已完成帧并检查帧龄。</td>
+              <td>传统匹配路线无神经网络参数量；运行耗时、内存和 P95 帧龄待测。</td>
+              <td>先把误差拆成标定、视差、遮挡、曝光、同步、时延和坐标变换；相机帧率不等于有效新鲜帧率。不能用仿真真值深度冒充真实双目输出。[S10]</td>
+            </tr>
+            <tr>
+              <td>P2 落点 / 接触评分<span class="state-line"><span class="pill pending">待建</span></span><span class="small">预测摆动腿/轮未来接触位置与支撑质量</span></td>
+              <td>训练期 Teacher 预测头；若需要在线风险判断，再训练部署 Student。首版用 Gaussian 接触分布（μ、σ），多峰场景再考虑热图。</td>
+              <td>Teacher：仿真特权状态 + 当前动作；Student（可选）：P1 高度 patch、置信度/掩码、本体历史、命令、摆动相位、腿 ID。</td>
+              <td>未来首次接触分布 μx/μy、σ；由此生成 3–5 个候选接触 patch，分别计算支撑面积/边缘裕量并形成小型落点热图。首版只生成训练奖励，不输出关节目标。</td>
+              <td>Teacher 离线训练；Student 若部署则目标随 50 Hz 策略更新。</td>
+              <td>辅助头参数量、Student 推理时延待测。</td>
+              <td>先用特权 Teacher 把“未来接触是否安全”变成摆动相密集奖励；只有 Student 误差与不确定度校准通过后才上机做风险门。轮足按轮胎接触斑计算，不照搬人形脚掌。[S13-d]</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">统一合同：AS2-W 现役策略 50 Hz / 20 ms；低层发布 200 Hz、ZOH 为设计口径。所有策略仍需逐项冻结观测来源/单位/坐标系/顺序/历史复位，以及动作顺序/缩放/默认姿态/限幅。未知的参数量、相机帧率和最坏推理时延均不补数。[S1][S3][S11]</p>
+      <div class="callout"><b>模型数的正确读法：</b>4 族 9 个“模型位置”是能力资产清单，不是要求训练 9 个完全独立网络。L2/L3 可共享地形编码基座；P1 是前端处理链，P2 是辅助头；M1/M2/R1 因状态分布和失败方式不同，仍建议保持独立。</div>
+      <div class="copyline"><span class="kind">标题句</span><p>9 个模型位置统一按输入、输出、频率和规模比较</p><span class="data">支撑句：平地和双足滑行已有部署策略；起身与落地保持独立；地形/楼梯共享地形基座并逐步加视觉，落点只做辅助预测。</span><span class="data">数据点：50 Hz 策略基线 · 16 轴执行 · 4 已部署 / 1 已训 / 4 待建</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>03 / 核心参数：哪些已固定，哪些不能外推</h2><p>AS2-W 现役值 · 2026-12-07；不等于新本体冻结值</p></div>
+    <div class="card">
+      <div class="gain-grid">
+        <div class="gain"><h4>策略周期</h4><div class="big">20 ms</div><p>50 Hz · 全策略 [S3]</p></div>
+        <div class="gain"><h4>动作维数</h4><div class="big">16</div><p>12 腿 + 4 轮轴 [S1][S3]</p></div>
+        <div class="gain"><h4>平地观测 / 动作</h4><div class="big">57 / 16</div><p>单帧策略 [S3]</p></div>
+        <div class="gain"><h4>平地网络</h4><div class="big">512–256–128</div><p>195,984 参数 [S5]</p></div>
+        <div class="gain"><h4>部署包</h4><div class="big">4 策略</div><p>单 ARM64 二进制 [S2]</p></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:42px">#</th><th style="width:175px">参数</th><th>AS2-W 现役值</th><th>适用范围 / 备注</th><th>来源</th></tr></thead>
+          <tbody>
+            <tr><td>01</td><td>策略周期 `step_dt`</td><td class="num">0.02 s（50 Hz）</td><td>全部策略</td><td>[S3][S11]</td></tr>
+            <tr><td>02</td><td>执行轴</td><td class="num">16（12 腿 + 4 轮）</td><td>全平台</td><td>[S1][S3]</td></tr>
+            <tr><td>03</td><td>关节顺序</td><td>BY-TYPE：FL/FR/RL/RR × hip/thigh/calf/foot</td><td>部署映射；换本体需复核</td><td>[S3]</td></tr>
+            <tr><td>04</td><td>观测 / 动作维数</td><td>平地 57/16；起身 53/16；滑行 50/16；落地 53/16；恢复 42/12</td><td>按策略分别定义</td><td>[S3][S6]</td></tr>
+            <tr><td>05</td><td>动作解码</td><td>`q=default+0.25·a`（髋 0.125）；轮 `dq=5.0·a`</td><td>平地 / 起身 / 落地；各策略通道需按合同理解</td><td>[S3]</td></tr>
+            <tr><td>06</td><td>输出限幅</td><td>`action_clip=100`（等于不限）；轮目标 98.47 rad/s</td><td>平地 / 起身 / 落地</td><td>[S3]</td></tr>
+            <tr><td>07</td><td>腿部 kp/kd</td><td>平地 55/2；起身 40/1；滑行 25/0.8；落地 40/1；站定 200/4</td><td>分策略；AS2-W 现值</td><td>[S3][S4]</td></tr>
+            <tr><td>08</td><td>轮部 kp/kd</td><td>平地 0/1.0；起身合同 0/1.0、部署实测 0/0.5；滑行 0/0.5；落地 0/1；站定 0/0.5</td><td>起身合同与部署值存在明确偏差</td><td>[S3][S4]</td></tr>
+            <tr><td>09</td><td>速度包线</td><td>平地 1.6/0.6/1.6；起身 0.8/0/0.8（运行期零命令）；滑行 vx 0.30–0.50、wz 0.5</td><td>依次为 vx/vy/wz；不是实测极速</td><td>[S3][S4]</td></tr>
+            <tr><td>10</td><td>命令整形</td><td>加速 [4,3,6]；减速 [5,3,6]（单位/s²）</td><td>平地 vx/vy/wz</td><td>[S3]</td></tr>
+            <tr><td>11</td><td>遥控超时</td><td class="num">200 ms</td><td>无新帧后命令归零</td><td>[S3]</td></tr>
+            <tr><td>12</td><td>跌倒判据</td><td>`gravity_z &lt; -0.52`（约 59° 倾斜）</td><td>平地策略保护条件</td><td>[S3]</td></tr>
+            <tr><td>13</td><td>落地锁存</td><td>`gravity_z ≤ -0.96` 连续 3 帧</td><td>50 Hz；用于落地判定</td><td>[S3]</td></tr>
+            <tr><td>14</td><td>起身姿态守卫</td><td>延迟 1.2 s；`reared_gx ≥ -0.50`；`|roll_gy| ≤ 0.60`</td><td>起身准入 / 退出保护</td><td>[S3]</td></tr>
+            <tr><td>15</td><td>自动衔接</td><td>起身稳定后 1 s 转滑行；落地出口 0.4 s 斜坡回站定</td><td>状态机时序</td><td>[S2][S4]</td></tr>
+            <tr><td>16</td><td>踏步轮速保护</td><td>warn 30 / hard 40 rad/s</td><td>仅踏步表放宽；基础表仍为 15/20</td><td>[S2][S4]</td></tr>
+            <tr><td>17</td><td>会话兜底</td><td class="num">900 s</td><td>超时自动结束</td><td>[S2]</td></tr>
+            <tr><td>18</td><td>部署形态</td><td>ARM64（CPRO）单二进制，4 策略；ORT 1.22 构建 / 1.32 导出校验</td><td>站定为 CSV + PD，不是策略模型</td><td>[S2][S5]</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">参数表记录的是 AS2-W 当前归档合同。换本体后，关节限位、质量/惯量、轮径/减速比、IMU 坐标、增益与阈值都需要重新核对；不能直接称为 Collie 已冻结参数。[S1][S3][S8]</p>
+      <details>
+        <summary>四策略增益与速度包线（含当前部署偏差）</summary>
+        <div class="inside">
+          <div class="table-wrap">
+            <table><thead><tr><th>策略</th><th>腿 kp/kd</th><th>轮 kp/kd</th><th>速度包线</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td>起身 `risev914000`</td><td>40/1</td><td><b>0/0.5</b></td><td>0.8/0/0.8（运行期零命令）</td><td>交付合同轮 kd=1.0；部署实测改用 0.5，1.0 时起身关节抖动；偏差已由常量与 audit 固定。[S4]</td></tr>
+                <tr><td>滑行 `glide_26000`</td><td>25/0.8</td><td>0/0.5</td><td>vx 0.30–0.50；wz 0.5</td><td>与交付合同一致。[S4]</td></tr>
+                <tr><td>落地 `19a.10-31800`</td><td>40/1</td><td>0/1</td><td>受控慢降，≤10 s</td><td>增益与交付合同一致。[S3][S4]</td></tr>
+                <tr><td>平地踏步 `fsall16_kd1`</td><td>55/2</td><td>0/1.0</td><td>1.6/0.6/1.6</td><td>踏步轮速保护 warn30 / hard40 rad/s。[S2][S4]</td></tr>
+                <tr><td>站定 `factorystand`（非策略）</td><td>200/4</td><td>0/0.5</td><td>—</td><td>工厂 CSV 磁带 + PD。[S3][S4]</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+      <div class="copyline"><span class="kind">标题句</span><p>先固定 AS2-W 的观测、动作、频率与增益合同</p><span class="data">支撑句：四个策略均按 50 Hz 运行，观测/动作维数和分策略增益已有归档；这些是当前平台的部署值，不代表新本体参数已经冻结。</span><span class="data">数据点：16 轴 · 50 Hz · 平地 195,984 参数</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>04 / 开发进展：四合一主链离线链到 G7；R1 已有局部真机结果</h2><p>G1–G7 通过；四合一主链 G8、G9 未做；R1 趴姿测试另计</p></div>
+    <div class="card">
+      <div class="gate-grid" aria-label="九道开发闸门">
+        <div class="gate"><div class="g">G1 · PASS</div><b>训练 / 权重</b><small>4 策略 + 恢复 ckpt</small></div>
+        <div class="gate"><div class="g">G2 · PASS</div><b>ONNX 导出</b><small>单文件；外部张量 0</small></div>
+        <div class="gate"><div class="g">G3 · PASS</div><b>导出对拍</b><small>平地误差 9.54e-06</small></div>
+        <div class="gate"><div class="g">G4 · PASS</div><b>控制器 parity</b><small>60 帧逐项对拍</small></div>
+        <div class="gate"><div class="g">G5 · PASS</div><b>sim2sim</b><small>10 例 0 摔</small></div>
+        <div class="gate"><div class="g">G6 · PASS</div><b>构建 / audit</b><small>CTest 8/8；rc=0</small></div>
+        <div class="gate"><div class="g">G7 · PASS</div><b>CPRO dry-run</b><small>FIELD_RC=0</small></div>
+        <div class="gate todo"><div class="g">G8 · 未做</div><b>四合一主链真机运动</b><small>不含 R1 独立趴姿测试</small></div>
+        <div class="gate todo"><div class="g">G9 · 未做</div><b>长期可靠性</b><small>重复 / 注入 / 泛化</small></div>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>闸门</th><th>当前证据</th><th>解读</th><th>来源</th></tr></thead><tbody>
+          <tr><td>G1 训练 → 权重</td><td>4 个部署策略 + 恢复均有 checkpoint；恢复训练 128 环境 × 600 iter，约 184 万步</td><td>有模型资产；R1 俯卧局部测试通过，不等于所有恢复姿态已验收</td><td>[S2][S6]</td></tr>
+          <tr><td>G2 ONNX 导出</td><td>单文件、`n_external_tensors=0`；opset 17</td><td>部署格式检查通过</td><td>[S2][S5]</td></tr>
+          <tr><td>G3 导出对拍</td><td>平地 max abs error 9.54e-06；恢复 2.03e-06</td><td>PyTorch / ONNX 输出一致性通过</td><td>[S5][S6]</td></tr>
+          <tr><td>G4 控制器 parity</td><td>60 帧：obs 1.10e-07、action 8.94e-07、target 1.31e-06</td><td>C++ 观测重建与磁带对拍通过</td><td>[S5]</td></tr>
+          <tr><td>G5 sim2sim</td><td>10 例（N/P/W）0 摔；跟踪比 0.9432–1.0837；最大倾角 ≤2.23°</td><td>仅限归档包线与仿真测试集</td><td>[S5]</td></tr>
+          <tr><td>G6 构建 + audit</td><td>x86 / ARM64；CTest 8/8；offline audit rc=0，6 条 AUDIT PASS</td><td>构建、测试和静态检查通过</td><td>[S2][S4]</td></tr>
+          <tr><td>G7 CPRO dry-run</td><td>只读，不发 LowCmd；FIELD_RC=0；low packets 约 1033</td><td>部署环境 dry-run 通过，不是运动测试</td><td>[S2][S4]</td></tr>
+          <tr><td>G8 四合一主链真机运动</td><td><b style="color:var(--red)">未做</b></td><td>1207 四合一主链仍未完成真机运动验收；R1 独立恢复测试不替代这道闸门</td><td>[S2][S4]</td></tr>
+          <tr><td>G9 长期可靠性</td><td><b style="color:var(--red)">未做</b>；30 次重复、异常注入、路面泛化未见结果</td><td>可靠性证据缺失</td><td>[S2][S4]</td></tr>
+        </tbody></table>
+      </div>
+      <div class="gap-grid">
+        <div class="gap-card"><div class="big">1.6 vs 3 m/s</div><h3>速度能力仍有差距</h3><p>1.6 m/s 是现有平地命令包线；3 m/s 是四轮足产品目标。没有真机极速测试数据。[S3][S8]</p></div>
+        <div class="gap-card"><div class="big">17 cm · 0 覆盖</div><h3>复杂地形与楼梯策略空白</h3><p>当前没有已部署的地形 / 楼梯策略；17 cm 是需求上限，不是现有通过高度。[S8][S10]</p></div>
+        <div class="gap-card"><div class="big">29 / 50</div><h3>趴姿真机已过，仰卧翻身仍优化</h3><p>任意姿态 sim2sim 为 29/50，对比 PD 14/50；最新趴姿恢复测试已通过，仰卧翻身仍未完成。[S6] + 本轮用户补充</p></div>
+      </div>
+      <div class="peer"><b>同行参考（志刚团队，2026-12-04 交流，二手纪要）：</b>4 个技能 + 1 个恢复；50 Hz、3 层 MLP（512–256–128）；4096 并行环境、基础多地形约 3000 轮、平均推理约 8 ms；一组盲走权重覆盖 7 类地形，16 cm 以上楼梯仍需增训。仅作方向参照，不做同口径领先 / 落后百分比判断。[S9]</div>
+      <div class="copyline"><span class="kind">标题句</span><p>四合一主链离线链已通过，主链真机验收和长期可靠性仍未完成</p><span class="data">支撑句：训练、导出、对拍、sim2sim、ARM64 构建、audit 与 dry-run 均有记录；下一道真正的产品门槛是分级真机测试，而不是继续把离线通过写成运动成功。</span><span class="data">数据点：G1–G7 通过 · 四合一 G8 未做 · G9 未做</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>05 / 下一步竞争力：把三个方向讲成具体模型</h2><p>不是三个技术名词，而是输入、网络、输出、训练和验收组成的路线</p></div>
+    <div class="sequence">
+      <div class="seq"><div class="n">STEP 01 · 先做</div><b>本体历史 / 盲走地形</b><small>用 CENet 学运动趋势与隐式地形上下文，先测不加相机能到哪里。</small></div>
+      <div class="seq"><div class="n">STEP 02 · 再补</div><b>双目几何 / 落点预测</b><small>只把视觉用于必须提前知道的台阶、沟壑和下降沿；预测接触前的支撑质量。</small></div>
+      <div class="seq"><div class="n">STEP 03 · 后收敛</div><b>Latent MoE / 评分卡</b><small>技能积累后再合并兼容的移动策略，并用跨仿真评分筛选 checkpoint。</small></div>
+    </div>
+    <div class="strategy-stack">
+      <article class="strategy-card">
+        <div class="strategy-top"><div><div class="rank">优先级 01 · DREAMWAQ 系</div><h3>感知运控：先盲走，再用双目补“必须预见”的地形</h3><p>核心目标：先分离运动能力与视觉信息瓶颈，不要一开始就把原始 RGB 塞进一个大 Actor。</p></div><span class="pill pending">待建</span></div>
+        <div class="strategy-body">
+          <div class="architecture">
+            <div class="arch-title">阶段 A · 盲走基线（CENet + 非对称 Actor–Critic）</div>
+            <div class="arch-node">本体历史 o(t-H:t)<em>IMU / 重力投影 / q,dq / 上一拍动作 / 速度命令</em></div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node blue">CENet 共享历史编码器<em>学习机体运动状态与隐式地形上下文</em></div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-split"><div class="arch-node green">速度估计头<em>v̂</em></div><div class="arch-node green">上下文头<em>地形 latent z</em></div></div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node blue">当前本体 + v̂ + z → MLP Actor<em>输出 12 腿目标 + 4 轮目标</em></div>
+            <div class="arch-arrow">↕</div>
+            <div class="arch-node amber">特权 Critic（仅训练）<em>仿真高度扫描 / 接触 / 真值速度</em></div>
+            <div class="arch-caption">DreamWaQ 的 CENet 是共享编码器 + 多头：一支估计机体速度，另一支重建下一时刻观测并形成环境 latent；Actor 部署只依赖本体历史。[S13-a]</div>
+          </div>
+          <div class="strategy-details">
+            <div class="detail"><b>输入设计</b><p>建议先从 5 帧历史做基线，再对 5–10 帧做消融；观测字段沿用 AS2-W 本体量与命令，不新增相机依赖。</p></div>
+            <div class="detail"><b>输出设计</b><p>速度估计 v̂ + 地形 latent z 进入 Actor；Actor 沿用 16 轴动作合同。Critic 可读特权地形量，但部署 Actor 不能读仿真真值。</p></div>
+            <div class="detail"><b>训练方法</b><p>Isaac Lab 中用 PPO + 非对称 Actor–Critic；渐进增加坡度、粗糙度、摩擦、负载和电机响应变化，避免随机化一开始过强。</p></div>
+            <div class="detail"><b>频率 / 规模</b><p>策略目标 50 Hz；建议 5 帧历史起步。CENet 与 Actor 参数量、ARM64 推理时延均待测。</p></div><div class="detail"><b>验证重点</b><p>按坡、起伏、草地/砂石、单点台阶分层统计成功率、速度误差、倾角、打滑和最差工况；17 cm 台阶、30° 坡、±5 cm 起伏作为需求参照，不是现有成绩。负落差超过 8 cm 的急停需求单独验收。</p></div>
+            <div class="detail full"><b>为什么先盲走 / 轮足差异</b><p>轮式滚动本身可以处理不少低矮障碍和小幅起伏，盲走的覆盖范围可能比纯足式更大；但坑洞、负台阶和大于 8 cm 的落差无法靠本体历史可靠预见，需要视觉或保守急停。如果“理想地形真值”输入仍过不了目标障碍，问题在动力学、动作空间、执行器或奖励，不是相机；只有理想地形能过、盲走不能过，才说明提前感知有真实增益。</p></div>
+          </div>
+        </div>
+        <div class="strategy-bottom"><div class="deliverable"><b>阶段交付</b>一套不依赖新增传感器的 L2 盲走基线、地形分层成绩和失败地图；这张失败地图决定哪些场景必须接双目。</div><div class="failure"><b>失败长什么样</b>盲走无法可靠处理坑洞、负台阶和被遮挡的下降沿；历史信息只能推断已发生的动力学反馈，不能凭空知道尚未接触的几何。</div></div>
+        <div class="callout-warn"><b>视觉阶段怎么接：</b>采用已有双目方案路线 A：同步 RGB → 标定/极线校正 → 立体匹配 → 置信度/无效掩码 → 机身坐标局部高度图 → 与本体 latent 融合。相机 P0 参数至少冻结基线、fx、分辨率、FOV、全局/滚动快门、曝光、左右硬同步偏差，以及 capture→ready→policy-use→joint-effective 的 P95/P99 时序。Isaac Sim 作为联合仿真主平台，Isaac Lab 负责 RL 训练；MuJoCo 可作为独立 sim2sim 压测引擎，不替代主平台。[S10][S14]</div>
+        <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>对照组</th><th>策略可见信息</th><th>回答的问题</th></tr></thead><tbody>
+          <tr><td>G0 盲走</td><td>本体历史 + 命令</td><td>没有相机时，靠接触反馈能到什么上限？</td></tr>
+          <tr><td>G1 全局理想地形</td><td>完整地形真值</td><td>本体运动学、动力学和动作空间本身能不能完成任务？</td></tr>
+          <tr><td>G2 视野内理想几何</td><td>仅相机实际可见范围的理想深度</td><td>安装位置、近场盲区和遮挡是否已限制任务？</td></tr>
+          <tr><td>G3 真实立体匹配</td><td>理想 RGB → 实际匹配算法</td><td>标定、视差和匹配算法造成多少损失？</td></tr>
+          <tr><td>G4 退化真实链路</td><td>低纹理/暗光/模糊/噪声 + 延迟/丢帧</td><td>真实传感器与时序条件下是否仍可用？</td></tr>
+          <tr><td>G5 raw RGB 端到端</td><td>左右 RGB → CNN/时序编码器 → Actor</td><td>显式高度路线有明确瓶颈后，端到端是否有可测收益？</td></tr>
+        </tbody></table></div>
+        <div class="ppt-copy"><b>PPT 可直接写</b><p>先用本体历史建立盲走地形基线，再用双目局部高度补足楼梯和负障碍的提前预判；通过“理想地形—相机视野—真实双目—在线策略”四层对照，定位能力瓶颈。</p></div>
+      </article>
+
+      <article class="strategy-card">
+        <div class="strategy-top"><div><div class="rank">优先级 02 · SSR 系</div><h3>落点预测：预测“下一次接触在哪里、能不能撑住”</h3><p>核心目标：把楼梯/沟壑的落脚质量从视频复盘变成模型可输出、可评估的量。</p></div><span class="pill pending">待建</span></div>
+        <div class="strategy-body">
+          <div class="architecture">
+            <div class="arch-title">P2 · 先训练期 Teacher，再决定是否部署 Student</div>
+            <div class="arch-split"><div class="arch-node amber">仿真 Teacher（训练期）<em>特权状态 s + 当前动作 a</em></div><div class="arch-node">部署 Student（可选）<em>P1 高度 patch + 本体历史 + 相位</em></div></div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node blue">未来首次有效接触位置监督<em>按当前 base frame 表达；四条腿分别预测</em></div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-split"><div class="arch-node green">接触位置分布<em>μx, μy + 不确定度 σ</em></div><div class="arch-node green">候选落点评分<em>3–5 个候选 patch / 支撑缺失率</em></div></div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node amber">摆动相密集奖励；Student 通过校准后才做在线风险门<em>不直接输出关节目标</em></div>
+            <div class="arch-caption">SSR 原文的 imagination model 在训练期用特权状态和当前动作预测未来首次接触位置的 Gaussian 分布；再把分布投到地形 patch 上计算支撑缺失率，形成触地前的密集奖励。它不等于必须部署一个独立在线控制器。[S13-d]</div>
+          </div>
+          <div class="strategy-details">
+            <div class="detail"><b>输入设计</b><p>P1 输出的局部高度 patch、有效掩码和置信度；再拼接本体历史、速度命令、当前摆动腿 ID、摆动相位与滚动/踏步模式。</p></div>
+            <div class="detail"><b>输出设计</b><p>每条摆动腿预测未来接触点分布 μ=(x,y) 与 σ，并输出支撑评分。若多个不相连的安全区域同时存在，再从单峰分布升级为多峰热图。</p></div>
+            <div class="detail"><b>训练方法</b><p>仿真用未来首次有效接触点作监督目标，位置分布用 Gaussian NLL；支撑头用足端/轮胎接触区域的有效支撑比例、离边缘距离等标签训练，再与 PPO 联合微调。</p></div>
+            <div class="detail"><b>频率 / 规模</b><p>目标随 50 Hz 策略更新；辅助头参数量、计算时延和有效预测提前量待测。</p></div><div class="detail"><b>控制中的用途</b><p>首版先作为辅助奖励；在线 Student 校准通过后，支撑差可触发减速、换落点、滚动转踏步或停车。它不是第二个关节控制器，也不能绕过 OutputGuard。</p></div>
+            <div class="detail full"><b>轮足平台必须做的改造</b><p>SSR 面向人形脚掌；AS2-W 要按轮胎宽度、半径、接触斑和轮轴方向计算支撑区域。滚动相不必每拍预测落点，只有踏步、上台阶、跨沟和滚动转踏步时重点启用。</p></div>
+          </div>
+        </div>
+        <div class="strategy-bottom"><div class="deliverable"><b>阶段交付</b>仿真落点预测头 + 支撑评分；先对比“有/无落点引导”的楼梯上/下行成功率、落边率、滑移和中途停驻能力。</div><div class="failure"><b>失败长什么样</b>视觉无效区却给出高置信落点；预测点准确但轮胎接触斑没有足够支撑；仿真摩擦/边缘模型与实机不一致，评分无法预测真实打滑。</div></div>
+        <div class="callout-warn"><b>不要照搬 SSR 全套：</b>SSR 的整体策略还包含 CNN 深度编码、本体历史 MLP、GRU 融合、速度估计、地形 latent、MoE Actor、潜空间镜像等变和多判别器 AMP。AS2-W 第一阶段只拿“未来接触分布 + 支撑缺失率”做训练增强，再把它离散成 3–5 个候选 patch 供轮足评分；人形动作风格判别不是当前最直接的缺口。先做训练期 Teacher，Student 是否上机由误差校准决定。[S13-d]</div>
+        <div class="ppt-copy"><b>PPT 可直接写</b><p>在踏步和楼梯阶段增加落点预测辅助头，提前估计轮/足未来接触位置及支撑质量，把“踩哪、是否靠边、能否支撑”转成训练奖励和风险判断；滚动阶段不额外启用。</p></div>
+      </article>
+
+      <article class="strategy-card">
+        <div class="strategy-top"><div><div class="rank">优先级 03 · RoboGauge 系</div><h3>Latent MoE + sim2sim 评分卡：让兼容技能共享表示，并量化筛选模型</h3><p>核心目标：技能增加后，不靠堆独立策略和人工挑 checkpoint；先提高地形/命令表示能力，再谈减少模型切换。</p></div><span class="pill pending">待建</span></div>
+        <div class="strategy-body">
+          <div class="architecture">
+            <div class="arch-title">MoE · 放在表示编码器，不放在动作头</div>
+            <div class="arch-node">本体历史 + 速度命令 + 接触模式<em>可选：可信的地形 latent</em></div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-split"><div class="arch-node">Expert E1<em>平地/速度表征</em></div><div class="arch-node">Expert E2<em>坡面/粗糙地形</em></div><div class="arch-node">Expert E3<em>台阶/离散接触</em></div><div class="arch-node">Expert E4…K<em>其他命令/地形组合</em></div></div>
+            <div class="arch-arrow">↘　↓　↙</div>
+            <div class="arch-node blue">Gating Network + Softmax 权重<em>按历史观测和命令给专家加权</em></div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node green">融合 latent z = Σ ωk Ek(o)</div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node blue">统一 Actor<em>输出固定 16 轴移动动作合同</em></div>
+            <div class="arch-caption">RoboGauge 论文把 MoE 放在 student encoder：门控根据历史观测产生 softmax 权重，对专家 latent 加权，再交给 Actor；另加负载均衡损失，避免单个专家独占。[S13-c]</div>
+          </div>
+          <div class="strategy-details">
+            <div class="detail"><b>输入设计</b><p>本体历史、速度命令、接触/步态模式；如果 P1 已有可靠高度特征，可加入地形 latent。无效或过期视觉不能参与门控。</p></div>
+            <div class="detail"><b>输出设计</b><p>专家只输出 latent，不各自输出关节动作；统一 Actor 输出同一动作合同。保留专家权重、激活分布和门控变化，便于定位误判。</p></div>
+            <div class="detail"><b>训练方法</b><p>多地形、多命令 PPO；可参考 CTS 同步训练特权 Teacher 与部署 Student；门控加负载均衡约束，防止专家塌缩。先做 8 专家原型，专家数不是冻结参数。</p></div>
+            <div class="detail"><b>频率 / 规模</b><p>目标仍为 50 Hz（20 ms/拍）；本地方案按 4–6 个移动技能、8–16 个小专家估计，先从 8 个开始并与更少/更多专家做消融。CPU 2 大核预算下的参数量与最坏时延待测。</p></div><div class="detail"><b>首版范围</b><p>长期只覆盖移动族：平地、地形、楼梯和双足滑行；第一轮先合并 L1/L2/L3 这类四足移动且动作合同接近的技能，再给 L4 加 morphology token 与形态专属解码做消融。M1/M2/R1 和安全链不并入。T1 矩阵中四足移动共享 57 维×10 帧观测、双足移动共享 49 维×10 帧，但不同策略仍有 action mask、scale 和增益差异；这支持“共享编码器”，不支持直接合并所有动作头。[S12]</p></div>
+            <div class="detail full"><b>评分卡怎么建</b><p>Isaac Sim 是联合仿真主平台，Isaac Lab 负责 RL 训练；MuJoCo 用作独立 sim2sim 压测，不再维护第二套主仿真平台。RoboGauge 原文采用 7 类地形配置、10 个难度层级、9 组域随机化；其指标由 6 项本体指标加 ZMP 与摩擦裕量组成。AS2-W 可先按地形/难度/命令/摩擦/负载/电机增益/延迟/观测噪声建矩阵，并适配为线/角速度误差、电机功率、关节限位、姿态稳定、力矩平滑、支撑裕量和摩擦/滑移裕量。若没有可靠接触力，ZMP/摩擦相关值必须标成估计量。聚合可参考其“最差 50% 工况均值 + 多随机种子 + 难度逐级搜索”；论文的 80% 成功率门槛只能作方法参考，AS2-W 应按产品风险重定。跌倒、保护触发、超时和推理 P95/P99 另设硬门槛。</p></div>
+          </div>
+        </div>
+        <div class="strategy-bottom"><div class="deliverable"><b>阶段交付</b>一套可复现的 checkpoint 评分卡：每个模型有分地形成绩、最差工况、跨引擎差异和运行时延；通过硬门槛后再进入 parity、audit、dry-run 和分级真机。</div><div class="failure"><b>失败长什么样</b>门控在相邻帧频繁跳变、专家塌缩、融合 latent 造成动作突变、CPU 最坏时延超预算；评分卡高分但真机失败，说明仿真指标没有覆盖关键硬件差异。</div></div>
+        <div class="callout-warn"><b>需要修正一个预期：</b>MoE 不自动降低推理成本。若每拍都计算多个专家，运算量可能高于单一 MLP；它首先解决多地形表示与技能泛化，能否减少模型切换要靠消融验证。RoboGauge 论文的 AC-MoE / MCP 动作侧组合在其实验中出现损失发散，因此首版不把专家直接混到动作头。[S13-c]</div>
+        <div class="ppt-copy"><b>PPT 可直接写</b><p>在移动策略的隐空间引入门控专家，按命令与地形上下文组合特征，由统一 Actor 输出动作；配套 Isaac→MuJoCo 评分卡，从跟踪、安全、能耗、滑移和最差地形筛选可迁移 checkpoint。</p></div>
+      </article>
+    </div>
+    <div class="priority">
+      <b>研发顺序与边界：</b>
+      <ol>
+        <li>先交付 L2 盲走基线和失败地形清单；用理想几何、双目视野真值、真实双目和在线策略四层实验决定视觉是否必要。[S10][S13-a]</li>
+        <li>再做 P1 高度前端与 P2 落点辅助头，先在楼梯上/下行验证预接触预测和支撑评分；轮足接触几何要自行适配，不能直接照搬人形脚掌。[S10][S13-d]</li>
+        <li>等移动策略数量和训练数据足够后，再做 latent MoE + 评分卡。第一版优先 L1/L2/L3；L4 双足滑行需要形态条件，M1/M2/R1 和安全保持独立。[S13-c]</li>
+      </ol>
+    </div>
+    <div class="copyline"><span class="kind">标题句</span><p>用盲走建立地形基线，用落点预测攻楼梯，再用 latent MoE 收敛移动策略</p><span class="data">支撑句：CENet 从本体历史学习隐式地形；双目高度与落点头解决必须预见的接触；MoE 在隐空间融合兼容技能，并由跨仿真评分卡筛选 checkpoint。</span><span class="data">数据点：DreamWaQ · SSR · RoboGauge（均为外部技术锚点，不是 AS2-W 已有成绩）</span></div>
+  </section>
+
+  <section class="section" id="ppt-component-library">
+    <div class="section-head"><h2>PPT 可复用组件｜文字、图形与表格</h2><p>可按需复制每块文字；图形按同样的结构在 PPT 中重建</p></div>
+    <div class="copy-grid">
+      <article class="copy-card">
+        <h3>组件 A｜技术方案总述（页首横幅）</h3>
+        <div class="headline">控制器范式按任务选，网络构型按信息选</div>
+        <div class="support">先按运动目标和执行器分工选择反馈/模型控制或学习策略，再决定独立、分层或分区混合组织；CSV、关键帧和动作片段作为参考轨迹资产，由跟踪控制器或策略执行。学习策略再按观测模态和时间依赖选择 MLP、时序编码、感知编码或专家融合结构。</div>
+        <div class="data-points">建议视觉：标题 + 一句支撑句；右侧放 16 轴 / 50 Hz 两个数字，不要再放长段背景。</div>
+      </article>
+      <article class="copy-card">
+        <h3>组件 B｜三层技术选型图（横向三卡）</h3>
+        <div class="headline">控制器范式 + 控制组织 + 参考资产 + 网络构型</div>
+        <div class="support"><b>控制器范式：</b>反馈/模型控制｜学习策略。<br><b>控制组织：</b>独立｜分层｜分区混合。<br><b>参考轨迹：</b>CSV｜关键帧｜样条｜示教片段（参考资产）。<br><b>网络构型：</b>前馈 MLP｜时序编码｜感知编码｜专家融合。</div>
+        <div class="data-points">建议视觉：三张浅色卡片；第二张内部分成“控制组织”和“参考轨迹”两行，并用箭头表示上层调度 CSV 片段、下层跟踪器执行。</div>
+      </article>
+      <article class="copy-card">
+        <h3>组件 C｜规格与进展表（主体）</h3>
+        <div class="headline">每行一个模型位置，四列统一口径</div>
+        <div class="support"><b>列 1：</b>模型位置 / 状态。<b>列 2：</b>控制器范式 / 控制组织 / 网络构型。<b>列 3：</b>输入→输出、频率、参数量。<b>列 4：</b>已完成证据 + 下一步验收。P1/P2 要标明是感知前端/辅助头，不是独立移动 Actor。</div>
+        <div class="data-points">建议视觉：细线表格；只给状态上色，数字右对齐；未知值写“待测”，不要用估算冒充冻结值。</div>
+      </article>
+      <article class="copy-card">
+        <h3>组件 D｜进度与路线（页脚横条）</h3>
+        <div class="headline">四合一离线链已到 G7；主链真机运动待验</div>
+        <div class="support">L1/L4/M1/M2 已部署；R1 已训，俯卧恢复真机通过、仰卧翻身优化中。下一步按“盲走地形 → 双目几何与落点辅助 → Latent MoE 评分卡”推进。</div>
+        <div class="data-points">建议视觉：左侧 G1–G7 绿色连续条，G8/G9 灰红虚线；右侧单独放 R1 局部真机结果，避免与四合一主链混算。</div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>06 / 附录：可直接搬进 PPT 的文案</h2><p>标题句 ≤40 字；支撑句 ≤120 字；数据点每块不超过 3 个</p></div>
+    <div class="copy-grid">
+      <article class="copy-card"><h3>主标题 / 技术方案</h3><div class="headline">控制器范式按任务选，网络构型按信息选</div><div class="support">先按动作目标选择反馈/模型控制或学习策略，再决定独立、分层或分区混合组织；CSV 和关键帧作为参考轨迹资产，由控制器或策略跟踪。学习策略再按信息需求选择前馈 MLP、时序编码、感知编码或专家融合结构；所有输出统一经过安全约束。</div><div class="data-points">数据点：2 类控制器范式 · 3 类控制组织 · 4 组网络构型</div></article>
+      <article class="copy-card"><h3>模型地图</h3><div class="headline">把 36 个动作收敛为 4 族、9 个模型位置</div><div class="support">动作数量不等于策略数量：站定、CSV、PD、过渡序列和安全逻辑不需要各自训练 RL 网络；感知前端与落点评分也不是独立移动 Actor。</div><div class="data-points">数据点：4 族 · 9 位置 · 约 7 个动作需要自有 RL（推算）</div></article>
+      <article class="copy-card"><h3>核心模型方案</h3><div class="headline">平地用单帧，双足滑行用历史，转换与恢复独立</div><div class="support">平地单帧 MLP 已有离线证据；双足滑行加入短时历史捕捉平衡趋势；起身、落地和恢复因动力学与状态分布不同而独立。地形先盲走，再加视觉和落点辅助。</div><div class="data-points">数据点：57/16 · 50 Hz · 恢复 42/12</div></article>
+      <article class="copy-card"><h3>参数基线</h3><div class="headline">固定的是 AS2-W 部署合同，不是跨本体参数</div><div class="support">观测/动作维数、策略周期、动作缩放、分策略增益和保护阈值已有归档；新本体质量、惯量、关节限位、IMU 坐标和时延仍需重新标定。</div><div class="data-points">数据点：16 轴 · 50 Hz · 平地 195,984 参数</div></article>
+      <article class="copy-card"><h3>开发进度</h3><div class="headline">四合一主链离线链已通过，真机验收仍未完成</div><div class="support">训练、ONNX 导出、两级 parity、sim2sim、ARM64 构建、audit 与 dry-run 均有记录；R1 俯卧恢复另有真机通过结果，仰卧翻身仍在优化。</div><div class="data-points">数据点：G1–G7 通过 · 四合一 G8 未做 · G9 未做</div></article>
+      <article class="copy-card"><h3>竞争力 1｜感知运控</h3><div class="headline">先盲走，再让双目解决必须预见的地形</div><div class="support">用 CENet 从本体历史估计机体速度与地形 latent；部署 Actor 只用可测本体量。盲走失败明确来自提前可见信息后，再接双目局部高度图。</div><div class="data-points">数据点：5 帧历史起步 · 50 Hz 策略 · CENet</div></article>
+      <article class="copy-card"><h3>竞争力 2｜落点预测</h3><div class="headline">预测摆动腿的未来接触位置与支撑质量</div><div class="support">训练期用仿真特权状态预测未来接触分布（μ、σ），把轮/足支撑缺失率变成摆动相密集奖励；需要在线风险门时，再训练只看双目与本体量的 Student。</div><div class="data-points">数据点：μx/μy · 3–5 个候选 patch（建议） · 支撑分数</div></article>
+      <article class="copy-card"><h3>竞争力 3｜Latent MoE + 评分卡</h3><div class="headline">用隐空间专家融合兼容移动技能</div><div class="support">门控网络按历史观测和命令加权多个专家 latent，由统一 Actor 输出固定动作合同；配套 Isaac Lab→MuJoCo 评分卡，从跟踪、安全、能耗、滑移和最差地形筛选 checkpoint。</div><div class="data-points">数据点：4–6 个移动技能（方案估计） · 8–16 个专家（方案范围） · 8 项指标参考</div></article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>07 / 口播稿（约 60–90 秒）</h2><p>讲清技术路线与风险，不逐项念参数</p></div>
+    <div class="card script">
+      这页想表达的不是我们已经有很多模型，而是 AS2-W 的运动控制已经有了一个可以继续扩展的基础。现在最核心的是四足和双足两种形态的闭环：平地移动、双足滑行，以及起身和落地四个策略已经放进同一个 ARM64 部署包。摔倒恢复也有独立模型，但俯卧恢复真机测试已通过，仰卧翻身仍在优化，尚不能称任意姿态恢复完成。<br><br>
+      下一步我不建议一上来就做一个很大的端到端视觉模型。先用本体历史做盲走基线，确认坡地、起伏和单点台阶到底卡在运动能力还是感知；如果问题确实来自提前看不见，再加入双目局部高度图。楼梯还需要进一步回答落脚位置是否可靠，所以落点预测先作为辅助评分，而不是另起一个控制器。等这些技能逐渐增加，再考虑把专家放进隐空间，用统一 Actor 和 sim2sim 评分卡减少模型切换。<br><br>
+      当前四合一主链已经走完训练、导出、对拍、仿真、构建、审计和 dry-run，但主链真机运动和长期可靠性还没有验证。R1 已有俯卧恢复真机通过结果，下一步是补齐仰卧翻身。近期重点仍是把双形态主链跑稳，再按地形、楼梯和恢复的失败证据逐步扩展。
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>08 / 15 个开放问题：逐条裁决</h2><p>结论 → 依据 → 可放 PPT 的保守措辞</p></div>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="qtable"><thead><tr><th>问题</th><th>结论与依据</th><th>PPT 保守措辞</th></tr></thead><tbody>
+          <tr><td>Q1 口径</td><td>全部现役数据限定为 AS2-W 2026-12-07 归档；产品目标只作参照。差距建议写“差距 / 待攻”，比“下一阶段目标”更诚实，避免暗示已立项或已排期。[S2][S8]</td><td>“以下为 AS2-W 现役进展，产品指标仅作能力参照。”</td></tr>
+          <tr><td>Q2 固定了什么</td><td>固定的是当前版本权重、观测/动作合同、50 Hz 周期、解码、分策略增益和保护参数；不代表新本体冻结。未冻结：本体动力学与增益重标、推理 WCET、感知帧龄/相机参数，以及恢复训练/部署口径。[S2][S3][S4]</td><td>“AS2-W 部署合同已归档；跨本体参数仍需重标。”</td></tr>
+          <tr><td>Q3 主结论</td><td>主标题改为“控制器范式按任务选，网络构型按信息选”；先讲选型逻辑，再用规格/进展表说明当前落地情况。原“先跑稳双形态，再补地形、楼梯与感知”保留为研发推进顺序。[S1][S7][S9]</td><td>“控制器范式、控制组织、参考轨迹、网络构型和训练方法分层设计。”</td></tr>
+          <tr><td>Q4 9 个位置</td><td>保留 9 个能力位置。L2/L3 分开验收但可共享地形基座；M1/M2 先独立；未来双足行走可复用滑行的状态编码，但离散接触与滚动控制是否共用 Actor 待验证。[S1][S3][S10]</td><td>“按能力设 9 个位置，网络共享以实测为准。”</td></tr>
+          <tr><td>Q5 驻留策略数</td><td><b>待定。</b>现有资料没有 ARM64 峰值 RSS、模型加载时间或各策略 WCET，不能给出“最多同时驻留 N 个”。当前已知是 4 个策略共存于一个二进制；并发推理上限不是模型数量。建议预加载候选模型，但需测内存、加载抖动和最坏推理时间。[S2][S11]</td><td>“4 策略单包部署；并发与驻留上限以 ARM64 实测为准。”</td></tr>
+          <tr><td>Q6 Policy Registry</td><td>应补 `policy_id + SHA + Manifest` 的资产绑定，但不挤进这一页的模型方案主体；作为下一份模型资产治理任务。当前 Action Graph 没有 policy registry。[S7]</td><td>“下一步补齐策略版本与动作资产绑定。”</td></tr>
+          <tr><td>Q7 L1 是否加历史</td><td>暂不加。保留单帧 57 维作为基线，先测提速时的速度估计、轮速饱和、命令整形和跟踪误差；只有证据指向时间信息不足，再加历史 / CENet。10 例 sim2sim 不等于 3 m/s 真机验证。[S3][S5]</td><td>“先验证现有单帧基线的速度上限，再决定是否加历史。”</td></tr>
+          <tr><td>Q8 L2/L3 路线</td><td>选盲走 → 视觉两步走；训练时可用特权高度扫描做 Critic，部署 Actor 不读仿真真值。只有在运动能力已验证、失败明确来自缺少预见信息时才上视觉；若理想地形真值下仍失败，先修动作空间/动力学/奖励。[S10][S13]</td><td>“先盲走定位运动瓶颈，再用双目补预见能力。”</td></tr>
+          <tr><td>Q9 恢复先修什么</td><td>俯卧恢复已通过，当前主线是仰卧翻身；侧卧和斜倒地可按覆盖矩阵后续补齐。先核验本轮权重 SHA、增益、部署链和起始姿态，再按仰卧姿态课程优化；不应先换网络。成功判据需定义为四轮支撑且姿态稳定一段时间。[S6]</td><td>“趴姿已过，继续优化仰卧翻身并补齐分级验收。”</td></tr>
+          <tr><td>Q10 视觉 A / B</td><td>先选 A：标定、极线校正、SGBM / 硬件深度、置信度与无效掩码、机身坐标高度图。只有 A 的质量和时延达标、但纹理语义仍是明确瓶颈且 B 有对照收益时，才做 raw RGB 编码器。[S10]</td><td>“先用可测的深度 / 高度图，暂不端到端 RGB。”</td></tr>
+          <tr><td>Q11 三方向优先级</td><td>1 感知地形：L2 盲走基线与失败清单；2 落点：仿真辅助头和支撑门；3 MoE：先以 8 个专家为原型，并与 4/16 个专家做消融，再配评分卡。验收看目标地形成功率、落点预测/支撑质量、跨仿真评分与最坏时延；失败分别是盲走不可观测、接触 sim2real 不一致、门控超时/误判。[S10][S13]</td><td>“先补地形，再补落点，最后收敛模型。”</td></tr>
+          <tr><td>Q12 MoE 边界</td><td>首版先覆盖动作合同接近的 L1/L2/L3；L4 双足滑行待加入形态条件后再单独消融；M1/M2/R1 和安全不并入。门控只用有效且新鲜的地形特征；输入无效或过期时由确定性逻辑回到保守基线或停止。[S1][S9][S13]</td><td>“MoE 先统一四足移动，形态转换、恢复和安全保持独立。”</td></tr>
+          <tr><td>Q13 我们凭什么</td><td>只选三条：轮足滚动 / 踏步接触模式；现有 4 策略单包和离线验证链；已有平地与双足滑行模型资产。恢复模型可作为已有资产，但只证明趴姿恢复已通过，不能宣传任意姿态恢复；Action Graph 也不作为成熟度背书，因为仍有待评审项。[S2][S5][S7]</td><td>“轮足构型 + 已有部署链 + 双形态策略资产。”</td></tr>
+          <tr><td>Q14 只留 6 元素</td><td>见下方“六元素”清单：主结论、模型地图、现役基线、参数合同、开发闸门、竞争力路线。完整参数和来源移到附录。</td><td>“六块讲清现状、证据与下一步。”</td></tr>
+          <tr><td>Q15 数字分层</td><td>3 个大 KPI：16 轴、50 Hz、4 策略 / 1 二进制（并在同一块注明 G8 未做）。6 个表格数字：57/16、195,984/785,078B、55/2 与 0/1.0、1.6/0.6/1.6、29/50 vs 14/50、G1–G7 / G8–G9。其余阈值、误差、同行 4096/8ms 进附录或口播。</td><td>“大数字讲规模与节拍，表格讲模型和证据，细阈值进附录。”</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>09 / 未证实项与下一轮需补证据</h2><p>没有原始数据支撑时，保留 UNKNOWN，不作推断</p></div>
+    <div class="card">
+      <ol class="unknown">
+        <li><b>AS2-W 约 26 kg：</b>由连杆质量与注释推算，不是整机铭牌值。[S3][S7]</li>
+        <li><b>起身 / 落地约 19.4 万参数：</b>根据 ONNX 结构同构反推；平地 195,984 才是原文精确值。[S5]</li>
+        <li><b>glide 约 35.8 万参数：</b>按 ONNX 文件字节数除以 4 粗估，包含图开销，不是精确参数统计。[S3]</li>
+        <li><b>恢复约 4 万参数：</b>按 42–128–128–128–12 网络结构推算，未见 ONNX 直接参数统计。[S6]</li>
+        <li><b>glide 的 `actor_size=56` 与 `mlp_velocity_size=3`：</b>字段存在，但准确的网络拓扑与语义未确认。[S3]</li>
+        <li><b>推理时延 / WCET：</b>AS2-W 当前部署链没有完整推理时延数据；Collie ADR 的 15 ms 是预算目标，不是测量结果。[S11]</li>
+        <li><b>四合一真机运动：</b>2026-12-07 归档明确写“真机运动尚未进行”；dry-run 不等于运动验证。[S2][S4]</li>
+        <li><b>恢复 v1.4 真机表现：</b>当前趴姿真机通过对应的权重版本、SHA、增益和测试判据尚未归档；仰卧翻身的成功率/失败姿态未提供。历史训练 hip015 与部署 hybrid 不一致，需确认本轮是否已消除。[S6]</li>
+        <li><b>视觉前端参数：</b>相机型号、基线、帧率、曝光、同步误差、近场盲区和真实帧龄均未冻结。[S10]</li>
+        <li><b>L2 / L3 网络规模与成功率门槛：</b>当前只有方案，没有训练权重和验收结果。[S8][S10]</li>
+        <li><b>落点辅助头：</b>输出分辨率、支撑分数阈值、标注方式与 sim2real 误差均未验证。[S13]</li>
+        <li><b>策略同时驻留上限：</b>缺少 ARM64 峰值内存、加载时延和并发 WCET 测试，不能给出固定数量。[S2][S11]</li>
+        <li><b>模型资产注册：</b>Action Graph 尚无 policy registry；`policy_id`、SHA 与 Manifest 的绑定尚未落地。[S7]</li>
+        <li><b>3 m/s 和 17 cm：</b>属于产品需求参照，不是 AS2-W 已达到的实测能力。[S8]</li>
+        <li><b>同行对比：</b>4096 环境、3000 轮、8 ms 等来自 2026-12-04 二手交流纪要，不是同一硬件和测试口径的对照实验。[S9]</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>10 / 来源清单 S1–S14</h2><p>按仓库证据地图编号；外部论文只作技术锚点</p></div>
+    <div class="sourcelist">
+      <div class="source"><b>S1</b><a href="https://github.com/bgzou/motion-model-onepager-20261208/blob/main/docs/Collie_motion_model_architecture.md">Collie_motion_model_architecture.md</a> — 模型分工、观测/动作合同、模型外安全。</div>
+      <div class="source"><b>S2</b><a href="https://github.com/bgzou/motion-model-onepager-20261208/blob/main/docs/1207_README_change_and_repro.md">1207_README_change_and_repro.md</a> — 四合一版本、构建、dry-run、真机未做。</div>
+      <div class="source"><b>S3</b><a href="https://github.com/bgzou/motion-model-onepager-20261208/tree/main/data">data/ deploy YAML、glide_contract 与 runtime JSON</a> — 维数、频率、增益、解码与保护阈值。</div>
+      <div class="source"><b>S4</b><a href="https://github.com/bgzou/motion-model-onepager-20261208/blob/main/data/gate_table_1207.md">gate_table_1207.md</a> / <a href="https://github.com/bgzou/motion-model-onepager-20261208/blob/main/data/gain_table_1207.md">gain_table_1207.md</a> — 闸门结论、增益偏差与部署值。</div>
+      <div class="source"><b>S5</b><a href="https://github.com/bgzou/motion-model-onepager-20261208/tree/main/data">flatstep ONNX export / parity / sim2sim JSON</a> — 参数量、导出误差、控制器对拍与仿真。</div>
+      <div class="source"><b>S6</b><a href="https://github.com/bgzou/motion-model-onepager-20261208/blob/main/docs/recovery_README.md">recovery_README.md</a> / recovery asset index — 恢复训练、评测、部署差异与历史真机失败；本轮 R1 俯卧通过为用户新增状态。</div>
+      <div class="source"><b>S7</b><a href="https://github.com/bgzou/motion-model-onepager-20261208/tree/main/docs">Action Graph 设计、切换、Manager 与测试归档</a> — 36 Action、候选边、GuardSet 与 registry 缺口。</div>
+      <div class="source"><b>S8</b><a href="https://github.com/bgzou/motion-model-onepager-20261208/tree/main/data">requirements_mc_extract.csv</a> — 产品目标与运控需求抽取。</div>
+      <div class="source"><b>S9</b><a href="https://github.com/bgzou/motion-model-onepager-20261208/blob/main/reference/peer_team_zhigang_briefing.txt">peer_team_zhigang_briefing.txt</a> — 同行 2026-12-04 交流二手纪要。</div>
+      <div class="source"><b>S10</b><a href="https://github.com/bgzou/motion-model-onepager-20261208/blob/main/reference/stereo_rgb_stairs_locomotion_plan.txt">stereo_rgb_stairs_locomotion_plan.txt</a> — 双目楼梯四道门、几何误差与可观测性。</div>
+      <div class="source"><b>S11</b><a href="https://github.com/bgzou/motion-model-onepager-20261208/blob/main/reference/ADR-25_50Hz.md">ADR-25_50Hz.md</a> — 50 Hz / 200 Hz / ZOH 方案；状态为 Proposed。</div>
+      <div class="source"><b>S12</b><a href="https://github.com/bgzou/motion-model-onepager-20261208/tree/main/reference">T1_strategy_matrix.md</a> — 外部平台策略矩阵，仅作参考。</div>
+      <div class="source"><b>S13</b><a href="https://github.com/bgzou/motion-model-onepager-20261208/blob/main/reference/EXTERNAL_ANCHORS.md">EXTERNAL_ANCHORS.md</a> — DreamWaQ、CTS、RoboGauge、SSR 外部论文结论；S13-a 至 S13-d 子项见下方说明。</div>
+      <div class="source"><b>S14</b><a href="https://github.com/bgzou/motion-model-onepager-20261208/tree/main/reference">unified_sim_platform_plan.txt</a> / <a href="https://github.com/bgzou/motion-model-onepager-20261208/tree/main/docs">1207_startup_and_test_readme.md</a> — 仿真平台、启动、测试、回滚。</div>
+    </div>
+    <p class="note">S13 子项：S13-a DreamWaQ（CENet / 非对称 Actor–Critic）；S13-b CTS（Teacher 与 Student 并行 PPO）；S13-c RoboGauge（latent MoE / 评分卡）；S13-d SSR（训练期 imagined foothold）。RoboGauge 原文用 6 项本体指标加 ZMP/摩擦 2 项物理指标，共 8 项；测试覆盖 7 类地形配置、10 个难度层级和 9 组域随机化；SSR 原文的 foothold imagination 在训练期用特权状态与动作预测未来接触分布，再计算接触区域支撑缺失率。这些是外部方法参考，不是 AS2-W 已有结果或必须照搬的固定配置。外部论文核验入口：<a href="https://arxiv.org/abs/2301.10602">DreamWaQ 2301.10602</a> · <a href="https://arxiv.org/abs/2405.10830">CTS 2405.10830</a> · <a href="https://arxiv.org/abs/2602.00678">RoboGauge 2602.00678</a> · <a href="https://arxiv.org/abs/2605.30770">SSR 2605.30770</a>。它们不是 AS2-W 的实测成绩。[S13]</p>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>11 / 如果一页只能保留 6 个元素</h2><p>主画面只留能支撑决策的内容</p></div>
+    <div class="card">
+      <ol class="unknown">
+        <li><b>技术方案：</b>先选反馈/模型控制或学习策略，再决定独立、分层或分区混合组织；轨迹文件作为参考资产；学习策略再按需选择 MLP、时序编码、感知编码或 MoE。</li>
+        <li><b>模型地图：</b>4 族、9 个位置，标清 4 已部署 / 1 已训 / 4 待建。它回答“需要什么模型”。</li>
+        <li><b>现役基线：</b>16 轴、50 Hz、4 策略 / 1 ARM64 二进制。它回答“当前模型运行在什么合同上”。</li>
+        <li><b>核心模型参数：</b>平地 57/16、195,984 参数，以及四策略腿 / 轮增益。它回答“固定了什么”。</li>
+        <li><b>开发闸门：</b>G1–G7 通过、四合一主链 G8 未做、G9 可靠性未做。它回答“开发走到哪”。</li>
+        <li><b>下一步路线：</b>盲走地形 → 双目 / 落点 → latent MoE 评分卡。它回答“后续如何增加能力并减少策略碎片化”。</li>
+      </ol>
+      <p class="note"><b>删掉：</b>18 项完整阈值表、同行训练细节、论文方法细节、所有未证实项和完整来源清单。它们留在讲稿或备份页；主画面不需要用它们挤占六个决策元素。</p>
+    </div>
+  </section>
+
+  <footer class="footer"><span>Collie Motion Model Technical Scheme · 离线 HTML · 无外部脚本 / 字体 / 图片依赖</span><span>架构选型原则与 AS2-W 现役规格分开标注；产品目标不等于现有成绩</span></footer>
+</div>
+</body>
+</html>

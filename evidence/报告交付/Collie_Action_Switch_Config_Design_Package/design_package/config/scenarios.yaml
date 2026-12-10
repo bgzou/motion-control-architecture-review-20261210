@@ -1,0 +1,69 @@
+document_type: scenarios
+schema_version: '1.0'
+scenarios:
+- scenario_id: S01
+  name: 滑行→双足CSV
+  edge_ids:
+  - E003
+  - E005
+  - E036
+  - E037
+  - E056
+  note: 从平衡基座直接进入 CSV；不经 BIPED_HAND_GUIDED；CSV 首帧兼容、牵引关闭
+  status: 待评审
+- scenario_id: S02
+  name: 踏步→坐下
+  edge_ids:
+  - E004
+  - E005
+  - E008
+  - E009
+  note: 站定后再执行坐下动作
+  status: 待评审
+- scenario_id: S03
+  name: Q2B失败→回四足
+  edge_ids:
+  - E041
+  - E047
+  note: 源侧恢复可行且已验证；当前仍是候选场景
+  status: 待评审
+- scenario_id: S04
+  name: B2Q失败→完成四足
+  edge_ids:
+  - E044
+  - E050
+  note: 目标侧可行且已验证；当前仍是候选场景
+  status: 待评审
+- scenario_id: S05
+  name: CSV受阻→柔顺→回位
+  edge_ids:
+  - E060
+  - E061
+  - E063
+  note: 外力解除后再回位；不自动开启牵引
+  status: 待评审
+- scenario_id: S06
+  name: 全身RL正常退出
+  edge_ids:
+  - E074
+  - E075
+  - E054
+  - E063
+  note: 若初末态兼容可跳过准备或回位；需要回位的示例
+  status: 待评审
+- scenario_id: S07
+  name: 楼梯→平地站定
+  edge_ids:
+  - E022
+  - E004
+  - E005
+  note: 只在平地入口兼容时执行
+  status: 待评审
+- scenario_id: S08
+  name: 四足牵绳→停车
+  edge_ids:
+  - E025
+  - E003
+  - E005
+  note: 底层必须是 ROLLING；若 STEPPING 需走对应路径
+  status: 待评审

@@ -1,0 +1,19 @@
+CustomUpperConfig:
+  # 上肢关节白名单：只控制以下 10 个关节，其它关节（下肢）交给 rl_whole_body_controller。
+  upper_joints_name: [
+    'waist_roll_joint',
+    'waist_yaw_joint',
+
+    'left_shoulder_pitch_joint',
+    'left_shoulder_roll_joint',
+    'left_shoulder_yaw_joint',
+    'left_elbow_joint',
+
+    'right_shoulder_pitch_joint',
+    'right_shoulder_roll_joint',
+    'right_shoulder_yaw_joint',
+    'right_elbow_joint',
+  ]
+
+  # 超时阈值（ms）：超过未收到 custom 消息则不写入 custom 命令。
+  command_timeout_ms: 200

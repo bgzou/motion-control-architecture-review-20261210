@@ -1,0 +1,264 @@
+animation_cfg:
+  action_period_ms: 2  # 动画action执行周期（需与ANIMATION_PLAYER实际运行周期一致；日志显示该action period为2ms）
+  preplaying_tick: 50
+  default_kp: 30
+  default_kd: 1
+
+planner:
+  enable: true
+  velocity: 10
+  acceleration: 10
+  dt: 2 # ms
+  upper_joints_name: [
+    'waist_roll_joint',
+    'waist_yaw_joint',
+
+    'left_shoulder_pitch_joint',
+    'left_shoulder_roll_joint',
+    'left_shoulder_yaw_joint',
+    'left_elbow_joint',
+
+    'right_shoulder_pitch_joint',
+    'right_shoulder_roll_joint',
+    'right_shoulder_yaw_joint',
+    'right_elbow_joint',
+  ]
+  default_pos: [ 
+     0.0,  0.0,
+     0.0, 0.18,  0.0, 0.8,
+     0.0, -0.18, 0.0, 0.8
+    ]
+
+action_seq: [
+  'left_hip_pitch_joint',
+  'left_hip_roll_joint',
+  'left_hip_yaw_joint',
+  'left_knee_joint',
+  'left_ankle_pitch_joint',
+  'left_ankle_roll_joint',
+
+  'right_hip_pitch_joint',
+  'right_hip_roll_joint',
+  'right_hip_yaw_joint',
+  'right_knee_joint',
+  'right_ankle_pitch_joint',
+  'right_ankle_roll_joint',
+
+  'waist_roll_joint',
+  'waist_yaw_joint',
+
+  'left_shoulder_pitch_joint',
+  'left_shoulder_roll_joint',
+  'left_shoulder_yaw_joint',
+  'left_elbow_joint',
+
+  'right_shoulder_pitch_joint',
+  'right_shoulder_roll_joint',
+  'right_shoulder_yaw_joint',
+  'right_elbow_joint',
+]
+
+# 上肢关节
+upper_joints:
+  - name: "waist_roll_joint"
+    kp: 100
+    kd: 3
+  - name: "waist_yaw_joint"
+    kp: 30
+    kd: 0.5
+  - name: "left_shoulder_pitch_joint"
+    kp: 5
+    kd: 0.5
+  - name: "left_shoulder_roll_joint"
+    kp: 5
+    kd: 0.5
+  - name: "left_shoulder_yaw_joint"
+    kp: 5
+    kd: 0.5
+  - name: "left_elbow_joint"
+    kp: 3
+    kd: 0.5
+  - name: "right_shoulder_pitch_joint"
+    kp: 5
+    kd: 0.5
+  - name: "right_shoulder_roll_joint"
+    kp: 5
+    kd: 0.5
+  - name: "right_shoulder_yaw_joint"
+    kp: 5
+    kd: 0.5
+  - name: "right_elbow_joint"
+    kp: 3
+    kd: 0.5
+
+waist_roll_limit: [-0.244, 0.244]
+waist_yaw_limit: [-1.553, 1.553]
+
+default_fps: 120
+gravity_comp_scale: 0.6
+
+# tau = clip(kp·(q*-q) − kd·dq, ±clip_tau) + tau_g；clip_tau 仅约束 PD 项
+# 只限制跟踪误差产生的纠偏力矩 (N·m)；重力前馈 tau_g 不受此限、始终全额叠加
+clip_tau:
+  left_shoulder_pitch_joint: 1.0
+  left_shoulder_roll_joint: 1.0
+  left_shoulder_yaw_joint: 1.0
+  left_elbow_joint: 0.5
+  right_shoulder_pitch_joint: 1.0
+  right_shoulder_roll_joint: 1.0
+  right_shoulder_yaw_joint: 1.0
+  right_elbow_joint: 0.5
+  default: 1.0
+
+upper_joints_pos_diff_threshold: 0.4  # 上肢关节command和state差距小于0.4rad，退出检查成功
+# 归位纠偏力控制
+upper_joints_pos_diff_threshold: 0.4   # 上肢关节command和state差距小于0.4rad，退出检查成功
+stable_pos_check_period: 100  # 稳定位置检查周期，单位：step
+stable_pos_delta_sum_threshold: 0.015  # 稳定位置差值小于0.02rad，认为稳定
+stable_pos_normal_steps: 5    # 连续稳定step数大于10，认为稳定
+stable_pos_normal_clip_tau_step: 0.5  # 稳定step数越多，纠偏力矩越大
+stable_pos_normal_clip_tau_max: 2.5   # 纠偏力矩最大增加值
+
+
+ani_table:
+  - animation: 0
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_0_恢复默认姿态.csv"  # 恢复默认姿态
+  - animation: 3001
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3001_招手.csv"  # 招手
+  - animation: 3002
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3002_握手.csv"  # 握手
+  - animation: 3003
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3003_碰拳.csv"  # 碰拳
+  - animation: 3004
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3004_挥手.csv"  # 挥手
+  - animation: 3005
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3005_情绪动作开心.csv"  # 情绪动作 -开心
+  - animation: 3007
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3007_双手比心.csv"  # 双手比心
+  - animation: 3008
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3008_加油.csv"  # 情绪动作 -开心
+  - animation: 3010
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3010_伸懒腰.csv"  # 伸懒腰
+  - animation: 3012
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3012_讲话动作A.csv"  # 讲话动作A
+  - animation: 3013
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3013_讲话动作B.csv"  # 讲话动作B
+  - animation: 3014
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3014_讲话动作C.csv"  # 讲话动作C
+  - animation: 3015
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3015_讲话动作D.csv"  # 讲话动作D
+  - animation: 3018
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3018_拥抱.csv"  # 拥抱
+  - animation: 3021
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3021_拒绝.csv"  # 拒绝
+  - animation: 3046
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3061_上半身跳舞1.csv"  # 上半身跳舞1
+  - animation: 3047
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3062_上半身跳舞2.csv"  # 上半身跳舞2
+  - animation: 3048
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3063_上半身跳舞3.csv"  # 上半身跳舞3
+  - animation: 3049
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3049_害怕.csv"  # 害怕
+  - animation: 3050
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3050_聆听.csv"  # 聆听
+  - animation: 3051
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3051_思考.csv"  # 思考
+  # - animation: 3052
+  #   resources:
+  #     - area: 1
+  #       fps: 120
+  #       path: "./classic/animation/q1_3052_难过.csv"  # 难过
+
+  # 招手-左手
+  - animation: 3052
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3052招手左手.csv"  # 
+  # 招手-双手
+  - animation: 3053
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3053招手双手.csv"  # 
+  # 握手-左手
+  - animation: 3054
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3054握手左手.csv"  # 
+  # 碰拳-右手
+  - animation: 3055
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3055碰拳右手.csv"  # 
+  # 碰拳-双手
+  - animation: 3056
+    resources:
+      - area: 1
+        fps: 120
+        path: "./classic/animation/q1_3056碰拳双手.csv"  # 

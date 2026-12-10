@@ -1,0 +1,41 @@
+excel_row,"values in original column order, starting at A"
+1,起点,终点,切换意图,推荐切换方式（不含需求编号）,源退出/目标准入条件（动作相关）,交接过程,未满足/失败处理,关联需求,优先级
+2,QUAD_STAND,QUAD_ROLLING,开始四轮足滑行,RAMPED_HANDOFF,站姿误差和机身运动进入滑行策略初态范围。,滑行策略接管；速度参考从零渐入。,目标策略首拍/稳定判据不通过时保持 QUAD_STAND。,D1-02; D1-06,P0
+3,QUAD_ROLLING,QUAD_STAND,滑行停止/进入静止姿态,GATED_HANDOFF,速度参考先归零；实际机身速度与轮速低于站定阈值并连续稳定。,源滑行策略完成减速后交给站立姿态保持。,未达到速度阈值则继续滑行控制并等待；超时报告退出未完成。,D1-02; D1-04; D1-06,P0
+4,QUAD_STAND,QUAD_STEPPING,开始四足踏步行走,RAMPED_HANDOFF,站姿和关节状态进入踏步策略初始范围。,从指定安全步态相位启动，速度/步幅参考渐入。,目标策略未通过首拍/稳定判据时保持 QUAD_STAND。,D1-02; D1-06,P0
+5,QUAD_STEPPING,Q_STEPPING_TO_STAND_PD,踏步退出并站定,GATED_HANDOFF + POSE_TRAJECTORY,完成当前步态周期；到达允许退出的支撑相位；足端进入可支撑区域。,先完成落脚，再由 PD 过渡到 QUAD_STAND。,不能到达允许相位时保持踏步策略；落脚失败进入异常分支。,D1-02; D1-06,P0
+6,Q_STEPPING_TO_STAND_PD,QUAD_STAND,踏步站定完成,POSE_TRAJECTORY,落脚完成，站定 PD 轨迹已接管。,达到站立姿态误差和稳定保持判据后进入 QUAD_STAND。,未到位则保持该过渡 Action；无法保持支撑进入异常分支。,D1-02,P0
+7,QUAD_ROLLING,QUAD_STEPPING,滑行切换为踏步,GATED_HANDOFF + RAMPED_HANDOFF,实际速度降至踏步策略初始范围；机身姿态和轮速满足目标策略接管范围。,在目标策略允许的起始状态交接，渐入踏步参考。,速度/姿态未进入范围时继续滑行并等待，不强制切换。,D1-06,P0
+8,QUAD_STEPPING,QUAD_ROLLING,踏步切换为滑行,GATED_HANDOFF + RAMPED_HANDOFF,当前步态完成到允许退出相位；足端支撑稳定；实际速度进入滑行策略初始范围。,在相位边界交接，渐入轮端速度参考。,未到相位边界时继续当前步态；不在摆动相直接切换。,D1-06,P0
+9,QUAD_STEPPING,QUAD_STAIR_CLIMB,进入连续楼梯攀爬,GATED_HANDOFF + DEDICATED_TRANSITION,到达楼梯入口；机身速度、姿态和首阶接触状态进入楼梯策略初始范围。,楼梯专用策略接管并完成首阶落脚。,初态不满足时保持踏步/站立，不进入楼梯策略。,D1-14,P1
+10,QUAD_STAIR_CLIMB,QUAD_STEPPING,楼梯顶部/底部回到平地,GATED_HANDOFF + DEDICATED_TRANSITION,确认梯段结束；进入平地支撑状态；机身姿态和足端位置进入踏步策略接管范围。,楼梯策略结束后交给普通多地形踏步策略。,未确认平地或支撑不稳定时保持楼梯策略/稳定踏步暂停。,D1-14; D1-06,P1
+11,QUAD_STAND,Q_STAND_TO_SIT_PD,站立进入坐下过渡,POSE_TRAJECTORY,QUAD_STAND 稳定；当前关节姿态在该轨迹起始范围。,执行站立→坐下专用 PD 轨迹。,起始状态不匹配则拒绝该分支。,D1-02,P0
+12,Q_STAND_TO_SIT_PD,QUAD_SIT,坐姿到位,POSE_TRAJECTORY,PD 轨迹已完成目标段。,坐姿误差和支撑状态稳定后发布 QUAD_SIT。,未达标继续保持过渡动作或按异常分支处理。,D1-02,P0
+13,QUAD_SIT,Q_SIT_TO_STAND_PD,坐下恢复站立,POSE_TRAJECTORY,QUAD_SIT 稳定；当前姿态在起身轨迹初态范围。,执行坐下→站立专用 PD 轨迹。,起始状态不匹配则拒绝该分支。,D1-02,P0
+14,Q_SIT_TO_STAND_PD,QUAD_STAND,站立到位,POSE_TRAJECTORY,起身轨迹到达目标段。,站立误差和支撑状态稳定后发布 QUAD_STAND。,未达标继续保持过渡动作或按异常分支处理。,D1-02,P0
+15,QUAD_STAND,Q_STAND_TO_LIE_PD,站立直接趴下,POSE_TRAJECTORY,QUAD_STAND 稳定；当前姿态在直达趴卧轨迹初态范围。,执行站立→趴下专用 PD 轨迹。,直达轨迹不可达时拒绝，改走站立→坐下→趴下。,D1-02,P0
+16,Q_STAND_TO_LIE_PD,QUAD_LIE_DOWN,趴卧到位,POSE_TRAJECTORY,趴卧轨迹到达目标段。,趴卧姿态和支撑状态稳定后发布 QUAD_LIE_DOWN。,未达标继续保持过渡动作或按异常分支处理。,D1-02,P0
+17,QUAD_LIE_DOWN,Q_LIE_TO_STAND_PD,趴下直接站起,POSE_TRAJECTORY,QUAD_LIE_DOWN 稳定；当前姿态在直达起身轨迹初态范围。,执行趴下→站立专用 PD 轨迹。,直达起身未验证/初态不匹配时改走趴下→坐下→站立。,D1-02,P0
+18,Q_LIE_TO_STAND_PD,QUAD_STAND,站立到位,POSE_TRAJECTORY,起身轨迹到达目标段。,站立误差和支撑状态稳定后发布 QUAD_STAND。,未达标继续保持过渡动作或按异常分支处理。,D1-02,P0
+19,QUAD_SIT,Q_SIT_TO_LIE_PD,坐下继续趴卧,POSE_TRAJECTORY,QUAD_SIT 稳定；当前姿态在坐下→趴下轨迹初态范围。,执行坐下→趴下专用 PD 轨迹。,起始状态不匹配则拒绝该分支。,D1-02,P0
+20,Q_SIT_TO_LIE_PD,QUAD_LIE_DOWN,趴卧到位,POSE_TRAJECTORY,趴卧目标姿态和支撑状态稳定。,发布 QUAD_LIE_DOWN。,未达标继续保持过渡动作或按异常分支处理。,D1-02,P0
+21,QUAD_LIE_DOWN,Q_LIE_TO_SIT_PD,趴下恢复坐姿,POSE_TRAJECTORY,QUAD_LIE_DOWN 稳定；当前姿态在趴下→坐下轨迹初态范围。,执行趴下→坐下专用 PD 轨迹。,起始状态不匹配则拒绝该分支。,D1-02,P0
+22,Q_LIE_TO_SIT_PD,QUAD_SIT,坐姿到位,POSE_TRAJECTORY,坐姿目标误差和支撑状态稳定。,发布 QUAD_SIT。,未达标继续保持过渡动作或按异常分支处理。,D1-02,P0
+23,QUAD_STAND,Q2B_TRANSITION,四轮足变双轮足,GATED_HANDOFF + DEDICATED_TRANSITION,QUAD_STAND 稳定；机身姿态和关键关节位置进入 Q2B 初始范围。,Q2B 专用策略接管变形相关关节。,变形失败优先执行已验证回退到 QUAD_STAND；回退不可行进入异常分支。,D1-01; D1-03,P0
+24,Q2B_TRANSITION,BIPED_RL_BALANCE_BASE,Q2B 完成后交给双轮平衡,DEDICATED_TRANSITION + DIRECT_HANDOFF,双轮构型到位；机身 roll/pitch、角速度和关节位置进入双轮平衡策略接管范围。,初始化平衡策略状态后接管；先以零速平衡运行。,目标接管范围不满足则不宣布变形完成；继续过渡/回退，失败进入异常分支。,D1-01; D1-03,P0
+25,BIPED_RL_BALANCE_BASE,B2Q_TRANSITION,双轮足变回四轮足,GATED_HANDOFF + DEDICATED_TRANSITION,速度归零；平衡状态稳定；CSV/全身动作/牵手 Overlay 已退出。,B2Q 专用策略接管变形相关关节。,无法进入变形初态时保持双轮零速平衡；变形中失败优先回双轮稳定状态。,D1-01; D1-03,P0
+26,B2Q_TRANSITION,QUAD_STAND,B2Q 完成后交给四轮站立,DEDICATED_TRANSITION + DIRECT_HANDOFF,四轮足构型到位；足端支撑、机身姿态和关节位置进入 QUAD_STAND 接管范围。,交给四轮站立保持。,未达到站立接管范围则不宣布完成；继续过渡/回退，失败进入异常分支。,D1-01; D1-03,P0
+27,BIPED_RL_BALANCE_BASE,BIPED_BALANCE_CSV_OVERLAY,启动上半身 CSV 动作,OVERLAY_HANDOFF；必要时 POSE_TRAJECTORY,双轮平衡已稳定；上身当前姿态在 CSV 首帧范围内。,首帧匹配则直接交给 CSV；不匹配则先执行 BIPED_CSV_PREPARE_PD。,首帧无法到位则拒绝播放，保持平衡基座。,D5-01,P0
+28,BIPED_BALANCE_CSV_OVERLAY,BIPED_RL_BALANCE_BASE,CSV 正常结束或用户中断,OVERLAY_HANDOFF + 可选 POSE_TRAJECTORY,CSV 到末帧或收到允许的用户中断请求。,需要回位时执行 BIPED_CSV_RETURN_PD；末帧已匹配 handback pose 时可直接归还上身控制权。,回位未完成时不释放上身关节控制权；底层 RL 平衡继续运行。,D3-03; D5-01,P0
+29,BIPED_RL_BALANCE_BASE,BIPED_FULL_BODY_RL,启动双足全身 RL 动作,DIRECT_HANDOFF；必要时 POSE_TRAJECTORY,平衡基座稳定；当前全身姿态/速度处于该技能初始状态范围。,初态匹配则目标 RL 接管；否则先执行 BIPED_FULLBODY_PREPARE_PD。,准备姿态无法到达时拒绝技能启动，保持平衡基座。,D5-01; D5-07,P1/按动作资源
+30,BIPED_FULL_BODY_RL,BIPED_RL_BALANCE_BASE,全身 RL 动作结束,DIRECT_HANDOFF；必要时 POSE_TRAJECTORY,技能到达声明的终止状态。,终态满足平衡基座接管范围则直接交接；否则执行 BIPED_FULLBODY_RETURN_PD。,未到终止状态不强制切回；回收失败进入异常分支。,D5-01; D5-07,P1/按动作资源
+31,BIPED_RL_BALANCE_BASE,BIPED_HAND_GUIDED,开始双轮足牵手随行,OVERLAY_HANDOFF + RAMPED_HANDOFF,双轮平衡稳定；当前速度和姿态处于牵引控制接管范围。,牵引输入和速度参考渐入，平衡基座持续运行。,牵引输入不匹配则保持平衡基座。,D1-10,P0
+32,BIPED_HAND_GUIDED,BIPED_RL_BALANCE_BASE,松手/停止牵手,RAMPED_HANDOFF,牵引释放或收到停止请求。,牵引参考和速度命令渐变到零，回到零速平衡保持。,不能安全归零时保持牵引控制的受限退出状态，不直接启动 B2Q。,D1-10,P0
+33,QUAD_ROLLING/QUAD_STEPPING,QUAD_LEASH_FOLLOW,开始四轮足牵绳随行,OVERLAY_HANDOFF + RAMPED_HANDOFF,当前滑行或踏步策略处于牵引输入可接管范围。,张力输入权重和速度参考渐入；底层 gait Action 不变。,输入不在可用范围时拒绝启用牵引控制。,D1-11,P0
+34,QUAD_LEASH_FOLLOW,QUAD_ROLLING/QUAD_STEPPING,松绳/停止牵绳随行,RAMPED_HANDOFF,收到松绳/停止请求；当前底层移动策略仍可运行。,牵引输入权重归零，交回原底层移动 Action。,底层策略按各自退出条件减速/停步；不直接切断腿部输出。,D1-11,P0
+35,QUAD_STAND,QUAD_ACTION_PLAYBACK,启动四轮足动作库,OVERLAY_HANDOFF 或 POSE_TRAJECTORY,当前姿态在动作资源允许的初始姿态范围；动作控制范围无重叠。,按资源声明的关节范围接入动作轨迹/策略。,资源初态不匹配则拒绝播放或先执行准备轨迹。,D5-01; D5-04,P0
+36,QUAD_ACTION_PLAYBACK,QUAD_STAND,四轮足动作结束,POSE_TRAJECTORY 或 DIRECT_HANDOFF,动作到达资源声明的末态。,需要回位时执行 PD 回位轨迹；末态与站立姿态兼容时交回站立保持。,支撑腿未回到可接管状态时不交出控制权。,D5-01,P0
+37,QUAD_STAND/QUAD_SIT,TEACH_DRAG,进入四轮足示教,GATED_HANDOFF + RAMPED_HANDOFF,当前静态姿态稳定；待拖动关节处于示教模式允许的姿态范围。,指定关节逐步切换到重力补偿/低阻抗拖动。,关节姿态不适合拖动则拒绝启动。,D5-05,P2
+38,TEACH_DRAG,原四轮足姿态锚点,结束四轮足示教,RAMPED_HANDOFF + POSE_TRAJECTORY,收到用户结束请求；轨迹录制停止。,恢复正常控制参数；按需要回到原姿态锚点。,回位未完成则保持受控姿态，不释放关节控制权。,D5-05,P2
+39,任意运行 Action,ABNORMAL_BRANCH / SAFETY_OVERRIDE,运行异常或安全事件,独立异常分支，不属于普通 Action Transition,由独立安全监测判断异常；不使用用户中断字段表达。,安全链路按形态/动作/阶段选择异常处置。,异常处置失败升级到驱动/硬件安全保护；不自动恢复原 Action。,D1-03; D2-10; D10-04; D11-01/02/03/04/06,P0
+40,QUAD_STAND,QUAD_STAIR_CLIMB,从站立状态进入连续楼梯攀爬,GATED_HANDOFF + DEDICATED_TRANSITION,到达楼梯入口；机身速度、姿态和首阶接触状态进入楼梯策略初始范围。,楼梯专用策略接管并完成首阶落脚。,初态不满足时保持 QUAD_STAND，不进入楼梯策略。,D1-14,P1

@@ -1,0 +1,130 @@
+BaseConfig:
+  model_type: "MIMIC_OPENSOURCE_V2"
+  use_debug: true
+  dt: 0.02  # 50Hz（与训练 CONTROL_DECIMATION×SIM_DT 等对齐时请自行核对）
+  
+  policy:
+    type: "onnx"
+    device: "cpu"
+    # 注意：模型路径由 motion_list.yaml 动态提供
+    # path 字段在运行时被覆盖
+    path: ""
+  
+  # 模型维度（与 ONNX 输入 obs 维一致；脚本 sim2sim_mjlab.py 中 NUM_OBS=119 时前 116 维有效、尾部补零，可设 obs_nums: 119）
+  obs_nums: 119
+  q_nums: 22
+  action_nums: 22
+  
+  # 关节序列（使用q1的22个关节名称）
+  seq: &joints_seq [
+    'left_hip_pitch_joint', 
+    'left_hip_roll_joint', 
+    'left_hip_yaw_joint',
+    'left_knee_joint', 
+    'left_ankle_pitch_joint', 
+    'left_ankle_roll_joint',
+
+    'right_hip_pitch_joint', 
+    'right_hip_roll_joint', 
+    'right_hip_yaw_joint',
+    'right_knee_joint', 
+    'right_ankle_pitch_joint', 
+    'right_ankle_roll_joint',
+
+    'waist_roll_joint', 
+    'waist_yaw_joint',
+
+    'left_shoulder_pitch_joint', 
+    'left_shoulder_roll_joint', 
+    'left_shoulder_yaw_joint', 
+    'left_elbow_joint',
+
+    'right_shoulder_pitch_joint', 
+    'right_shoulder_roll_joint',
+    'right_shoulder_yaw_joint', 
+    'right_elbow_joint'
+  ]
+  
+  action_seq: *joints_seq
+  
+  # action_scale（训练流水线，22 维，与 seq 顺序一致）
+  action_scale: [ 
+    0.25, 0.25, 0.25, 0.25, 0.25, 0.25,
+    0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 
+    0.25, 0.25, 
+    0.25, 0.25, 0.25, 0.25,
+    0.25, 0.25, 0.25, 0.25
+  ]
+  
+  imu_roll_offset: 0.0
+  imu_pitch_offset: 0.0
+
+MimicOpensourceConfig:
+  # 注意：轨迹路径由 motion_list.yaml 动态提供
+  # trajectory_path 字段在运行时被覆盖
+  trajectory_path: ""
+  # 首段输出渐进：duration/dt；ratio=min(1,step/windows)，step 在 WriteActions 之后递增（首周期 ratio=0）
+  transition_window_duration: 0.4
+  
+  # joint_stiffness / joint_damping（训练流水线 PD，与下发关节指令一致）
+  robot:
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    default_dof_pos: [
+      -0.09, -0.02, -0.02, 0.22, -0.13, 0.0,
+      -0.09, 0.02, 0.02, 0.22, -0.13, 0.0,
+      0.0, 0.0,
+      0.0, 0.18, 0.0, 1.4,
+      0.0, -0.18, 0.0, 1.4
+    ]
+  
+  # 观测缩放（与 sim2sim / 训练对齐时：sim2sim 用 d.qvel[3:6] 无额外缩放，故 ang_vel 应为 1.0）
+  obs_scales:
+    ang_vel: 1.0
+    dof_pos: 1.0
+    dof_vel: 0.05
+    actions: 1.0
+  
+  # 裁剪限制
+  clips:
+    obs_clip: 100.0
+    action_clip: 100.0
+
+  # 自动切换到默认动作
+  auto_next_actions: true
+  default_next_action: "PASSIVE_DEFAULT"
+
+  gravity_record:
+    enable: false
+    output_dir: ""
+
+TakeSeatConfig:
+  mimic_opensource_config_path: "./rl/mimic_opensource_v2_config.yaml"
+
+  damping_duration_time_s: 2.0
+  damping_kps: [
+    0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
+  ]
+  damping_kds: [
+    4.0, 5.0, 5.0, 4.0, 5.0, 5.0,
+    4.0, 5.0, 5.0, 4.0, 5.0, 5.0,
+    6.0, 5.0,
+    6.0, 6.0, 0.0, 6.0,
+    6.0, 6.0, 0.0, 6.0,
+  ]

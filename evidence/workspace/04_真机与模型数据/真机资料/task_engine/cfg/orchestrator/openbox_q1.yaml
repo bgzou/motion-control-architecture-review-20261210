@@ -1,0 +1,1040 @@
+      
+name: Q1_OpenBox
+description: Q1开箱流程
+robot_type: Q1
+speech_mode: nlg
+default_retry_count: 1
+constants:
+  default_volume: 40
+  system_wait_seconds: 0
+  touch_timeout_seconds: 120
+  touch_guide_interval_seconds: 10
+  app_connection_timeout_seconds: 360
+  network_timeout_seconds: 360
+  face_recognition_timeout_seconds: 30
+  face_guide_interval_seconds: 10
+  stand_up_action_id: 1007
+  whole_body_ctrl_action_id: 1005
+  walk_run_action_id: 1002
+paths:
+  audio_resource_path: ${audio_resource_path}
+  state_file: ${state_dir}/openbox_q1_state.json
+
+monitors:
+  - name: FallDownWatchdog
+    type: fallen
+    enabled: true
+    critical_step: S13_FallDownGuide
+
+steps:
+  # 断电续跑闸门:开箱入口第一步。先调用恢复规则子场景
+  # (按断电点 resume_step_boot 收敛姿态 + 设 resume_target_step + return),
+  # 再依 resume_target_step 同文件 goto 续跑;为空则正常开箱落 S00。
+  # 子场景共享父 state_,state_set 写的 resume_target_step 主流程可读;
+  # goto 跨脚本不合法(校验+运行时都拦),故用 state_set+return 交接,主流程同文件 goto。
+  - name: S_ResumeGate
+    timeout: 90
+    critical: true
+    sequential_actions:
+      - type: state_set
+        name: ClearResumeTarget
+        state_key: resume_target_step
+        state_value: ""
+      - type: call_scene
+        name: RunResumeRule
+        file: ./cfg/orchestrator/openbox_q1_resume.yaml
+        retry_count: 1
+      - type: case_switch
+        name: DispatchResumeTarget
+        case_variable: resume_target_step
+        case_branches:
+          - case_value: S03_InBoxGuide
+            actions:
+              - type: goto_step
+                name: GotoS03
+                goto_step_name: S03_InBoxGuide
+          - case_value: S05_Stretch
+            actions:
+              - type: goto_step
+                name: GotoS05
+                goto_step_name: S05_Stretch
+          - case_value: S06_SelfIntroduction
+            actions:
+              - type: goto_step
+                name: GotoS06
+                goto_step_name: S06_SelfIntroduction
+          - case_value: S07_GuideDownloadApp
+            actions:
+              - type: goto_step
+                name: GotoS07
+                goto_step_name: S07_GuideDownloadApp
+        case_default_actions:
+          # resume_target_step 为空(正常开箱)或未匹配:落 S00 正常开箱
+          - type: goto_step
+            name: GotoNormalOpenbox
+            goto_step_name: S00_NotifyOpenboxStart
+
+  - name: S00_NotifyOpenboxStart
+    timeout: 40
+    critical: false
+    # skip_condition: check_low_battery
+    # skip_goto_step: S99_End
+    sequential_actions:
+      - type: call
+        name: NotifyOpenboxStart
+        service: biological.start
+        params:
+          stage: openbox
+          trigger: true
+        retry_count: 20
+        retry_delay: 2000
+      # - type: wait
+      #   name: NoopPlaceholder
+      #   wait_duration: 5000
+
+  - name: S01_WakeUp
+    timeout: 10
+    critical: false
+    total_duration: 6
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          # [修复-6] 显式回 passive(1) 基线,对齐 T1 S01 SetPassiveDefault。
+          #          正常开箱出厂即 passive 态,此动作为廉价保险,防任何前置残留;
+          #          action_check_set:false 不校验,已为 passive 亦不报错,不改变现有行为。
+          - type: mc_action
+            name: SetPassiveDefault
+            action_id: 1
+            action_check_set: false
+            action_must_connect: false
+          - type: light
+            name: WhiteLight
+            light:
+              r: 150
+              g: 150
+              b: 150
+              period: 0
+              mode: 255
+              system_control: true
+          - type: emoticon
+            name: OpenEyes
+            emoticon_id: 3020
+            emoticon_loop: 1
+          - type: wait
+            name: DelayBeforeVoice
+            wait_duration: 1500
+          - type: nlg
+            name: WakeUpText
+            nlg:
+              key: wake_up
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 啊 我好像睡了很久……
+            duration_ms: 5000
+
+  - name: S02_LookingAround
+    timeout: 10
+    critical: false
+    total_duration: 5
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: light
+            name: WhiteLight
+            light:
+              r: 150
+              g: 150
+              b: 150
+              period: 0
+              mode: 255
+              system_control: true
+          - type: emoticon
+            name: LookAround
+            emoticon_id: 3012
+            emoticon_loop: 1
+          - type: wait
+            name: DelayBeforeVoice
+            wait_duration: 1500
+          - type: nlg
+            name: LookingAroundText
+            nlg:
+              key: looking_around_new_home
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 外面亮起来了，还比想象中暖。看来我没来错地方！
+            duration_ms: 4000
+
+
+  - name: S03_InBoxGuide
+    timeout: 140
+    critical: false
+    # [摔倒恢复] 记录"摔倒前处于哪一步"，S13 摔倒后经 resume 剧本据此收敛形态并续跑
+    sequential_actions:
+      - type: state_set
+        name: RecordFallResumeStep_S03
+        state_key: resume_step_boot
+        state_value: S03_InBoxGuide
+      - type: parallel
+        name: InBoxGuideBundle
+        retry_count: 1
+        parallel_actions:
+          - type: light
+            name: WhiteLight
+            light:
+              r: 150
+              g: 150
+              b: 150
+              period: 0
+              mode: 255
+              system_control: true
+          - type: emoticon
+            name: Curious
+            emoticon_id: 3004
+            emoticon_loop: 1
+          - type: wait
+            name: DelayBeforeVoice
+            wait_duration: 1500
+          - type: nlg
+            name: InBoxGuideText
+            nlg:
+              key: in_box_guide
+            playback_policy: wait
+            wait_for_completion: false
+            playback_timeout_ms: 30000
+            tts:
+              text: 宇宙舱有点挤啦，把我抱出来放到平地吧。可以请你摸摸我的头吗？这样我就能站起来了。
+      - type: wait_loop
+        name: WaitTouchSignal
+        wait_loop_timeout: 60
+        wait_loop_check_interval_ms: 500
+        retry_count: 1
+        success_goto_step: S04_StandUpSafely
+        failure_goto_step: S03B_StandbyMode
+        wait_loop_conditions:
+          - check_touch
+        wait_loop_periodic_interval: 30
+        wait_loop_periodic_actions:
+          - type: parallel
+            name: InBoxGuideAgainBundle
+            retry_count: 1
+            parallel_actions:
+              - type: emoticon
+                name: Curious
+                emoticon_id: 3004
+                emoticon_loop: 1
+              - type: nlg
+                name: InBoxGuideAgain
+                nlg:
+                  key: in_box_guide_again
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我还未接收到摸头信号
+                duration_ms: 2500
+
+  - name: S03B_StandbyMode
+    timeout: 16
+    critical: false
+    sequential_actions:
+      - type: parallel
+        name: StandbyModeBundle
+        retry_count: 1
+        parallel_actions:
+          - type: emoticon
+            name: Calm
+            emoticon_id: 3001
+          - type: nlg
+            name: StandbyModeText
+            nlg:
+              key: standby_mode
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 那还是没接收到信号，我先再睡一会
+            duration_ms: 4000
+      - type: wait
+        name: WaitStandbyVoiceFinished
+        wait_duration: 4000
+      - type: goto_step
+        name: EndAfterStandby
+        goto_step_name: S99_End
+
+
+  - name: S04_StandUpSafely
+    timeout: 30
+    critical: true
+    total_duration: 5
+    # [摔倒恢复] 记录"摔倒前处于哪一步"（起身步骤，摔倒高发）
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: state_set
+            name: RecordFallResumeStep_S04
+            state_key: resume_step_boot
+            state_value: S04_StandUpSafely
+          - type: light
+            name: WhiteLight
+            light:
+              r: 150
+              g: 150
+              b: 150
+              period: 0
+              mode: 255
+              system_control: true
+          - type: emoticon
+            name: Happy
+            emoticon_id: 3003
+            emoticon_loop: 1
+          - type: nlg
+            name: StandUpText
+            nlg:
+              key: stand_up_safely
+            playback_policy: wait
+            wait_for_completion: false
+            playback_timeout_ms: 30000
+            tts:
+              text: 摸到啦，Q仔准备起身咯。四周给我留一点点空间哦。
+          - type: mc_action
+            name: StandUp
+            action_id: 1007
+            action_check_set: true
+            action_must_connect: true
+            critical: true
+          # - type: wait
+          #   name: NoopPlaceholder
+          #   wait_duration: 4000
+
+  - name: S05_Stretch
+    timeout: 30
+    critical: false
+    # [摔倒恢复] 记录"摔倒前处于哪一步"
+    sequential_actions:
+      - type: state_set
+        name: RecordFallResumeStep_S05
+        state_key: resume_step_boot
+        state_value: S05_Stretch
+      - type: parallel
+        name: StretchIntroBundle
+        retry_count: 1
+        parallel_actions:
+          - type: light
+            name: WhiteLight
+            light:
+              r: 150
+              g: 150
+              b: 150
+              period: 0
+              mode: 255
+              system_control: true
+          - type: emoticon
+            name: Coquettish
+            emoticon_id: 3008
+            emoticon_loop: 1
+          # - type: mc_action
+          #   name: WalkRunAfterStandUp
+          #   action_id: 1002
+          #   action_check_set: true
+          #   action_must_connect: true
+          #   critical: true
+          - type: wait
+            name: WaitWalkRunStable
+            wait_duration: 3000
+          - type: mc_action
+            name: WholeBodyCtrl
+            action_id: 1005
+            action_check_set: true
+            action_must_connect: true
+            critical: true
+          - type: wait
+            name: WaitWholeBodyCtrlStable
+            wait_duration: 1000
+          # - type: nlg
+          #   name: StretchText
+          #   nlg:
+          #     key: stretch
+          #   playback_policy: wait
+          #   wait_for_completion: true
+          #   playback_timeout_ms: 30000
+          #   tts:
+          #     text: 我站起来了！让我伸个懒腰，缓一缓地球的重力。
+          #   duration_ms: 5500
+          # - type: wait
+          #   name: NoopPlaceholder
+          #   wait_duration: 3000
+      - type: motion
+        name: Stretch
+        motion_id: 3010
+        critical: true
+      - type: nlg
+        name: StretchText
+        nlg:
+            key: guide_stretch
+        playback_policy: wait
+        wait_for_completion: true
+        playback_timeout_ms: 30000
+        tts:
+            text: 我站起来了！让我伸个懒腰，缓一缓地球的重力。
+      # - type: mc_action
+      #   name: WalkRunAfterStandUp
+      #   action_id: 1002
+      #   action_check_set: true
+      #   action_must_connect: true
+      #   critical: true
+      # - type: wait
+      #   name: WaitWalkRunStable
+      #   wait_duration: 500
+      # - type: mc_action
+      #   name: WholeBodyCtrl
+      #   action_id: 1005
+      #   action_check_set: true
+      #   action_must_connect: true
+      #   critical: true
+      # - type: wait
+      #   name: WaitWholeBodyCtrlStable
+      #   wait_duration: 500
+      - type: wait
+        name: NoopPlaceholder
+        wait_duration: 3000
+      # - type: nlg
+      #   name: StretchText
+      #   nlg:
+      #       key: stretch
+      #   playback_policy: wait
+      #   wait_for_completion: true
+      #   playback_timeout_ms: 30000
+      #   tts:
+      #       text: 我站起来了！让我伸个懒腰，缓一缓地球的重力。
+            # duration_ms: 5500
+
+  - name: S06_SelfIntroduction
+    timeout: 30
+    critical: false
+    total_duration: 12
+    # [摔倒恢复] 记录"摔倒前处于哪一步"（站立后交互，摔倒高发）
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: state_set
+            name: RecordFallResumeStep_S06
+            state_key: resume_step_boot
+            state_value: S06_SelfIntroduction
+          - type: light
+            name: WhiteLight
+            light:
+              r: 150
+              g: 150
+              b: 150
+              period: 0
+              mode: 255
+              system_control: true
+          - type: mc_action
+            name: WholeBodyCtrl
+            action_id: 1005
+            action_check_set: true
+            action_must_connect: true
+            critical: true
+          - type: motion
+            name: TalkMotion
+            motion_id: 3014 
+          - type: emoticon
+            name: Happy
+            emoticon_id: 3003
+            emoticon_loop: 1
+          - type: nlg
+            name: SelfIntroductionText
+            nlg:
+              key: self_introduction
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 嗨，我是Q仔！刚从启元宇宙来到地球，好多东西对我来说都很新鲜。我会慢慢成长，成为更懂你的伙伴。
+            duration_ms: 8500
+          # - type: wait
+          #   name: WaitHappyEmotion
+          #   wait_duration: 2500
+          - type: emoticon
+            name: Cool
+            emoticon_id: 3002
+            emoticon_loop: 1
+          - type: wait
+            name: NoopPlaceholder
+            wait_duration: 3000
+          - type: motion
+            name: StopMotion
+            motion_id: 0
+          # - type: nlg
+          #   name: SelfIntroductionText
+          #   nlg:
+          #     key: self_introduction
+          #   playback_policy: wait
+          #   wait_for_completion: true
+          #   playback_timeout_ms: 30000
+          #   tts:
+          #     text: 嗨，我是Q仔！刚从启元宇宙来到地球，好多东西对我来说都很新鲜。我会慢慢成长，成为更懂你的伙伴。
+          #   duration_ms: 8500
+
+  - name: S07_GuideDownloadApp
+    timeout: 30
+    critical: false
+    total_duration: 10
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          # [摔倒恢复] 一开始就记录"摔倒前在哪步"（放 timeline t=0）
+          - type: state_set
+            name: RecordFallResumeStep_S07
+            state_key: resume_step_boot
+            state_value: S07_GuideDownloadApp
+          - type: mc_action
+            name: WholeBodyCtrl
+            action_id: 1005
+            action_check_set: true
+            action_must_connect: true
+            critical: true
+          - type: light
+            name: WhiteLight
+            light:
+              r: 150
+              g: 150
+              b: 150
+              period: 0
+              mode: 255
+              system_control: true
+          - type: motion
+            name: TalkMotion
+            motion_id: 3014 
+          - type: nlg
+            name: GuideDownloadApp
+            nlg:
+              key: guide_download_app_internet
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 我还有好多好玩的东西想分享给你，你可以把手机贴近我的胸口，或翻开开箱手册扫码下载App，把Q仔接入地球网络吧
+          # - type: emoticon
+          #   name: Calm
+          #   emoticon_id: 3001
+          - type: emoticon
+            name: Naughty
+            emoticon_id: 3006
+            emoticon_loop: 1 
+          - type: wait
+            name: NoopPlaceholder
+            wait_duration: 3000
+          - type: motion
+            name: StopMotion
+            motion_id: 0
+      # [摔倒修复/时序] MarkOpenboxDone 从 sequential_actions 挪到 timeline 末尾
+      # (time_seconds: 5)，确保 total_duration=6 的 timeline 编排内必定执行写标记，
+      # 不依赖 sequential_actions 的执行时机。
+      - time_seconds: 5
+        actions:
+          - type: file_touch
+            name: MarkOpenboxDone
+            file: ${flags.openbox_done}
+            critical: true
+            retry_count: 1
+      # - time_seconds: 3
+      #   actions:
+        # - type: motion
+        #   name: TalkMotion
+        #   motion_id: 3014
+      # - time_seconds: 5
+      #   actions:
+          # - type: emoticon
+          #   name: Naughty
+          #   emoticon_id: 3006
+          #   emoticon_loop: 1
+    # sequential_actions:
+    #   - type: nlg
+    #     name: GuideDownloadApp
+    #     nlg:
+    #       key: guide_download_app_internet
+    #     playback_policy: wait
+    #     wait_for_completion: true
+    #     playback_timeout_ms: 30000
+    #     tts:
+    #       text: 我还有好多好玩的东西想分享给你，你可以把手机贴近我的胸口，或翻开开箱手册扫码下载App，把Q仔接入地球网络吧
+    #     duration_ms: 8000
+    # [时序修复] MarkOpenboxDone 已挪到 timeline(time_seconds:5)，此处 sequential 不再写标记
+    # sequential_actions:
+    #   - type: file_touch
+    #     name: MarkOpenboxDone
+    #     file: ${flags.openbox_done}
+    #     critical: true
+    #     retry_count: 1
+      # [修复-7] 补 biological.stop:开箱完成(openbox_done 已置位)即解除 biological
+      #          的 openbox 阶段压制,对齐 T1 S08/S09 的"置 flag 后即 stop"。
+      #          原拖到 S99_End 才 stop,期间 S08 等 app 时 biological 仍处 openbox 态。
+      # - type: call
+      #   name: NotifyOpenboxStop
+      #   service: biological.stop
+      #   params:
+      #     stage: openbox
+      #     trigger: false
+      #   retry_count: 1
+      - type: wait
+        name: NoopPlaceholder
+        wait_duration: 5000
+      - type: mc_action
+        name: WalkRunAfterStandUp
+        action_id: 1002
+        action_check_set: true
+        action_must_connect: true
+
+  - name: S08_WaitAppConnection
+    timeout: 380
+    critical: false
+    skip_condition: check_app_connection
+    skip_goto_step: S09_NetworkConnected
+    total_duration: 360
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: light
+            name: BlueBreathingLight
+            light:
+              r: 70
+              g: 125
+              b: 190
+              period: 4000
+              mode: 254
+              system_control: true
+          - type: emoticon
+            name: Calm
+            emoticon_id: 3001
+      - time_seconds: 240
+        is_one_shot: true
+        actions:
+          - type: light
+            name: BlueBreathingLight
+            light:
+              r: 70
+              g: 125
+              b: 190
+              period: 4000
+              mode: 254
+              system_control: true
+          - type: emoticon
+            name: Shy
+            emoticon_id: 3015
+            emoticon_loop: 1
+          - type: mc_action
+            name: WholeBodyCtrl
+            action_id: 1005
+            action_check_set: true
+            action_must_connect: true
+            critical: true
+          - type: motion
+            name: TalkMotion
+            motion_id: 3014 
+          # - type: motion
+          #   name: TalkMotion
+          #   motion_id: 3014
+          - type: nlg
+            name: WaitingNetworkOne
+            nlg:
+              key: waiting_network_one
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 我还在这里等你哦
+          - type: wait
+            name: NoopPlaceholder
+            wait_duration: 3000
+          - type: motion
+            name: StopMotion
+            motion_id: 0
+    sequential_actions:
+      - type: goto_step
+        name: AppConnectionTimeout
+        goto_step_name: S08B_StandbyState
+
+  - name: S08B_StandbyState
+    timeout: 10
+    critical: false
+    total_duration: 5
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: light
+            name: WhiteLight
+            light:
+              r: 150
+              g: 150
+              b: 150
+              period: 0
+              mode: 255
+              system_control: true
+          - type: emoticon
+            name: Calm
+            emoticon_id: 3001
+          - type: mc_action
+            name: WholeBodyCtrl
+            action_id: 1005
+            action_check_set: true
+            action_must_connect: true
+            critical: true
+          - type: motion
+            name: TalkMotion
+            motion_id: 3014 
+          - type: nlg
+            name: WaitingNetworkTwo
+            nlg:
+              key: waiting_network_two
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 我要先休息一会，等你连接好了app再叫我吧
+          - type: wait
+            name: NoopPlaceholder
+            wait_duration: 3000
+          - type: motion
+            name: StopMotion
+            motion_id: 0
+    sequential_actions:
+      # 失败退出时 curr 可能停在 WholeBodyCtrl(1005)，未处于站立走跑默认态。
+      # 切回 WalkRun(1002) 让退出姿态与成功路径一致；check_set:true 会校验，
+      # 已是 1002 则跳过，不存在假成功。
+      - type: mc_action
+        name: WalkRunAfterStandUp
+        action_id: 1002
+        action_check_set: true
+        action_must_connect: true
+      # - type: goto_step
+      #   name: EndAfterNetworkTimeout
+      #   goto_step_name: S99_EmergencyShutdown
+      # - type: goto_step
+      #   name: GotoMarkOpenboxDone
+      #   goto_step_name: S98_MarkOpenboxDone
+      - type: goto_step
+        name: GotoEnd
+        goto_step_name: S99_End
+        
+  - name: S09_NetworkConnected
+    timeout: 10
+    critical: false
+    total_duration: 4.5
+    timeline_events:
+      - time_seconds: 0
+        actions:
+          - type: light
+            name: WhiteLight
+            light:
+              r: 150
+              g: 150
+              b: 150
+              period: 0
+              mode: 255
+              system_control: true
+          - type: emoticon
+            name: Cool
+            emoticon_id: 3002
+            emoticon_loop: 1
+          - type: mc_action
+            name: WholeBodyCtrl
+            action_id: 1005
+            action_check_set: true
+            action_must_connect: true
+            critical: true
+          - type: motion
+            name: Joyful
+            motion_id: 3005
+          - type: nlg
+            name: NetworkConnected
+            nlg:
+              key: connected_successfully
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 连网成功！我现在可以了解这个世界更多一点啦
+          - type: mc_action
+            name: WalkRunAfterStandUp
+            action_id: 1002
+            action_check_set: true
+            action_must_connect: true
+            critical: true
+    sequential_actions:
+      - type: goto_step
+        name: GotoMarkOpenboxDone
+        goto_step_name: S98_MarkOpenboxDone
+
+  - name: S10_StartBiologicalEntry
+    timeout: 320
+    critical: false
+    sequential_actions:
+      - type: call
+        name: NotifyOpenboxStop
+        service: biological.stop
+        params:
+          stage: openbox
+          trigger: false
+        retry_count: 1
+      - type: call_scene
+        name: StartBiologicalEntry
+        file: ./cfg/orchestrator/biological_entry_q1.yaml
+        retry_count: 1
+      - type: call
+        name: StopBiologicalEntryFallback
+        service: biological.stop
+        params:
+          stage: biological
+          trigger: false
+        retry_count: 1
+      - type: goto_step
+        name: GotoEnd
+        goto_step_name: S99_End
+
+  - name: S98_MarkOpenboxDone
+    timeout: 80
+    critical: true
+    sequential_actions:
+      - type: file_touch
+        name: MarkOpenboxDone
+        file: ${flags.openbox_done}
+        critical: true
+        retry_count: 1
+      - type: wait_loop
+        name: WaitForFaceEntryReady
+        wait_loop_timeout: 60
+        wait_loop_check_interval_ms: 500
+        retry_count: 1
+        success_goto_step: S10_StartBiologicalEntry
+        failure_goto_step: S09C_FaceEntryTimeout
+        wait_loop_conditions:
+          - check_face_entry
+        wait_loop_periodic_action_sets:
+          - interval: 30
+            is_one_shot: true
+            actions:
+              - type: nlg
+                name: WaitFaceEntryHint
+                nlg:
+                  scene_id: openbox_wait_face_entry
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我在等你录入信息哦，准备好了告诉我一声
+
+  - name: S09C_FaceEntryTimeout
+    timeout: 15
+    critical: false
+    sequential_actions:
+      - type: nlg
+        name: FaceEntryTimeoutHint
+        nlg:
+          scene_id: openbox_face_entry_failed
+        playback_policy: wait
+        wait_for_completion: true
+        playback_timeout_ms: 30000
+        tts:
+          text: 等了你一会儿啦，好像还没准备好，我先休息一下，准备好了再叫我吧
+      - type: goto_step
+        name: GotoEndAfterTimeout
+        goto_step_name: S99_End
+
+  - name: S13_FallDownGuide
+    timeout: 120
+    critical: false
+    sequential_actions:
+      # [摔倒处理 v2]（对齐 T1）：第 1 次：播报 → 20s → 切零力矩 → 经 resume 剧本恢复形态并续跑；
+      #                第 2 次：直接关机（resume 剧本在断电恢复时兜底，无需本处再恢复形态）。
+      # 摔倒计数 +1
+      - type: state_increment
+        name: IncrementFallenCount
+        state_key: fallen_count
+      # 判断第几次摔倒
+      - type: case_switch
+        name: CheckFallenCount
+        case_variable: fallen_count
+        case_branches:
+          - case_value: "1"
+            actions:
+              # 第 1 次：摔倒语音已由 mc_state_plugin 摔倒瞬间直接播报（Fall_down_01），
+              #          此处不再重复播报，仅做表情+灯 + 恢复流程，避免双播。
+              - type: parallel
+                name: FallDownGuideBundle
+                retry_count: 1
+                parallel_actions:
+                  - type: emoticon
+                    name: SadEmoticon
+                    emoticon_id: 3008
+                    emoticon_loop: 1
+                  - type: light
+                    name: WhiteConstantLight
+                    light:
+                      r: 150
+                      g: 150
+                      b: 150
+                      period: 0
+                      mode: 255
+                      system_control: true
+              # 等 20 秒
+              - type: wait
+                name: WaitBeforeZeroTorque
+                wait_duration: 20000
+              # 切零力矩（松开，便于被扶正）
+              - type: mc_action
+                name: SwitchToZeroTorque
+                action_id: 1
+                action_check_set: false
+                action_must_connect: true
+              # 经 resume 剧本恢复形态（按 resume_step_boot 收敛姿态）+ 设续跑目标 + 交回主流程
+              - type: call_scene
+                name: RecoverPostureAfterFall
+                file: ./cfg/orchestrator/openbox_q1_resume.yaml
+                retry_count: 1
+              # [摔倒恢复] 恢复完成后按 resume_target_step 直接跳转续跑,
+              #            不自然落到 S99 关机（否则起身后被下电摔倒）。
+              - type: case_switch
+                name: DispatchAfterRecover
+                case_variable: resume_target_step
+                case_branches:
+                  - case_value: S05_Stretch
+                    actions:
+                      - type: goto_step
+                        name: GotoS05AfterRecover
+                        goto_step_name: S05_Stretch
+                  - case_value: S06_SelfIntroduction
+                    actions:
+                      - type: goto_step
+                        name: GotoS06AfterRecover
+                        goto_step_name: S06_SelfIntroduction
+                  - case_value: S07_GuideDownloadApp
+                    actions:
+                      - type: goto_step
+                        name: GotoS07AfterRecover
+                        goto_step_name: S07_GuideDownloadApp
+                case_default_actions:
+                  # 未匹配(如恢复回箱内段 S03):回 S_ResumeGate 走正常分发
+                  - type: goto_step
+                    name: GotoDefaultAfterRecover
+                    goto_step_name: S03_InBoxGuide
+          - case_value: "2"
+            actions:
+              # 第 2 次：不播报，直接关机
+              - type: goto_step
+                name: ShutdownAfterRepeatFall
+                goto_step_name: S99_EmergencyShutdown
+        case_default_actions:
+          # 超过 2 次也关机（防御性兜底）
+          - type: goto_step
+            name: ShutdownAfterRepeatedFalls
+            goto_step_name: S99_EmergencyShutdown
+
+  - name: S99_EmergencyShutdown
+    timeout: 30
+    critical: false
+    sequential_actions:
+      # [摔倒恢复] 关机前清零摔倒计数,防止断电重启后 state_file 恢复旧值导致少一次摔倒机会
+      - type: state_set
+        name: ClearFallenCount
+        state_key: fallen_count
+        state_int_value: 0
+      - type: parallel
+        name: ShutdownGuideBundle
+        retry_count: 1
+        parallel_actions:
+          - type: nlg
+            name: ShutdownVoice
+            nlg:
+              key: "Normal_shutdown"
+            playback_policy: wait
+            wait_for_completion: true
+            playback_timeout_ms: 30000
+            tts:
+              text: 我还是没恢复好……我先乖乖关机，等你把我放稳后，再叫醒我。
+            duration_ms: 6624
+          - type: emoticon
+            name: CalmEmoticon
+            emoticon_id: 3001
+          - type: light
+            name: WhiteConstantLight
+            light:
+              r: 150
+              g: 150
+              b: 150
+              period: 0
+              mode: 255
+              system_control: true
+      - type: wait
+        name: WaitExecuteRealShutdown
+        wait_duration: 5000
+      - type: mc_action
+        name: PassiveDefault
+        action_id: 1
+        action_check_set: false
+        action_must_connect: true
+        duration_ms: 1000
+      # - type: mc_action
+      #   name: StandToStore
+      #   action_id: 1001
+      #   action_check_set: false
+      #   action_must_connect: true
+      #   duration_ms: 3000
+      # - type: mc_action
+      #   name: PassiveDefault
+      #   action_id: 1
+      #   action_check_set: false
+      #   action_must_connect: true
+      #   duration_ms: 1000
+      - type: wait
+        name: WaitExecuteRealShutdown
+        wait_duration: 10000
+      - type: sys
+        name: PowerDownOrinForce
+        control: PowerDownOrinForce
+      - type: sys
+        name: PowerDownRkForce
+        control: PowerDownRkForce
+      - type: sys
+        name: ShutdownSmMigrate
+        control: ShutdownSmMigrate
+        critical: true
+        retry_count: 1
+      - type: light
+        name: WhiteConstantLight
+        light:
+          r: 0
+          g: 0
+          b: 0
+          period: 0
+          mode: 0
+      - type: wait
+        name: WaitExecuteRealShutdown
+        wait_duration: 20000
+
+  - name: S99_End
+    timeout: 10
+    critical: false
+    sequential_actions:
+      - type: call
+        name: NotifyOpenboxStop
+        service: biological.stop
+        params:
+          stage: openbox
+          trigger: false
+        retry_count: 1
+      - type: emoticon
+        name: Calm
+        emoticon_id: 3001
+      - type: light
+        name: WhiteLight
+        light:
+            r: 150
+            g: 150
+            b: 150
+            period: 0
+            mode: 255

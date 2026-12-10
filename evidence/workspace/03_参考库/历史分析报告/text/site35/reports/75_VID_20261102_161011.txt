@@ -1,0 +1,163 @@
+T1 Pro 实验报告
+
+
+
+
+# 双足 WBC：拍摄跟随与普通跟随
+
+关注第 3.925 秒
+
+定位回放 →
+
+拍摄日期 2026-11-02对齐起点 16:08:31.820系统模式 标准模式时间依据 时钟差未标定时长 / 倍速 98.73 s / 1×
+
+## 画面与实时反馈
+
+VID_20261102_161011.mp4
+
+播放−1 帧+1 帧视频进度0.000 / 98.733 s
+
+MC 状态双足 WBC
+
+任务 Worker并行任务分行显示
+
+当前任务无运行中运动任务
+
+Worker 状态读取任务记录
+
+
+
+### 实时反馈
+
+16:08:31.820
+
+#### 左前肢 FL
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 右前肢 FR
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 左后肢 RL
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 右后肢 RR
+
+髋滚转—
+
+髋俯仰—
+
+膝—
+
+#### 左右轮反馈力矩 N·m
+
+左轮 RL —右轮 RR —
+
+#### 左右轮速 rad/s · 反馈 / 目标
+
+左轮 RL — / —右轮 RR — / —
+
+当前 MC 状态BIPED_LOCOMOTION_WBC
+
+调用模型（配置映射）读取配置映射
+
+控制器 / 切换就绪读取控制器状态
+
+快速定位3.925 s · 拍摄跟随（FollowTask） Worker 返回1.590 s · 任务执行记录3.838 s · 任务执行记录3.923 s · 任务执行记录
+
+拍摄跟随与普通跟随完整流程、原因与证据 →
+
+运动阶段读取阶段记录
+
+避障／画面事件读取事件记录
+
+变焦指令（实际倍率未记录）读取相机记录
+
+## 关节力矩与左右轮速
+
+全采样 · 未平滑 · 92957 个反馈样本
+
+双足形态（自身视角）：左前肢为右臂；右前肢为左臂；左后肢为右腿；右后肢为左腿。图中保留原通道名，左右轮也沿用 RL / RR 通道命名。
+
+播放曲线同步进度0.000 s双足 WBC
+
+红线跟随当前视频帧移入读取数值，单击定位视频；图例可开关曲线实线：反馈 · 虚线：目标
+
+### 左前肢 FL
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG ../plots/VID_20261102_161011/01.png 左前肢 FL全采样曲线预览]
+
+### 右前肢 FR
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG ../plots/VID_20261102_161011/02.png 右前肢 FR全采样曲线预览]
+
+### 左右轮反馈力矩
+N·m
+
+左轮 RL—右轮 RR—
+
+[IMG ../plots/VID_20261102_161011/03.png 左右轮反馈力矩全采样曲线预览]
+
+### 左后肢 RL
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG ../plots/VID_20261102_161011/04.png 左后肢 RL全采样曲线预览]
+
+### 右后肢 RR
+N·m
+
+髋滚转—髋俯仰—膝—
+
+[IMG ../plots/VID_20261102_161011/05.png 右后肢 RR全采样曲线预览]
+
+### 左右轮速
+rad/s
+
+左轮 RL反馈—左轮 RL目标—右轮 RR反馈—右轮 RR目标—
+
+[IMG ../plots/VID_20261102_161011/06.png 左右轮速全采样曲线预览]
+
+## 这段视频发生了什么
+
+下载本段依据 JSON ↓
+
+01 / 任务记录
+### 本段匹配 4 项任务
+
+02 / MC 状态
+### 双足 WBC
+
+03 / 日志与对齐
+### 时钟差未标定
+
+| 视频时间 | 机器人时钟 | 来源层 | 记录内容 | 文件与行号 || 片前 14.697s | 16:08:17.123 | Worker | 拍摄跟随（FollowTask） 启动查看原始记录[2026-11-02 16:08:17.123185][Info][3514][worker.cpp:44] [trace:] [Worker] task=FollowTask started, task_priority=50, resource_priority=50<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:3257 || 片前 14.697s | 16:08:17.123 | 任务日志 | 任务执行记录查看原始记录FollowTask: photo mode detected, PrepareCamera<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:3259 || 片前 14.587s | 16:08:17.232 | 相机错误 | 相机端未发现连接设备（任务仍可能继续）查看原始记录[2026-11-02 16:08:17.232604][Error][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/command/command.h:82 @detect_device_protocol]No connected Insta360 device found<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/insta360/insta360.log | insta360.log:5928 || 片前 10.316s | 16:08:21.504 | 任务日志 | 任务执行记录查看原始记录[trace:] PhotoSkill: 执行ControlInsta360成功, 取消跟踪, 云台回正 -> 开启自动人像跟踪 -> 开始录像成功<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:3295 || 片前 8.295s | 16:08:23.524 | 任务日志 | 任务执行记录查看原始记录[trace:] PhotoSkill: 执行ControlInsta360成功, photo_type: 1, set-zoom_scale: 0, get-zoom_scale: 0, continuous_zoom_direction: 0<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:3306 || 片前 8.295s | 16:08:23.525 | 任务日志 | 任务执行记录查看原始记录FollowTask::PrepareCamera done<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:3307 || 片前 8.295s | 16:08:23.525 | 拍摄流程 | 相机准备调用返回查看原始记录[2026-11-02 16:08:23.525043][Info][3514][follow_task.cpp:323] FollowTask::PrepareCamera done<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:3307 || 片前 8.150s | 16:08:23.670 | 任务日志 | 任务执行记录查看原始记录[trace:] FollowSkill trigger: true, type: 1, form: 2<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:3311 || 片前 7.952s | 16:08:23.867 | 跟随规划 | 跟随规划受阻：target in obstacle: at edge [trigger]查看原始记录I1102 16:08:23.867771 2322 follow_node.cpp:9253] state_text: MPPI_BLOCKED:target in obstacle: at edge [trigger] rem=0.29m dis=0.95 d_stop=0.40 v=0.00 vy=0.00 w=0.09 fail=0 wm=FOLLOW scene=NORM form=BIP gear=1/3 tgt=0.70 stair=0[p=0,h=0] tt=0[p=0,h=0] hs=FOL mot=MOVING f=0 aw_cloud=0 pose=1 dwell=0/120 mp_vis=1 clr=0.72 snap=0.00 gval=2.0 gen=1 cost=- lag=[0.00,0.00] cmap=1 age=0.08s terr=1 hold=0 syaw=0 sdir=+1 bstep=0 eblk=1:0 stk=-:0.0 detour=0 tgt:v=1 p=0 rcl=0 benv=0 turn=0 conf=1.00 dist=0.95 | plan=0ms uc=0ms nav=0ms | v=0.000 w=0.118 | target in obstacle: at edge [trigger] rem=0.29m | field=1 late=0 percep | pts=1 | dk=6ms sh=0ms hd=6ms opt=0ms<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/follow/follow_node.jetson.run.log.INFO.20261102-160056.2015 | follow_node.jetson.run.log.INFO.20261102-160056.2015:375 || 0.000s | 16:08:31.820 | MCAP | 录制起点 MC 状态：双足 WBC查看原始记录/aima/mc/common/state → action_info.action_desc = BIPED_LOCOMOTION_WBC<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/bag/aimrtbag_20261102_160009/aimrtbag_20261102_160218.mcap | aimrtbag_20261102_160218.mcap || 1.590s | 16:08:33.409 | 任务日志 | 任务执行记录查看原始记录FollowTask loop exited, is_following=false, last follow_status=2<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:3692 || 3.838s | 16:08:35.657 | 任务日志 | 任务执行记录查看原始记录[trace:] PhotoSkill: 执行ControlInsta360成功, photo_type: 2, set-zoom_scale: 0, get-zoom_scale: 0, continuous_zoom_direction: 0<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:3770 || 3.923s | 16:08:35.742 | 任务日志 | 任务执行记录查看原始记录[trace:] FollowSkill trigger: false, type: 0, form: 2<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:3775 || 3.925s | 16:08:35.745 | Worker | 拍摄跟随（FollowTask） Worker 返回查看原始记录[2026-11-02 16:08:35.745091][Info][3514][worker.cpp:55] [trace:] [Worker] task=FollowTask completed<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:3776 || 16.752s | 16:08:48.572 | Worker | 目标跟随（FollowTask） 启动查看原始记录[2026-11-02 16:08:48.572301][Info][3513][worker.cpp:44] [trace:] [Worker] task=FollowTask started, task_priority=50, resource_priority=50<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:3826 || 16.895s | 16:08:48.715 | 任务日志 | 任务执行记录查看原始记录[trace:] FollowSkill trigger: true, type: 3, form: 2<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:3831 || 17.030s | 16:08:48.850 | 跟随规划 | 跟随规划受阻：no prebuilt costmap查看原始记录I1102 16:08:48.850296 2331 follow_node.cpp:9253] state_text: MPPI_BLOCKED:no prebuilt costmap dis=0.99 d_stop=0.40 v=0.00 vy=0.00 w=0.00 fail=1 wm=FOLLOW scene=NORM form=BIP gear=1/3 tgt=0.70 stair=0[p=0,h=0] tt=0[p=0,h=0] hs=FOL mot=MOVING f=0 aw_cloud=0 pose=1 dwell=0/120 mp_vis=1 clr=-1.00 snap=- gval=- gen=-1 cost=- lag=[0.00,0.00] cmap=0 age=-s terr=0 hold=0 syaw=0 sdir=+1 bstep=0 eblk=0:0 stk=-:0.0 detour=0 tgt:v=0 p=0 rcl=0 benv=0 turn=0 conf=0.00 dist=- | plan=0ms | v=0 w=0 | no prebuilt costmap | pts=0<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/follow/follow_node.jetson.run.log.INFO.20261102-160056.2015 | follow_node.jetson.run.log.INFO.20261102-160056.2015:1208 || 17.130s | 16:08:48.950 | 跟随规划 | 跟随规划受阻：target in obstacle: at edge [trigger]查看原始记录I1102 16:08:48.950456 2331 follow_node.cpp:9253] state_text: MPPI_BLOCKED:target in obstacle: at edge [trigger] rem=0.29m dis=0.99 d_stop=0.40 v=0.00 vy=0.00 w=0.10 fail=0 wm=FOLLOW scene=NORM form=BIP gear=1/3 tgt=0.70 stair=0[p=0,h=0] tt=0[p=0,h=0] hs=FOL mot=MOVING f=0 aw_cloud=0 pose=1 dwell=0/120 mp_vis=1 clr=0.87 snap=0.00 gval=2.0 gen=1 cost=- lag=[0.00,0.00] cmap=1 age=0.08s terr=1 hold=0 syaw=0 sdir=+1 bstep=0 eblk=1:0 stk=-:0.0 detour=0 tgt:v=1 p=0 rcl=0 benv=0 turn=0 conf=1.00 dist=0.98 | plan=11ms uc=0ms nav=11ms | v=0.000 w=0.137 | target in obstacle: at edge [trigger] rem=0.29m | field=1 late=0 percep | pts=1 | dk=5ms sh=0ms hd=5ms opt=0ms<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/follow/follow_node.jetson.run.log.INFO.20261102-160056.2015 | follow_node.jetson.run.log.INFO.20261102-160056.2015:1221 || 26.673s | 16:08:58.492 | 跟随脱困 | 脱困候选被拒绝（无有效评分）查看原始记录W1102 16:08:58.492698 2331 follow_escape_state_machine.cpp:2432] [Escape][decision] event=select_reject reason=no_valid_candidate reject_summary=ROTATE_LEFT:below_min_score;ROTATE_RIGHT:below_min_score<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/follow/follow_node.jetson.run.log.INFO.20261102-160056.2015 | follow_node.jetson.run.log.INFO.20261102-160056.2015:1870 || 43.004s | 16:09:14.824 | 任务日志 | 任务执行记录查看原始记录Follow target lost pending, start debounce.<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:4653 || 43.272s | 16:09:15.091 | 跟随脱困 | 脱困候选被拒绝（无有效评分）查看原始记录W1102 16:09:15.091603 2331 follow_escape_state_machine.cpp:2432] [Escape][decision] event=select_reject reason=no_valid_candidate reject_summary=ROTATE_LEFT:below_min_score;ROTATE_RIGHT:below_min_score<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/follow/follow_node.jetson.run.log.INFO.20261102-160056.2015 | follow_node.jetson.run.log.INFO.20261102-160056.2015:2979 || 43.504s | 16:09:15.324 | 任务日志 | 任务执行记录查看原始记录Follow target recovered during lost debounce, reset pending lost timer.<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:4655 || 44.005s | 16:09:15.824 | 任务日志 | 任务执行记录查看原始记录Follow target lost pending, start debounce.<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:4657 || 44.505s | 16:09:16.324 | 任务日志 | 任务执行记录查看原始记录Follow target lost pending, debounce not reached. duration_ms=501, debounce_ms=1500<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:4659 || 45.005s | 16:09:16.825 | 任务日志 | 任务执行记录查看原始记录Follow target recovered during lost debounce, reset pending lost timer.<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:4661 || 58.040s | 16:09:29.859 | 任务日志 | 任务执行记录查看原始记录FollowTask loop exited, is_following=false, last follow_status=2<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:5067 || 58.133s | 16:09:29.953 | Worker | AnimationTask 启动查看原始记录[2026-11-02 16:09:29.953094][Info][3514][worker.cpp:44] [trace:] [Worker] task=AnimationTask started, task_priority=70, resource_priority=70<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:5074 || 58.150s | 16:09:29.970 | Worker | AnimationTask Worker 返回查看原始记录[2026-11-02 16:09:29.970094][Info][3514][worker.cpp:55] [trace:] [Worker] task=AnimationTask completed<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:5081 || 58.334s | 16:09:30.154 | 任务日志 | 任务执行记录查看原始记录[trace:] FollowSkill trigger: false, type: 0, form: 2<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:5105 || 58.336s | 16:09:30.155 | Worker | 目标跟随（FollowTask） Worker 返回查看原始记录[2026-11-02 16:09:30.155557][Info][3513][worker.cpp:55] [trace:] [Worker] task=FollowTask completed<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:5106 || 67.124s | 16:09:38.944 | Worker | AnimationTask 启动查看原始记录[2026-11-02 16:09:38.944082][Info][3514][worker.cpp:44] [trace:tr_play_animation_1793606978943_165] [Worker] task=AnimationTask started, task_priority=70, resource_priority=70<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:5186 || 67.140s | 16:09:38.960 | Worker | AnimationTask Worker 返回查看原始记录[2026-11-02 16:09:38.960268][Info][3514][worker.cpp:55] [trace:tr_play_animation_1793606978943_165] [Worker] task=AnimationTask completed<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log | task_engine.log:5201 |
+
+## 实验一视频列表 87 段
+
+下载命名列表 JSON ↓
+
+搜索视频拍摄日期全部日期2026-10-272026-10-282026-10-302026-11-02内容分类全部内容目标跟随拍摄动作形态切换移动与转向保护与恢复动作交互状态记录87 / 87 段
+
+| 内容名称 / 原文件 | 对齐起点 / 时长 | 模式 / MC 状态 | 任务与日志 | 时间依据 | 查看 |

@@ -1,0 +1,154 @@
+{
+  "source_package": "<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0",
+  "urdf_sha256": "cd14f93f59f3c80face6033efbeefc766a4bb4a61170d96c97d4459d5a3eb069",
+  "files": {
+    "action_setting.yaml": "123a9b93e8975567618c2a894ad1262d3f00cc97261afd35179bb6b5c739a225",
+    "robot_model.yaml": "c36798fb11285650064caad2426060df90cd05ec5553be51712195772f99c11f",
+    "classic/quad_stand_default.yaml": "28611d2b417b0b81ce7494ba770c9ba7647a9a761feb1e2f3aa2739a548c7907",
+    "rl/quad_walk.yaml": "dba52ce335597905fbee056a64188af8ee1418e0db7a266bd357aa924e79f81e",
+    "rl/quad_step.yaml": "d81535aab828f59a38ae8d71bd3128097d7346356d2676ed5e2ab784be207d13",
+    "rl/bi_walk.yaml": "1c661bba35bba482fff4e489ab7bcd995c5f346f2970496b3c185486d3639beb",
+    "rl/cpg.yaml": "71c47deb570c720f569ff69529b40b6a867bbec91dc9220f5b2def4454998f87",
+    "rl_models/t2_quad_walk_0902.onnx": "b83061d3510d82d6c29cc5e06f5452ab472a54603d0bf8d512ec826eb6f1a703",
+    "rl_models/t2_quad_walk_lite_0713.onnx": "54227c99751ee282b928fcd89c128e6a15ec5c34accc5cc90a0beedff0f4662e",
+    "rl_models/lift0514_swing.onnx": "fc81ec8d9a93adc5fe392822a65f1344227e0f2dfe21c6146a6bd37a49fcd9b7",
+    "rl/quad_walk_terrain.yaml": "525a7f4688e47e1c864a1830faa18eee756d99480ed0f3d9c89c6c355383f760",
+    "rl_models/t2_quad_terrain_push_0926.onnx": "358062557362811849a7b08a05727eed715d88edd9f3048702dbf9d7a676cc76",
+    "classic/biped_stand_default.yaml": "d49526249327d463c461d09425b8d497f3f00fb9c40fe4d471a47dba9e190ef4",
+    "rl/bi_run.yaml": "b80d67a251cdd47480ebdd1e3c9ab6ce90f2866c1415b81004e953b1db726354",
+    "rl/bi_walk_terrain.yaml": "3c2f3a591d76b3ca5162ad16aae1ba3cabad4a3bc2935324c2dfd28d348b10b0",
+    "rl/bi_wbc_run.yaml": "13782d21cf8f8c4fe59e2ff0768350d24084ec5269e6734aa9d9c913f6410179",
+    "rl_models/t2_bifast_0730.onnx": "a81eccbd1e7024cd8f1c2c2541992bb7ff07db6e65d2c0fa7250ae1186e15b6c",
+    "rl_models/terrain0313.onnx": "c0066938d135073052c070a6f3d40dc6c0e128270978ed3dec329fdc4d65dba4",
+    "rl_models/wbcterrain2026092602.onnx": "299db1f91fc9fcd4026524bc5b1b0f873b4f91f6c8fb672383054aa4c5e63b8b",
+    "rl/bi_gimbal.yaml": "0baaf34ce110bf08269fdb4122197f12896114feb00b353fdc71a0958de6947b",
+    "rl_models/wbc2026071201.onnx": "f7fcdc1e02931dea2547037cb696e2f8c2fee282d2cd937c0d28f36c49eb0448",
+    "classic/gimbal/arm_lift_smooth.csv": "e9ed12f8e79292327ea98b93729de21f6efd6be50236e2400f213374d368e69d",
+    "classic/gimbal/arm_trajectory_90.csv": "4e5f88425d32daf54cc5aa038ffd96c38f37c81d75aa0a9f205ac2b1a2b96c82",
+    "classic/gimbal/arm_trajectory_120.csv": "5828fca2dfa529fb4d223551103bec282cc8d5ff7bf0de4f1567790e0a728fbe",
+    "rl/bi_to_quad_rotate_run.yaml": "b07f68d2eb5ff14761a684c93bac6b09ff15884c4f0818a7de0276be798d5580",
+    "rl_models/t15_bi2quad_rotate_v1.1_terrain.onnx": "2dd19f94b82612e40266b719101e7dcec9def428e90170d4ffd3ff478de45cd0",
+    "classic/animation_player.yaml": "cc0e4734314ee13561911c0ce4177644a65ef2956948b6c1e7267df10243db1c"
+  },
+  "simulation_assumptions": {
+    "timestep": 0.001,
+    "friction": [
+      0.8,
+      0.005,
+      0.0001
+    ],
+    "joint_damping": 0.01,
+    "armature": 0.01,
+    "visual_meshes": "17 official STL meshes; visuals only, zero mass and disabled contact",
+    "inertias": "from original URDF",
+    "constraints": "free base; no support or external stabilizing forces"
+  },
+  "official_visual_assets": {
+    "official_page": "https://dev.primebot.com/download",
+    "repository": "https://gitcode.com/primebot/t1-urdf",
+    "package_urdf_name": "QD1_T1-V2",
+    "meshes": [
+      {
+        "link": "BASELINK",
+        "file": "baselink.STL",
+        "sha256": "dde29d667660cd52a4ad906fba8557bd1275b43b7e91f594fdcadbcc35bd0d9f"
+      },
+      {
+        "link": "FL_HIP_ROLL_Link",
+        "file": "FL_HIP_ROLL_Link.STL",
+        "sha256": "e1626cbebdadeffd7d7a84acda75c65c785c62778c006f3e78a6ede529ee97c6"
+      },
+      {
+        "link": "FL_HIP_PITCH_Link",
+        "file": "FL_HIP_PITCH_Link.STL",
+        "sha256": "5f378f9bfa3eee67ebb16a0088e7e9d043b00bf3788ee4bc57d0264dd001d32b"
+      },
+      {
+        "link": "FL_KNEE_Link",
+        "file": "FL_KNEE_Link.STL",
+        "sha256": "310f410e2ed4a3d348c9218a2e3714210b66aced297ccba1f4b96270a2a3fa8c"
+      },
+      {
+        "link": "FL_FOOT_Link",
+        "file": "FL_FOOT_Link.STL",
+        "sha256": "42aceb5ca1e40101c70ed482a16390d18991c83f6769eaba54932a3bb60cc00a"
+      },
+      {
+        "link": "FR_HIP_ROLL_Link",
+        "file": "FR_HIP_ROLL_Link.STL",
+        "sha256": "b7a34dca843945ab0d44db0f811558fc6304dba71fdc49a577d1f2f756072e49"
+      },
+      {
+        "link": "FR_HIP_PITCH_Link",
+        "file": "FR_HIP_PITCH_Link.STL",
+        "sha256": "97d3ae8517149c4f92dbfc64f2b5f03a3652c1c14451c010a91b06bd55564068"
+      },
+      {
+        "link": "FR_KNEE_Link",
+        "file": "FR_KNEE_Link.STL",
+        "sha256": "0a7cb1fb01ef5a4bcafb74d1c2f29d822f9ee1f93e4cc67f78cca1d5bba1035a"
+      },
+      {
+        "link": "FR_FOOT_Link",
+        "file": "FR_FOOT_Link.STL",
+        "sha256": "1152803251c1d174898505e370f04450f1b286777ea655630bd922b4c17a278f"
+      },
+      {
+        "link": "RL_HIP_ROLL_Link",
+        "file": "RL_HIP_ROLL_Link.STL",
+        "sha256": "d8402ff0ee7cbcde87a3a4a67c32a600418393aa4ee835eb4dcb78405ca7aced"
+      },
+      {
+        "link": "RL_HIP_PITCH_Link",
+        "file": "RL_HIP_PITCH_Link.STL",
+        "sha256": "9efc30530edfeec5a80321e20e4f7e4b693d02028c7748c1ad6f3fb9844d74aa"
+      },
+      {
+        "link": "RL_KNEE_Link",
+        "file": "RL_KNEE_Link.STL",
+        "sha256": "0f60e655b22b81307d69447a0c6f4ed236a6686ba3f19eccb0d48a45ce8e1f5b"
+      },
+      {
+        "link": "RL_FOOT_Link",
+        "file": "RL_FOOT_Link.STL",
+        "sha256": "db22c2a8beeb08e591e8cd6d593370c7b71df5c637ed133e35c1044756d7f9e8"
+      },
+      {
+        "link": "RR_HIP_ROLL_Link",
+        "file": "RR_HIP_ROLL_Link.STL",
+        "sha256": "e1d9d13ebc1eb4bcff6ceadcb5129ccea4c4e3340adadf7bbb717f3353019251"
+      },
+      {
+        "link": "RR_HIP_PITCH_Link",
+        "file": "RR_HIP_PITCH_Link.STL",
+        "sha256": "1eb2f1e1da99e5b8d142b0b8575fe3dc65324b31b8298040a3056f0456598df6"
+      },
+      {
+        "link": "RR_KNEE_Link",
+        "file": "RR_KNEE_Link.STL",
+        "sha256": "00e8471588d28b9f7cb29253e7b80fe24abc292f3e557a43206814513c39cd3a"
+      },
+      {
+        "link": "RR_FOOT_Link",
+        "file": "RR_FOOT_Link.STL",
+        "sha256": "2e51e206ca203532de852f3e0b30f82bb67823e100e2cfb13b0c2909c10aecd3"
+      }
+    ],
+    "unchanged_physics_arrays": [
+      "body_mass",
+      "body_inertia",
+      "body_ipos",
+      "body_iquat",
+      "body_pos",
+      "body_quat",
+      "jnt_pos",
+      "jnt_axis",
+      "jnt_range",
+      "dof_damping",
+      "dof_armature",
+      "actuator_ctrlrange"
+    ],
+    "all_original_collision_parameters_unchanged": true,
+    "cad_alpha_overridden_to_opaque": true
+  }
+}

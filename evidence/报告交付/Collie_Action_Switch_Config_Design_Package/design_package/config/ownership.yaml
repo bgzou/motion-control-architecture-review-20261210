@@ -1,0 +1,753 @@
+document_type: ownership
+schema_version: '1.0'
+scopes:
+- scope_ref: SCOPE_QUAD_BODY
+  form_scope: quad
+  display_name: 四足移动/轮腿协同
+  members:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑/顺序/驱动映射并验证 scope membership
+    evidence_ref: null
+  member_set_status: pending
+  source_of_truth: RobotProfile/HardwareIO（本任务仅引用）
+- scope_ref: SCOPE_QUAD_POSE
+  form_scope: quad
+  display_name: 四足站立/坐/趴与姿态过渡
+  members:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑/顺序/驱动映射并验证 scope membership
+    evidence_ref: null
+  member_set_status: pending
+  source_of_truth: RobotProfile/HardwareIO（本任务仅引用）
+- scope_ref: SCOPE_QUAD_STAIR
+  form_scope: quad
+  display_name: 四足连续楼梯技能
+  members:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑/顺序/驱动映射并验证 scope membership
+    evidence_ref: null
+  member_set_status: pending
+  source_of_truth: RobotProfile/HardwareIO（本任务仅引用）
+- scope_ref: SCOPE_QUAD_ACTION_RESOURCE
+  form_scope: quad
+  display_name: 四足动作资源
+  members:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑/顺序/驱动映射并验证 scope membership
+    evidence_ref: null
+  member_set_status: pending
+  source_of_truth: RobotProfile/HardwareIO（本任务仅引用）
+- scope_ref: SCOPE_QUAD_RECOVERY
+  form_scope: quad
+  display_name: 四足恢复动作
+  members:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑/顺序/驱动映射并验证 scope membership
+    evidence_ref: null
+  member_set_status: pending
+  source_of_truth: RobotProfile/HardwareIO（本任务仅引用）
+- scope_ref: SCOPE_BIPED_BASE_BALANCE
+  form_scope: biped
+  display_name: 双足平衡基座
+  members:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑/顺序/驱动映射并验证 scope membership
+    evidence_ref: null
+  member_set_status: pending
+  source_of_truth: RobotProfile/HardwareIO（本任务仅引用）
+- scope_ref: SCOPE_BIPED_UPPER_BODY
+  form_scope: biped
+  display_name: 双足上肢局部资源
+  members:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑/顺序/驱动映射并验证 scope membership
+    evidence_ref: null
+  member_set_status: pending
+  source_of_truth: RobotProfile/HardwareIO（本任务仅引用）
+- scope_ref: SCOPE_BIPED_FULL_BODY
+  form_scope: biped
+  display_name: 双足全身技能
+  members:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑/顺序/驱动映射并验证 scope membership
+    evidence_ref: null
+  member_set_status: pending
+  source_of_truth: RobotProfile/HardwareIO（本任务仅引用）
+- scope_ref: SCOPE_FORM_TRANSITION
+  form_scope: transition
+  display_name: 形态变换机构/关节/轮端
+  members:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑/顺序/驱动映射并验证 scope membership
+    evidence_ref: null
+  member_set_status: pending
+  source_of_truth: RobotProfile/HardwareIO（本任务仅引用）
+- scope_ref: SCOPE_SAFETY_CONTROLLED_CHANNELS
+  form_scope: multi_form
+  display_name: 软件主动安全控制通道
+  members:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑/顺序/驱动映射并验证 scope membership
+    evidence_ref: null
+  member_set_status: pending
+  source_of_truth: RobotProfile/HardwareIO（本任务仅引用）
+- scope_ref: SCOPE_HARDWARE_OUTPUTS
+  form_scope: multi_form
+  display_name: 硬件保护输出通道
+  members:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑/顺序/驱动映射并验证 scope membership
+    evidence_ref: null
+  member_set_status: pending
+  source_of_truth: RobotProfile/HardwareIO（本任务仅引用）
+ownership_specs:
+- ownership_spec_id: OWN_QUAD_STAND
+  scope_refs:
+  - SCOPE_QUAD_POSE
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_QUAD_SIT
+  scope_refs:
+  - SCOPE_QUAD_POSE
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_QUAD_LIE_DOWN
+  scope_refs:
+  - SCOPE_QUAD_POSE
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_Q_STAND_TO_SIT_PD
+  scope_refs:
+  - SCOPE_QUAD_POSE
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_Q_SIT_TO_STAND_PD
+  scope_refs:
+  - SCOPE_QUAD_POSE
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_Q_STAND_TO_LIE_PD
+  scope_refs:
+  - SCOPE_QUAD_POSE
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_Q_LIE_TO_STAND_PD
+  scope_refs:
+  - SCOPE_QUAD_POSE
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_Q_SIT_TO_LIE_PD
+  scope_refs:
+  - SCOPE_QUAD_POSE
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_Q_LIE_TO_SIT_PD
+  scope_refs:
+  - SCOPE_QUAD_POSE
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_QUAD_ROLLING
+  scope_refs:
+  - SCOPE_QUAD_BODY
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_QUAD_STEPPING
+  scope_refs:
+  - SCOPE_QUAD_BODY
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_Q_MOVING_TO_STAND_PD
+  scope_refs:
+  - SCOPE_QUAD_BODY
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_QUAD_STAIR_CLIMB
+  scope_refs:
+  - SCOPE_QUAD_STAIR
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_Q2B_TRANSITION
+  scope_refs:
+  - SCOPE_FORM_TRANSITION
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_BIPED_RL_BALANCE_BASE
+  scope_refs:
+  - SCOPE_BIPED_BASE_BALANCE
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_B2Q_TRANSITION
+  scope_refs:
+  - SCOPE_FORM_TRANSITION
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_BIPED_BALANCE_CSV_OVERLAY
+  scope_refs:
+  - SCOPE_BIPED_BASE_BALANCE
+  - SCOPE_BIPED_UPPER_BODY
+  ownership_mode: base_plus_overlay
+  base_action_dependency: BIPED_RL_BALANCE_BASE
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_BIPED_FULL_BODY_RL
+  scope_refs:
+  - SCOPE_BIPED_FULL_BODY
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_BIPED_HAND_GUIDED
+  scope_refs:
+  - SCOPE_BIPED_BASE_BALANCE
+  - SCOPE_BIPED_UPPER_BODY
+  ownership_mode: base_plus_local_control
+  base_action_dependency: BIPED_RL_BALANCE_BASE
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_QUAD_LEASH_FOLLOW
+  scope_refs:
+  - SCOPE_QUAD_BODY
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_QUAD_ACTION_PLAYBACK
+  scope_refs:
+  - SCOPE_QUAD_ACTION_RESOURCE
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_TEACH_DRAG
+  scope_refs:
+  - SCOPE_BIPED_BASE_BALANCE
+  - SCOPE_BIPED_UPPER_BODY
+  ownership_mode: base_plus_local_control
+  base_action_dependency: BIPED_RL_BALANCE_BASE
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_QUAD_STAND_RECOVERY_PD
+  scope_refs:
+  - SCOPE_QUAD_RECOVERY
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_QUAD_FALL_RECOVERY
+  scope_refs:
+  - SCOPE_QUAD_RECOVERY
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_QUAD_POSE_ABORT_TO_SUPPORT_PD
+  scope_refs:
+  - SCOPE_QUAD_RECOVERY
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_Q2B_ABORT_TO_QUAD_STAND
+  scope_refs:
+  - SCOPE_FORM_TRANSITION
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_B2Q_ABORT_TO_BIPED_BALANCE
+  scope_refs:
+  - SCOPE_FORM_TRANSITION
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_DAMPING_SAFE
+  scope_refs:
+  - SCOPE_SAFETY_CONTROLLED_CHANNELS
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_Q2B_COMPLETE_TO_BIPED_BALANCE
+  scope_refs:
+  - SCOPE_FORM_TRANSITION
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_B2Q_COMPLETE_TO_QUAD_STAND
+  scope_refs:
+  - SCOPE_FORM_TRANSITION
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_UPPER_BODY_RETURN_HOME_PD
+  scope_refs:
+  - SCOPE_BIPED_BASE_BALANCE
+  - SCOPE_BIPED_UPPER_BODY
+  ownership_mode: base_plus_local_control
+  base_action_dependency: BIPED_RL_BALANCE_BASE
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_BIPED_UPPER_BODY_COMPLIANT_HOLD
+  scope_refs:
+  - SCOPE_BIPED_BASE_BALANCE
+  - SCOPE_BIPED_UPPER_BODY
+  ownership_mode: base_plus_local_control
+  base_action_dependency: BIPED_RL_BALANCE_BASE
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_BIPED_FULLBODY_ABORT_TO_BALANCE
+  scope_refs:
+  - SCOPE_BIPED_FULL_BODY
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_PASSIVE_OUTPUT
+  scope_refs:
+  - SCOPE_HARDWARE_OUTPUTS
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_BIPED_FULLBODY_PREPARE_PD
+  scope_refs:
+  - SCOPE_BIPED_FULL_BODY
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending
+- ownership_spec_id: OWN_BIPED_FULLBODY_TO_BALANCE
+  scope_refs:
+  - SCOPE_BIPED_FULL_BODY
+  ownership_mode: exclusive_scope
+  base_action_dependency: null
+  writer_cardinality: single_writer_per_scope
+  joint_membership:
+    value: null
+    unit: joint_or_channel_ids
+    status: pending
+    owner: 本体/驱动/运控团队
+    validation_method: 冻结关节拓扑与 scope membership 并验证单写者
+    evidence_ref: null
+  epoch_required: true
+  handoff_policy: atomic_at_control_cycle_boundary
+  old_epoch_write: reject
+  status: pending

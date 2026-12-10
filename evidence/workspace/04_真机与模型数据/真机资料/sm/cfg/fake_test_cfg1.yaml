@@ -1,0 +1,118 @@
+aimrt:
+  log: # log配置
+    core_lvl: Info # 内核日志等级，可选项：Trace/Debug/Info/Warn/Error/Fatal/Off，不区分大小写
+    default_module_lvl: Info # 模块默认日志等级
+    backends:
+      - type: rotate_file # 文件日志
+        options:
+          path: ${LOG_PATH} # 日志文件路径
+          filename: sm.log # 日志文件名称
+          max_file_size_m: 10 # 日志文件最大尺寸，单位m
+          max_file_num: 5 # 最大日志文件数量，0代表无限
+
+aimrte:
+  rpc:
+    clients_options:
+      - !!new
+        func_name: (pb:\/aimdk.protocol.SmNodeService\/.*\/Execute.*)
+        enable_backends:
+          - mqtt
+
+# 模块的相关配置
+SystemManagerModule:
+  project: "fake_test1"    # 项目名
+  version: "2.0.0"  # 版本号
+  # 连续回滚最大次数，达到后停止自动重试
+  max_rollback_count: 3
+
+  # 模块分组
+  em_modules:
+    master: # x86
+      group: [ "hds", "module1", "module2", "module3", "module4", "module5" ]
+      url: "http://${ROBOT_LOCAL_HOST_IP}:50080"
+    slave: # x86
+      group: [ ]
+      url: "http://${ROBOT_NEIGHBOR_HOST_IP}:50080"
+
+  # 功能组配置
+  function_groups:
+    "System": # 功能组名
+      [ ] # "hds" 模块列表"
+    "EStop": # 功能组名
+      [ "module1" ]
+    "fg1":
+      [ "module1", "module2" ]
+    "fg2":
+      [ "module1", "module2", "module3" ]
+    "fg3":
+      [ "module1", "module2", "module3", "module4" ]
+    "fg4":
+      [ "module1", "module2", "module3", "module4", "module5" ]
+
+  # 模块依赖关系
+  module_depends:
+    "module1": [ "hds" ]
+    "module2": [ "module1" ]
+    "module3": [ "module1", "module2" ]
+    "module4": [ "module3" ]
+    "module5": [ "module2", "module4" ]
+
+  system_modes:    # 系统模式
+    "Startup": # 状态名
+      next_mode_list: [ "State1" ]  # 可流转模式列表
+      active_FG_list: [ "System", "EStop" ]  # 需要维持的功能组列表
+      action_list:
+        - [ DIFF ]
+
+    # "Shutdown":
+    #   next_mode_list: [ ]
+    #   active_FG_list: [ "System" ]
+    #   action_list:
+    #     - [ DIFF ]
+    #   child_modes:
+    #     - mode_name: "Reboot"
+    #       action_list: []
+    #     - mode_name: "Shutdown"
+    #       action_list: []
+
+    "State1":
+      next_mode_list: [ "State2", "State3" ]
+      active_FG_list: [ "System", "fg1", "fg2" ]
+      action_list:
+        - [ DIFF ]
+
+    "State2":
+      next_mode_list: [ "State3", "EStop" ]
+      active_FG_list: [ "System", "fg3" ]
+      action_list:
+        - [ DIFF ]
+        - [ activate module4 ]
+      post_process:
+        - level: 1
+          action_list: [ [ forbid State3 ], [ fallback module1 ] ]
+        - level: 4
+          action_list: [ [ forbid State3 ], [ fallback module2, fallback module3 ] ]
+        - level: 37
+          action_list: [ [ forbid State3 ], [ fallback module2, fallback module3, fallback module4 ], [ move EStop ] ]
+
+    "State3":
+      next_mode_list: [ "State2" ]
+      active_FG_list: [ "System", "fg4" ]
+      action_list:
+        - [ DIFF ]
+        - [ deactivate module4 ]
+      child_modes:
+        - mode_name: "child1"
+          action_list: [ activate module5 reserved ]
+        - mode_name: "child2"
+          action_list: [ deactivate module5 reserved ]
+
+    "EStop":
+      next_mode_list: [ "Startup" ]
+      active_FG_list: [ "System", "EStop" ]  # 需要维持的功能组列表
+      action_list:
+        - [ DIFF ]
+
+  decision:
+    Auto_transToReady: false
+    Auto_transToManual: false

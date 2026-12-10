@@ -1,0 +1,107 @@
+# YAML 1.2 (JSON subset). Generated from Action_Design.xlsx.
+# All 88 explicit edges + REC-05 hardware contract; NOT runtime-loadable.
+{
+  "document_type": "scopes",
+  "schema_version": "1.0",
+  "scopes": [
+    {
+      "scope_ref": "SCOPE_BIPED_BASE_BALANCE",
+      "form_scope": "biped",
+      "display_name": "双足下肢/躯干平衡基座",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_BIPED_FULLBODY",
+      "form_scope": "biped",
+      "display_name": "全身 RL 技能关节",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_BIPED_TRANSITION",
+      "form_scope": "transition_biped_to_quad",
+      "display_name": "B2Q 变身相关关节与机构",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_BIPED_UPPER_BODY",
+      "form_scope": "biped",
+      "display_name": "双足上肢非承载关节",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_HARDWARE_OUTPUTS",
+      "form_scope": "multi_form",
+      "display_name": "硬件保护输出通道",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_PENDING",
+      "form_scope": "unknown",
+      "display_name": "未映射/待确认 scope",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_QUAD_ACTION_RESOURCE",
+      "form_scope": "quad",
+      "display_name": "四足动作资源声明关节",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_QUAD_MOVING",
+      "form_scope": "quad",
+      "display_name": "四足移动/轮端/步态",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_QUAD_POSE",
+      "form_scope": "quad",
+      "display_name": "四足姿态/姿态过渡关节",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_QUAD_TRANSITION",
+      "form_scope": "transition_quad_to_biped",
+      "display_name": "Q2B 变身相关关节与机构",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_SAFETY_CONTROLLED_CHANNELS",
+      "form_scope": "multi_form",
+      "display_name": "安全接管可控通道",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    }
+  ]
+}

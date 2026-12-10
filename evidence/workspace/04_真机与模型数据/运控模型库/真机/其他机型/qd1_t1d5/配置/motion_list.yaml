@@ -1,0 +1,326 @@
+# Session Pool 配置
+session_pool:
+  max_dynamic_sessions: 10      # DYNAMIC 类型最大缓存Session数
+
+motion_configs:
+  ###################### 双足灵创 mimic（轨迹内嵌 onnx，与 rl/bi_lingchuang_mimic.yaml 中 policy.path 对应）######################
+  # SetMcMotion: type=BIPED_LINGCHUANG_MIMIC, motion=<name>, interrupt=true
+  # 需 action BIPED_LINGCHUANG_MIMIC + runner policy.path 为空，策略由本表下发
+  # 历史跳舞
+  - name: BIPED_LINGCHUANG_MIMIC_DANCE_HISTORY
+    type: BIPED_LINGCHUANG_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/bi_dance_liuxingwu_wheel_03kd_model_19000.onnx"
+    custom:
+      start_count: 0
+      end_count: 0
+      trajectory_path: ""
+      gravity_guard_path: ""
+
+# 海草舞
+  - name: BIPED_LINGCHUANG_MIMIC_HAICAO
+    type: BIPED_LINGCHUANG_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/bi_haicao_model_10500.onnx"
+    custom:
+      start_count: 0
+      end_count: 0
+      trajectory_path: ""
+      gravity_guard_path: ""
+
+# 梅西动作
+  - name: BIPED_LINGCHUANG_MIMIC_MEIXI
+    type: BIPED_LINGCHUANG_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/bi_meixi_model_10500.onnx"
+    custom:
+      start_count: 0
+      end_count: 0
+      trajectory_path: ""
+      gravity_guard_path: ""
+
+# 球迷舞
+  - name: BIPED_LINGCHUANG_MIMIC_QIUMI
+    type: BIPED_LINGCHUANG_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/bi_qiumi_model_10500.onnx"
+    custom:
+      start_count: 0
+      end_count: 0
+      trajectory_path: ""
+      gravity_guard_path: ""
+
+# C罗动作 只有上肢而已
+  - name: BIPED_LINGCHUANG_MIMIC_CLUO
+    type: BIPED_LINGCHUANG_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/bi_cluo_model_16500.onnx"
+    custom:
+      start_count: 0
+      end_count: 0
+      trajectory_path: ""
+      gravity_guard_path: ""
+      
+# C罗动作跳起来 PASS
+  - name: BIPED_LINGCHUANG_MIMIC_CLUO_JUMP
+    type: BIPED_LINGCHUANG_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/bi_cluo_model_24500.onnx"
+    custom:
+      start_count: 0
+      end_count: 0
+      trajectory_path: ""
+      gravity_guard_path: ""
+
+  ###################### 双足 mimic ######################
+  # 策略模型在 rl/bi_mimic.yaml 的 BaseConfig.policy.path 写死（Init 时加载，EnterCheck 不读本表 policy_path）
+  # 以下动作共用同一模型：./rl_models/t1_bi_wbc_pitch0522.onnx；本表 policy_path 仅作记录
+  # 各动作差异在 custom.trajectory_path（WBC 参考轨迹 CSV）
+  - name: BIPED_MIMIC_SKATING
+    type: BIPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t1_bi_wbc_pitch0522.onnx"
+    custom:
+      start_count: 0
+      end_count: 0
+      trajectory_path: "./classic/animation/T1_bi_skating_30s.csv"  # ani_table id=2029
+      gravity_guard_path: ""
+
+
+  - name: BIPED_MIMIC_SHOW
+    type: BIPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t1_bi_wbc_pitch0522.onnx"
+    custom:
+      start_count: 0
+      end_count: 0
+      trajectory_path: "./classic/animation/T1_bi_show.csv"  # ani_table id=2027
+      gravity_guard_path: ""
+
+# 3061 全身跳舞2 by Leah 20260612
+  - name: BIPED_MIMIC_DANCE_WORLDCUP_ONE
+    type: BIPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t1_bi_wbc_pitch0522.onnx"
+    custom:
+      start_count: 0
+      end_count: 0
+      trajectory_path: "./classic/animation/3061.csv"  # ani_table id=3061
+      gravity_guard_path: ""
+
+# 双足摇篮舞
+  - name: BIPED_MIMIC_YAOLAWU
+    type: BIPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t1_bi_wbc_pitch0522.onnx"
+    custom:
+      start_count: 0
+      end_count: 0
+      trajectory_path: "./classic/animation/3069.csv"  # ani_table id=3069
+      gravity_guard_path: ""
+# 双足球迷舞蹈
+  - name: BIPED_MIMIC_QIUMI
+    type: BIPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t1_bi_wbc_pitch0522.onnx"
+    custom:
+      start_count: 0
+      end_count: 0
+      trajectory_path: "./classic/animation/3070.csv"  # ani_table id=3070
+      gravity_guard_path: ""
+  ###################### 四足 mimic ######################
+  # 策略模型在 rl/quad_mimic.yaml 的 BaseConfig.policy.path 写死（Init 时加载，EnterCheck 不读本表 policy_path）
+  # 以下动作共用同一模型：./rl_models/t15_quad_twist_xy_v1.0.onnx；本表 policy_path 仅作记录
+  # 各动作差异在 custom.trajectory_path（参考轨迹 CSV）
+  # SetMcMotion: type=MIMIC_QY(1), motion=<name>, interrupt=true
+
+# 四足扭腰
+  - name: QUAD_MIMIC
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_test_100fps_10s.csv"
+      gravity_guard_path: ""
+# 四足骄傲
+  - name: QUAD_MIMIC_PRIDE
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_pride.csv"
+      gravity_guard_path: ""
+# 四足思考
+  - name: QUAD_MIMIC_PONDER
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_ponder.csv"
+      gravity_guard_path: ""
+# 四足聆听
+  - name: QUAD_MIMIC_HEED
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_heed.csv"
+      gravity_guard_path: ""
+# 四足四处看 用于亮相动作展示
+  - name: QUAD_MIMIC_GLANCE
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_glance.csv"
+      gravity_guard_path: ""
+# 四足跳舞动作2
+  - name: QUAD_MIMIC_DANCE_TWO
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_dance_two.csv"
+      gravity_guard_path: ""
+# 四足跳舞动作3
+  - name: QUAD_MIMIC_DANCE_THREE
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_dance_three.csv"
+      gravity_guard_path: ""
+# 四足讲话1 动作幅度小
+  - name: QUAD_MIMIC_TALK_ONE
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_talk_one.csv"
+      gravity_guard_path: ""
+# 四足讲话2 幅度同样小
+  - name: QUAD_MIMIC_TALK_TWO
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_talk_two.csv"
+      gravity_guard_path: ""
+# 四足讲话3
+  - name: QUAD_MIMIC_TALK_THREE
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_talk_three.csv"
+      gravity_guard_path: ""
+# 四足讲话4
+  - name: QUAD_MIMIC_TALK_FOUR
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_talk_four.csv"
+      gravity_guard_path: ""
+# 四足动作5 基于四足动作2放大得来
+  - name: QUAD_MIMIC_TALK_FIVE
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_talk_five.csv"
+      gravity_guard_path: ""
+# 四足害怕
+  - name: QUAD_MIMIC_SCARED
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_scared.csv"
+      gravity_guard_path: ""
+# 四足律动2
+  - name: QUAD_MIMIC_RHYTHM_TWO
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_rhythm_two.csv"
+      gravity_guard_path: ""
+# 四足律动
+  - name: QUAD_MIMIC_RHYTHM
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_rhythm_eleven.csv"
+      gravity_guard_path: ""
+# 四足难过
+  - name: QUAD_MIMIC_SAD
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_sad.csv"
+      gravity_guard_path: ""
+# 四足握手
+  - name: QUAD_MIMIC_HANDSHAKE
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_handshake.csv"
+      gravity_guard_path: ""
+# 四足打招呼
+  - name: QUAD_MIMIC_GREET
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_greet.csv"
+      gravity_guard_path: ""
+# 四足呼吸
+  - name: QUAD_MIMIC_BREATH
+    type: QUADRUPED_MIMIC
+    motion_area: 0
+    policy_path: "./rl_models/t15_quad_twist_xy_v1.0.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/qd1_quad_breath.csv"
+      gravity_guard_path: ""

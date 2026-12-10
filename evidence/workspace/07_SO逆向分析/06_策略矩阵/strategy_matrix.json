@@ -1,0 +1,3769 @@
+{
+  "QUADRUPED_LOCOMOTION_DEFAULT(102)": {
+    "action": "QUADRUPED_LOCOMOTION_DEFAULT(102)",
+    "config": "quad_walk.yaml",
+    "family": "四足·行走",
+    "obs_nums": 57,
+    "frame_stack": 10,
+    "obs_clip": 50.0,
+    "action_clip": 50.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "command",
+        "start": 46,
+        "dim": 3
+      },
+      {
+        "name": "cpg",
+        "start": 49,
+        "dim": 8
+      }
+    ],
+    "has_command": true,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {
+      "cmd_x_min": -0.5,
+      "cmd_x_max": 0.5,
+      "cmd_y_min": -0.3,
+      "cmd_y_max": 0.3,
+      "cmd_yaw_min": -0.78,
+      "cmd_yaw_max": 0.78
+    },
+    "action_scale": [
+      0.1,
+      0.25,
+      0.25,
+      0.1,
+      0.25,
+      0.25,
+      0.1,
+      0.25,
+      0.25,
+      0.0,
+      0.1,
+      0.25,
+      0.25,
+      0.0
+    ],
+    "activation": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      1.0,
+      0.5,
+      0.5,
+      0.5,
+      1.0
+    ],
+    "default_dof_pos": [
+      0.0,
+      0.6781,
+      -1.3533,
+      0.0,
+      0.6781,
+      -1.3533,
+      0.0,
+      1.0624,
+      -1.8321,
+      0.0,
+      0.0,
+      1.0624,
+      -1.8321,
+      0.0
+    ],
+    "wheel_red": 0.25,
+    "hip_red": 0.5,
+    "tau_limit": [
+      15,
+      30,
+      30,
+      15,
+      30,
+      30,
+      30,
+      30,
+      30,
+      15,
+      30,
+      30,
+      30,
+      15
+    ],
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        10,
+        100,
+        100,
+        100,
+        10
+      ]
+    },
+    "stand_actions": [
+      "QUADRUPED_STAND_DEFAULT"
+    ],
+    "transition_duration": 0.2,
+    "transition_frames": null,
+    "odom": {
+      "enable": true,
+      "min_forward_cmd": 0.2,
+      "user_y_deadband": 0.05,
+      "user_yaw_deadband": 0.05,
+      "kp_yaw": 1.0,
+      "kd_yaw": 0.1,
+      "max_cmd_yaw": 0.4,
+      "max_yaw_comp_rate": 5.0,
+      "max_yaw_err": 0.5,
+      "yaw_comp_decimation": 2,
+      "log_decimation": 50
+    },
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "QUADRUPED_LOCOMOTION_TERRAIN(103)": {
+    "action": "QUADRUPED_LOCOMOTION_TERRAIN(103)",
+    "config": "quad_walk_terrain.yaml",
+    "family": "四足·行走",
+    "obs_nums": 57,
+    "frame_stack": 10,
+    "obs_clip": 50.0,
+    "action_clip": 50.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "command",
+        "start": 46,
+        "dim": 3
+      },
+      {
+        "name": "cpg",
+        "start": 49,
+        "dim": 8
+      }
+    ],
+    "has_command": true,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {
+      "cmd_x_min": -1.0,
+      "cmd_x_max": 1.0,
+      "cmd_y_min": -0.4,
+      "cmd_y_max": 0.4,
+      "cmd_yaw_min": -0.78,
+      "cmd_yaw_max": 0.78
+    },
+    "action_scale": [
+      0.1,
+      0.25,
+      0.25,
+      0.1,
+      0.25,
+      0.25,
+      0.1,
+      0.25,
+      0.25,
+      1.0,
+      0.1,
+      0.25,
+      0.25,
+      1.0
+    ],
+    "activation": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "kps": [
+      30.0,
+      32.0,
+      30.0,
+      30.0,
+      32.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "default_dof_pos": [
+      0.0,
+      0.6,
+      -1.3533,
+      0.0,
+      0.6,
+      -1.3533,
+      0.0,
+      1.0624,
+      -1.8321,
+      0.0,
+      0.0,
+      1.0624,
+      -1.8321,
+      0.0
+    ],
+    "wheel_red": 1.0,
+    "hip_red": 0.5,
+    "tau_limit": [
+      15,
+      30,
+      30,
+      15,
+      30,
+      30,
+      30,
+      30,
+      30,
+      15,
+      30,
+      30,
+      30,
+      15
+    ],
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        10,
+        100,
+        100,
+        100,
+        10
+      ]
+    },
+    "stand_actions": [
+      "QUADRUPED_STAND_DEFAULT"
+    ],
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": {
+      "enable": true,
+      "min_forward_cmd": 0.2,
+      "user_y_deadband": 0.05,
+      "user_yaw_deadband": 0.05,
+      "kp_yaw": 1.0,
+      "kd_yaw": 0.1,
+      "max_cmd_yaw": 0.25,
+      "max_yaw_comp_rate": 5.0,
+      "max_yaw_err": 0.5,
+      "low_speed_thresh": 0.0,
+      "low_speed_scale": 1.0,
+      "yaw_comp_decimation": 2,
+      "log_decimation": 50
+    },
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "QUADRUPED_LOCOMOTION_RUN(112)": {
+    "action": "QUADRUPED_LOCOMOTION_RUN(112)",
+    "config": "quad_run.yaml",
+    "family": "四足·行走",
+    "obs_nums": 57,
+    "frame_stack": 10,
+    "obs_clip": 50.0,
+    "action_clip": 50.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "command",
+        "start": 46,
+        "dim": 3
+      },
+      {
+        "name": "cpg",
+        "start": 49,
+        "dim": 8
+      }
+    ],
+    "has_command": true,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {
+      "cmd_x_min": -1.0,
+      "cmd_x_max": 2.7,
+      "cmd_y_min": -0.4,
+      "cmd_y_max": 0.4,
+      "cmd_yaw_min": -0.78,
+      "cmd_yaw_max": 0.78
+    },
+    "action_scale": [
+      0.1,
+      0.25,
+      0.25,
+      0.1,
+      0.25,
+      0.25,
+      0.1,
+      0.25,
+      0.25,
+      0.0,
+      0.1,
+      0.25,
+      0.25,
+      0.0
+    ],
+    "activation": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      1.0,
+      0.5,
+      0.5,
+      0.5,
+      1.0
+    ],
+    "default_dof_pos": [
+      0.0,
+      0.6781,
+      -1.3533,
+      0.0,
+      0.6781,
+      -1.3533,
+      0.0,
+      1.0624,
+      -1.8321,
+      0.0,
+      0.0,
+      1.0624,
+      -1.8321,
+      0.0
+    ],
+    "wheel_red": 0.25,
+    "hip_red": 0.5,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        10,
+        100,
+        100,
+        100,
+        10
+      ]
+    },
+    "stand_actions": [
+      "QUADRUPED_STAND_DEFAULT"
+    ],
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": {
+      "enable": true,
+      "min_forward_cmd": 0.2,
+      "user_y_deadband": 0.05,
+      "user_yaw_deadband": 0.05,
+      "kp_yaw": 1.0,
+      "kd_yaw": 0.1,
+      "max_cmd_yaw": 0.25,
+      "max_yaw_comp_rate": 5.0,
+      "max_yaw_err": 0.5,
+      "low_speed_thresh": 0.0,
+      "low_speed_scale": 1.0,
+      "yaw_comp_decimation": 2,
+      "log_decimation": 50
+    },
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "QUADRUPED_LOCOMOTION_STEP(121)": {
+    "action": "QUADRUPED_LOCOMOTION_STEP(121)",
+    "config": "quad_step.yaml",
+    "family": "四足·行走",
+    "obs_nums": 57,
+    "frame_stack": 10,
+    "obs_clip": 50.0,
+    "action_clip": 50.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "command",
+        "start": 46,
+        "dim": 3
+      },
+      {
+        "name": "cpg",
+        "start": 49,
+        "dim": 8
+      }
+    ],
+    "has_command": true,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {
+      "cmd_x_min": -1.0,
+      "cmd_x_max": 1.0
+    },
+    "action_scale": [
+      0.1,
+      0.25,
+      0.25,
+      0.1,
+      0.25,
+      0.25,
+      0.1,
+      0.25,
+      0.25,
+      0.0,
+      0.1,
+      0.25,
+      0.25,
+      0.0
+    ],
+    "activation": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      1.0,
+      0.5,
+      0.5,
+      0.5,
+      1.0
+    ],
+    "default_dof_pos": [
+      0.0,
+      0.6781,
+      -1.3533,
+      0.0,
+      0.6781,
+      -1.3533,
+      0.0,
+      1.0624,
+      -1.8321,
+      0.0,
+      0.0,
+      1.0624,
+      -1.8321,
+      0.0
+    ],
+    "wheel_red": 0.25,
+    "hip_red": 0.5,
+    "tau_limit": [
+      15,
+      30,
+      30,
+      15,
+      30,
+      30,
+      30,
+      30,
+      30,
+      15,
+      30,
+      30,
+      30,
+      15
+    ],
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        10,
+        100,
+        100,
+        100,
+        10
+      ]
+    },
+    "stand_actions": [
+      "QUADRUPED_STAND_DEFAULT",
+      "QUADRUPED_LOCOMOTION_STEP"
+    ],
+    "transition_duration": 0.3,
+    "transition_frames": null,
+    "odom": null,
+    "step_gate": {
+      "omega_thr": 0.3,
+      "front_diff_thr": 0.05,
+      "back_diff_thr": 0.05,
+      "pos_diff_thr": 0.05,
+      "pos_diff_thr_quad_stand": 0.08,
+      "min_stable_hold": 0.1,
+      "settle_timeout": 5.0,
+      "min_step_time": 0.9
+    },
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "QUADRUPED_LOCOMOTION_REVERSE": {
+    "action": "QUADRUPED_LOCOMOTION_REVERSE",
+    "config": "quad_walk_reverse.yaml",
+    "family": "四足·行走",
+    "obs_nums": 57,
+    "frame_stack": 10,
+    "obs_clip": 50.0,
+    "action_clip": 50.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "command",
+        "start": 46,
+        "dim": 3
+      },
+      {
+        "name": "cpg",
+        "start": 49,
+        "dim": 8
+      }
+    ],
+    "has_command": true,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {
+      "cmd_x_min": -0.5,
+      "cmd_x_max": 0.5,
+      "cmd_y_min": -0.3,
+      "cmd_y_max": 0.3,
+      "cmd_yaw_min": -0.78,
+      "cmd_yaw_max": 0.78
+    },
+    "action_scale": [
+      0.1,
+      0.25,
+      0.25,
+      0.1,
+      0.25,
+      0.25,
+      0.1,
+      0.25,
+      0.25,
+      0.0,
+      0.1,
+      0.25,
+      0.25,
+      0.0
+    ],
+    "activation": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      1.0,
+      0.5,
+      0.5,
+      0.5,
+      1.0
+    ],
+    "default_dof_pos": [
+      0.0,
+      -0.6855,
+      1.3786,
+      0.0,
+      -0.6855,
+      1.3786,
+      0.0,
+      1.1212,
+      -1.905,
+      0.0,
+      0.0,
+      1.1212,
+      -1.905,
+      0.0
+    ],
+    "wheel_red": 0.25,
+    "hip_red": 0.5,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        10,
+        100,
+        100,
+        100,
+        10
+      ]
+    },
+    "stand_actions": [
+      "QUADRUPED_STAND_DEFAULT"
+    ],
+    "transition_duration": 0.2,
+    "transition_frames": null,
+    "odom": {
+      "enable": true,
+      "min_forward_cmd": 0.15,
+      "user_y_deadband": 0.05,
+      "user_yaw_deadband": 0.05,
+      "kp_yaw": 0.4,
+      "kd_yaw": 0.1,
+      "max_cmd_yaw": 0.25,
+      "max_yaw_comp_rate": 5.0,
+      "max_yaw_err": 0.5,
+      "yaw_comp_decimation": 2,
+      "log_decimation": 50
+    },
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "QUADRUPED_TO_BIPED(10)": {
+    "action": "QUADRUPED_TO_BIPED(10)",
+    "config": "quad_to_bi_run.yaml",
+    "family": "变形",
+    "obs_nums": 51,
+    "frame_stack": 10,
+    "obs_clip": 50.0,
+    "action_clip": 50.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "phase",
+        "start": 46,
+        "dim": 1
+      },
+      {
+        "name": "q_ref",
+        "start": 47,
+        "dim": 4
+      }
+    ],
+    "has_command": false,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {},
+    "action_scale": [
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.1,
+      0.25,
+      0.25,
+      2.0,
+      0.1,
+      0.25,
+      0.25,
+      2.0
+    ],
+    "activation": [
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "default_dof_pos": [
+      0.0,
+      0.7055,
+      -1.3825,
+      0.0,
+      0.7055,
+      -1.3825,
+      0.0,
+      1.1554,
+      -1.8314,
+      0.0,
+      0.0,
+      1.1554,
+      -1.8314,
+      0.0
+    ],
+    "wheel_red": 4.0,
+    "hip_red": 0.0,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        10,
+        100,
+        100,
+        100,
+        10
+      ]
+    },
+    "stand_actions": [
+      "QUADRUPED_TO_BIPED"
+    ],
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": null,
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "QUADRUPED_TO_BIPED_ROTATE(11)": {
+    "action": "QUADRUPED_TO_BIPED_ROTATE(11)",
+    "config": "quad_to_bi_rotate_run.yaml",
+    "family": "变形",
+    "obs_nums": 54,
+    "frame_stack": 10,
+    "obs_clip": 50.0,
+    "action_clip": 50.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "imu_yaw_diff",
+        "start": 46,
+        "dim": 2
+      },
+      {
+        "name": "phase",
+        "start": 48,
+        "dim": 1
+      },
+      {
+        "name": "rotate_phase",
+        "start": 49,
+        "dim": 1
+      },
+      {
+        "name": "q_ref",
+        "start": 50,
+        "dim": 4
+      }
+    ],
+    "has_command": false,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {},
+    "action_scale": [
+      0.0,
+      0.05,
+      0.05,
+      0.0,
+      0.05,
+      0.05,
+      0.1,
+      0.25,
+      0.25,
+      2.0,
+      0.1,
+      0.25,
+      0.25,
+      2.0
+    ],
+    "activation": [
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "kps": [
+      50.0,
+      30.0,
+      30.0,
+      50.0,
+      30.0,
+      30.0,
+      100.0,
+      30.0,
+      30.0,
+      0.0,
+      100.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.5,
+      1.0,
+      1.0,
+      1.0,
+      1.5,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "default_dof_pos": [
+      0.0,
+      0.7055,
+      -1.3825,
+      0.0,
+      0.7055,
+      -1.3825,
+      0.0,
+      1.1554,
+      -1.8314,
+      0.0,
+      0.0,
+      1.1554,
+      -1.8314,
+      0.0
+    ],
+    "wheel_red": 10.0,
+    "hip_red": 0.0,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        10,
+        100,
+        100,
+        100,
+        10
+      ]
+    },
+    "stand_actions": [
+      "QUADRUPED_TO_BIPED"
+    ],
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": null,
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "QUADRUPED_TO_BIPED_FRONTFLIP(12)": {
+    "action": "QUADRUPED_TO_BIPED_FRONTFLIP(12)",
+    "config": "quad_to_bi_frontflip_run.yaml",
+    "family": "变形",
+    "obs_nums": 47,
+    "frame_stack": 10,
+    "obs_clip": 20.0,
+    "action_clip": 20.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "phase",
+        "start": 46,
+        "dim": 1
+      }
+    ],
+    "has_command": false,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {},
+    "action_scale": [
+      0.0,
+      0.25,
+      0.25,
+      0.0,
+      0.25,
+      0.25,
+      0.0,
+      0.25,
+      0.25,
+      1.0,
+      0.0,
+      0.25,
+      0.25,
+      1.0
+    ],
+    "activation": [
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.5,
+      1.0,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "default_dof_pos": [
+      0.0,
+      0.678,
+      -1.353,
+      0.0,
+      0.678,
+      -1.353,
+      0.0,
+      1.062,
+      -1.832,
+      0.0,
+      0.0,
+      1.062,
+      -1.832,
+      0.0
+    ],
+    "wheel_red": null,
+    "hip_red": null,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        10,
+        100,
+        100,
+        100,
+        10
+      ]
+    },
+    "stand_actions": [
+      "QUADRUPED_STAND_DEFAULT"
+    ],
+    "transition_duration": 0.2,
+    "transition_frames": null,
+    "odom": null,
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "BIPED_TO_QUADRUPED(20)": {
+    "action": "BIPED_TO_QUADRUPED(20)",
+    "config": "bi_to_quad_run.yaml",
+    "family": "变形",
+    "obs_nums": 51,
+    "frame_stack": 10,
+    "obs_clip": 50.0,
+    "action_clip": 50.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "phase",
+        "start": 46,
+        "dim": 1
+      },
+      {
+        "name": "q_ref",
+        "start": 47,
+        "dim": 4
+      }
+    ],
+    "has_command": false,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {},
+    "action_scale": [
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.1,
+      0.2,
+      0.2,
+      2.0,
+      0.1,
+      0.2,
+      0.2,
+      2.0
+    ],
+    "activation": [
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "default_dof_pos": [
+      0.0,
+      1.5708,
+      0.63024,
+      0.0,
+      1.5708,
+      0.63024,
+      0.0,
+      1.91986,
+      -0.65798,
+      0.0,
+      0.0,
+      1.91986,
+      -0.65798,
+      0.0
+    ],
+    "wheel_red": 4.0,
+    "hip_red": 0.0,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        10,
+        100,
+        100,
+        100,
+        10
+      ]
+    },
+    "stand_actions": [
+      "QUADRUPED_TO_BIPED"
+    ],
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": null,
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "BIPED_TO_QUADRUPED_ROTATE(21)": {
+    "action": "BIPED_TO_QUADRUPED_ROTATE(21)",
+    "config": "bi_to_quad_rotate_run.yaml",
+    "family": "变形",
+    "obs_nums": 54,
+    "frame_stack": 10,
+    "obs_clip": 200.0,
+    "action_clip": 200.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "imu_yaw_diff",
+        "start": 46,
+        "dim": 2
+      },
+      {
+        "name": "phase",
+        "start": 48,
+        "dim": 1
+      },
+      {
+        "name": "rotate_phase",
+        "start": 49,
+        "dim": 1
+      },
+      {
+        "name": "q_ref",
+        "start": 50,
+        "dim": 4
+      }
+    ],
+    "has_command": false,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {},
+    "action_scale": [
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.1,
+      0.2,
+      0.2,
+      2.0,
+      0.1,
+      0.2,
+      0.2,
+      2.0
+    ],
+    "activation": [
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      80.0,
+      30.0,
+      30.0,
+      0.0,
+      80.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.5,
+      1.0,
+      1.0,
+      1.0,
+      1.5,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "default_dof_pos": [
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0
+    ],
+    "wheel_red": 4.0,
+    "hip_red": 0.0,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        50,
+        100,
+        100,
+        100,
+        50
+      ]
+    },
+    "stand_actions": [
+      "QUADRUPED_TO_BIPED"
+    ],
+    "transition_duration": 0.3,
+    "transition_frames": null,
+    "odom": null,
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "BIPED_TO_QUADRUPED_FRONTFLIP(22)": {
+    "action": "BIPED_TO_QUADRUPED_FRONTFLIP(22)",
+    "config": "bi_to_quad_frontflip_run.yaml",
+    "family": "变形",
+    "obs_nums": 52,
+    "frame_stack": 10,
+    "obs_clip": 100.0,
+    "action_clip": 100.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "phase",
+        "start": 46,
+        "dim": 6
+      }
+    ],
+    "has_command": false,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {},
+    "action_scale": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "activation": null,
+    "kps": [
+      30.0,
+      25.0,
+      25.0,
+      30.0,
+      25.0,
+      25.0,
+      30.0,
+      25.0,
+      25.0,
+      0.0,
+      30.0,
+      25.0,
+      25.0,
+      0.0
+    ],
+    "kds": [
+      1.5,
+      1.7,
+      1.7,
+      1.5,
+      1.7,
+      1.7,
+      1.5,
+      1.7,
+      1.7,
+      1.0,
+      1.5,
+      1.7,
+      1.7,
+      1.0
+    ],
+    "default_dof_pos": [
+      0.0,
+      1.57,
+      0.52,
+      0.0,
+      1.57,
+      0.52,
+      0.0,
+      1.92,
+      -0.635,
+      0.0,
+      0.0,
+      1.92,
+      -0.635,
+      0.0
+    ],
+    "wheel_red": 1.0,
+    "hip_red": 0.0,
+    "tau_limit": [
+      15,
+      30,
+      30,
+      15,
+      30,
+      30,
+      30,
+      30,
+      30,
+      15,
+      30,
+      30,
+      30,
+      15
+    ],
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        10,
+        100,
+        100,
+        100,
+        10
+      ]
+    },
+    "stand_actions": [
+      "QUADRUPED_STAND_DEFAULT"
+    ],
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": null,
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "BIPED_LOCOMOTION_WBC(300)": {
+    "action": "BIPED_LOCOMOTION_WBC(300)",
+    "config": "bi_wbc_run.yaml",
+    "family": "双足·行走",
+    "obs_nums": 49,
+    "frame_stack": 10,
+    "obs_clip": 20.0,
+    "action_clip": 20.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "command",
+        "start": 46,
+        "dim": 3
+      }
+    ],
+    "has_command": true,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {
+      "cmd_x_min": -1.4,
+      "cmd_x_max": 1.4,
+      "cmd_yaw_min": -3.0,
+      "cmd_yaw_max": 3.0
+    },
+    "action_scale": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.2,
+      0.2,
+      2.0,
+      0.1,
+      0.2,
+      0.2,
+      2.0
+    ],
+    "activation": null,
+    "kps": [
+      1.0,
+      0.5,
+      0.5,
+      1.0,
+      0.5,
+      0.5,
+      180.0,
+      30.0,
+      30.0,
+      0.0,
+      180.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      1.5,
+      1.0,
+      1.0,
+      0.5,
+      1.5,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "default_dof_pos": [
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0
+    ],
+    "wheel_red": 1.0,
+    "hip_red": 0.0,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        50,
+        100,
+        100,
+        100,
+        50
+      ]
+    },
+    "stand_actions": [
+      "BIPEDAL_STAND_DEFAULT"
+    ],
+    "transition_duration": null,
+    "transition_frames": 15,
+    "odom": {
+      "wheel_radius": 0.07,
+      "odom_enable_x": 0.3,
+      "odom_kp_x": 0.05,
+      "odom_kd_x": -0.0,
+      "max_vel_x": 0.005,
+      "max_vel_yaw": 0.5,
+      "odom_enable_yaw": 0.2,
+      "odom_kp_yaw": 0.05,
+      "max_delta_yaw": 2.0,
+      "coef": 0.5,
+      "odom_log_decimation": 1,
+      "max_delta_x": 10,
+      "odom_comp_decimation": 1,
+      "odom_disable_after_switch_s": 1
+    },
+    "step_gate": null,
+    "friction_comp": {
+      "static_friction": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.8,
+        0.0,
+        0.0,
+        0.0,
+        0.8
+      ]
+    },
+    "n_joints": 0
+  },
+  "BIPED_LOCOMOTION_DEFAULT": {
+    "action": "BIPED_LOCOMOTION_DEFAULT",
+    "config": "bi_walk.yaml",
+    "family": "双足·行走",
+    "obs_nums": 49,
+    "frame_stack": 10,
+    "obs_clip": 20.0,
+    "action_clip": 20.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "command",
+        "start": 46,
+        "dim": 3
+      }
+    ],
+    "has_command": true,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {
+      "cmd_x_min": -0.8,
+      "cmd_x_max": 1.0,
+      "cmd_yaw_min": -1.5708,
+      "cmd_yaw_max": 1.5708
+    },
+    "action_scale": [
+      0.05,
+      0.1,
+      0.1,
+      0.05,
+      0.1,
+      0.1,
+      0.05,
+      0.2,
+      0.2,
+      2.0,
+      0.05,
+      0.2,
+      0.2,
+      2.0
+    ],
+    "activation": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      50.0,
+      30.0,
+      30.0,
+      0.0,
+      50.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.5,
+      1.0,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "default_dof_pos": [
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0
+    ],
+    "wheel_red": null,
+    "hip_red": null,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        50,
+        100,
+        100,
+        100,
+        50
+      ]
+    },
+    "stand_actions": [
+      "BIPEDAL_STAND_DEFAULT"
+    ],
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": {
+      "wheel_radius": 0.07,
+      "odom_enable_x": 0.2,
+      "odom_kp_x": 0.3,
+      "odom_enable_yaw": 0.2,
+      "odom_kp_yaw": 0.8,
+      "max_vel_x": 0.3,
+      "max_vel_yaw": 0.5
+    },
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "BIPED_LOCOMOTION_RUN(207)": {
+    "action": "BIPED_LOCOMOTION_RUN(207)",
+    "config": "bi_run.yaml",
+    "family": "双足·行走",
+    "obs_nums": 49,
+    "frame_stack": 10,
+    "obs_clip": 18.0,
+    "action_clip": 18.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "command",
+        "start": 46,
+        "dim": 3
+      }
+    ],
+    "has_command": true,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {
+      "cmd_x_min": -2.0,
+      "cmd_x_max": 2.6,
+      "cmd_yaw_min": -2.3,
+      "cmd_yaw_max": 2.3
+    },
+    "action_scale": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.2,
+      0.2,
+      2.5,
+      0.1,
+      0.2,
+      0.2,
+      2.5
+    ],
+    "activation": [
+      0.0,
+      0,
+      0,
+      0.0,
+      0,
+      0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      120.0,
+      30.0,
+      30.0,
+      0.0,
+      120.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.5,
+      1.0,
+      1.0,
+      1.0,
+      1.5,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "default_dof_pos": [
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0
+    ],
+    "wheel_red": null,
+    "hip_red": null,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        50,
+        100,
+        100,
+        100,
+        50
+      ]
+    },
+    "stand_actions": [
+      "BIPEDAL_STAND_DEFAULT"
+    ],
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": {
+      "wheel_radius": 0.07,
+      "odom_enable_x": 0.3,
+      "odom_kp_x": 0.2,
+      "odom_kd_x": -0.02,
+      "max_vel_x": 0.3,
+      "max_vel_yaw": 0.5,
+      "odom_enable_yaw": 0.2,
+      "odom_kp_yaw": 0.1,
+      "max_delta_yaw": 2.0,
+      "odom_log_decimation": 20,
+      "max_delta_x": 10,
+      "odom_comp_decimation": 1,
+      "odom_delta_x_decay": 1,
+      "odom_x_deadband": 0.0,
+      "odom_vx_deadband": 0.0,
+      "odom_disable_after_switch_s": 1.0
+    },
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "BIPED_LOCOMOTION_TERRAIN": {
+    "action": "BIPED_LOCOMOTION_TERRAIN",
+    "config": "bi_walk_terrain.yaml",
+    "family": "双足·行走",
+    "obs_nums": 49,
+    "frame_stack": 10,
+    "obs_clip": 200.0,
+    "action_clip": 200.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "command",
+        "start": 46,
+        "dim": 3
+      }
+    ],
+    "has_command": true,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {},
+    "action_scale": [
+      0.0,
+      0.1,
+      0.1,
+      0.0,
+      0.1,
+      0.1,
+      0.0,
+      0.2,
+      0.2,
+      2.0,
+      0.0,
+      0.2,
+      0.2,
+      2.0
+    ],
+    "activation": null,
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      50.0,
+      30.0,
+      30.0,
+      0.0,
+      50.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "default_dof_pos": [
+      0.0,
+      1.5708,
+      0.63023,
+      0.0,
+      1.5708,
+      0.63023,
+      0.0,
+      1.91986,
+      -0.65799,
+      0.0,
+      0.0,
+      1.91986,
+      -0.65799,
+      0.0
+    ],
+    "wheel_red": 1.0,
+    "hip_red": 0.0,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        50,
+        100,
+        100,
+        100,
+        50
+      ]
+    },
+    "stand_actions": [
+      "BIPEDAL_STAND_DEFAULT"
+    ],
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": {
+      "wheel_radius": 0.07,
+      "odom_enable_x": 0.0,
+      "odom_kp_x": 0.3,
+      "odom_enable_yaw": 0.0,
+      "odom_kp_yaw": 0.8,
+      "max_vel_x": 0.0,
+      "max_vel_yaw": 0.0
+    },
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "BIPED_MIMIC": {
+    "action": "BIPED_MIMIC",
+    "config": "bi_mimic.yaml",
+    "family": "表演/模仿",
+    "obs_nums": 51,
+    "frame_stack": 10,
+    "obs_clip": 20.0,
+    "action_clip": 20.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "command",
+        "start": 46,
+        "dim": 1
+      },
+      {
+        "name": "z",
+        "start": 47,
+        "dim": 1
+      },
+      {
+        "name": "yaw",
+        "start": 48,
+        "dim": 1
+      },
+      {
+        "name": "roll",
+        "start": 49,
+        "dim": 1
+      },
+      {
+        "name": "pitch",
+        "start": 50,
+        "dim": 1
+      }
+    ],
+    "has_command": true,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {},
+    "action_scale": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.2,
+      0.2,
+      2.0,
+      0.1,
+      0.2,
+      0.2,
+      2.0
+    ],
+    "activation": null,
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      100.0,
+      30.0,
+      30.0,
+      0.0,
+      100.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.5,
+      1.0,
+      1.0,
+      0.5,
+      1.5,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "default_dof_pos": [
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0
+    ],
+    "wheel_red": 1.0,
+    "hip_red": 0.0,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        50,
+        100,
+        100,
+        100,
+        50
+      ]
+    },
+    "stand_actions": null,
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": {
+      "wheel_radius": 0.07,
+      "odom_enable_x": 0.3,
+      "odom_kp_x": 0.5,
+      "odom_kd_x": 0.02,
+      "max_vel_x": 0.3,
+      "max_vel_yaw": 0.5,
+      "odom_enable_yaw": 0.2,
+      "odom_kp_yaw": 0.1,
+      "max_delta_yaw": 20.0,
+      "odom_log_decimation": 1,
+      "max_delta_x": 10,
+      "odom_comp_decimation": 1,
+      "odom_disable_after_switch_s": 1
+    },
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "BIPED_GIMBAL": {
+    "action": "BIPED_GIMBAL",
+    "config": "bi_gimbal.yaml",
+    "family": "表演/模仿",
+    "obs_nums": 49,
+    "frame_stack": 10,
+    "obs_clip": 20.0,
+    "action_clip": 20.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "command",
+        "start": 46,
+        "dim": 3
+      }
+    ],
+    "has_command": true,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {
+      "cmd_x_min": -1.2,
+      "cmd_x_max": 1.2,
+      "cmd_yaw_min": -3.0,
+      "cmd_yaw_max": 3.0
+    },
+    "action_scale": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.2,
+      0.2,
+      2.0,
+      0.1,
+      0.2,
+      0.2,
+      2.0
+    ],
+    "activation": null,
+    "kps": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      100.0,
+      30.0,
+      30.0,
+      0.0,
+      100.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.5,
+      1.5,
+      1.5,
+      1.5,
+      1.5,
+      1.5,
+      1.5,
+      1.0,
+      1.0,
+      0.5,
+      1.5,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "default_dof_pos": [
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0
+    ],
+    "wheel_red": 1.0,
+    "hip_red": 0.0,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        50,
+        100,
+        100,
+        100,
+        50
+      ]
+    },
+    "stand_actions": null,
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": {
+      "wheel_radius": 0.07,
+      "odom_enable_x": 0.3,
+      "odom_kp_x": 0.5,
+      "odom_kd_x": 0.02,
+      "max_vel_x": 0.3,
+      "max_vel_yaw": 0.5,
+      "odom_enable_yaw": 0.2,
+      "odom_kp_yaw": 0.1,
+      "max_delta_yaw": 2.0,
+      "odom_log_decimation": 1,
+      "max_delta_x": 10,
+      "odom_comp_decimation": 1,
+      "odom_disable_after_switch_s": 1
+    },
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "BIPED_NPZ_MIMIC": {
+    "action": "BIPED_NPZ_MIMIC",
+    "config": "bi_npz_mimic.yaml",
+    "family": "表演/模仿",
+    "obs_nums": 83,
+    "frame_stack": 1,
+    "obs_clip": 100000000000.0,
+    "action_clip": 100000000000.0,
+    "blocks": [
+      {
+        "name": "command",
+        "start": 0,
+        "dim": 31
+      },
+      {
+        "name": "motion_anchor_ori_b",
+        "start": 31,
+        "dim": 6
+      },
+      {
+        "name": "projected_gravity",
+        "start": 37,
+        "dim": 3
+      },
+      {
+        "name": "base_ang_vel",
+        "start": 40,
+        "dim": 3
+      },
+      {
+        "name": "joint_pos",
+        "start": 43,
+        "dim": 12
+      },
+      {
+        "name": "joint_vel",
+        "start": 55,
+        "dim": 14
+      },
+      {
+        "name": "actions",
+        "start": 69,
+        "dim": 14
+      }
+    ],
+    "has_command": true,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 1.0,
+      "ang_vel": 1.0
+    },
+    "cmd_limits": {},
+    "action_scale": [
+      0.15,
+      0.25,
+      0.25,
+      0.15,
+      0.25,
+      0.25,
+      0.15,
+      0.25,
+      0.25,
+      2.0,
+      0.15,
+      0.25,
+      0.25,
+      2.0,
+      null
+    ],
+    "activation": null,
+    "kps": [
+      50.0,
+      30.0,
+      30.0,
+      50.0,
+      30.0,
+      30.0,
+      50.0,
+      30.0,
+      30.0,
+      0.0,
+      50.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.2,
+      1.0,
+      1.0,
+      1.2,
+      1.0,
+      1.0,
+      1.2,
+      1.0,
+      1.0,
+      1.0,
+      1.2,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "default_dof_pos": [
+      0.0,
+      1.5708,
+      0.63023,
+      0.0,
+      1.5708,
+      0.63023,
+      0.0,
+      1.91986,
+      -0.65799,
+      0.0,
+      0.0,
+      1.91986,
+      -0.65799,
+      0.0
+    ],
+    "wheel_red": null,
+    "hip_red": null,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        50,
+        50
+      ]
+    },
+    "stand_actions": null,
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": null,
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "BIPED_LOCOMOTION_WBCDANCE": {
+    "action": "BIPED_LOCOMOTION_WBCDANCE",
+    "config": "bi_wbc_dance.yaml",
+    "family": "表演/模仿",
+    "obs_nums": 49,
+    "frame_stack": 10,
+    "obs_clip": 20.0,
+    "action_clip": 20.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "command",
+        "start": 46,
+        "dim": 3
+      }
+    ],
+    "has_command": true,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {
+      "cmd_x_min": -0.3,
+      "cmd_x_max": 0.3,
+      "cmd_yaw_min": -15.0,
+      "cmd_yaw_max": 15.0
+    },
+    "action_scale": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.2,
+      0.2,
+      2.0,
+      0.1,
+      0.2,
+      0.2,
+      2.0
+    ],
+    "activation": null,
+    "kps": [
+      50.0,
+      30.0,
+      30.0,
+      50.0,
+      30.0,
+      30.0,
+      100.0,
+      30.0,
+      30.0,
+      0.0,
+      100.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.5,
+      1.0,
+      1.0,
+      0.5,
+      1.5,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "default_dof_pos": [
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0
+    ],
+    "wheel_red": 1.0,
+    "hip_red": 0.0,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        50,
+        100,
+        100,
+        100,
+        50
+      ]
+    },
+    "stand_actions": null,
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": {
+      "wheel_radius": 0.07,
+      "odom_enable_x": 0.5,
+      "odom_kp_x": 0.5,
+      "odom_kd_x": 0.02,
+      "max_vel_x": 0.3,
+      "max_vel_yaw": 0.5,
+      "odom_enable_yaw": 0.2,
+      "odom_kp_yaw": 0.1,
+      "max_delta_yaw": 2.0,
+      "odom_log_decimation": 1,
+      "max_delta_x": 10,
+      "odom_comp_decimation": 1,
+      "odom_disable_after_switch_s": 1
+    },
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "QUADRUPED_MIMIC": {
+    "action": "QUADRUPED_MIMIC",
+    "config": "quad_mimic.yaml",
+    "family": "表演/模仿",
+    "obs_nums": 52,
+    "frame_stack": 10,
+    "obs_clip": 100.0,
+    "action_clip": 100.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "command",
+        "start": 46,
+        "dim": 6
+      }
+    ],
+    "has_command": true,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25,
+      "roll": 1.5,
+      "pitch": 1.5,
+      "yaw": 1.5,
+      "height": 1.5,
+      "x": 1.5,
+      "y": 1.5
+    },
+    "cmd_limits": {},
+    "action_scale": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.0,
+      0.25,
+      0.25,
+      0.25,
+      0.0
+    ],
+    "activation": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "default_dof_pos": [
+      0.0,
+      0.6781,
+      -1.3533,
+      0.0,
+      0.6781,
+      -1.3533,
+      0.0,
+      1.0624,
+      -1.8321,
+      0.0,
+      0.0,
+      1.0624,
+      -1.8321,
+      0.0
+    ],
+    "wheel_red": 0.0,
+    "hip_red": 1.0,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    "stand_actions": null,
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": null,
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "QUADRUPED_RECOVERY": {
+    "action": "QUADRUPED_RECOVERY",
+    "config": "quad_recovery.yaml",
+    "family": "恢复",
+    "obs_nums": 47,
+    "frame_stack": 10,
+    "obs_clip": 20.0,
+    "action_clip": 20.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "phase",
+        "start": 46,
+        "dim": 1
+      }
+    ],
+    "has_command": false,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {},
+    "action_scale": [
+      0.1,
+      0.2,
+      0.2,
+      0.1,
+      0.2,
+      0.2,
+      0.1,
+      0.2,
+      0.2,
+      0.2,
+      0.1,
+      0.2,
+      0.2,
+      0.2
+    ],
+    "activation": null,
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.5,
+      1.0,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "default_dof_pos": [
+      0.0,
+      0.678,
+      -1.353,
+      0.0,
+      0.678,
+      -1.353,
+      0.0,
+      1.062,
+      -1.832,
+      0.0,
+      0.0,
+      1.062,
+      -1.832,
+      0.0
+    ],
+    "wheel_red": 0.0,
+    "hip_red": 1.0,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        10,
+        100,
+        100,
+        100,
+        10
+      ]
+    },
+    "stand_actions": null,
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": null,
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  },
+  "BIPED_RECOVERY": {
+    "action": "BIPED_RECOVERY",
+    "config": "bi_recovery.yaml",
+    "family": "恢复",
+    "obs_nums": 47,
+    "frame_stack": 10,
+    "obs_clip": 20.0,
+    "action_clip": 20.0,
+    "blocks": [
+      {
+        "name": "imu_omega",
+        "start": 0,
+        "dim": 3
+      },
+      {
+        "name": "imu_euler",
+        "start": 3,
+        "dim": 3
+      },
+      {
+        "name": "pos",
+        "start": 6,
+        "dim": 12
+      },
+      {
+        "name": "vel",
+        "start": 18,
+        "dim": 14
+      },
+      {
+        "name": "action",
+        "start": 32,
+        "dim": 14
+      },
+      {
+        "name": "phase",
+        "start": 46,
+        "dim": 1
+      }
+    ],
+    "has_command": false,
+    "obs_scales": {
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "lin_vel": 2.0,
+      "ang_vel": 0.25
+    },
+    "cmd_limits": {},
+    "action_scale": [
+      0.05,
+      0.25,
+      0.25,
+      0.05,
+      0.25,
+      0.25,
+      0.05,
+      0.25,
+      0.25,
+      2.0,
+      0.05,
+      0.25,
+      0.25,
+      2.0
+    ],
+    "activation": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "kps": [
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0,
+      30.0,
+      30.0,
+      30.0,
+      0.0
+    ],
+    "kds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "default_dof_pos": [
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.5708,
+      0.6302,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0,
+      0.0,
+      1.91986,
+      -0.6579,
+      0.0
+    ],
+    "wheel_red": null,
+    "hip_red": null,
+    "tau_limit": null,
+    "filter": {
+      "imu_vel_cutoff_freq": 100,
+      "q_vel_cutoff_freq": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        50,
+        100,
+        100,
+        100,
+        50
+      ]
+    },
+    "stand_actions": null,
+    "transition_duration": null,
+    "transition_frames": null,
+    "odom": null,
+    "step_gate": null,
+    "friction_comp": null,
+    "n_joints": 0
+  }
+}

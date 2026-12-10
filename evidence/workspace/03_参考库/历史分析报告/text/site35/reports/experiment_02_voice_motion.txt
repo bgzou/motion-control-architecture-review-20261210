@@ -1,0 +1,3214 @@
+T1 Pro 实验报告
+
+# 实验二：实验总结
+
+6 个总结模块13 次侧移日志核对11 + 5 个运动模型／感知功能5 段转圈重点复核14 段希区柯克相机成片
+
+## 语音指令与默认参数
+
+### 不指定距离时，会走多远？
+
+距离 m · 速度 m/s
+
+| 语音动作 | 默认距离／步数 | 室内速度 | 户外速度 | 超能速度 | 依据与说明 || 前进 | 0.8 m | 0.5 | 1.2 | 2.5 | 未指定步数、米数时使用此距离。 || 后退 | 2 步日志中的目标距离：0.5 m | 0.5 | 双足 1.2四足 1 | 双足 2四足 1 | 配置写的是两步；0.5 m 来自任务日志。 || 左移 | 0.5 m | 四足 0.3双足配置为 0 | 四足 0.3双足配置为 0 | 四足 0.3双足配置为 0 | “一点／一小步”在本批记录中均下发 0.5 m。 || 右移 | 0.5 m | 四足 0.3双足配置为 0 | 四足 0.3双足配置为 0 | 四足 0.3双足配置为 0 | “一点／一小步”在本批记录中均下发 0.5 m。 |
+
+t1_move_cfg.yaml 的配置基准，统一列大小；后退与右移的下发速度带负号。前进、后退默认值适用于语义参数中未指定步数和米数的情况；明确说出步数或距离时会进入对应技能分支。
+
+阅读范围：配置速度会受当前速度设置与模式限幅影响，不代表实际机身速度。双足左右移动配置为 0，不能把四足的侧移速度套用到双足。目标距离也可能因障碍、保护或外部中断而未走完。
+
+### 哪些说法会改变参数？
+
+### 明确说出距离
+
+0.1～5 m。当 0 < meter < 0.1 时，进入“距离太短”提示分支，不下发移动。这是语音技能层限制；本批没有小于 10 cm 的侧移实测。
+
+### “一小步／一点”
+
+step:1 或空参数，没有 meter。选中的左右移动技能保留 0.5 m 默认值，未产生更短的距离。
+
+### “快一点／慢一点”
+
+faster / slower 技能，分别请求 change_speed: +0.1 / -0.1。三批抓包未找到成功执行的完整链路；直接口述指定速度、单独调整侧移速度的效果也尚未确认。
+
+speed=0.300，当前允许范围为 [0.500, 0.500]，最终设置为 0.500。因此，“能发出调速请求”和“最终速度发生变化”需要分别核对。
+
+### 13 次侧移，最终目标均为 0.5 m
+
+下载本实验依据 JSON ↓
+
+distance_mm=500、侧向速度 ±0.3 m/s。以下时间为北京时间，文字是日志中的 ASR 结果，未重新人工听写音频。
+
+| 识别时间 | ASR 文本 | 语义参数 | 最终任务目标 || 2026-10-27 20:40:56 | 向右向左平移 | {} | 左移 0.5 m || 2026-10-27 20:41:44 | 往左平移一小步 | {} | 左移 0.5 m || 2026-10-27 20:45:02 | 先走一步 | {"step":1} | 左移 0.5 m || 2026-10-28 15:17:21 | 向右一步 | {"step":1} | 右移 0.5 m || 2026-10-28 15:17:30 | 嗯圆的圆的向左走一小步 | {"step":1} | 左移 0.5 m || 2026-10-28 15:19:06 | 向左走一小步 | {"step":1} | 左移 0.5 m || 2026-10-28 15:19:38 | 向右一步 | {"step":1} | 右移 0.5 m || 2026-10-28 15:49:35 | 向右一步 | {"step":1} | 右移 0.5 m || 2026-10-28 15:49:58 | 向左一点 | {} | 左移 0.5 m || 2026-10-28 15:51:52 | 牛逼 | {} | 右移 0.5 m || 2026-10-28 15:53:46 | 向右一小步 | {"step":1} | 右移 0.5 m || 2026-10-28 15:55:03 | 向右一小步 | {} | 右移 0.5 m || 2026-10-28 15:55:11 | 向左一点 | {} | 左移 0.5 m |
+
+### 依据与核验边界
+
+skills.json，速度基准来自 t1_move_cfg.yaml；后退两步的 0.5 m、侧移最终参数来自 task_engine.log_6。保留原文件路径、行号及核对数据，便于追溯。
+
+```
+835:       "skill_name": "move_forward",
+836:       "nlu": {
+837:         "type": "movement",
+838:         "value": "move_forward",
+839:         "conditions": [
+840:           {
+841:             "param": "step",
+842:             "operator": "key_exists",
+843:             "value": false
+844:           },
+845:           {
+846:             "param": "meter",
+847:             "operator": "key_exists",
+848:             "value": false
+849:           }
+850:         ]
+851:       },
+852:       "execution_sequence": [
+853:         {
+854:           "type": "action_group",
+855:           "execution_mode": "parallel",
+856:           "continue_on_failure": true,
+857:           "actions": [
+858:             {
+859:               "action_type": "tts",
+860:               "config": {
+861:                 "nlg": "move_forward"
+862:               }
+863:             }
+864:           ]
+865:         },
+866:         {
+867:           "type": "action_group",
+868:           "execution_mode": "parallel",
+869:           "continue_on_failure": false,
+870:           "actions": [
+871:             {
+872:               "action_type": "emoticon",
+873:               "config": {
+874:                 "id": [
+875:                   102,
+876:                   240,
+877:                   18
+878:                 ],
+879:                 "times": 1
+880:               }
+881:             },
+882:             {
+883:               "action_type": "move",
+884:               "config": {
+885:                 "direction": "move_forward",
+886:                 "duration": "{{duration}}",
+887:                 "meter": 0.8,
+888:                 "fallback_scenarios": {
+889:                   "failure": {
+890:                     "nlg": "move_fail",
+891:                     "result": "failed",
+892:                     "interrupt": true
+893:                   }
+894:                 },
+895:                 "execution_scenarios": {
+896:                   "obstacle_detected": {
+897:                     "nlg": "state_check_reason_obstacle_forward",
+898:                     "interrupt": true
+899:                   },
+900:                   "time": 100
+901:                 }
+902:               }
+903:             }
+904:           ]
+905:         }
+906:       ]
+907:     },
+```
+
+```
+1617:       "skill_name": "move_backward",
+1618:       "nlu": {
+1619:         "type": "movement",
+1620:         "value": "move_backward",
+1621:         "conditions": [
+1622:           {
+1623:             "param": "step",
+1624:             "operator": "key_exists",
+1625:             "value": false
+1626:           },
+1627:           {
+1628:             "param": "meter",
+1629:             "operator": "key_exists",
+1630:             "value": false
+1631:           }
+1632:         ]
+1633:       },
+1634:       "execution_sequence": [
+1635:         {
+1636:           "type": "action_group",
+1637:           "execution_mode": "parallel",
+1638:           "continue_on_failure": true,
+1639:           "actions": [
+1640:             {
+1641:               "action_type": "tts",
+1642:               "config": {
+1643:                 "nlg": "move_backward"
+1644:               }
+1645:             }
+1646:           ]
+1647:         },
+1648:         {
+1649:           "type": "action_group",
+1650:           "execution_mode": "parallel",
+1651:           "continue_on_failure": false,
+1652:           "actions": [
+1653:             {
+1654:               "action_type": "emoticon",
+1655:               "config": {
+1656:                 "id": [
+1657:                   102,
+1658:                   240,
+1659:                   18
+1660:                 ],
+1661:                 "times": 1
+1662:               }
+1663:             },
+1664:             {
+1665:               "action_type": "move",
+1666:               "config": {
+1667:                 "direction": "move_backward",
+1668:                 "duration": "{{duration}}",
+1669:                 "step": 2,
+1670:                 "fallback_scenarios": {
+1671:                   "failure": {
+1672:                     "nlg": "move_fail",
+1673:                     "result": "failed",
+1674:                     "interrupt": true
+1675:                   }
+1676:                 },
+1677:                 "execution_scenarios": {
+1678:                   "obstacle_detected": {
+1679:                     "nlg": "state_check_reason_obstacle_back",
+1680:                     "interrupt": true
+1681:                   },
+1682:                   "time": 100
+1683:                 }
+1684:               }
+1685:             }
+1686:           ]
+1687:         }
+1688:       ]
+1689:     },
+```
+
+```
+2031:       "skill_name": "move_left",
+2032:       "nlu": {
+2033:         "type": "movement",
+2034:         "value": "move_left"
+2035:       },
+2036:       "execution_sequence": [
+2037:         {
+2038:           "type": "action_group",
+2039:           "execution_mode": "parallel",
+2040:           "continue_on_failure": true,
+2041:           "actions": [
+2042:             {
+2043:               "action_type": "tts",
+2044:               "config": {
+2045:                 "nlg": "move_left"
+2046:               }
+2047:             }
+2048:           ]
+2049:         },
+2050:         {
+2051:           "type": "action_group",
+2052:           "execution_mode": "parallel",
+2053:           "continue_on_failure": false,
+2054:           "actions": [
+2055:             {
+2056:               "action_type": "emoticon",
+2057:               "config": {
+2058:                 "id": [
+2059:                   102,
+2060:                   240,
+2061:                   18
+2062:                 ],
+2063:                 "times": 1
+2064:               }
+2065:             },
+2066:             {
+2067:               "action_type": "move",
+2068:               "config": {
+2069:                 "direction": "move_left",
+2070:                 "duration": "{{duration}}",
+2071:                 "meter": 0.5,
+2072:                 "fallback_scenarios": {
+2073:                   "failure": {
+2074:                     "nlg": "move_fail",
+2075:                     "result": "failed",
+2076:                     "interrupt": true
+2077:                   }
+2078:                 },
+2079:                 "execution_scenarios": {
+2080:                   "obstacle_detected": {
+2081:                     "nlg": "state_check_reason_obstacle_left",
+2082:                     "interrupt": true
+2083:                   },
+2084:                   "time": 100
+2085:                 }
+2086:               }
+2087:             }
+2088:           ]
+2089:         }
+2090:       ]
+2091:     },
+```
+
+```
+2285:       "skill_name": "move_right",
+2286:       "nlu": {
+2287:         "type": "movement",
+2288:         "value": "move_right"
+2289:       },
+2290:       "execution_sequence": [
+2291:         {
+2292:           "type": "action_group",
+2293:           "execution_mode": "parallel",
+2294:           "continue_on_failure": true,
+2295:           "actions": [
+2296:             {
+2297:               "action_type": "tts",
+2298:               "config": {
+2299:                 "nlg": "move_right"
+2300:               }
+2301:             }
+2302:           ]
+2303:         },
+2304:         {
+2305:           "type": "action_group",
+2306:           "execution_mode": "parallel",
+2307:           "continue_on_failure": false,
+2308:           "actions": [
+2309:             {
+2310:               "action_type": "emoticon",
+2311:               "config": {
+2312:                 "id": [
+2313:                   102,
+2314:                   240,
+2315:                   18
+2316:                 ],
+2317:                 "times": 1
+2318:               }
+2319:             },
+2320:             {
+2321:               "action_type": "move",
+2322:               "config": {
+2323:                 "direction": "move_right",
+2324:                 "duration": "{{duration}}",
+2325:                 "meter": 0.5,
+2326:                 "fallback_scenarios": {
+2327:                   "failure": {
+2328:                     "nlg": "move_fail",
+2329:                     "result": "failed",
+2330:                     "interrupt": true
+2331:                   }
+2332:                 },
+2333:                 "execution_scenarios": {
+2334:                   "obstacle_detected": {
+2335:                     "nlg": "state_check_reason_obstacle_right",
+2336:                     "interrupt": true
+2337:                   },
+2338:                   "time": 100
+2339:                 }
+2340:               }
+2341:             }
+2342:           ]
+2343:         }
+2344:       ]
+2345:     },
+```
+
+```
+2093:       "skill_name": "move_left_with_meter_short",
+2094:       "nlu": {
+2095:         "type": "movement",
+2096:         "value": "move_left",
+2097:         "conditions": [
+2098:           {
+2099:             "param": "meter",
+2100:             "operator": ">",
+2101:             "value": 0
+2102:           },
+2103:           {
+2104:             "param": "meter",
+2105:             "operator": "<",
+2106:             "value": 0.1
+2107:           }
+2108:         ]
+2109:       },
+2110:       "execution_sequence": [
+2111:         {
+2112:           "type": "action_group",
+2113:           "execution_mode": "parallel",
+2114:           "continue_on_failure": false,
+2115:           "actions": [
+2116:             {
+2117:               "action_type": "emoticon",
+2118:               "config": {
+2119:                 "id": [
+2120:                   102,
+2121:                   240,
+2122:                   18
+2123:                 ],
+2124:                 "times": 1
+2125:               }
+2126:             },
+2127:             {
+2128:               "action_type": "tts",
+2129:               "config": {
+2130:                 "nlg": "move_fail_short"
+2131:               }
+2132:             }
+2133:           ]
+2134:         }
+2135:       ]
+2136:     },
+```
+
+```
+2347:       "skill_name": "move_right_with_meter_short",
+2348:       "nlu": {
+2349:         "type": "movement",
+2350:         "value": "move_right",
+2351:         "conditions": [
+2352:           {
+2353:             "param": "meter",
+2354:             "operator": ">",
+2355:             "value": 0
+2356:           },
+2357:           {
+2358:             "param": "meter",
+2359:             "operator": "<",
+2360:             "value": 0.1
+2361:           }
+2362:         ]
+2363:       },
+2364:       "execution_sequence": [
+2365:         {
+2366:           "type": "action_group",
+2367:           "execution_mode": "parallel",
+2368:           "continue_on_failure": false,
+2369:           "actions": [
+2370:             {
+2371:               "action_type": "emoticon",
+2372:               "config": {
+2373:                 "id": [
+2374:                   102,
+2375:                   240,
+2376:                   18
+2377:                 ],
+2378:                 "times": 1
+2379:               }
+2380:             },
+2381:             {
+2382:               "action_type": "tts",
+2383:               "config": {
+2384:                 "nlg": "move_fail_short"
+2385:               }
+2386:             }
+2387:           ]
+2388:         }
+2389:       ]
+2390:     },
+```
+
+```
+2138:       "skill_name": "move_left_with_meter",
+2139:       "nlu": {
+2140:         "type": "movement",
+2141:         "value": "move_left",
+2142:         "conditions": [
+2143:           {
+2144:             "param": "meter",
+2145:             "operator": ">=",
+2146:             "value": 0.1
+2147:           },
+2148:           {
+2149:             "param": "meter",
+2150:             "operator": "<=",
+2151:             "value": 5
+2152:           }
+2153:         ]
+2154:       },
+2155:       "execution_sequence": [
+2156:         {
+2157:           "type": "action_group",
+2158:           "execution_mode": "parallel",
+2159:           "continue_on_failure": true,
+2160:           "actions": [
+2161:             {
+2162:               "action_type": "tts",
+2163:               "config": {
+2164:                 "nlg": "move_left"
+2165:               }
+2166:             }
+2167:           ]
+2168:         },
+2169:         {
+2170:           "type": "action_group",
+2171:           "execution_mode": "parallel",
+2172:           "continue_on_failure": false,
+2173:           "actions": [
+2174:             {
+2175:               "action_type": "emoticon",
+2176:               "config": {
+2177:                 "id": [
+2178:                   102,
+2179:                   240,
+2180:                   18
+2181:                 ],
+2182:                 "times": 1
+2183:               }
+2184:             },
+2185:             {
+2186:               "action_type": "move",
+2187:               "config": {
+2188:                 "direction": "move_left",
+2189:                 "duration": "{{duration}}",
+2190:                 "meter": "{{meter}}",
+2191:                 "max_meter": 5.0,
+2192:                 "min_meter": 0.1,
+2193:                 "fallback_scenarios": {
+2194:                   "failure": {
+2195:                     "nlg": "move_fail",
+2196:                     "result": "failed",
+2197:                     "interrupt": true
+2198:                   }
+2199:                 },
+2200:                 "execution_scenarios": {
+2201:                   "obstacle_detected": {
+2202:                     "nlg": "state_check_reason_obstacle_left",
+2203:                     "interrupt": true
+2204:                   },
+2205:                   "time": 100
+2206:                 }
+2207:               }
+2208:             }
+2209:           ]
+2210:         }
+2211:       ]
+2212:     },
+```
+
+```
+2392:       "skill_name": "move_right_with_meter",
+2393:       "nlu": {
+2394:         "type": "movement",
+2395:         "value": "move_right",
+2396:         "conditions": [
+2397:           {
+2398:             "param": "meter",
+2399:             "operator": ">=",
+2400:             "value": 0.1
+2401:           },
+2402:           {
+2403:             "param": "meter",
+2404:             "operator": "<=",
+2405:             "value": 5
+2406:           }
+2407:         ]
+2408:       },
+2409:       "execution_sequence": [
+2410:         {
+2411:           "type": "action_group",
+2412:           "execution_mode": "parallel",
+2413:           "continue_on_failure": true,
+2414:           "actions": [
+2415:             {
+2416:               "action_type": "tts",
+2417:               "config": {
+2418:                 "nlg": "move_right"
+2419:               }
+2420:             }
+2421:           ]
+2422:         },
+2423:         {
+2424:           "type": "action_group",
+2425:           "execution_mode": "parallel",
+2426:           "continue_on_failure": false,
+2427:           "actions": [
+2428:             {
+2429:               "action_type": "emoticon",
+2430:               "config": {
+2431:                 "id": [
+2432:                   102,
+2433:                   240,
+2434:                   18
+2435:                 ],
+2436:                 "times": 1
+2437:               }
+2438:             },
+2439:             {
+2440:               "action_type": "move",
+2441:               "config": {
+2442:                 "direction": "move_right",
+2443:                 "duration": "{{duration}}",
+2444:                 "meter": "{{meter}}",
+2445:                 "max_meter": 5.0,
+2446:                 "min_meter": 0.1,
+2447:                 "fallback_scenarios": {
+2448:                   "failure": {
+2449:                     "nlg": "move_fail",
+2450:                     "result": "failed",
+2451:                     "interrupt": true
+2452:                   }
+2453:                 },
+2454:                 "execution_scenarios": {
+2455:                   "obstacle_detected": {
+2456:                     "nlg": "state_check_reason_obstacle_right",
+2457:                     "interrupt": true
+2458:                   },
+2459:                   "time": 100
+2460:                 }
+2461:               }
+2462:             }
+2463:           ]
+2464:         }
+2465:       ]
+2466:     },
+```
+
+```
+7638:       "skill_name": "move_faster",
+7639:       "nlu": {
+7640:         "type": "movement",
+7641:         "value": "faster"
+7642:       },
+7643:       "execution_sequence": [
+7644:         {
+7645:           "type": "action_group",
+7646:           "execution_mode": "parallel",
+7647:           "continue_on_failure": false,
+7648:           "actions": [
+7649:             {
+7650:               "action_type": "set_mode_control",
+7651:               "config": {
+7652:                 "type": 2,
+7653:                 "change_speed": 0.1
+7654:               }
+7655:             },
+7656:             {
+7657:               "type": "action",
+7658:               "action_type": "tts",
+7659:               "config": {
+7660:                 "nlg": "OK"
+7661:               }
+7662:             }
+7663:           ]
+7664:         }
+7665:       ]
+7666:     },
+```
+
+```
+7668:       "skill_name": "move_slower",
+7669:       "nlu": {
+7670:         "type": "movement",
+7671:         "value": "slower"
+7672:       },
+7673:       "execution_sequence": [
+7674:         {
+7675:           "type": "action_group",
+7676:           "execution_mode": "parallel",
+7677:           "continue_on_failure": false,
+7678:           "actions": [
+7679:             {
+7680:               "action_type": "set_mode_control",
+7681:               "config": {
+7682:                 "type": 2,
+7683:                 "change_speed": -0.1
+7684:               }
+7685:             },
+7686:             {
+7687:               "type": "action",
+7688:               "action_type": "tts",
+7689:               "config": {
+7690:                 "nlg": "OK"
+7691:               }
+7692:             }
+7693:           ]
+7694:         }
+7695:       ]
+7696:     },
+```
+
+```
+7610: [2026-10-27 20:32:19.077043][Info][4664][play_move_service_plugin.cpp:34] Received PlayMove request,direction: 1, step: 2, distance: 0, angle: 30
+7611: [2026-10-27 20:32:19.077243][Info][4658][play_move_service_plugin.cpp:129] PlayMove will stop previous animation audio before move, prev_animation_id=8
+7612: [2026-10-27 20:32:19.077353][Info][4658][t1_move_task_description.cpp:194] Current action id before move: 300, motion_mode: 1
+7613: [2026-10-27 20:32:19.077393][Info][4658][play_move_service_plugin.cpp:139] 创建Move task成功
+7614: [2026-10-27 20:32:19.077413][Info][4658][task_runtime_dispatcher.cpp:116] [trace:tr_play_move_1793104339077_125] dispatch task=MoveTask
+7615: [2026-10-27 20:32:19.077571][Info][4673][worker.cpp:44] [trace:tr_play_move_1793104339077_125] [Worker] task=MoveTask started, task_priority=70, resource_priority=70
+7616: [2026-10-27 20:32:19.077626][Info][4673][task.cpp:63] [trace:tr_play_move_1793104339077_125] task type: MoveTask, info:
+7617: MoveParams: velocity=[-0.500000, 0.000000, 0.000000] (m/s, m/s, rad/s), distance_mm=500, angular_target_deg=0, step=0, direction=0, move_direction=1, enable_wake_follow_refine=0, publish_interval_ms=10, duration_ms=1000
+```
+
+```
+12735: [2026-10-27 14:43:21.969353][Warn][3475][mode_core.cpp:143] SetSpeed: speed=0.300 out of range [0.500,0.500], clamp
+12736: [2026-10-27 14:43:21.977557][Info][3475][mode_core.cpp:151] SetSpeed: speed=0.500
+```
+
+```
+[2026-10-28 15:53:47.756800][Info][4674][task.cpp:63] [trace:tr_play_move_1793174027746_147] task type: MoveTask, info:
+```
+
+```
+MoveParams: velocity=[0.000000, -0.300000, 0.000000] (m/s, m/s, rad/s), distance_mm=500, angular_target_deg=0, step=0, direction=0, move_direction=3, enable_wake_follow_refine=0, publish_interval_ms=10, duration_ms=1666
+```
+
+```
+[2026-10-28 15:53:47.756845][Info][4674][move_skill.cpp:333] [trace:tr_play_move_1793174027746_147] pub发送MoveSkill消息: forward_velocity=0, lateral_velocity=-0.30000001192092896, angular_velocity=0, duration:1666， use_avoid_locomotion:false, curr_action_id:103
+```
+
+```
+[2026-10-28 15:53:50.227211][Info][4674][move_skill.cpp:406] [trace:tr_play_move_1793174027746_147] MoveSkill: 里程计已到达目标距离 0.505m (目标 0.500m, odom_raw=0.505m), 提前停止
+```
+
+```
+[2026-10-28 15:53:50.227277][Info][4674][move_skill.cpp:458] [trace:tr_play_move_1793174027746_147] MoveSkill达到目标阈值, 发送停止消息
+```
+
+```
+# T1 移动配置文件
+# interaction 下发给 MC 的速度为实际速度：线速度 m/s，角速度 rad/s。
+# 后转按需求固定为顺时针 180 度，因此 turn_around 使用负角速度。
+
+biped_indoor:
+  forward:
+    velocity: 0.5
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0  # 持续时间上限系数，< 1.0 可缩短运动时间
+  backward:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0  # 持续时间上限系数，< 1.0 可缩短运动时间
+  left:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 0.5
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_right:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+biped_outdoor:
+  forward:
+    velocity: 1.2
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0  # 持续时间上限系数，< 1.0 可缩短运动时间
+  backward:
+    velocity: -1.2
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0  # 持续时间上限系数，< 1.0 可缩短运动时间
+  left:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 1.0708
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_right:
+    velocity: -1.0708
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -1.0708
+    duration_factor: 1.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+biped_superpower:
+  forward:
+    velocity: 2.5
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0
+  backward:
+    velocity: -2.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0
+  left:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 1.0944
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_right:
+    velocity: -1.0944
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -1.0944
+    duration_factor: 1.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+quadruped_indoor:
+  forward:
+    velocity: 0.5
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0
+  backward:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0
+  left:
+    velocity: 0.3
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: -0.3
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 0.7854
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_right:
+    velocity: -0.7854
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+quadruped_outdoor:
+  forward:
+    velocity: 1.2
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0
+  backward:
+    velocity: -1.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0
+  left:
+    velocity: 0.3
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: -0.3
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 0.7854
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_right:
+    velocity: -0.7854
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+quadruped_superpower:
+  forward:
+    velocity: 2.5
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.4
+    duration_cap_factor: 1.0
+  backward:
+    velocity: -1.0
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.5
+    duration_cap_factor: 1.0
+  left:
+    velocity: 0.3
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  right:
+    velocity: -0.3
+    duration_factor: 1.0
+    step_duration: 0.5
+    distance_duration: 0.9
+    duration_cap_factor: 1.0
+  turn_left:
+    velocity: 0.7854
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_right:
+    velocity: -0.7854
+    duration_factor: 1.0
+    step_duration: 0.5
+  turn_around:
+    velocity: -0.5
+    duration_factor: 1.0
+    step_duration: 1.0
+  stop_walk:
+    velocity: 0.0
+    duration_factor: 1.0
+    step_duration: 0.5
+
+common:
+
+  publish_interval: 0.01    # 发布消息间隔 (秒)
+  zero_duration: 0.5        # 发送零速度持续时间 (秒)
+  timeout: 2.0              # 操作超时时间 (秒)
+  enable_wake_follow_refine: false
+  enable_wake_turn_around_biped: true       # 人形被唤醒时是否支持转向
+  enable_wake_turn_around_quadruped: false   # 狗形被唤醒时是否支持转向
+```
+
+## 模型列表
+
+下载模型清单与依据 JSON ↓
+
+11 个运动策略 ONNX；相关运行会话还确认加载了 5 项感知功能、7 个 TensorRT 引擎文件。下表说明各模型的职责、证据层级，并可展开跳转到关联视频。
+
+统计口径：运动模型来自视频内 MC 状态与部署配置的对应关系，未测量逐帧权重身份。感知模型来自相关进程的加载／初始化记录，不能解释为每段视频全程、每个分支都在调用。不同模型的视频数可以重叠。
+
+### 运动控制：11 个策略模型
+
+| 模型文件／功能名称 | 主要负责什么 | 本批对应 MC 状态 | 确认依据 | 关联视频 || wbcterrain2026092602.onnx双足行走与平衡 | 执行双足 WBC 状态下的底层运动，供双足跟随、转向、移动和拍摄任务复用；持物手臂另有位置保持闭环。 | BIPED_LOCOMOTION_WBC | 视频内 MC 状态＋部署配置映射；未测量逐帧权重身份查看依据bi_wbc_run.yaml:21 path: "./rl_models/wbcterrain2026092602.onnx"<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/rl/bi_wbc_run.yamlaction_setting.yaml:244 BIPED_LOCOMOTION_WBC: # 双足全身控制模式<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/action_setting.yaml | 42 段视频01 02 03 04 05 09 10 42 43 44 45 46 47 48 49 57 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 || t2_quad_walk_0902.onnx四足默认行走 | 执行默认四足状态下的前后、侧移和转向等运动指令。 | QUADRUPED_LOCOMOTION_DEFAULT | 视频内 MC 状态＋部署配置映射；未测量逐帧权重身份查看依据quad_walk.yaml:15 path: "./rl_models/t2_quad_walk_0902.onnx"<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/rl/quad_walk.yamlaction_setting.yaml:90 QUADRUPED_LOCOMOTION_DEFAULT: # 四足行走模式<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/action_setting.yaml | 24 段视频05 06 07 09 10 11 21 22 23 24 25 26 27 28 29 30 31 35 36 40 41 42 51 62 || t2_quad_terrain_push_0926.onnx四足地形模式行走 | 执行地形模式下的腿轮运动控制；障碍判断、路径选择和速度限制由上层感知与规划模块提供。 | QUADRUPED_LOCOMOTION_TERRAIN | 视频内 MC 状态＋部署配置映射；未测量逐帧权重身份查看依据quad_walk_terrain.yaml:15 path: "./rl_models/t2_quad_terrain_push_0926.onnx"<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/rl/quad_walk_terrain.yamlaction_setting.yaml:122 QUADRUPED_LOCOMOTION_TERRAIN: # 四足越野模式<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/action_setting.yaml | 32 段视频07 08 12 13 14 15 16 17 18 19 20 32 33 34 36 37 38 39 40 41 42 51 52 53 54 55 56 58 59 60 61 62 || t2_quad_walk_lite_0713.onnx四足 STEP 步态 | 执行四足 STEP 状态的行走策略，出现在默认／STEP／地形模式切换中；不据名称推断已验证的越障能力。 | QUADRUPED_LOCOMOTION_STEP | 视频内 MC 状态＋部署配置映射；未测量逐帧权重身份查看依据quad_step.yaml:14 path: "./rl_models/t2_quad_walk_lite_0713.onnx" <LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/rl/quad_step.yamlaction_setting.yaml:106 QUADRUPED_LOCOMOTION_STEP: # 四足踏步模式<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/action_setting.yaml | 8 段视频26 31 36 40 41 42 51 62 || t15_bi2quad_rotate_v1.1_terrain.onnx双足 → 四足旋转变形 | 控制从双足切换到四足的旋转变形过程。 | BIPED_TO_QUADRUPED_ROTATE | 视频内 MC 状态＋部署配置映射；未测量逐帧权重身份查看依据bi_to_quad_rotate_run.yaml:16 path: "./rl_models/t15_bi2quad_rotate_v1.1_terrain.onnx" <LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/rl/bi_to_quad_rotate_run.yamlaction_setting.yaml:412 BIPED_TO_QUADRUPED_ROTATE: # 双足变四足-旋转<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/action_setting.yaml | 3 段视频03 05 10 || t2_quad2bi_yaw_6837.onnx四足 → 双足旋转变形 | 控制从四足切换到双足的旋转变形过程，随后可进入双足 WBC。 | QUADRUPED_TO_BIPED_ROTATE | 视频内 MC 状态＋部署配置映射；未测量逐帧权重身份查看依据quad_to_bi_rotate_run.yaml:18 path: "./rl_models/t2_quad2bi_yaw_6837.onnx" <LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/rl/quad_to_bi_rotate_run.yamlaction_setting.yaml:331 QUADRUPED_TO_BIPED_ROTATE: # 四足变双足旋转<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/action_setting.yaml | 3 段视频09 42 62 || t1_quad_recovery_v2.0_0814.onnx四足恢复起立 | 执行 QUADRUPED_RECOVERY 恢复动作；进入该状态不等于已经成功站起。 | QUADRUPED_RECOVERY | 视频内 MC 状态＋部署配置映射；未测量逐帧权重身份查看依据quad_recovery.yaml:18 path: "./rl_models/t1_quad_recovery_v2.0_0814.onnx"<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/rl/quad_recovery.yamlaction_setting.yaml:162 QUADRUPED_RECOVERY: # 任意姿态恢复四足<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/action_setting.yaml | 3 段视频26 31 35 || t2_quad_twist_xy_v1.0_0708.onnx四足舞蹈／俯卧撑 | 由舞蹈与俯卧撑两个动作配置复用的运动策略；动作轨迹与参数由各自 Runner 配置提供。 | QUADRUPED_LOCOMOTION_DANCEQUADRUPED_PUSH_UP | 视频内 MC 状态＋部署配置映射；未测量逐帧权重身份查看依据quad_walk_dance.yaml:14 path: "./rl_models/t2_quad_twist_xy_v1.0_0708.onnx"<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/rl/quad_walk_dance.yamlaction_setting.yaml:186 QUADRUPED_LOCOMOTION_DANCE: # 四足舞蹈模式<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/action_setting.yamlquad_pushup.yaml:14 path: "./rl_models/t2_quad_twist_xy_v1.0_0708.onnx"<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/rl/quad_pushup.yamlaction_setting.yaml:194 QUADRUPED_PUSH_UP:<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/action_setting.yaml | 2 段视频21 23 || t2_quad_twist_xy_0725.onnx四足模仿动作 | 执行 QUADRUPED_MIMIC 状态下的姿态／动作模仿策略。 | QUADRUPED_MIMIC | 视频内 MC 状态＋部署配置映射；未测量逐帧权重身份查看依据quad_mimic.yaml:11 path: "./rl_models/t2_quad_twist_xy_0725.onnx"<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/rl/quad_mimic.yamlaction_setting.yaml:364 QUADRUPED_MIMIC:<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/action_setting.yaml | 1 段视频22 || t2_quad_stretch_fix_hip_0911.onnx四足拉伸 | 执行 QUADRUPED_LOCOMOTION_STRETCH 拉伸动作。 | QUADRUPED_LOCOMOTION_STRETCH | 视频内 MC 状态＋部署配置映射；未测量逐帧权重身份查看依据quad_walk_stretch.yaml:15 path: "./rl_models/t2_quad_stretch_fix_hip_0911.onnx"<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/rl/quad_walk_stretch.yamlaction_setting.yaml:170 QUADRUPED_LOCOMOTION_STRETCH: # 四足伸展模式<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/action_setting.yaml | 1 段视频24 || t1_bi_moonwalk_v2_0807.onnx双足太空步 | 执行双足太空步动作，本批记录中与双足 WBC 相互切换。 | BIPED_LOCOMOTION_MOONWALK | 视频内 MC 状态＋部署配置映射；未测量逐帧权重身份查看依据bi_moonwalk.yaml:10 path: "./rl_models/t1_bi_moonwalk_v2_0807.onnx"<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/rl/bi_moonwalk.yamlaction_setting.yaml:436 BIPED_LOCOMOTION_MOONWALK: # 双足太空漫步<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_rk/software/mc/bin/cfg/robot/qd1_t2d0/action_setting.yaml | 1 段视频45 |
+
+### 感知：5 项功能，7 个引擎文件
+
+| 模型文件／功能名称 | 主要负责什么 | 确认依据 | 关联范围 || yolov8n_nx.engine跟随目标检测 | 从相机图像中检测人物并生成候选框，供目标选择和持续跟踪使用；T1 配置限定 person 类。 | 相关跟随进程已加载；视频内有检测／跟踪处理记录查看依据aimrt_person_track_20261030_152130.log:781[2026-10-30 15:21:34.420313][Info][1699][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/yolov8n_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/tracking/aimrt_person_track_20261030_152130.logaimrt_person_track_20261027_202422.log:781[2026-10-27 20:24:26.032548][Info][1656][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/yolov8n_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/tracking/aimrt_person_track_20261027_202422.logaimrt_person_track_20261028_161848.log:781[2026-10-28 16:18:52.300822][Info][1662][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/yolov8n_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/tracking/aimrt_person_track_20261028_161848.logaimrt_person_track_20261102_160051.log_1:781[2026-11-02 16:00:55.215693][Info][1673][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/yolov8n_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/tracking/aimrt_person_track_20261102_160051.log_1model_paths.yaml:4 model_path: "/robot/software/algorithm/models/yolov8n_nx.engine"<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_orin/software/algorithm/target_follow_perception/bin/core/config/config_T/model_paths.yaml | 25 段视频03 05 09 10 11 12 13 42 49 50 60 61 62 63 69 70 71 72 73 74 75 78 83 85 87相关进程在片内有记录；不表示每段全程执行检测 || clip_reid_vit_b16_b1_nx.engineclip_reid_vit_b16_b3_nx.engineclip_reid_vit_b16_b5_nx.engine人物重识别 | 提取人物外观特征，供轨迹关联、目标恢复和重识别使用。b1／b3／b5 是同一功能的不同批量版本；不把特征匹配结果当作真实身份认证。 | 三个批量引擎均有加载记录；逐帧使用哪个批量版本未记录查看依据aimrt_person_track_20261030_152130.log:813[2026-10-30 15:21:44.529471][Info][1699][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/clip_reid_vit_b16_b1_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/tracking/aimrt_person_track_20261030_152130.logaimrt_person_track_20261027_202422.log:813[2026-10-27 20:24:31.382321][Info][1656][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/clip_reid_vit_b16_b1_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/tracking/aimrt_person_track_20261027_202422.logaimrt_person_track_20261028_161848.log:813[2026-10-28 16:19:01.486372][Info][1662][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/clip_reid_vit_b16_b1_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/tracking/aimrt_person_track_20261028_161848.logaimrt_person_track_20261102_160051.log_1:813[2026-11-02 16:01:06.009498][Info][1673][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/clip_reid_vit_b16_b1_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/tracking/aimrt_person_track_20261102_160051.log_1aimrt_person_track_20261030_152130.log:823[2026-10-30 15:21:47.919106][Info][1699][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/clip_reid_vit_b16_b3_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/tracking/aimrt_person_track_20261030_152130.logaimrt_person_track_20261027_202422.log:823[2026-10-27 20:24:36.399482][Info][1656][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/clip_reid_vit_b16_b3_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/tracking/aimrt_person_track_20261027_202422.logaimrt_person_track_20261028_161848.log:823[2026-10-28 16:19:06.055599][Info][1662][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/clip_reid_vit_b16_b3_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/tracking/aimrt_person_track_20261028_161848.logaimrt_person_track_20261102_160051.log_1:823[2026-11-02 16:01:10.561793][Info][1673][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/clip_reid_vit_b16_b3_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/tracking/aimrt_person_track_20261102_160051.log_1aimrt_person_track_20261030_152130.log:833[2026-10-30 15:21:51.650477][Info][1699][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/clip_reid_vit_b16_b5_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/tracking/aimrt_person_track_20261030_152130.logaimrt_person_track_20261027_202422.log:833[2026-10-27 20:24:39.628004][Info][1656][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/clip_reid_vit_b16_b5_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/tracking/aimrt_person_track_20261027_202422.logaimrt_person_track_20261028_161848.log:833[2026-10-28 16:19:10.712854][Info][1662][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/clip_reid_vit_b16_b5_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/tracking/aimrt_person_track_20261028_161848.logaimrt_person_track_20261102_160051.log_1:833[2026-11-02 16:01:14.389879][Info][1673][tensorrt_engine.cpp:244] Loaded TensorRT engine from: /robot/software/algorithm/models/clip_reid_vit_b16_b5_nx.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/tracking/aimrt_person_track_20261102_160051.log_1model_paths.yaml:16 model_path: "/robot/software/algorithm/models/clip_reid_vit_b16_b1_nx.engine"<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_orin/software/algorithm/target_follow_perception/bin/core/config/config_T/model_paths.yamlmodel_paths.yaml:17 batch3_model_path: "/robot/software/algorithm/models/clip_reid_vit_b16_b3_nx.engine"<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_orin/software/algorithm/target_follow_perception/bin/core/config/config_T/model_paths.yamlmodel_paths.yaml:18 batch5_model_path: "/robot/software/algorithm/models/clip_reid_vit_b16_b5_nx.engine"<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_orin/software/algorithm/target_follow_perception/bin/core/config/config_T/model_paths.yaml | 25 段视频03 05 09 10 11 12 13 42 49 50 60 61 62 63 69 70 71 72 73 74 75 78 83 85 87相关跟随进程覆盖的片段 || Segment_v0.5.12.0.engine环境语义分割 | 对图像进行语义分类，供室内外环境判断、语义点云和障碍／地形处理使用；与跟随模块关闭的 YOLO 实例分割不是同一支路。 | 相关运行会话初始化成功＋T1 配置启用；无逐帧权重身份记录查看依据percep.log:79112026-10-30 10:07:48 [INFO] [Percep_AI] Init Segmentation Model Succeed: ../models/Segment_v0.5.12.0.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/percep/percep.logpercep.log:85802026-10-30 15:21:40 [INFO] [Percep_AI] Init Segmentation Model Succeed: ../models/Segment_v0.5.12.0.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/percep/percep.logpercep.log:97112026-11-02 16:01:01 [INFO] [Percep_AI] Init Segmentation Model Succeed: ../models/Segment_v0.5.12.0.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/percep/percep.logPercepParams_T.json:50 "model": "../models/Segment_v0.5.12.0.engine",<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_orin/software/algorithm/perception/config/PercepParams_T.json | 28 段视频60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 8730 日和11月2日视频所在的运行会话；不是逐帧调用计数 || Stereo_v2.2.0.0.engine双目视差／深度估计 | 从双目图像估计视差，结合相机标定生成深度和点云，为空间感知与障碍处理提供输入。 | 相关运行会话初始化成功＋T1 配置启用；无逐帧权重身份记录查看依据percep.log:79142026-10-30 10:07:53 [INFO] [Percep_AI] Init Disparity Model Succeed: ../models/Stereo_v2.2.0.0.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/percep/percep.logpercep.log:85832026-10-30 15:21:44 [INFO] [Percep_AI] Init Disparity Model Succeed: ../models/Stereo_v2.2.0.0.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/percep/percep.logpercep.log:97142026-11-02 16:01:05 [INFO] [Percep_AI] Init Disparity Model Succeed: ../models/Stereo_v2.2.0.0.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/percep/percep.logPercepParams_T.json:57 "model": "../models/Stereo_v2.2.0.0.engine",<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_orin/software/algorithm/perception/config/PercepParams_T.json | 28 段视频60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 8730 日和11月2日视频所在的运行会话；不是逐帧调用计数 || detect_v0.2.1.0.engineGripDetection 目标检测支路 | 检测配置指定的 class 0，输出 /percep/detect/grip。配置没有注明该类别的业务含义，暂不将其解释为抓取、手势或握手识别。 | 相关运行会话初始化成功＋T1 配置启用；无逐帧权重身份记录查看依据percep.log:78882026-10-30 10:07:47 [INFO] [Percep_AI] Init Detection Model Succeed: ../models/detect_v0.2.1.0.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/percep/percep.logpercep.log:85572026-10-30 15:21:37 [INFO] [Percep_AI] Init Detection Model Succeed: ../models/detect_v0.2.1.0.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202610301602/orin/log/percep/percep.logpercep.log:96882026-11-02 16:00:59 [INFO] [Percep_AI] Init Detection Model Succeed: ../models/detect_v0.2.1.0.engine<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/percep/percep.logPercepParams_T.json:174 "model": "../models/detect_v0.2.1.0.engine",<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/robot_orin/software/algorithm/perception/config/PercepParams_T.json | 28 段视频60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 8730 日和11月2日视频所在的运行会话；不是逐帧调用计数 |
+
+### 已有功能，但具体模型名称未确认
+
+| 功能链路 | 负责什么 | 现有证据边界 || 语音识别（ASR） | 将现场语音转成文本 | 已有 ASR 结果；具体模型名称和版本未确认。 || 任务语义理解／对话 | 把用户请求转为任务或对话结果 | 已有任务解析与对话记录；不能由 Agent 名称推断具体 LLM 名称、大小或版本。 || 语音合成（TTS） | 把回复文本转成语音 | 已有语音调用；音色／后端配置不等于模型权重版本。 || Insta360／挂载手机内部跟踪 | 相机自身取景和主体跟踪 | 相机控制接口不提供内部模型名称，不能与 T1 的 YOLO／ReID 模型混同。 |
+
+QUADRUPED_GET_DOWN_DEFAULT · quad_get_down ·
+
+05 35
+
+QUADRUPED_STAND_DEFAULT · quad_stand ·
+
+07 26 31 35 40
+
+QUADRUPED_LOCOMOTION_HANDSHAKE · quad_handshake ·
+
+07
+
+QUADRUPED_SIT_DOWN_DEFAULT · quad_sit_down ·
+
+07 40
+
+DAMPING_DEFAULT · damping_default_t1 ·
+
+25 30 49
+
+PASSIVE_DEFAULT · passive_default ·
+
+26 35 50
+
+QUADRUPED_READY_STAND_DEFAULT · ready_quad_stand ·
+
+35
+
+## 运镜——转圈拍摄
+
+下载转圈分析与依据 JSON ↓
+
+### 3.1 避障与中心点缺失：问题分析
+
+积木 · 76／77
+#### 完整圆周没有触发停车
+
+人体 · 86／87
+#### 点数变少就恢复原路径
+
+中心人物 · 85
+#### 人物离场，固定圆周继续
+
+| 场景／视频 | 实测事实与定位 | 问题判断与证据边界 || 76 · 横放积木 | 画面约25.5–26.5s触碰／推倒积木；完整圆周任务未见停障触发。打开同步回放 → | 接触前后仍有0.7m/s前进指令，独立点云停障未产生停车。不能把“未触发”直接写成“ToF完全看不见积木”。 || 77 · 竖放积木 | 画面约28.5–30s接触，随后人员移走积木；未见该段停障记录。打开同步回放 → | 同期Coreon几何占据点数来自另一条链路，不能代替圆周ROI计数，也没有“积木”语义分类结果。 || 86 · 人体接触 | 5.859s：13点触发停车；6.360s：9点开始清除；6.756s：6点、5/5帧后恢复；画面约8.1–9.3s接触。打开同步回放 → | 恢复的依据是点数降到门槛以下，恢复时障碍点并未归零。缺少“人体已让开／完整路径净空”的确认。 || 87 · 人体让行 | 31.687s：12点停车；32.191s：5点、5/5帧后恢复；画面约32.7–33.8s人员让开。打开同步回放 → | 同样采用点数清除；这段没有确认到碰撞，不能与86段合并判定为撞人。 || 85 · 中心人物离场 | 用户确认人物离开拍摄区域；16:35:09.709关闭人物感知，20.080固定圆周，44.110按原路径完成。打开同步回放 → | 未见离场后暂停／重新定圆心的记录。固定路径中心仍存在，但拍摄主体已不受持续约束；不是日志已检测到“中心丢失”。 |
+
+[IMG ../plots/shooting_analysis/obstacle_timing.png 人体停车恢复与积木接触期间的速度指令对比]
+实线为MCAP中的机身速度指令；画面接触区间为近似人工复核。指令速度与实际机身速度分别判断。
+#### 为什么没有挡住：逐环节核对
+
+| 环节 | 现有依据 | 对失败的影响／尚待验证 || 高度参考原点 | 11月2日运行TF：camera_point_cloud与base_link平移为零，仅轴向旋转，z_base=−y_camera。圆周高度窗为+0.10～+0.65m。 | 高度窗相对相机参考原点，不能当成离地10～65cm。低于零平面的积木点可能被排除；需原始云与安装高度确认整块积木是否都在窗外。 || 稀疏与点数门槛 | 保留配置为列采样步长4、10cm体素、距离0.4～3m；圆周触发12点，清除≤11点且连续5帧。 | 只差1点的点数滞回，使边缘、遮挡和体素变化可能触发恢复。86段13→12→9→6已证实；丢点具体发生在哪一步无法重建。 || 几何检测范围 | 圆周前方约0.3～2m、左右各0.4m、高度0.10～0.65m，按ROI合格点计数。 | 没有沿圆弧对整机／持物范围预测碰撞的证据。侧方、过近或窗外点可能不计数；0.4m近距过滤不能解释最初1.37m处为何就开始清除。 || 停车后的恢复 | 86段16:39:00.414检测13点，16:39:01.311仍有6点即恢复。停车过程中轮关节仍在刹停过渡。 | 零速指令不等于机身立即停稳；解除后继续原路，未见先绕行或重新确认人体安全距离。现有IMU变化不足以证明“大幅转身让人体退出视野”。 || 通用避障未形成覆盖 | 圆周pnc指令持续，而Coreon通用避障输入／输出在相关窗口为0；保留二进制速度源门控与此一致。 | 本次圆周主要依赖自己的点云停车。不能将跟随MPPI的绕障／代价图能力当作圆周任务已经拥有。 || 中心与取景约束 | Action1完成后关闭人物感知；Action2按机器人位姿一次锚定。相机自身跟踪与机器人轨迹是两条反馈链。 | 人物离场不会自动改变CSV圆心。本批转圈相机服务还出现连接错误，不能用“PrepareCamera done”证明相机已稳定锁定主体。 |
+
+#### 85段：中心人物离场后，什么还在闭环？
+
+| 11月2日机器人时钟 | 85段阶段 | 对应含义 || 16:35:09.709 | 目标深度约1.91m达到定距范围，发布follow_enable=0。 | 人物感知用于开场定距，到位后关闭。 || 16:35:20.080 | 将145个CSV点固定到机器人当前位姿。 | 圆心由路径与机器人起点确定，没有持续跟随人物位置。 || 16:35:21.208–44.110 | 跟踪预设路径，并报告闭环路径终点完成。 | 路径执行完成与主体始终留在拍摄区域是不同条件。 || 16:35:47.354起约3秒 | StartFollowReturn，随后定时取消。 | 短时跟随收尾；没有回到初始世界坐标的保证。 |
+
+人物位置变化、人物丢失与机身路径之间的持续反馈。相机即使独立转动取景，也不会自动把新人物位置传给这条固定圆周。本次还存在相机服务连接错误，不能据任务包装层的成功日志确认构图正常。
+
+### 3.2 固定轨迹：从拍摄任务到机身运动
+
+| 步骤／责任模块 | 动作与输入 | 闭环／结束依据 || 01 · RK task_engine | ControlTask创建OrbitShotTask，确认或切入双足WBC；编排相机与机器人。 | 任务启动／状态回报不是成片成功判据。 || 02 · Orin Action1定距 | 开启人物感知，读取/perception/target_info深度，以±0.3m/s调整到2.0±0.1m。 | 目标距离反馈；到位停速并关闭感知。此阶段停障参数为20点触发，不能套用圆周12点。 || 03 · RK／Insta相机准备 | 变焦复位、取消旧跟踪、云台回正、请求人像跟踪并开始录像。 | 需看相机服务应答。材料概述“失败即终止”，但11月2日相机服务失败后任务仍继续，包装层返回未形成有效中止。 || 04 · RK MoveSkill就位 | 请求约+90°转向，角速度请求+0.6rad/s，随后停止脉冲。 | 里程计角度／预测预停；配置84°阈值、6°补偿。duration=4000不是始终开环转足4秒的证明。 || 05 · Orin Action2建路 | 加载trajectory_circle_right_2_5m_dense.csv：145点、2.5°步进、半径2.5m。 | 将局部点列按当前机器人起始位姿旋转和平移，一次生成全局路径。圆心不随人物实时重算。 || 06 · Orin轨迹跟踪 | 先到起点、对齐航向，再按里程计位置／航向误差计算速度；横向误差、航向项及曲率前馈参与修正。 | 配置线速0.7m/s；实际角速度随误差变化。运动发生偏差时会调速纠偏，并非纯定时开环。 || 07 · 点云保护＋RK MC | 点云受阻令线速和角速为0；恢复后继续原路径。pnc机身速度经MC选源进入WBC，再形成关节命令。 | 避障、路径跟踪、机身平衡与关节执行有不同反馈，详见3.3。未见圆周绕障重规划。 || 08 · 转向、短跟随与相机收尾 | 圆周结束后约−90°回转，启动约3秒跟随，停止录像与跟踪并清理算法任务。 | 算法task_finished、Worker返回、停录应答分别核对；“跟随返回”不等于回到起点坐标。 |
+
+[IMG ../plots/shooting_analysis/orbit_fixed_path.png 从部署CSV读取的145点顺时针圆周，半径2.5米、局部中心0负2.5]
+这是部署CSV中的局部几何，不是重建的机器人实测轨迹，也不表示人物始终位于该圆心。启动时按机器人当前位置和航向一次性变换为全局点列。
+
+#### 每个轨迹点究竟包含什么
+
+trajectory_circle_right_2_5m_dense.csv · 145点 · 3列。以下直接读取保留部署CSV。
+
+| 每点字段 | 单位／取值 | 控制中的含义 || x | m | 局部平面位置的X坐标；启动时随整个路径一起旋转、平移。 || y | m | 局部平面位置的Y坐标；与x共同组成圆周几何。 || yaw | rad | 路径切线／行进方向参考角；正向段也对应机身朝向参考。 |
+
+#### 实际点列示例
+
+| 点序号（从0开始） | x | y | yaw | 说明 || 0 | 0.000000 | 0.000000 | 0.000000 | 按正向圆周跟踪。CSV第6行 || 1 | 0.109048 | -0.002379 | -0.043633 | 按正向圆周跟踪。CSV第7行 || 36 | 2.500000 | -2.500000 | -1.570796 | 按正向圆周跟踪。CSV第42行 || 72 | 0.000000 | -5.000000 | -3.141593 | 按正向圆周跟踪。CSV第78行 || 144 | 0.000000 | 0.000000 | -6.283185 | 起点／终点重合，角度按2π等价。CSV第150行 |
+
+#### 路径点如何变成运动命令
+
+| 控制顺序 | 如何使用路径点 || 1 · 加载点列 | CSV给出几何与可选运动方向，未给每点时间、线速度、加速度、关节角、力矩或相机倍率。圆周CSV没有direction列，保留加载器给缺省方向写0；本任务按正向状态执行。 || 2 · 锚定到机器人 | 保留锚定函数用当前机器人yaw旋转局部位置、用当前位置平移，并将该yaw加到点的yaw上；不是将第一个yaw强制当成机头方向。 || 3 · 找参考点与运动段 | 控制循环使用机器人当前位置，在路径中更新参考索引／进度；不按固定时间逐个执行，也不要求在每一点停车。闭环圆周结合进度和尾点／距离条件判断结束。 || 4 · 误差反馈生成速度 | 读取机器人位置和机身yaw反馈，计算横向误差、参考航向差及几何曲率；结合Stanley型横向修正、航向修正与曲率前馈，生成机身线／角速度。 || 5 · 限幅与特殊分支 | 圆周线速配置0.7m/s；角速参数1.0rad/s用于限制，不是每个点固定转1.0rad/s。半径2.5m对应几何曲率约−0.4m⁻¹，实际角速还受误差修正、输出倍率1.5和限幅影响。 || 6 · 保护与下层执行 | 点云停障可以覆盖速度为0；恢复后继续原几何路径。速度经pnc→MC选源→双足WBC→关节命令，关节／IMU反馈再作用于本体控制，里程计反馈到上层路径跟踪。 |
+
+```
+# Clockwise circle trajectory - radius 2.5m, 360 degrees
+# Twice the angular point density of trajectory_circle_right_1_5m.csv: 2.5-degree steps, 145 points.
+# Starts at (0, 0), initial heading +X. Circle center is (0, -2.5).
+# Format: x,y,yaw(rad)
+x,y,yaw
+0.000000,0.000000,0.000000
+0.109048,-0.002379,-0.043633
+0.217889,-0.009513,-0.087266
+0.326315,-0.021388,-0.130900
+0.434120,-0.037981,-0.174533
+0.541099,-0.059260,-0.218166
+0.647048,-0.085185,-0.261799
+0.751764,-0.115708,-0.305433
+0.855050,-0.150768,-0.349066
+0.956709,-0.190301,-0.392699
+1.056546,-0.234231,-0.436332
+1.154372,-0.282473,-0.479966
+1.250000,-0.334936,-0.523599
+1.343249,-0.391521,-0.567232
+1.433941,-0.452120,-0.610865
+1.521904,-0.516617,-0.654498
+1.606969,-0.584889,-0.698132
+1.688976,-0.656807,-0.741765
+1.767767,-0.732233,-0.785398
+1.843193,-0.811024,-0.829031
+1.915111,-0.893031,-0.872665
+1.983383,-0.978096,-0.916298
+2.047880,-1.066059,-0.959931
+2.108479,-1.156751,-1.003564
+2.165064,-1.250000,-1.047198
+2.217527,-1.345628,-1.090831
+2.265769,-1.443454,-1.134464
+2.309699,-1.543291,-1.178097
+2.349232,-1.644950,-1.221730
+2.384292,-1.748236,-1.265364
+2.414815,-1.852952,-1.308997
+2.440740,-1.958901,-1.352630
+2.462019,-2.065880,-1.396263
+2.478612,-2.173685,-1.439897
+2.490487,-2.282111,-1.483530
+2.497621,-2.390952,-1.527163
+2.500000,-2.500000,-1.570796
+2.497621,-2.609048,-1.614430
+2.490487,-2.717889,-1.658063
+2.478612,-2.826315,-1.701696
+2.462019,-2.934120,-1.745329
+2.440740,-3.041099,-1.788962
+2.414815,-3.147048,-1.832596
+2.384292,-3.251764,-1.876229
+2.349232,-3.355050,-1.919862
+2.309699,-3.456709,-1.963495
+2.265769,-3.556546,-2.007129
+2.217527,-3.654372,-2.050762
+2.165064,-3.750000,-2.094395
+2.108479,-3.843249,-2.138028
+2.047880,-3.933941,-2.181662
+1.983383,-4.021904,-2.225295
+1.915111,-4.106969,-2.268928
+1.843193,-4.188976,-2.312561
+1.767767,-4.267767,-2.356194
+1.688976,-4.343193,-2.399828
+1.606969,-4.415111,-2.443461
+1.521904,-4.483383,-2.487094
+1.433941,-4.547880,-2.530727
+1.343249,-4.608479,-2.574361
+1.250000,-4.665064,-2.617994
+1.154372,-4.717527,-2.661627
+1.056546,-4.765769,-2.705260
+0.956709,-4.809699,-2.748894
+0.855050,-4.849232,-2.792527
+0.751764,-4.884292,-2.836160
+0.647048,-4.914815,-2.879793
+0.541099,-4.940740,-2.923426
+0.434120,-4.962019,-2.967060
+0.326315,-4.978612,-3.010693
+0.217889,-4.990487,-3.054326
+0.109048,-4.997621,-3.097959
+0.000000,-5.000000,-3.141593
+-0.109048,-4.997621,-3.185226
+-0.217889,-4.990487,-3.228859
+-0.326315,-4.978612,-3.272492
+-0.434120,-4.962019,-3.316126
+-0.541099,-4.940740,-3.359759
+-0.647048,-4.914815,-3.403392
+-0.751764,-4.884292,-3.447025
+-0.855050,-4.849232,-3.490659
+-0.956709,-4.809699,-3.534292
+-1.056546,-4.765769,-3.577925
+-1.154372,-4.717527,-3.621558
+-1.250000,-4.665064,-3.665191
+-1.343249,-4.608479,-3.708825
+-1.433941,-4.547880,-3.752458
+-1.521904,-4.483383,-3.796091
+-1.606969,-4.415111,-3.839724
+-1.688976,-4.343193,-3.883358
+-1.767767,-4.267767,-3.926991
+-1.843193,-4.188976,-3.970624
+-1.915111,-4.106969,-4.014257
+-1.983383,-4.021904,-4.057891
+-2.047880,-3.933941,-4.101524
+-2.108479,-3.843249,-4.145157
+-2.165064,-3.750000,-4.188790
+-2.217527,-3.654372,-4.232423
+-2.265769,-3.556546,-4.276057
+-2.309699,-3.456709,-4.319690
+-2.349232,-3.355050,-4.363323
+-2.384292,-3.251764,-4.406956
+-2.414815,-3.147048,-4.450590
+-2.440740,-3.041099,-4.494223
+-2.462019,-2.934120,-4.537856
+-2.478612,-2.826315,-4.581489
+-2.490487,-2.717889,-4.625123
+-2.497621,-2.609048,-4.668756
+-2.500000,-2.500000,-4.712389
+-2.497621,-2.390952,-4.756022
+-2.490487,-2.282111,-4.799655
+-2.478612,-2.173685,-4.843289
+-2.462019,-2.065880,-4.886922
+-2.440740,-1.958901,-4.930555
+-2.414815,-1.852952,-4.974188
+-2.384292,-1.748236,-5.017822
+-2.349232,-1.644950,-5.061455
+-2.309699,-1.543291,-5.105088
+-2.265769,-1.443454,-5.148721
+-2.217527,-1.345628,-5.192355
+-2.165064,-1.250000,-5.235988
+-2.108479,-1.156751,-5.279621
+-2.047880,-1.066059,-5.323254
+-1.983383,-0.978096,-5.366887
+-1.915111,-0.893031,-5.410521
+-1.843193,-0.811024,-5.454154
+-1.767767,-0.732233,-5.497787
+-1.688976,-0.656807,-5.541420
+-1.606969,-0.584889,-5.585054
+-1.521904,-0.516617,-5.628687
+-1.433941,-0.452120,-5.672320
+-1.343249,-0.391521,-5.715953
+-1.250000,-0.334936,-5.759587
+-1.154372,-0.282473,-5.803220
+-1.056546,-0.234231,-5.846853
+-0.956709,-0.190301,-5.890486
+-0.855050,-0.150768,-5.934119
+-0.751764,-0.115708,-5.977753
+-0.647048,-0.085185,-6.021386
+-0.541099,-0.059260,-6.065019
+-0.434120,-0.037981,-6.108652
+-0.326315,-0.021388,-6.152286
+-0.217889,-0.009513,-6.195919
+-0.109048,-0.002379,-6.239552
+0.000000,0.000000,-6.283185
+```
+
+### 3.3 避障检测与运控闭环
+
+#### 检测与停车：点云反馈到停障状态机
+
+| 阶段 | 检测／状态条件 | 输出与反馈 || 取点与变换 | 前／后ToF→合成点云→导航应用内perception过滤→/pointcloud_filter→base_link。 | 每帧重新筛选；这条链与跟随的/percep/fused_obstacle_cloud、Coreon占据诊断不同。 || ROI计数 | 前方区域内满足距离、宽度和高度约束的点计数，取最近点。 | 几何障碍，不按“人／积木”语义区分；没有原始云就无法复算每类物体贡献多少点。 || 触发停车 | 点数≥12，确认1帧。86段实测13点、最近x=1.373m。 | 立即发线速0、角速0，并保持停车状态。MCAP可核对指令到达；实际刹停需要动力学响应。 || 保持停车 | 点数>11：继续保持，清除计数归零；点数≤11：累计清除帧。 | 每帧云反馈到状态机，86段12点保持、9点进入1/5。 || 清除与恢复 | 连续5帧≤11：清除受阻并恢复原路径。 | 86段恢复时6点；87段5点。5帧是帧数条件，不能在输入周期变化时固定解释成同一时长。 || 恢复后继续检测 | 新云仍进入同一套ROI与阈值判断。 | 可再次触发停车；本次86接触前未见第二次停障。没有完整人体净空确认或绕行选择。 |
+
+#### 从路径参考到关节执行：各层如何闭环
+
+| 反馈环／所在层 | 参考输入与实际反馈 | 输出／能保证到哪一步 || 拍摄主体约束 | 期望围绕主体取景；Action1阶段有人物深度，Action2未见持续更新主体中心。相机跟踪另行工作。 | 主体离场与圆周暂停没有闭合；相机框不能自动替代机器人目标位置。 || 避障状态机 · Orin | 输入过滤云和ROI点数；参考是触发／清除阈值，反馈是后续帧点数。 | 停车／保持／恢复速度选择。它没有直接验证“人体已安全离开”或“积木不会被碰到”。 || 路径跟踪 · Orin | 参考为固定全局路径；反馈为里程计位置／航向与路径进度。 | 输出vx与yaw速度到/aima/mc/locomotion/velocity，source=pnc。控制误差决定纠偏，但不负责重新选圆心。 || MC选源与命令处理 · RK | pnc配置优先级80、超时1000ms；结合其他来源、当前动作和限幅处理。 | 选择送往运控的机身速度。优先级与超时是部署设置；同优先级来源仍需逐消息判定，不能只看某一包就认定始终控制。 || 双足WBC · RK | 参考是机身速度／姿态及上肢目标；保留配置含IMU角速度／姿态、关节位置／速度、历史动作和命令输入。 | BIPED_LOCOMOTION_WBC→rl_bi_loco_wbc，配置映射wbcterrain2026092602.onnx。Runner周期10ms；这是配置周期，非测得闭环带宽。该策略不直接输入障碍点云。 || 关节执行 · 控制与驱动 | 关节目标包括position、velocity、effort、stiffness、damping；反馈为关节位置、速度和力矩。 | 按目标和增益执行，常用PD+前馈形式可表达为τ≈τff+Kp(qd−q)+Kd(q̇d−q̇)；公式是接口解释，不是已还原的电机固件。臂部保持与腿轮控制可能采用不同目标／增益。 || 反馈返回 | 编码器／IMU供本体控制与状态估计，里程计供上层轨迹反馈，后续点云供停障判定。 | MCAP含速度指令、关节目标／反馈、IMU与MC状态，可以验证响应。轮速不等于机身实测速度；力矩反馈不证明存在显式接触避障闭环。 |
+
+闭环存在，不等于避障目标已经闭合。 本体与关节反馈可以纠正姿态和动作误差；若上层因为点数不足而错误恢复，WBC会继续执行恢复后的速度。86段更符合“上层恢复判据不足、下层继续执行”的链路，不能单凭碰撞就认定运控失去平衡或模型推理中断。
+
+| 已核对的WBC配置 | 数值／含义 | 解释边界 || 策略与执行周期 | bi_wbc_run.yaml：dt=0.01s；action_setting.yaml：Runner period_ms=10。 | 配置为100Hz策略／Runner周期；关节总线、传感器、云处理可以是不同频率。 || 腿关节增益 | RL／RR：Kp=[180,30,30]，Kd=[1.5,1,1]；配置默认值。 | 较高位置刚度用于腿部动作执行，不能据此证明真实接触力或稳定裕度。 || 轮关节增益 | RL／RR轮：Kp=0，Kd=0.5。 | 轮速目标／阻尼作用与腿的位置控制不同，不能统一解释为14个关节都锁位置。 || 刹停处理 | WalkConfig acc_x=1.0、acc_x_accel=1.0，另有速度／角速度限幅与偏置设置。 | 上层发0后仍需经过本体控制与动力学响应；不能将0速命令时刻当成静止时刻，也不据配置计算本次实际刹停距离。 |
+
+### 材料对照与原始依据
+
+查看完整拍摄／希区柯克／变焦专题 → · 返回全部视频列表 →
+
+| 片内定位 | 机器人时钟 | 事件 | 依据 || 25.500s → | 16:10:54.558 | 横放积木接触／倒下（画面约） | VID_20261102_161100.mp4 · 画面约逐帧画面复核；时间区间为近似定位，不是碰撞传感器输出。<LOCAL_ROOT>/Desktop/t1_pro_test_1102/VID_20261102_161100.mp4 |
+
+| 片内定位 | 机器人时钟 | 事件 | 依据 || 28.500s → | 16:11:52.521 | 顶到竖放积木，随后人工移开（画面约） | VID_20261102_161158.mp4 · 画面约逐帧画面复核；时间区间为近似定位，不是碰撞传感器输出。<LOCAL_ROOT>/Desktop/t1_pro_test_1102/VID_20261102_161158.mp4 |
+
+| 片内定位 | 机器人时钟 | 事件 | 依据 || -2.917s（片前／片后） | 16:35:01.909 | 与人物保持约2m距离 | trajectory_tracker_2017_1793606456193.log:395[INFO] [1793608501.909424728] [trajectory_tracker]: Started distance keeping task_id=7703481074709430300 action_type=1 (ACTION_ORBIT_BACKWARD_MOVE): target=2.00m tol=±0.10m fwd=0.30 bwd=0.30 hysteresis=0.05m resume_cycles=15 timeout=disabled topic=/perception/target_info obstacle=[threshold=1.00m x>=0.20 |y|<=0.40 z=[0.10,0.65] min_pts=20 confirm=1 clear_pts<=19 clear=8]<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/path_follow/ros/trajectory_tracker_2017_1793606456193.log || 13.301s → | 16:35:18.127 | 相机准备调用返回 | task_engine.log:14431[2026-11-02 16:35:18.127489][Info][3513][orbit_shot_task.cpp:166] OrbitShotTask::PrepareCamera done<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log || 13.302s → | 16:35:18.127 | 转向就位（约90°） | task_engine.log:14432[2026-11-02 16:35:18.127804][Info][3513][move_skill.cpp:333] [trace:] pub发送MoveSkill消息: forward_velocity=0, lateral_velocity=0, angular_velocity=0.6000000238418579, duration:4000， use_avoid_locomotion:false, curr_action_id:300<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log || 15.254s → | 16:35:20.080 | 按当前机器人位姿固定轨迹 | trajectory_tracker_2017_1793606456193.log:414[INFO] [1793608520.080077263] [trajectory_tracker]: Anchored trajectory start to current pose: x=-11.815 y=-48.068 yaw=2.672<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/path_follow/ros/trajectory_tracker_2017_1793606456193.log || 16.382s → | 16:35:21.208 | 开始圆周轨迹 | trajectory_tracker_2017_1793606456193.log:419[INFO] [1793608521.208460530] [trajectory_tracker]: Start yaw aligned. Following path...<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/path_follow/ros/trajectory_tracker_2017_1793606456193.log || 39.284s → | 16:35:44.109 | 轨迹控制器报告完成 | trajectory_tracker_2017_1793606456193.log:420[INFO] [1793608544.109520671] [trajectory_tracker]: Intelligent motion task_id=7703481074709430301 completed: Reached closed loop trajectory end<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/path_follow/ros/trajectory_tracker_2017_1793606456193.log || 39.321s → | 16:35:44.147 | 回正（约90°） | task_engine.log:14484[2026-11-02 16:35:44.147431][Info][3513][move_skill.cpp:333] [trace:] pub发送MoveSkill消息: forward_velocity=0, lateral_velocity=0, angular_velocity=-0.6000000238418579, duration:4000， use_avoid_locomotion:false, curr_action_id:300<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log || 42.528s → | 16:35:47.353 | 圆周结束，启动3秒跟随收尾 | task_engine.log:14490[2026-11-02 16:35:47.353909][Info][3513][orbit_shot_task.cpp:293] OrbitShotTask::StartFollowReturn: follow started, will auto-cancel after 3s<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log || 45.624s（片前／片后） | 16:35:50.450 | 3秒跟随收尾结束 | task_engine.log:14493[2026-11-02 16:35:50.450138][Info][3513][orbit_shot_task.cpp:317] OrbitShotTask::CancelFollowReturn: follow canceled<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/task_engine/task_engine.log |
+
+| 片内定位 | 机器人时钟 | 事件 | 依据 || 5.859s → | 16:39:00.413 | 检测障碍，发送停车 | trajectory_tracker_2017_1793606456193.log:449[WARN] [1793608740.413997251] [trajectory_tracker]: Obstacle detected in front of robot, nearest_distance=1.373m, nearest_point=(x=1.373, y=-0.170, z=0.231) in base_link, points=13, confirm=1/1. Immediate stop command sent at ROS time 1793608740.413728714<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/path_follow/ros/trajectory_tracker_2017_1793606456193.log || 5.955s → | 16:39:00.509 | 障碍停车保持 | trajectory_tracker_2017_1793606456193.log:450[INFO] [1793608740.509950994] [trajectory_tracker]: Obstacle hold in front of robot, points=12 > clear_threshold=11, clear=0/5<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/path_follow/ros/trajectory_tracker_2017_1793606456193.log || 6.360s → | 16:39:00.915 | 障碍清除计数开始 | trajectory_tracker_2017_1793606456193.log:451[INFO] [1793608740.915024418] [trajectory_tracker]: Obstacle clear candidate in front of robot, points=9 <= 11, clear=1/5<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/path_follow/ros/trajectory_tracker_2017_1793606456193.log || 6.756s → | 16:39:01.310 | 点数满足清除条件，恢复轨迹 | trajectory_tracker_2017_1793606456193.log:452[INFO] [1793608741.310588648] [trajectory_tracker]: Obstacle cleared in front of robot, points=6 <= 11, clear=5/5. Resuming...<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/path_follow/ros/trajectory_tracker_2017_1793606456193.log || 8.100s → | 16:39:02.655 | 接触灰衣人腿部，人员伸手扶挡（画面约） | VID_20261102_163911.mp4 · 画面约逐帧画面复核；时间区间为近似定位，不是碰撞传感器输出。<LOCAL_ROOT>/Desktop/t1_pro_test_1102/VID_20261102_163911.mp4 |
+
+| 片内定位 | 机器人时钟 | 事件 | 依据 || 31.687s → | 16:40:16.864 | 检测障碍，发送停车 | trajectory_tracker_2017_1793606456193.log:483[WARN] [1793608816.864868382] [trajectory_tracker]: Obstacle detected in front of robot, nearest_distance=1.279m, nearest_point=(x=1.279, y=-0.229, z=0.224) in base_link, points=12, confirm=1/1. Immediate stop command sent at ROS time 1793608816.864399910<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/path_follow/ros/trajectory_tracker_2017_1793606456193.log || 31.786s → | 16:40:16.964 | 障碍清除计数开始 | trajectory_tracker_2017_1793606456193.log:484[INFO] [1793608816.964090474] [trajectory_tracker]: Obstacle clear candidate in front of robot, points=11 <= 11, clear=1/5<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/path_follow/ros/trajectory_tracker_2017_1793606456193.log || 32.191s → | 16:40:17.368 | 点数满足清除条件，恢复轨迹 | trajectory_tracker_2017_1793606456193.log:485[INFO] [1793608817.368967556] [trajectory_tracker]: Obstacle cleared in front of robot, points=5 <= 11, clear=5/5. Resuming...<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/orin/persist/log/path_follow/ros/trajectory_tracker_2017_1793606456193.log || 32.700s → | 16:40:17.878 | 人员移动让开；未确认碰撞（画面约） | VID_20261102_164022.mp4 · 画面约逐帧画面复核；时间区间为近似定位，不是碰撞传感器输出。<LOCAL_ROOT>/Desktop/t1_pro_test_1102/VID_20261102_164022.mp4 |
+
+```
+1: # T1–Insta 三类运镜端到端流程分析
+2:
+3: 分析日期：2026-10-31。现场窗口：2026-10-30 上午，时区 Asia/Shanghai。本文件以现有 03/04/05 索引定位部署包和日志，再以业务实现文件名、任务 ID、时间戳关联 RK 与 Orin。没有运行板端程序；“日志观察”“配置/接口定义”“推断”“未知”分别标记，不能把日志显示成功等同于画面质量通过。机器可读证据见 [场景事件.json](场景事件.json) 和 [场景事件.csv](场景事件.csv)，逐条保存原路径与行号。
+4:
+5: ## 1. 结论与责任划分
+6:
+7: 三个场景由 RK **task_engine** 的 FollowTask、OrbitShotTask、HitchcockTask 编排，Insta 相机由 RK insta360 服务执行控制；Orin 的 tracking/follow 提供本机视觉跟随，path_follow/trajectory_tracker 执行预定义轨迹和拍摄距离调整，运动速度流入 `/aima/mc/locomotion/velocity`（source=pnc）再交给 RK mc。`scene_engine` 这个包名并不等同于这三个拍摄场景的编排器：当天日志主要是 TaskTriggerModule 初始化、0 个定时任务和退出，业务链路在 task_engine 有直接证据。
+8:
+9: task_engine内部另有SceneManager/SceneEngine脚本编排器：`rk/robot/persist/log/task_engine/task_engine.log_1:1737-1751`记录它加载`cfg/orchestrator/openbox_t1.yaml`（26步）。该内部组件与同名`scene_engine`部署包应分开描述。
+10:
+11: | 场景 | 现场业务入口 | 本次样本 | 运动执行 |
+```
+
+```
+64:
+65: ## 4. 环绕运镜：OrbitShotTask
+66:
+67: ### 4.1 实际执行链（一次完整样本）
+68:
+69: | 上海时间 | 业务阶段与结果 | 证据 |
+70: | --- | --- | --- |
+71: | 10:26:26.709 | ControlTask触发，进入OrbitShotTask | [T:27691](</Users/yifei/Documents/primebot/t1-robot/robot/rk/robot/persist/log/task_engine/task_engine.log:27691>) |
+72: | 10:26:26.856 | Spawn action_type=1，ID=7702276795944402949 | [T:27705](</Users/yifei/Documents/primebot/t1-robot/robot/rk/robot/persist/log/task_engine/task_engine.log:27705>) |
+73: | 10:26:26.905 | Orin收到目标距离1.12m，以-0.30m/s后退 | [P:63](</Users/yifei/Documents/primebot/t1-robot/robot/orin/robot/persist/log/path_follow/ros/trajectory_tracker_2010_1793326063996.log:63>) |
+74: | 10:26:33.984 | 距离达到1.91m，位于目标2.0±0.1m，发0速、关闭follow_enable，finished=true | [P:76](</Users/yifei/Documents/primebot/t1-robot/robot/orin/robot/persist/log/path_follow/ros/trajectory_tracker_2010_1793326063996.log:76>) |
+75: | 10:26:34.001–35.381 | RK确认action1完成，zoom=1，相机回正/人像跟踪/开录完成 | [T:27984](</Users/yifei/Documents/primebot/t1-robot/robot/rk/robot/persist/log/task_engine/task_engine.log:27984>) |
+76: | 10:26:35.381–37.392 | MoveSkill +0.6rad/s，目标90°，补偿阈值84°，5个stop pulses | [T:27990](</Users/yifei/Documents/primebot/t1-robot/robot/rk/robot/persist/log/task_engine/task_engine.log:27990>) |
+77: | 10:26:37.398 | action_type=2，ID=7702276795944402950，145点圆周轨迹锚定当前pose | [P:82](</Users/yifei/Documents/primebot/t1-robot/robot/orin/robot/persist/log/path_follow/ros/trajectory_tracker_2010_1793326063996.log:82>) |
+78: | 10:27:01.484 | Orin完成 closed loop trajectory end；RK于01.554确认 | [P:86](</Users/yifei/Documents/primebot/t1-robot/robot/orin/robot/persist/log/path_follow/ros/trajectory_tracker_2010_1793326063996.log:86>)、[T:28000](</Users/yifei/Documents/primebot/t1-robot/robot/rk/robot/persist/log/task_engine/task_engine.log:28000>) |
+79: | 10:27:01.554–04.657 | RK反向-0.6rad/s转90°，然后启动底层跟随type=1/form=2 | [T:28001](</Users/yifei/Documents/primebot/t1-robot/robot/rk/robot/persist/log/task_engine/task_engine.log:28001>)、[T:28032](</Users/yifei/Documents/primebot/t1-robot/robot/rk/robot/persist/log/task_engine/task_engine.log:28032>) |
+80: | 10:27:07.748 | 约3秒跟随回位结束并取消 | [T:28128](</Users/yifei/Documents/primebot/t1-robot/robot/rk/robot/persist/log/task_engine/task_engine.log:28128>) |
+81: | 10:27:08.064–11.114 | 取消已完成的action2、停录像、关闭跟踪、Worker完成 | [T:28142](</Users/yifei/Documents/primebot/t1-robot/robot/rk/robot/persist/log/task_engine/task_engine.log:28142>)、[T:28180](</Users/yifei/Documents/primebot/t1-robot/robot/rk/robot/persist/log/task_engine/task_engine.log:28180>) |
+82:
+83: 总流程约44.404秒；圆周任务从启动到Orin完成约24.086秒。不是直接“启动相机+绕圈”：前置距离调整、正反90°转身、跟随回位都属于业务流程。`StartFollowReturn`只是3秒跟随，不能保证回到初始世界坐标。
+84:
+85: ### 4.2 路径执行与避障
+86:
+87: `/pointcloud_filter`由navigation应用内的`nav2_perception/perception_node`发布，其输入为`/percep/tof/combined/point_cloud`（`t1_real_wheel_navigation.launch.py:124-146`、`nav2_t1_wheel.yaml:460-468`）。因此path_follow的点云停障依赖上游点云链和navigation内节点可用，不应把path_follow视为独立产生障碍观测的组件。
+88:
+89: MC会对收到的coreon_fusion速度使用特殊接管分支，包含零速；这不表示仅开启避障开关就一定发生抢占。保留日志显示coreon_fusion接收过pnc，而后续修正输入仍为零，支持“该窗口未见pnc进入修正”的推断；不能据此证明所有模式均排除pnc，也不能把三类运镜的全部保护简化为仅点云停障。follow还按形态使用代价图等输入。MC规则见[运控逻辑视图](../4+1架构分析/运控系统/01_逻辑视图.md)，日志见`orin/robot/persist/log/coreon_fusion/coreon_ai.log_48:92`与`rk/robot/persist/log/mc/mc.log:102920`。
+90:
+91: 配置/日志：action1以目标深度距离为闭环，2m±0.1m，到位滞回0.05m，0.3m/s前后调整，等待目标期间每0.2秒重发enable（最多10秒窗口）；target_info_timeout_sec=0表示该超时关闭，hold_sec=0.5。点云区域x≥0.2、|y|≤0.4、z∈[0.1,0.65]、阈值1m，20点/1帧触发，8帧清除，15控制周期恢复。实际日志只观察到正常距离收敛，未触发停障。[L:24](</Users/yifei/Documents/primebot/t1-robot/robot/orin/robot/software/algorithm/path_follow_node/share/path_follow_node/launch/trajectory_tracker.launch.py:24>)、[P:5](</Users/yifei/Documents/primebot/t1-robot/robot/orin/robot/persist/log/path_follow/ros/trajectory_tracker_2010_1793326063996.log:5>)。
+92:
+93: action2采用右转2.5m半径145点完整圆周，circle_linear_speed=0.7、angular_speed=1.0、Stanley/heading增益0.7、曲率前馈0.9；到起点、对齐yaw、跟踪闭环终点。点云阈值2m、12点1帧触发、5帧清除；具体增益属于配置，不能当实测速度。[L:66](</Users/yifei/Documents/primebot/t1-robot/robot/orin/robot/software/algorithm/path_follow_node/share/path_follow_node/launch/trajectory_tracker.launch.py:66>)、[P:80](</Users/yifei/Documents/primebot/t1-robot/robot/orin/robot/persist/log/path_follow/ros/trajectory_tracker_2010_1793326063996.log:80>)。配置 `mc_angular_scale=1.5` 还会影响送到底盘的角速度，不能用circle_angular_speed直接当底盘最终值。[L:154](</Users/yifei/Documents/primebot/t1-robot/robot/orin/robot/software/algorithm/path_follow_node/share/path_follow_node/launch/trajectory_tracker.launch.py:154>)。
+94:
+95: ## 5. 希区柯克运镜：HitchcockTask
+96:
+```
+
+```
+251: ## 第 5 章 专题二：环绕运镜（OrbitShot 编排）
+252:
+253: **定义**：机器人绕目标人物**顺时针完整环绕一圈**拍摄，是一段多段编排运镜（保距拉开 → 转身 → 环绕 → 跟随返回）。
+254:
+255: ### 5.1 编排序列（OrbitShotTask 状态机）〔二进制+真机〕
+256:
+257: ```mermaid
+258: sequenceDiagram
+259:     autonumber
+260:     participant TE as OrbitShotTask（soc0）
+261:     participant MC as mc（soc0）
+262:     participant CAM as Insta360 相机
+263:     participant TRK as tracking（soc1）
+264:     participant TT as trajectory_tracker（soc1）
+265:
+266:     TE->>MC: Initialize：SetMcAction(BIPED_LOCOMOTION_WBC)
+267:     TE->>TRK: OrbitSkill::LockTarget（锁定目标）
+268:     Note over TE,TT: ① 保距拉开（Action 1，实测 7.14s：1.12m→1.91m 达标终止）
+269:     TE->>TT: SpawnAlgorithmTask(ACTION_ORBIT_BACKWARD_MOVE=1, START)
+270:     TT-->>MC: velocity（source=pnc）：保距至 ~1.9m
+271:     Note over TE,CAM: ② PrepareCamera（保距**之后**才完成开录，审查 R6 修正时序）
+272:     TE->>CAM: SET_ZOOM_SCALE 复位→清跟踪→云台回中→多人跟踪→START_CAPTURE
+273:     Note over TE: ③ 左转就位（MoveSkill：目标 90°、补偿后 84°、<br/>预测提前停 pre_stop_lead_time=0.175s；实测 ~2.0s，**源=interaction**）
+274:     Note over TE,TT: ④ 环绕一圈（Action 2，实测 24.15s，source=pnc）
+275:     TE->>TT: SpawnAlgorithmTask(ACTION_ORBIT_CIRCLE=2, START)
+276:     TT-->>MC: Stanley 跟踪 2.5m 圆轨迹
+277:     Note over TE: ⑤ 右转回正（实测 ~2.96s，interaction 源）
+278:     Note over TE: ⑥ 跟随返回（StartFollowReturn，3.09s 定时取消）
+279:     TE->>CAM: StopRecord：StopPhoto + CloseTracking（停录 RPC 10:27:10 返回）
+280: ```
+281:
+282: 失败链：`StartOrbitShotTask failed: ExecuteBackwardMove / left turn / right turn / orbit circle / StartFollowReturn / PrepareCamera`——任一步失败即终止。**转向实测细节**（审查 D1 闭环）：两次转向参数完全相同（目标 90°、补偿阈值 84°、pre_stop_lead_time 0.175s），含停止脉冲的实际时长左 2.01s / 右 2.96s；差异发生在到达角度阈值之前（判定时预测转速 56.8°/s vs 45.1°/s，右转紧接圆周运动、初始状态不同），**具体动力学原因尚未确定**——不能按 0.6 rad/s×4s 参数推算真实转角。
+283:
+284: ### 5.2 开场段：Action 1 保距拉开控制器（bang-bang）
+285:
+286: `ACTION_ORBIT_BACKWARD_MOVE` 的实时保距模式（亦是"跟随运镜"之名在旧分析中的来源；与第 4 章跟拍是**不同对象**）。输入 `/perception/target_info`，参数（launch 实证）：
+287:
+288: | 参数 | 值 |
+289: |---|---|
+290: | `keep_distance_target` | 2.0 m（期望拍摄距离） |
+291: | `keep_distance_tolerance` / `hysteresis` | 0.1 m / 0.05 m（死区+滞回） |
+292: | `forward_speed` / `backward_speed` | 0.3 / 0.3 m/s |
+293: | `target_hold_sec` | 0.5 s（目标短暂丢失沿用上次距离） |
+294:
+295: 控制律：`dist > 2.0+0.1+0.05 → 前进 0.3 m/s；dist < 1.9 → 后退 0.3 m/s；死区内 → 0 速`。
+296:
+297: 工程细节〔日志〕：`Distance keeping on ACTION_ORBIT_BACKWARD_MOVE`；**假障碍剔除**（目标本人进检测盒不算障碍）；**感知联动启停**（`/follow_node/enable_follow` 周期发 1/0）；**点云停障**（检测盒 x≥0.2m、|y|≤0.4m、z∈[0.10,0.65]m、≥20 点停车，8 帧清除 + 15 周期恢复，丢 1s 自动解除）。
+298:
+299: ### 5.3 环绕核心：Stanley 轨迹跟踪
+300:
+301: - **轨迹**：`paths/trajectory_circle_right_2_5m_dense.csv`（2.5m 半径、2.5° 步进加密）；
+302: - **控制律**：`δ = heading_kp·θ_航向误差 + atan(stanley_k·e_横向/(v+softening)) + curvature_ff·κ`；
+303: - 参数：`v=0.7 m/s`、`ω=1.0 rad/s`、`stanley_k=0.7`、`softening=0.5`、`heading_kp=0.7`、`curvature_ff=0.9`；
+304: - 就位（`goto_start`，0.4× 速度、容差 0.1m/0.05rad）→ 闭环（进度 ≥95% 完成）；安全：`circle_obstacle_*`（2.0m、≥12 点、5 帧清除）。
+305:
+306: ### 5.4 取景与真机时间线（2026-10-30 10:26:26~10:27:11）
+307:
+308: 相机全程自主 PTZ 跟踪构图（OPEN_MULTI_PERSION_TRACKING 多人跟踪）；真机时间线（审查 R6 复核口径）：Action1 保距 7.14s（1.12→1.91m）→ PrepareCamera 开录完成 10:26:35.38 → 左转 2.01s（interaction 源）→ **环绕 24.15s**（orbit_circle_2m，pnc 源）→ 右转 2.96s → 跟随返回 3.09s → 停录 RPC 10:27:10 返回。单次录像覆盖转身与圆周等主体阶段，**不覆盖最初保距拉开全过程**；录像不覆盖时长 ≠ 视频精确起止（以相机媒体元数据为准）。几何待验证：初始保距 1.91m 与圆半径 2.5m 的关系、机位是否严格绕人物 360°、结束点误差（审查 §3.2）。
+```
+
+```
+409:   ④ 走位：
+410:        跟拍：follow_node kanayama+MPPI 保距 0.7m（持续）
+411:        环绕：Action1 保距 2.0m 拉开 → 转身 ±0.6rad/s×4s → Action2 Stanley 圆 → 跟随返回 3s
+412:        希区柯克：Action3 往返轨迹（后退 ~4m→前进，37 点，Stanley）
+```
+
+```
+1: # T1–Insta 三种运镜及通信专题索引
+2:
+3: **本机身份基线：T1-2X（部署名称 T1高配），硬件 v2d2，产品 qy2501_2_v2d2，SN QY02BGH2609100120，整包软件 v1.0.0.5-R-202610050335；RK3576 为 soc0，Orin 为 soc1（系统报告 Orin Nano）。** 机型别名及排除范围以 [本机身份基线 JSON](</Users/yifei/Documents/primebot/t1-robot/robot/结构化分析结果/本机身份基线.json>) 和 [身份说明](</Users/yifei/Documents/primebot/t1-robot/robot/结构化分析结果/00_本机身份与分析边界.md>) 为准。
+4:
+5: 分析日期：2026-10-31。基于既有01–05索引，继续读取RK/Orin部署配置、消息接口、2026-10-30上午日志及RK实际MCAP载荷。原始快照保持不变。详细材料保存在[专题_T1_Insta](专题_T1_Insta)。
+6:
+7: ## 核心结论
+8:
+9: 本次现场链路可归纳为：**RK任务引擎编排拍摄与机器人动作，Orin感知/跟随/轨迹模块执行算法任务，RK运动控制接收速度；RK Insta360Module通过BlueZ/D-Bus驱动BLE GATT，与Luna相机以UCD2协议交互。** 相机本身的人像追踪与Orin供机器人运动使用的人像感知是两条不同闭环。
+10:
+11: 三个场景均找到现场记录：四次希区柯克、一次环绕、一次PHOTO跟随。RK和Orin的算法任务ID可关联。业务任务完成、算法到达终点、相机停止录像、相机锁定人物和原始视频落盘是不同证据条件，不能互相替代。
+```
+
+```
+45: 3. **收尾日志有冲突。** 四次希区柯克Orin先报告轨迹终点，RK收尾仍警告“stopped before algorithm task completion”；不能只凭这句warn判定失败。PHOTO跟随停止请求到Orin取消跟随约2.69秒，停录像位于取消之前。
+46: 4. **相机追踪只证实进入DETECTING。** 本次Insta日志与bag不足以证实ACTIVE或追踪质量；Orin自己的target locked不能替代相机锁定证据。
+47: 5. **底盘bag是支撑证据，不是完整拍摄回放。** 八段合计13,637,636条完整可读消息；三类目标消息按内嵌schema实际解码。没有相机视频/追踪框话题；速度是指令，body_pose本批全零，不是机器人真实6DoF轨迹。
+48: 6. **尾部缺失不代表整段不可读。** 11:20:39分段恢复了1512个完整块，最后完整消息到11:33:15.027；截断落在MessageIndex记录。完整块CRC通过不等同全文件、所有消息语义均已验证。
+49: 7. **通信存在业务耗时。** BLE首次按需初始化约831ms，停止录像RPC中位约1.85s；相机控制返回不是零延时同步触发。资源URI、零filesize/totaltime不能证明视频文件完整。
+50:
+51: ## 复现与证据边界
+52:
+53: 在工作区根目录执行：
+54:
+55: ```sh
+```
+
+```
+19:             # =================================================================
+20:             # Action 2/3 的专用轨迹路径为空时使用的回退轨迹。
+21:             'trajectory_file': os.path.join(pkg_dir, 'paths', 'trajectory_backward_6m.csv'),
+22:             'task_service_name': '/aimdk_5Fmsgs/srv/SpawnIntelligentMotionTask',
+23:             'task_state_topic': '/aima/motion/intelligent_task_state',
+24:             'base_frame': 'base_link',
+25:             'map_frame': 'map',
+26:             'obstacle_pointcloud_topic': '/pointcloud_filter',
+27:             'obstacle_detection_frame': 'base_link',
+28:             'anchor_trajectory_to_current_pose': True,
+29:
+30:             # =================================================================
+31:             # Action 1: ACTION_ORBIT_BACKWARD_MOVE
+32:             # 实时距离保持：根据目标深度自动前进或后退，保持指定拍摄距离
+33:             # =================================================================
+34:             # 兼容保留；当前 Action 1 使用实时距离保持，不直接跟踪该 CSV。
+35:             'orbit_backward_move_trajectory_file': os.path.join(
+36:                 pkg_dir, 'paths', 'trajectory_backward_2_5m.csv'),
+37:
+38:             # 目标距离控制
+39:             'target_info_topic': '/perception/target_info',  # 目标深度话题
+40:             'keep_distance_target': 2.0,                     # 期望与目标保持的距离(m)
+41:             'keep_distance_tolerance': 0.1,                  # 到位死区半宽(m)，[target±tol]内发0速
+42:             'keep_distance_forward_speed': 0.3,              # 太远时前进线速度(m/s)
+43:             'keep_distance_backward_speed': 0.3,             # 太近时后退线速度(m/s)
+44:             'target_info_timeout_sec': 0.0,                  # <=0禁用；>0无新目标超时则停车(s)
+45:             'keep_distance_hysteresis': 0.05,                # 到位后额外滞回(m)，防止边界抖动
+46:             'keep_distance_target_hold_sec': 0.5,            # 目标短暂丢失时沿用上次有效距离(s)
+47:
+48:             # 点云停障与恢复
+49:             'keep_distance_obstacle_distance_threshold': 1.0,  # 检测最远距离(m)，0=关闭
+50:             'keep_distance_obstacle_x_min': 0.2,
+51:             'keep_distance_obstacle_y_abs_max': 0.4,
+52:             'keep_distance_obstacle_z_min': 0.10,
+53:             'keep_distance_obstacle_z_max': 0.65,
+54:             'keep_distance_obstacle_min_points': 20,         # 单帧触发点数
+55:             'keep_distance_obstacle_confirm_frames': 1,      # 单帧确认
+56:             'keep_distance_obstacle_clear_frames': 8,        # 连续N帧满足清除条件后恢复
+57:             'keep_distance_obstacle_resume_cycles': 15,      # 解除后再等待N个控制周期
+58:             'keep_distance_obstacle_lost_clear_sec': 1.0,    # 点云丢失超过该时间后自动解除(s)
+59:
+60:             # Action 1 自动启停目标感知链路
+61:             'publish_follow_enable': True,
+62:             'follow_enable_topic': '/follow_node/enable_follow',  # Int8: 1=启用，0=待机
+63:             'follow_enable_startup_republish_sec': 10.0,     # 等待目标期间重复发送1
+64:             'follow_enable_republish_period_sec': 0.2,
+65:
+66:             # =================================================================
+67:             # Action 2: ACTION_ORBIT_CIRCLE
+68:             # 顺时针完整圆周环绕运镜
+69:             # =================================================================
+70:             'orbit_circle_trajectory_file': os.path.join(
+71:                 pkg_dir, 'paths', 'trajectory_circle_right_2_5m_dense.csv'),
+72:
+73:             # 轨迹跟踪
+74:             'circle_linear_speed': 0.7,
+75:             'circle_angular_speed': 1.0,
+76:             'circle_stanley_k': 0.7,
+77:             'circle_stanley_softening': 0.5,
+78:             'circle_heading_kp': 0.7,
+79:             'circle_min_angular_speed': 0.1,
+80:             'circle_curvature_feedforward_gain': 0.9,
+81:             'circle_enable_path_recovery_control': False,
+82:             'circle_path_recovery_distance': 0.8,
+83:             'circle_start_tolerance': 0.1,
+84:             'circle_start_yaw_tolerance': 0.05,
+85:             'circle_goto_start_speed_ratio': 0.4,
+86:             'circle_waypoint_tolerance': 0.10,
+87:             'closed_loop_finish_progress_ratio': 0.95,
+88:             'closed_loop_finish_tolerance': 0.10,
+89:             'closed_loop_finish_tail_points': 1,
+90:
+91:             # 点云停障。Action 2 的区域参数沿用无 circle_ 前缀的 obstacle_*。
+92:             'circle_obstacle_distance_threshold': 2.0,       # 检测最远距离(m)，0=关闭
+93:             'obstacle_x_min': 0.3,
+94:             'obstacle_y_abs_max': 0.4,
+95:             'obstacle_z_min': 0.10,
+96:             'obstacle_z_max': 0.65,
+97:             'obstacle_min_points': 12,
+98:             'obstacle_confirm_frames': 1,
+99:             'obstacle_clear_frames': 5,
+100:
+101:             # =================================================================
+102:             # Action 3: ACTION_ORBIT_BACKWARD_LINEAR
+103:             # 长距离直线后退运镜
+104:             # =================================================================
+105:             'orbit_backward_linear_trajectory_file': os.path.join(
+106:                 pkg_dir, 'paths', 'trajectory_backward_6m.csv'),
+107:
+108:             # 直线轨迹与前后运动控制
+109:             'backward_forward_speed': 1.4,                   # 前进段线速度(m/s)
+110:             'backward_backward_speed': 1.4,                  # 后退段线速度(m/s)
+111:             'backward_angular_speed': 0.35,
+112:             'backward_stanley_k': 0.8,
+113:             'backward_stanley_softening': 0.5,
+114:             'backward_heading_kp': 0.8,
+115:             'backward_min_angular_speed': 0.03,
+116:             'backward_curvature_feedforward_gain': 1.0,
+117:             'backward_enable_path_recovery_control': True,
+118:             'backward_path_recovery_min_linear_speed': 0.18,
+119:             'backward_heading_slowdown_angle': 0.25,
+120:             'backward_cross_track_slowdown_distance': 0.12,
+121:             'backward_tracking_angular_deadzone': 0.22,
+122:             'backward_tracking_deadzone_heading_threshold': 0.08,
+123:             'backward_tracking_deadzone_cross_track_threshold': 0.08,
+124:             'backward_path_recovery_distance': 0.8,
+125:             'backward_start_tolerance': 0.50,
+126:             'backward_start_yaw_tolerance': 0.30,
+127:             'backward_goto_start_speed_ratio': 0.6,
+128:             'backward_waypoint_tolerance': 0.1,
+129:             'disable_reverse_straight_path_correction': True,
+130:             'reverse_straight_curvature_threshold': 0.02,
+131:             'reverse_straight_heading_scale': 0.55,
+132:
+133:             # 点云停障
+134:             'backward_obstacle_distance_threshold': 2.5,  # 检测最远距离(m)，0=关闭
+135:             'backward_obstacle_x_min': 0.3,               # 忽略距车体过近的点(m)
+136:             'backward_obstacle_y_abs_max': 0.3,           # 左右检测半宽(m)
+137:             'backward_obstacle_z_min': 0.10,              # 检测高度下限(m)
+138:             'backward_obstacle_z_max': 0.8,              # 检测高度上限(m)
+139:             'backward_obstacle_clear_max_points': 5,      # 停车后每帧最多5点才累计清除
+140:             'backward_obstacle_clear_frames': 5,          # 连续5帧满足清除点数才恢复
+141:             # 前后方向仅使用不同的障碍点数和连续确认帧数
+142:             'action3_reverse_obstacle_min_points': 12,    # 后退：单帧至少20点
+143:             'action3_reverse_obstacle_confirm_frames': 1, # 后退：连续1帧后停车
+144:             'action3_forward_obstacle_min_points': 12,    # 前进：单帧至少25点
+145:             'action3_forward_obstacle_confirm_frames': 1, # 前进：连续2帧后停车
+146:
+147:             # =================================================================
+148:             # 公共速度输出
+149:             # =================================================================
+150:             'publish_mc_velocity': True,
+151:             'mc_velocity_topic': '/aima/mc/locomotion/velocity',
+152:             'mc_velocity_source': 'pnc',                     # 规划控制输入源
+153:             'mc_forward_scale': 1.0,
+154:             'mc_angular_scale': 1.5,
+155:         }]
+156:     )
+157:
+158:     return LaunchDescription([
+159:         tracker_node,
+160:     ])
+```
+
+```
+460: perception_node:
+461:   ros__parameters:
+462:     use_sim_time: False
+463:     input_topic: "/percep/tof/combined/point_cloud"
+464:     output_topic: "/pointcloud_filter"
+465:     voxel_leaf_size_x: 0.1
+466:     voxel_leaf_size_y: 0.1
+467:     voxel_leaf_size_z: 0.1
+468:     frame_id: "camera_point_cloud"
+469:     # Statistical Filter Parameters (统计滤波) - 禁用以提高性能
+470:     use_statistical_filter: false
+471:     statistical_mean_k: 10               # 考虑邻域点数量
+472:     statistical_stddev_mul_thresh: 1.0 # 标准差倍数阈值
+473:     # Trailing Noise Filter Parameters (拖尾噪声滤波) - 基于窗口角度检测
+474:     use_trailing_noise_filter: false      # 是否启用拖尾噪声滤波
+475:     trailing_noise_min_angle: 30.0        # 最小角度阈值(度)，增大以去除更多小角度点
+476:     trailing_noise_max_angle: 150.0       # 最大角度阈值(度)，减小以去除更多大角度点
+477:     trailing_noise_window: 3              # 邻域窗口大小(像素)，增大以检查更多邻居
+478:     trailing_noise_max_dist: 0.5          # 最大距离(m)，增大以检查更远距离的深度跳变点不参与角度检测
+479:     # Distance Filter Parameters (距离滤波)
+480:     use_distance_filter: true
+481:     distance_min: 0.4                  # 最小距离(m)
+482:     distance_max: 3.0                    # 最大距离(m)
+483:     # Joint State based Point Cloud Filter Parameters (基于关节状态的点云过滤)
+484:     use_joint_state_filter: false         # 是否启用关节状态过滤，默认开启
+485:     joint_state_topic: "/aima/hal/joint/state"  # 关节状态话题
+486:     left_shoulder_threshold: -0.1       # 左肩关节阈值(rad)，小于此值时过滤点云
+487:     left_shoulder_filter_x: -0.12         # 左肩触发时过滤x小于此值的点(m)
+488:     right_shoulder_threshold: -0.1      # 右肩关节阈值(rad)，小于此值时过滤点云
+489:     right_shoulder_filter_x: 0.12         # 右肩触发时过滤x大于此值的点(m)
+490:     left_shoulder_joint_name: "left_shoulder_pitch_joint"   # 左肩关节名称
+491:     right_shoulder_joint_name: "right_shoulder_pitch_joint" # 右肩关节名称
+492:     # Frame rate control (帧率控制)
+493:     publish_rate_hz: 15.0                # 发布频率(Hz)，控制每秒处理多少帧
+494:     # Row/Column sampling (跳行跳列采样)
+495:     row_step: 1                          # 行采样步长，每隔多少行取一个点
+496:     col_step: 4                          # 列采样步长，每隔多少列取一个点
+497:     # Point filtering parameters (点云过滤参数)
+498:     min_distance_sq: 0.04                # 最小距离平方(m^2)，过滤掉距离太近的点
+499:     max_height: 2.0                      # 最大高度(m)，过滤掉太高的点
+```
+
+```
+244:   BIPED_LOCOMOTION_WBC: # 双足全身控制模式
+245:     - runners:
+246:       - name: rl_bi_loco_wbc
+247:         cfg_path: "./rl/bi_wbc_run.yaml"
+248:       period_ms: 10
+249:       priority: 80
+250:       cpu_affinity: []
+251:     # 非动画模式下不使用动画播放器
+252:     - runners:
+253:       - name: animation_player
+254:         cfg_path: "./classic/animation_player.yaml"
+255:       period_ms: 4
+256:       priority: 80
+257:       cpu_affinity: []
+258:
+259:   # 之前给演示时使用，当前没用，先保留着
+```
+
+```
+1: BaseConfig:
+2:   model_type: "Walk"
+3:
+4:   use_debug: true
+5:   dt: 0.01  # 100Hz
+6:
+7:   # policy:
+8:   #   type: "rknn"
+9:   #   device: "rk3588"
+10:   #   path: "./rl_models/model_run.rknn"
+11:   policy:
+12:     type: "onnx"
+13:     device: "cpu"
+14:     # path: "./rl_models/wbc_delay0110.onnx"
+15:     # path: "./rl_models/t1_bi_wbc_v1.0_0110_delay.onnx"
+16:     # path: "./rl_models/wbc_terrain_lift0515.onnx"
+17:     # path: "./rl_models/wbc2026071201.onnx"
+18:     # path: "./rl_models/wbcterrain2026081801.onnx"
+19:     # path: "./rl_models/wbc_terrain20260807.onnx"
+20:     # path: "./rl_models/wbcterrain2026083102.onnx"
+21:     path: "./rl_models/wbcterrain2026092602.onnx"
+22:
+23:
+24:   # obs-action nums will be obtained by urdf
+25:   obs_nums: 49
+26:   q_nums: 14
+27:   action_nums: 14
+28:
+29:   joints_name:
+30:     [
+31:       'FL_HIP_ROLL_Joint',
+32:       'FL_HIP_PITCH_Joint',
+33:       'FL_KNEE_Joint',
+34:
+35:       'FR_HIP_ROLL_Joint',
+36:       'FR_HIP_PITCH_Joint',
+37:       'FR_KNEE_Joint',
+38:
+39:       'RL_HIP_ROLL_Joint',
+40:       'RL_HIP_PITCH_Joint',
+41:       'RL_KNEE_Joint',
+42:       'RL_FOOT_Joint',
+43:
+44:       'RR_HIP_ROLL_Joint',
+45:       'RR_HIP_PITCH_Joint',
+46:       'RR_KNEE_Joint',
+47:       'RR_FOOT_Joint',
+48:     ]
+49:
+50:   #define the obs sequence
+51:   seq:
+52:     [
+53:       'FL_HIP_ROLL_Joint',
+54:       'FL_HIP_PITCH_Joint',
+55:       'FL_KNEE_Joint',
+56:
+57:       'FR_HIP_ROLL_Joint',
+58:       'FR_HIP_PITCH_Joint',
+59:       'FR_KNEE_Joint',
+60:
+61:       'RL_HIP_ROLL_Joint',
+62:       'RL_HIP_PITCH_Joint',
+63:       'RL_KNEE_Joint',
+64:       'RL_FOOT_Joint',
+65:
+66:       'RR_HIP_ROLL_Joint',
+67:       'RR_HIP_PITCH_Joint',
+68:       'RR_KNEE_Joint',
+69:       'RR_FOOT_Joint',
+70:     ]
+71:
+72:   # define the action sequence
+73:   action_seq:
+74:     [
+75:       'FL_HIP_ROLL_Joint',
+76:       'FL_HIP_PITCH_Joint',
+77:       'FL_KNEE_Joint',
+78:
+79:       'FR_HIP_ROLL_Joint',
+80:       'FR_HIP_PITCH_Joint',
+81:       'FR_KNEE_Joint',
+82:
+83:       'RL_HIP_ROLL_Joint',
+84:       'RL_HIP_PITCH_Joint',
+85:       'RL_KNEE_Joint',
+86:       'RL_FOOT_Joint',
+87:
+88:       'RR_HIP_ROLL_Joint',
+89:       'RR_HIP_PITCH_Joint',
+90:       'RR_KNEE_Joint',
+91:       'RR_FOOT_Joint',
+92:     ]
+93:
+94:   action_scale: [ 0.1, 0.1, 0.1,
+95:                   0.1, 0.1, 0.1,
+96:                   0.1, 0.2, 0.2, 2.0,
+97:                   0.1, 0.2, 0.2, 2.0 ]
+98:
+99:   imu_pitch_offset: 0.0
+100:
+101:
+102: ACConfig:
+103:   infer:
+104:     frame_stack: 10
+105:
+106:   clips:
+107:     obs_clip: 20.0
+108:     action_clip: 20.0
+109:
+110:   reduction:
+111:     wheel_reduction: 1.0
+112:     hip_reduction: 0.0
+113:
+114:   # planner:
+115:   #   enable: false
+116:   #   velocity: 10
+117:   #   acceleration: 10
+118:   #   dt: 1   # ms
+119:
+120:   robot:
+121:     # seq same as action_seq
+122:     # real params
+123:     kps: [
+124:       1.0, 0.5, 0.5,
+125:       1.0, 0.5, 0.5,
+126:       180.0, 30.0, 30.0, 0.0,
+127:       180.0, 30.0, 30.0, 0.0 ]
+128:     kds: [
+129:       0.2, 0.2, 0.2,
+130:       0.2, 0.2, 0.2,
+131:       1.5, 1.0, 1.0, 0.5,
+132:       1.5, 1.0, 1.0, 0.5 ]
+133:
+134:     default_dof_pos: [
+135:       0.0, 1.57080, 0.6302,
+136:       0.0, 1.57080, 0.6302,
+137:       0.0, 1.91986, -0.6579, 0.0,
+138:       0.0, 1.91986, -0.6579, 0.0 ]
+139:
+140:     default_kp: 30
+141:     default_kd: 1.0
+142:
+143:
+144: WalkConfig:
+145:   # define obs index
+146:   obs_index:
+147:     imu_omega: 0
+148:     imu_euler: 3
+149:     pos: 6
+150:     vel: 18
+151:     action: 32
+152:     command: 46
+153:
+154:   obs_scales:
+155:     dof_pos: 1.0
+156:     dof_vel: 0.05
+157:     lin_vel: 2.0
+158:     ang_vel: 0.25
+159:
+160:   command_scales:
+161:     cmd_x_min: -1.4
+162:     cmd_x_max: 1.4
+163:     cmd_yaw_min: -3.0
+164:     cmd_yaw_max: 3.0
+165:     # vx: 1.5
+166:     height: 0.0
+167:     dyaw: 1.2
+168:     xlim_with_yaw: 0.3
+169:     x_acc_clip_scale: 0.5
+170:     drag_x_min: -1.4
+171:     drag_x_max: 1.4
+172:     drag_yaw_min: -3.0
+173:     drag_yaw_max: 3.0
+174:     cmd_x_forward_bias_scale: 1.0
+175:     cmd_x_backward_bias_scale: 1.0
+176:
+177:   filter:
+178:     imu_vel_cutoff_freq: 100
+179:     q_vel_cutoff_freq: [
+180:       100, 100, 100,
+181:       100, 100, 100,
+182:       100, 100, 100, 50,
+183:       100, 100, 100, 50]
+184:
+185:   limits:
+186:     lower_limit: [-0.43633, -1.1868, -2.5831, -0.43633, -1.1868, -2.5831 ]
+187:     upper_limit: [0.43633,   4.3284,  2.5831,  0.43633,  4.3284,  2.5831 ]
+188:
+189:   odom:
+190:     wheel_radius: 0.07
+191:     odom_enable_x: 0.3
+192:     odom_kp_x: 0.05
+193:     odom_kd_x: -0.00
+194:     max_vel_x: 0.005
+195:     max_vel_yaw: 0.5
+196:     odom_enable_yaw: 0.2
+197:     odom_kp_yaw: 0.05
+198:     max_delta_yaw: 2.0
+199:     coef: 0.5
+200:     odom_log_decimation: 1
+201:     # x方向累计位置误差限幅
+202:     max_delta_x: 10
+203:     # x方向补偿降采样：
+204:     # 1 = 每步更新补偿
+205:     # 2 = 每2步更新一次补偿
+206:     # 5 = 每5步更新一次补偿
+207:     # 注意：CalculateDelta() 仍然每步执行
+208:     odom_comp_decimation: 1
+209:     # 从其它模式/action切换过来后，前多少秒不启用里程计补偿
+210:     odom_disable_after_switch_s: 1
+211:
+```
+
+```
+262:         debug_print: false
+263:
+264:   InputManager:
+265:     input_sources:
+266:       - name: rc
+267:         priority: 80 # 0-100
+268:         timeout: 1000 # ms
+269:       - name: vr
+270:         priority: 70
+271:         timeout: 1000
+272:       - name: app_proxy
+273:         priority: 90
+274:         timeout: 1000
+275:       - name: interaction
+276:         priority: 80
+277:         timeout: 1000
+278:       - name: pnc
+279:         priority: 80
+280:         timeout: 1000
+281:       - name: app_proxy_t_mode
+282:         priority: 90
+283:         timeout: 1000
+284:       - name: insta360
+285:         priority: 90
+286:         timeout: 1000
+```
+
+```
+1: string name
+2: float64 position
+3: float64 velocity
+4: float64 effort
+5: float64 stiffness
+6: float64 damping
+```
+
+```
+1: string name
+2: float64 position
+3: float64 velocity
+4: float64 effort
+```
+
+```
+1: [INFO] [1793606462.918812904] [camera_to_base_tf_publisher]: Spinning until stopped - publishing transform
+2: translation: ('0.000000', '0.000000', '0.000000')
+3: rotation: ('-0.500000', '0.500000', '-0.500000', '0.500000')
+4: from 'base_link' to 'camera_point_cloud'
+```
+
+```
+1: [INFO] [1793606462.448587720] [rear_tof_to_combined_tf_publisher]: Spinning until stopped - publishing transform
+2: translation: ('0.000000', '0.000000', '0.060000')
+3: rotation: ('-0.258819', '0.000000', '0.000000', '0.965926')
+4: from 'camera_point_cloud' to 'rear_tof_sensor'
+```
+
+```
+1: [INFO] [1793606462.709676712] [front_tof_to_combined_tf_publisher]: Spinning until stopped - publishing transform
+2: translation: ('0.000000', '0.000000', '-0.060000')
+3: rotation: ('0.000000', '0.965926', '0.258819', '-0.000000')
+4: from 'camera_point_cloud' to 'front_tof_sensor'
+```
+
+```
+1: [INFO] [1793606460.273678376] [pointcloud_combiner_node]: pointcloud_combiner_node configured
+2: [INFO] [1793606460.274080936] [pointcloud_combiner_node]:   rear_input_topic: /percep/tof/rear/point_cloud
+3: [INFO] [1793606460.274119336] [pointcloud_combiner_node]:   front_input_topic: /percep/tof/front/point_cloud
+4: [INFO] [1793606460.274151336] [pointcloud_combiner_node]:   output_topic: /percep/tof/combined/point_cloud
+5: [INFO] [1793606460.274170536] [pointcloud_combiner_node]:   target_frame: camera_point_cloud
+6: [WARN] [1793606460.323853768] [pointcloud_combiner_node]: No rear point cloud received yet
+7: [WARN] [1793606460.323978920] [pointcloud_combiner_node]: No fresh transformed point cloud available for combining
+8: [WARN] [1793606465.324014536] [pointcloud_combiner_node]: No rear point cloud received yet
+9: [WARN] [1793606465.324148040] [pointcloud_combiner_node]: No fresh transformed point cloud available for combining
+```
+
+## 运镜——希区柯克拍摄
+
+下载视频匹配与分析依据 JSON ↓
+
+### 问题与完整流程总览
+
+#### 相机补偿未闭合
+
+#### 机身与镜头有两条时序
+
+#### 轮腿响应需要单独解释
+
+| 问题 | 已确认的证据 | 目前定位／边界 || 11月2日没有形成有效变焦补偿 | 10段相机成片可见机位退远／回近，主体尺度明显改变；30日4段可见变焦。两天同台相机、同固件，代表性变焦报文一致。 | 相机指令应答与真实成像效果之间缺少核验。30日每段有247～260条疑似倍率记录，11月2日10段均无；具体相机内部原因未确定，不能直接写成固件故障。 || 折返趋势被提前判定 | 816约1.54s就判返程并开始缩小，而正向PNC请求约4.53s才出现；823也提前判返程，缩小执行另有距离门槛等待。 | 任务层依起点位移趋势判断返程，与路径段切换、内部vx反号、机身实际折返是不同事件；需要交叉约束，不能靠单次位移回落判返程。 || 前进中轮速回落、身体蹲起 | 30日807～809的主要回落期间PNC正在0.91→1.40；810保持1.40。WBC下发的轮速目标和膝角目标本身也在变化。 | 支持轮腿姿态、平衡与速度跟踪的动态响应。排除了当时PNC降档直接造成回落的解释，仍不能排除之前加速及命令整形的影响；没有证据命名为专门的“超速保护”。 || 结束告警与实际失败混在一起 | 任务完成、停录、Worker返回与清理算法技能是不同事件；正常完成后也会出现“stopped before algorithm completion”一类清理告警。 | 以路径完成、成片和相机效果分别验收，不能仅凭Success或清理告警判定拍摄成功／失败。79段相机未连接，属于另一类故障。 || 避障能力容易被高估 | 14段希区柯克相机样本未录到轨迹停障事件。部署和运行参数支持独立点云停车，但未见跟随式绕障接入。 | “有停障逻辑”不等于本批验证了遇障停车与恢复。详细检测、清除及停滞分支见模块五。 |
+
+#### 从任务到成片：身体和相机如何各自运行
+
+[IMG ../plots/shooting_flows/hitchcock-control.drawio.png 希区柯克控制链：机身沿固定点列闭环跟踪；相机按独立位移／趋势条件触发变焦。816提前返程判定可先进入缩小分支，不要求先出现中途停止放大。虚线为反馈或诊断缺口。]
+希区柯克控制链：机身沿固定点列闭环跟踪；相机按独立位移／趋势条件触发变焦。816提前返程判定可先进入缩小分支，不要求先出现中途停止放大。虚线为反馈或诊断缺口。 点击图像可打开原尺寸放大。
+打开原尺寸PNG下载可编辑流程图SVG
+
+| 阶段 | 机身运动链 | 相机链与反馈 || 准备／开录 | RK编排HitchcockTask，确认双足WBC与上肢状态；请求Orin Action3。 | 倍率复位、关闭旧跟踪、云台回正、开启跟踪、开始录像；记录起点里程计。 || 固定路径建立 | Orin本地加载37点CSV，按启动位置／航向一次锚定。每点只有x、y、yaw、direction。 | 没有逐点倍率、主体像高或变焦速度序列。 || 倒退段 | 局部x从0到−4.0；前进段首点在−4.2。基准倒退−1.40，直线倒退有专门纠偏旁路。 | 启动附近请求连续放大；正常退远分支在起点位移约2.5m请求停止放大，机位仍继续运动。816提前切到返程分支，未出现这条中途停放大应答。 || 切段与物理反向 | 按路径进度切到direction=+1。MC内部速度须先制动后退再建立前进；切段不等于物理瞬间折返。 | 任务另依位移趋势判返程，并在位移小于3m时请求缩小；816／823的提前判定出在这里。 || 前进返回 | 局部x从−4.2返回−1.2，几何回程约3m；在线位置／航向误差决定1.40／0.91／0.63等速度档。 | 相机缩小与机位速度没有逐点、逐倍率闭环绑定。起点位移也不是镜头到人物的真实距离。 || 下层执行与结束 | 路径跟踪器连续发vx／yaw到pnc；MC选源、整形后交WBC，再形成关节和轮驱动目标。完成后发0、清理任务。 | 完成时停止变焦、停录、关闭跟踪；实际倍率与主体尺度没有作为“拍摄成功”的闭环判据。 |
+
+#### 30日可见变焦的四次：前进轮速仍会回落
+
+| 30日原片 | 主要轮速回落区间 | 双轮均值（rad/s） | 下降量／比例 | 该区间PNC || 807 | 7.32～7.80s | 17.68→12.55 | 5.12 rad/s · 29.0% | 0.91→1.40 m/s || 808 | 7.26～7.81s | 17.90→12.05 | 5.85 rad/s · 32.7% | 0.91→1.40 m/s || 809 | 7.38～7.93s | 17.71→11.81 | 5.90 rad/s · 33.3% | 0.91→1.40 m/s || 810 | 9.56～10.52s | 22.70→17.17 | 5.53 rad/s · 24.4% | 1.40 m/s |
+
+[IMG ../plots/hitchcock_summary/1030_四段轮速回落对比.png 30日四段最大轮速回落及PNC]
+灰底为PNC停车后，不计入主要回落比较。
+[IMG ../plots/hitchcock_summary/810_轮速关键节点.png 810关键节点A到I与相机事件Z1到Z4]
+810完整轮腿、速度命令、位移和相机指令节点。
+#### 5米仿真：速度提高时，姿态与两膝负载怎样变化
+
+| 请求上限 m/s | 中段实际vx m/s | 基座高度 cm | 右／左膝力矩 N·m | 右／左连接反力 N || 0.63 | 0.660 | 66.56 | 7.42／6.97 | 69.3／65.9 || 0.91 | 0.926 | 65.52 | 7.77／7.77 | 67.7／67.6 || 1.40 | 1.297 | 63.06 | 9.13／9.09 | 68.6／67.1 |
+
+[IMG ../plots/hitchcock_summary/5m_同位移姿态对照.jpg 相同2.5米位移的三档姿态]
+视点高度固定，基座及腿部均未施加稳定外力。
+[IMG ../plots/hitchcock_summary/5m_姿态变化.png 5米运动姿态随时间变化]
+行进、距离制动、末端保持分别标底色。
+[IMG ../plots/hitchcock_summary/5m_双膝力矩与反力.png 两膝电机力矩和连接反力]
+1kHz仿真执行力矩与连接反力，分别为N·m和N。
+下载9组仿真依据。
+
+模块五。
+
+### 4.1 成片中的效果与今天的问题定位
+
+[IMG ../plots/hitchcock_camera/visual_comparison.png 30日可见放大、今天人物退远缩小的全幅画面对照]
+814原片抽帧归一到800×450后，人工框选全身像高约323px→112px，约为起始的35%。标注误差约±4px，用于说明画面尺度明显变化，不是实际焦距或倍率测量。
+
+| 判断层 | 对照证据 | 定位结论 || 画面效果 · 已确认 | 逐段复核4段30日成片与10段今天成片。今天人物后退变小、回近变大；814段人工框选全身像高约323→112px。 | 今天没有形成有效的希区柯克补偿。 不能因为连续变焦返回成功就称效果生效，也不能从像高变化反推出倍率严格为常数。 || 机身运动 · 已确认 | 14次路径均报告Reached trajectory end；起点位移峰值样本：30日4.931–5.151m，今天4.782–5.236m；视频也能看到退远与返回。 | 没有依据把今天的主问题归为机器人没移动、没折返，或完全未执行路径。日志位移不是相机到人物的距离。 || 通信与设备 · 已确认 | 两天日志为同名、同BLE地址的Luna，协议识别均UCD2；807／814的四条变焦GATT报文完全相同，时间区间也接近。 | 主机没有漏发这四条指令；设备有应答。差异出现在指令应答到实际画面补偿之间，需要核对相机的实际倍率、拍摄模式／能力状态与变焦执行。 || 原片私有数据 · 新证据 | 14段ExtraInfo固件字段都为v1.1.15。30日4段Record10包含247～260条子类型26数值记录；今天10段均为0条。 | 进一步支持“今天变焦执行／成像链没有出现30日的变化”。子类型26的字段语义属于本次推断，不冒充厂商确认的倍率遥测；记录缺失也不能补成固定1×。 || 相机模式差异 · 线索 | 今天814–816是1920×1080／48fps；817以后是3840×2160／59.94fps，仍未形成补偿。30日有1080p／59.94与4K／59.94样本。 | 固件版本字段已从原片核实为相同；完整运行模式仍未知。官方指南称Video／PureVideo在60fps及以下可连续变焦，因此也不能单凭48fps／60fps断言不支持。 || 816提前反向 · 已确认 | 约1.536s任务趋势判折返，1.642s已收到缩小应答；路径方向段到4.530s才切，起点位移峰值在6.395s。 | 放大仅约0.97s就被缩小替换，且当时仍在远离。它是额外的时序错误，不能解释其余9段同样失败。 || 823趋势误判 · 已确认 | 约3.913s任务先判折返，早于4.552s路径方向段切换、6.460s峰值样本；但缩小应答仍到9.049s才出现。 | 趋势判据不稳并非仅一次。不过823当时位移仍较大，没有像816那样立刻发出缩小；不能把两者影响混为一谈。 || 效果闭环 · 设计缺口 | 放大约前3秒、停止、后段缩小；任务用相对起点位移与短时趋势作判断，机器人日志没有倍率回读或主体像高反馈。 | 这是分段事件控制，未闭合“主体画面大小保持”。30日虽能看到变焦，主体也明显变大变小；其结果不能当作精确Dolly Zoom基准。 |
+
+目前定位：今天的问题主要是“机位运动已经发生，但成片未出现有效变焦补偿”；相机通信成功与实际倍率／成像效果之间缺少核验。相机的具体设置、固件行为或内部变焦执行原因仍缺观测，不能据现有数据指定一个唯一根因。
+
+### 深入核对：相机原片里还留下了什么
+
+v1.1.15；基础FOV字段均为90，但它是静态字段，不能解释为录像全程实际视场不变。字段名参照telemetry-parser原始定义，未知字段保留编号。
+
+| 相机文件 | 固件字段3 | Record10大小 | 子类型26记录数 | 第一浮点值范围（疑似倍率） | 原始依据 || VID_20261030_101739_807.mp4 | v1.1.15 | 5218B | 247 | 1.012～7.045 | Record10起始字节偏移 124055558SHA256 280a3b41997681b0… || VID_20261030_101858_808.mp4 | v1.1.15 | 5454B | 258 | 1.012～7.127 | Record10起始字节偏移 84959238SHA256 d40c815595a06870… || VID_20261030_102001_809.mp4 | v1.1.15 | 5349B | 253 | 1.012～7.127 | Record10起始字节偏移 126646278SHA256 f41f99296a1c1b0f… || VID_20261030_102145_810.mp4 | v1.1.15 | 5491B | 260 | 1.012～7.551 | Record10起始字节偏移 144703494SHA256 06509b538e1c3111… || VID_20261102_161646_814.mp4 | v1.1.15 | 16B | 0 | 无此类记录；不补成1× | Record10起始字节偏移 85538822SHA256 ff818b5831720536… || VID_20261102_161729_815.mp4 | v1.1.15 | 16B | 0 | 无此类记录；不补成1× | Record10起始字节偏移 83707910SHA256 57a047296acd7040… || VID_20261102_161842_816.mp4 | v1.1.15 | 16B | 0 | 无此类记录；不补成1× | Record10起始字节偏移 86374406SHA256 d33fb5d3fb11a89b… || VID_20261102_162005_817.mp4 | v1.1.15 | 16B | 0 | 无此类记录；不补成1× | Record10起始字节偏移 122984454SHA256 786511196f13bb90… || VID_20261102_162328_820.mp4 | v1.1.15 | 16B | 0 | 无此类记录；不补成1× | Record10起始字节偏移 124039174SHA256 d3b58b6a9880d366… || VID_20261102_162456_821.mp4 | v1.1.15 | 16B | 0 | 无此类记录；不补成1× | Record10起始字节偏移 123777030SHA256 86f6d4bf828ea9ee… || VID_20261102_162614_822.mp4 | v1.1.15 | 16B | 0 | 无此类记录；不补成1× | Record10起始字节偏移 124403718SHA256 d685a23effdc7c9d… || VID_20261102_162733_823.mp4 | v1.1.15 | 27B | 0 | 无此类记录；不补成1× | Record10起始字节偏移 126973958SHA256 48043594e3287752… || VID_20261102_162907_825.mp4 | v1.1.15 | 59B | 0 | 无此类记录；不补成1× | Record10起始字节偏移 128804870SHA256 dddbd84e2144c21b… || VID_20261102_162944_826.mp4 | v1.1.15 | 16B | 0 | 无此类记录；不补成1× | Record10起始字节偏移 130654214SHA256 4e8ed5886bd8d493… |
+
+[IMG ../plots/hitchcock_camera/private_zoom_candidate.png 30日相机文件内疑似倍率序列和两天同类记录数量对照]
+子类型26按21字节记录完整解析；第一浮点数的变化与30日放大／缩小指令、画面变化相符，因此标为“疑似倍率”，没有厂商字段语义确认。今天无此类记录，图中不画成1×水平线。
+Luna变焦指南说明Video与PureVideo在60fps及以下支持连续变焦，本批48／59.94fps不能单独作为失败原因。
+
+故障链收窄：路径任务执行 → BLE同内容指令收到应答 → 今天文件缺少对应连续变化记录、画面也无有效补偿。优先核对的是相机在录制时是否消费该模拟变焦事件，以及其实际倍率／当前控制状态；目前不能归因于“发错了方向报文”“换了一台相机”或“版本号升级”。
+
+### 4.2 相机成片并排对照 · 原速1×
+
+从头并排播放暂停两侧两侧约0.5s两侧约3.5s两侧约5.5s两侧约8.5s
+
+#### 10月30日 · 可见变焦变化
+VID_20261030_101739_807.mp4 · 10:17:14VID_20261030_101858_808.mp4 · 10:18:34VID_20261030_102001_809.mp4 · 10:19:37VID_20261030_102145_810.mp4 · 10:21:20
+
+#### 11月2日 · 未形成有效补偿
+VID_20261102_161646_814.mp4 · 16:16:14VID_20261102_161729_815.mp4 · 16:16:56VID_20261102_161842_816.mp4 · 16:18:10VID_20261102_162005_817.mp4 · 16:19:32VID_20261102_162328_820.mp4 · 16:22:56VID_20261102_162456_821.mp4 · 16:24:24VID_20261102_162614_822.mp4 · 16:25:41VID_20261102_162733_823.mp4 · 16:27:00VID_20261102_162907_825.mp4 · 16:28:35VID_20261102_162944_826.mp4 · 16:29:12
+
+### 4.3 筛出的14段希区柯克相机视频
+
+| 日期／相机原片 | 片长与源格式 | 变焦指令区间 | 日志位移 | 画面复核 | 对照入口 || 10月30日VID_20261030_101739_807.mp4机器人开录应答 10:17:14.963 | 10.043s3840×2160 · 59.94fps | 放大 0.76–3.57s缩小 8.77–10.05s均为指令应答后区间，非倍率反馈。 | 4.978m日志起点位移峰值样本；轨迹报告完成。 | 可见变焦变化；主体大小也变，未作严格恒大验收。 | 载入对照现场64 → || 10月30日VID_20261030_101858_808.mp4机器人开录应答 10:18:34.128 | 10.043s1920×1080 · 59.94fps | 放大 0.67–3.49s缩小 8.64–10.07s均为指令应答后区间，非倍率反馈。 | 4.931m日志起点位移峰值样本；轨迹报告完成。 | 可见变焦变化；主体大小也变，未作严格恒大验收。 | 载入对照现场65 → || 10月30日VID_20261030_102001_809.mp4机器人开录应答 10:19:37.008 | 10.177s3840×2160 · 59.94fps | 放大 0.76–3.47s缩小 8.90–10.25s均为指令应答后区间，非倍率反馈。 | 5.092m日志起点位移峰值样本；轨迹报告完成。 | 可见变焦变化；主体大小也变，未作严格恒大验收。 | 载入对照现场66 → || 10月30日VID_20261030_102145_810.mp4机器人开录应答 10:21:20.632 | 11.862s3840×2160 · 59.94fps | 放大 0.81–3.70s缩小 10.08–11.76s均为指令应答后区间，非倍率反馈。 | 5.151m日志起点位移峰值样本；轨迹报告完成。 | 可见变焦变化；主体大小也变，未作严格恒大验收。 | 载入对照没有对应现场手机片段 || 11月2日VID_20261102_161646_814.mp4机器人开录应答 16:16:14.383 | 10.083s1920×1080 · 48fps | 放大 0.65–3.65s缩小 8.60–10.04s均为指令应答后区间，非倍率反馈。 | 4.782m日志起点位移峰值样本；轨迹报告完成。 | 人物退远显著变小，未形成有效补偿。 | 载入对照现场80 → || 11月2日VID_20261102_161729_815.mp4机器人开录应答 16:16:56.965 | 9.917s1920×1080 · 48fps | 放大 0.68–3.43s缩小 8.60–9.97s均为指令应答后区间，非倍率反馈。 | 4.871m日志起点位移峰值样本；轨迹报告完成。 | 人物退远显著变小，未形成有效补偿。 | 载入对照现场81 → || 11月2日VID_20261102_161842_816.mp4机器人开录应答 16:18:10.148 | 10.250s1920×1080 · 48fps | 放大 0.67–1.64s缩小 1.64–10.28s均为指令应答后区间，非倍率反馈。 | 5.132m日志起点位移峰值样本；轨迹报告完成。 | 人物退远显著变小，未形成有效补偿。另有提前反向。 | 载入对照现场82 → || 11月2日VID_20261102_162005_817.mp4机器人开录应答 16:19:32.932 | 9.977s3840×2160 · 59.94fps | 放大 0.69–3.51s缩小 8.76–10.04s均为指令应答后区间，非倍率反馈。 | 4.876m日志起点位移峰值样本；轨迹报告完成。 | 人物退远显著变小，未形成有效补偿。 | 载入对照没有对应现场手机片段 || 11月2日VID_20261102_162328_820.mp4机器人开录应答 16:22:56.510 | 9.960s3840×2160 · 59.94fps | 放大 0.68–3.59s缩小 8.65–10.07s均为指令应答后区间，非倍率反馈。 | 4.877m日志起点位移峰值样本；轨迹报告完成。 | 人物退远显著变小，未形成有效补偿。 | 载入对照现场84 → || 11月2日VID_20261102_162456_821.mp4机器人开录应答 16:24:24.051 | 10.010s3840×2160 · 59.94fps | 放大 0.74–3.54s缩小 8.87–10.15s均为指令应答后区间，非倍率反馈。 | 4.983m日志起点位移峰值样本；轨迹报告完成。 | 人物退远显著变小，未形成有效补偿。 | 载入对照没有对应现场手机片段 || 11月2日VID_20261102_162614_822.mp4机器人开录应答 16:25:41.946 | 10.043s3840×2160 · 59.94fps | 放大 0.69–3.50s缩小 8.66–10.16s均为指令应答后区间，非倍率反馈。 | 4.928m日志起点位移峰值样本；轨迹报告完成。 | 人物退远显著变小，未形成有效补偿。 | 载入对照没有对应现场手机片段 || 11月2日VID_20261102_162733_823.mp4机器人开录应答 16:27:00.939 | 10.410s3840×2160 · 59.94fps | 放大 0.65–3.47s缩小 9.05–10.41s均为指令应答后区间，非倍率反馈。 | 5.207m日志起点位移峰值样本；轨迹报告完成。 | 人物退远显著变小，未形成有效补偿。 | 载入对照没有对应现场手机片段 || 11月2日VID_20261102_162907_825.mp4机器人开录应答 16:28:35.219 | 10.410s3840×2160 · 59.94fps | 放大 0.73–3.52s缩小 9.13–10.48s均为指令应答后区间，非倍率反馈。 | 5.190m日志起点位移峰值样本；轨迹报告完成。 | 人物退远显著变小，未形成有效补偿。 | 载入对照没有对应现场手机片段 || 11月2日VID_20261102_162944_826.mp4机器人开录应答 16:29:12.249 | 10.661s3840×2160 · 59.94fps | 放大 1.17–3.60s缩小 9.27–10.64s均为指令应答后区间，非倍率反馈。 | 5.236m日志起点位移峰值样本；轨迹报告完成。 | 人物退远显著变小，未形成有效补偿。 | 载入对照没有对应现场手机片段 |
+
+79段（16:14左右）发生在相机尚未连接时，没有对应Insta360成片；它属于连接失败。之后这10段已经有录像且变焦指令有应答，不能用前一次断连解释它们的效果缺失。
+
+### 4.4 固定轨迹、变焦与效果反馈：流程解析
+
+| 顺序／责任层 | 固定轨迹与相机流程 | 退出／切换条件 || 01 · RK任务引擎 | 创建HitchcockTask，Reset并确认双足WBC；初始化动作、拍摄和算法技能。 | 任务进入状态；不是实际成片成功判据。 || 02 · 相机准备 | 请求倍率复位1、关闭旧跟踪、云台回正、开启多人跟踪、开始录像。 | 核对相机RPC；14段有精确Video URI对应的成片。 || 03 · 起点记录 | 开录后保存起始里程计x、y；后续distance使用相对这个起点的位移。 | 不是到人物的距离，不包含人物身高或框大小。 || 04 · Orin Action3 | 加载37点往返CSV，按机器人当前位置／航向一次性锚定，生成全局路径；先到起点并对齐航向。 | 里程计位置／航向反馈；之后进入Following path。 || 05 · 退远＋放大事件 | 按direction=−1执行倒退段；RK在启动附近请求连续放大。 | 机身与相机是两条时序链；变焦未与每个CSV点绑定。 || 06 · 停止放大 | 相对起点位移约2.5m时请求停止连续变焦，机身继续退远。 | 倍率没有回读；此后仍有较长机位运动，不能自动保证主体大小恒定。 || 07 · 路径切段与物理折返 | 路径进度触发点20→21、direction切到+1；WBC执行减速／反向，实际位移还可能继续增加。 | 路径切段、速度反号、位移达到峰值是不同事件。任务还用独立位移趋势判断返程，816／823在此发生提前判断。 || 08 · 返回＋缩小事件 | 任务已判返程且起点位移<3m后请求连续缩小；前进段沿原直线返回到文件末点附近。 | 结束点是局部x=−1.2m附近，不是文件定义返回到原点0。 || 09 · 完成与收尾 | 算法报告轨迹完成；停止变焦、停止录像、关闭跟踪，再取消／清理算法技能。 | task_finished、停录应答与Worker完成分别核对；没有主体尺度验收。 |
+
+#### 每个轨迹点究竟包含什么
+
+trajectory_backward_6m.csv · 37点 · 4列。以下直接读取保留部署CSV。
+
+| 每点字段 | 单位／取值 | 控制中的含义 || x | m | 局部平面位置的X坐标；启动时随整个路径一起旋转、平移。 || y | m | 局部平面位置的Y坐标；直线路径本文件全部为0。 || yaw | rad | 路径切线／行进方向参考角；正向段也对应机身朝向参考。 || direction | −1／+1 | −1为倒退、+1为前进，决定运动段和线速度符号；它不是变焦方向。 |
+
+#### 实际点列示例
+
+| 点序号（从0开始） | x | y | yaw | direction | 说明 || 0 | 0.000 | 0.000 | 3.141593 | -1 | 倒退段。CSV第5行 || 1 | -0.200 | 0.000 | 3.141593 | -1 | 倒退段。CSV第6行 || 20 | -4.000 | 0.000 | 3.141593 | -1 | 倒退段最后一个点。CSV第25行 || 21 | -4.200 | 0.000 | 0.000000 | 1 | 前进段首点，direction与yaw同时切换。CSV第26行 || 22 | -4.000 | 0.000 | 0.000000 | 1 | 前进段。CSV第27行 || 36 | -1.200 | 0.000 | 0.000000 | 1 | 前进段。CSV第41行 |
+
+[IMG ../plots/hitchcock_camera/linear_path_points.png 37个希区柯克点的x、yaw和direction，点21切换前后方向]
+直接绘制部署CSV；横轴是点序号，不能当作机器人运动时间或相机变焦时间。
+为什么倒退点的yaw是π，却没有要求机器人转身180°：这里yaw描述路径行进方向。保留跟踪函数对direction<0的点将参考yaw再加π并归一化，用作机身朝向；因此局部倒退点yaw=π、direction=−1，经锚定与反向修正后，机身仍可保持启动朝向并倒退。到前进段yaw=0、direction=+1时，也保持该启动朝向。direction与相机的放大／缩小指令是不同概念。
+
+折返点的细节：点20为(−4.0,0,π,−1)，点21为(−4.2,0,0,+1)，两段首尾存在0.2m间隔，文件没有单独写停车时间。整条点列折线长7.2m，不等于控制器每段都严格走到几何端点；实际切段、制动超调和返回由闭环与机身响应决定。今天的切段约4.5s，日志中的里程计位移峰值约6.1～6.5s；录包未包含原始odom和实测机身速度，不能把两者之间的差值全部认定为物理制动时间。
+
+#### 路径点如何变成运动命令
+
+| 控制顺序 | 如何使用路径点 || 1 · 加载点列 | CSV明确给出x、y、yaw、direction四列，未给时间、速度、加速度或相机倍率。文件名和注释中的“后退6m再前进6m”与实际点列不符。 || 2 · 锚定到机器人 | 保留锚定函数用当前机器人yaw旋转局部位置、用当前位置平移，并将该yaw加到点的yaw上；不是将第一个yaw强制当成机头方向。 || 3 · 找参考点与运动段 | 控制循环使用机器人当前位置，在路径中更新参考索引／进度；不按固定时间逐个执行，也不要求在每一点停车。按direction拆分运动段；日志显示点20→21切段时进度约3.8／4.0m，切段不等于机身瞬间完成制动和反向。 || 4 · 误差反馈生成速度 | 读取机器人位置和机身yaw反馈，计算横向误差、参考航向差及几何曲率；结合Stanley型横向修正、航向修正与曲率前馈，生成机身线／角速度。 || 5 · 限幅与特殊分支 | 前进／倒退配置速率大小均1.4m/s，direction决定符号，角速参数0.35rad/s，输出角速倍率1.5；另有恢复、减速、角速死区和“关闭直线倒退修正”分支，不能把前后两段说成完全相同的纠偏控制。 || 6 · 保护与下层执行 | 点云停障可以覆盖速度为0；恢复后继续原几何路径。速度经pnc→MC选源→双足WBC→关节命令，关节／IMU反馈再作用于本体控制，里程计反馈到上层路径跟踪。 |
+
+```
+# Backward 6m then forward 6m trajectory
+# Format: x,y,yaw(rad),direction
+# direction: -1 = reverse, 1 = forward
+x,y,yaw,direction
+0.000,0.000,3.141593,-1
+-0.200,0.000,3.141593,-1
+-0.400,0.000,3.141593,-1
+-0.600,0.000,3.141593,-1
+-0.800,0.000,3.141593,-1
+-1.000,0.000,3.141593,-1
+-1.200,0.000,3.141593,-1
+-1.400,0.000,3.141593,-1
+-1.600,0.000,3.141593,-1
+-1.800,0.000,3.141593,-1
+-2.000,0.000,3.141593,-1
+-2.200,0.000,3.141593,-1
+-2.400,0.000,3.141593,-1
+-2.600,0.000,3.141593,-1
+-2.800,0.000,3.141593,-1
+-3.000,0.000,3.141593,-1
+-3.200,0.000,3.141593,-1
+-3.400,0.000,3.141593,-1
+-3.600,0.000,3.141593,-1
+-3.800,0.000,3.141593,-1
+-4.000,0.000,3.141593,-1
+-4.200,0.000,0.000000,1
+-4.000,0.000,0.000000,1
+-3.800,0.000,0.000000,1
+-3.600,0.000,0.000000,1
+-3.400,0.000,0.000000,1
+-3.200,0.000,0.000000,1
+-3.000,0.000,0.000000,1
+-2.800,0.000,0.000000,1
+-2.600,0.000,0.000000,1
+-2.400,0.000,0.000000,1
+-2.200,0.000,0.000000,1
+-2.000,0.000,0.000000,1
+-1.800,0.000,0.000000,1
+-1.600,0.000,0.000000,1
+-1.400,0.000,0.000000,1
+-1.200,0.000,0.000000,1
+```
+
+#### 机身与相机的反馈各闭合到哪里
+
+| 环节 | 当前实现与实测 | 缺失的反馈／问题 || 机身路径 | Action3固定往返CSV，局部x为0→−4.2→−1.2m；里程计位置／航向反馈生成机身速度，再由双足WBC与关节闭环执行。 | 机身运动闭环存在；没有据主体尺寸或相机焦距重新规划退远／返回速度的证据。 || 变焦控制 | 开录后连续放大；起点位移约2.5m时停止。趋势判接近，且回程位移<3m时缩小；结束时停止。 | 位移不是镜头到人的距离。理想像高h≈f·H/D；主体H固定时需要有效焦距f随真实主体距离D配合，不是与起点位移简单等同。 || 相机执行与确认 | BLE发送控制事件1／2／3，相机返回通用成功应答；任务继续等待位移／路径结束。 | 没有实际倍率时间序列，也没有将录像画面中的像高变化反馈到运动／变焦控制。空应答不能当作某个倍率已经到达。 || 失败收口 | 今天10段有成片，算法也完成；但成片中仍没有有效补偿。 | “任务完成”“指令成功”“视频生成”都没有覆盖效果验收。需将相机执行状态与主体尺度纳入判定；目前无法唯一指向某个相机设置。 |
+
+[IMG ../plots/hitchcock_camera/command_and_displacement.png 30日807、今天814与816的变焦指令、起点位移、折返判定对照]
+色块是设备应答后的指令区间，不是实测倍率。30日807与今天814的指令时序相近；816的缩小命令在继续退远时已经发出。
+#### 807与814：相同的四条报文，不同的成片表现
+
+| 指令 | 30日／今天应答时间 | 发送的27字节GATT报文 | 对照结果 || 放大 | 0.764s／0.651s | 55 43 44 32 01 0C 04 06 0B 00 00 00 AA 00 02 6A 00 00 C0 00 00 10 01 23 FF 54 6E | 两天逐字节相同；应答均为msg_code=0x00C8、payload_size=0。insta360.log:950 · 10:17:15.481[2026-10-30 10:17:15.481621][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/dbus/controller.cpp:497 @gatt_write]GATT write: 27 bytes, hex[0..26]: 55 43 44 32 01 0C 04 06 0B 00 00 00 AA 00 02 6A 00 00 C0 00 00 10 01 23 FF 54 6E<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/insta360/insta360.loginsta360.log:6240 · 16:16:14.895[2026-11-02 16:16:14.895434][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/dbus/controller.cpp:497 @gatt_write]GATT write: 27 bytes, hex[0..26]: 55 43 44 32 01 0C 04 06 0B 00 00 00 AA 00 02 6A 00 00 C0 00 00 10 01 23 FF 54 6E<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/insta360/insta360.log || 停止 | 3.567s／3.645s | 55 43 44 32 01 0C 04 07 0B 00 00 00 AA 00 02 6B 00 00 C0 00 00 10 03 EB 09 4A F4 | 两天逐字节相同；应答均为msg_code=0x00C8、payload_size=0。insta360.log:959 · 10:17:18.396[2026-10-30 10:17:18.396640][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/dbus/controller.cpp:497 @gatt_write]GATT write: 27 bytes, hex[0..26]: 55 43 44 32 01 0C 04 07 0B 00 00 00 AA 00 02 6B 00 00 C0 00 00 10 03 EB 09 4A F4<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/insta360/insta360.loginsta360.log:6249 · 16:16:17.859[2026-11-02 16:16:17.859489][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/dbus/controller.cpp:497 @gatt_write]GATT write: 27 bytes, hex[0..26]: 55 43 44 32 01 0C 04 07 0B 00 00 00 AA 00 02 6B 00 00 C0 00 00 10 03 EB 09 4A F4<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/insta360/insta360.log || 缩小 | 8.766s／8.600s | 55 43 44 32 01 0C 04 08 0B 00 00 00 AA 00 02 6C 00 00 C0 00 00 10 02 7A 5A 4D 28 | 两天逐字节相同；应答均为msg_code=0x00C8、payload_size=0。insta360.log:968 · 10:17:23.598[2026-10-30 10:17:23.598339][Info][3484][Insta360Module][/builds/software/qiyuan/modules/insta360/src/dbus/controller.cpp:497 @gatt_write]GATT write: 27 bytes, hex[0..26]: 55 43 44 32 01 0C 04 08 0B 00 00 00 AA 00 02 6C 00 00 C0 00 00 10 02 7A 5A 4D 28<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/insta360/insta360.loginsta360.log:6258 · 16:16:22.890[2026-11-02 16:16:22.890323][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/dbus/controller.cpp:497 @gatt_write]GATT write: 27 bytes, hex[0..26]: 55 43 44 32 01 0C 04 08 0B 00 00 00 AA 00 02 6C 00 00 C0 00 00 10 02 7A 5A 4D 28<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/insta360/insta360.log || 停止 | 10.054s／10.040s | 55 43 44 32 01 0C 04 09 0B 00 00 00 AA 00 02 6D 00 00 C0 00 00 10 03 6B 8A 10 BF | 两天逐字节相同；应答均为msg_code=0x00C8、payload_size=0。insta360.log:977 · 10:17:24.878[2026-10-30 10:17:24.878044][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/dbus/controller.cpp:497 @gatt_write]GATT write: 27 bytes, hex[0..26]: 55 43 44 32 01 0C 04 09 0B 00 00 00 AA 00 02 6D 00 00 C0 00 00 10 03 6B 8A 10 BF<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/insta360/insta360.loginsta360.log:6267 · 16:16:24.303[2026-11-02 16:16:24.303031][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/dbus/controller.cpp:497 @gatt_write]GATT write: 27 bytes, hex[0..26]: 55 43 44 32 01 0C 04 09 0B 00 00 00 AA 00 02 6D 00 00 C0 00 00 10 03 6B 8A 10 BF<LOCAL_ROOT>/Documents/Codex/2026-10-26/fu-zh/outputs/primebot-t1/persist-data/202611021656/rk/persist/log/insta360/insta360.log |
+
+#### 下一步核对什么，才能继续缩小原因
+
+| 用已有接口做的区分验证（待实测） | 若出现这种结果 | 可继续锁定的环节 || 同一录制模式下GET_ZOOM_SCALE(11)读取，再SET_ZOOM_SCALE(10)到另一倍率，再读取。 | 绝对设置与回读变化、成片视场也变化。 | 绝对设置链路可用；继续单独验证连续变焦事件。 || 再发START_CONTINUOUS_ZOOM(13)，随后STOP_CONTINUOUS_ZOOM(14)，同步回读和录制画面。 | 绝对设置有效，但连续事件应答成功而倍率不变。 | 连续变焦／模拟滑杆事件的相机消费与控制状态，范围比“整个相机坏了”更窄。 || 比较倍率回读、原片记录与画面视场。 | 回读变化但录像不变，或两种方式均不改变回读。 | 前者查成像／码流选择；后者查相机录制模式、控制权和执行状态。现有抓包没有完成这组区分实验。 |
+
+### 4.5 今天逐次日志与ROSbag：哪些是真异常
+
+| 异常／核对项 | 日志与MCAP证据 | 影响与边界 || 79段：相机失败被上层成功掩盖 | 16:14:44任务开始；服务端多次明确No connected Insta360 device found，开录、连续放大均报Failed，上层PhotoSkill却打印成功，HitchcockTask继续执行路径。 | 明确的失败传播／成功判断问题。 本次没有Insta成片；不能把上层“开始录像成功”当设备实际开录。它与16:16之后十次有成片的失效分开分析。 || 816：相机反向与运动指令明显脱节 | 任务1.536s判折返；缩小应答1.642s；MCAP显示pnc仍为−1.4m/s，到4.531s才变前进；最后一个后退样本4.431s。 | 相机进入缩小时，运控仍下发后退约2.89s。 放大约0.97s就被缩小替换，正常的2.5m停放大阶段也没有发生。 || 823：第二次趋势误判，影响不同 | 任务3.913s判折返；pnc到4.553s才下发前进，相差约0.64s；缩小应答9.049s。 | 判据同样提前；当时位移已超过3m，所以相机没有立刻缩小，不能按816的2.89s错配来解释。 || 折返判据过于依赖相邻位姿 | 保留task_engine程序静态核对：distance=hypot(dx,dy)，delta=curr−prev；+0.005m标记远离，已远离后一次delta<−0.005m即可进入折返分支。 | 该分支未见连续帧确认、持续时间、最低退远距离或路径direction校验；约10ms循环对单次5mm回落敏感。816触发前的那一对完整odom未记录，不能进一步断言噪声、乱序或估计跳变中的哪一个造成回落。 || 里程计行程超出固定点列最远位置 | CSV最远点距起点4.2m，今天里程计位移峰值4.782～5.236m，超出约0.58～1.04m；30日也有同类超出。 | 需要联合核对路径切段时机、下层加减速约束与里程计误差。它是里程计口径的轨迹执行偏差，未用外部测量确认真实几何超调，也不是今天独有的异常。 || “未完成就停止”警告与完成记录矛盾 | 十次相机样本全部先有轨迹Reached trajectory end、任务algorithm task finished，再在StopRecord之后打印stopped before algorithm task completion；79段也相同。 | 警告不能直接当中途被打断。 保留程序的正常完成收尾也会走到该告警位置，属于成功／退出状态区分问题。 || CPU与时序背景异常 | RK sys_guard有CPU利用率／单核饱和告警；MC有公共状态发布约20～30ms慢周期。十次pnc最大相邻录包间隔约0.111s，关节命令最大约25.3ms。 | 存在负载和调度抖动，但未见这十次运动命令出现秒级中断；不能据这些告警认定相机变焦失败由CPU造成。 || Coreon感知告警与固定轨迹链分开 | 同时间窗可见地面平面拟合失败和TOF still in collision；固定路径日志未报告Obstacle stop，pnc在倒退段持续输出。 | 这些是另一条感知／占据诊断链的证据，不等于路径跟踪器的停障条件已满足。录包没有原始点云，不能用这些文字复原每次障碍几何。 || MC／本体状态未见对应失效 | 十次均为BIPED_LOCOMOTION_WBC、switch_ready=true，fallen/lifted/held均false；力矩峰值约11.68～12.62N·m，与30日同量级，最高电机温度52°C。 | 当前没有控制器切错、跌倒、抱起保护或明显异常负载解释变焦缺失的证据。速度topic是输入命令，不是实测机身速度。 || 相机应答有延迟，但无执行效果回读 | 十次共39个连续变焦／停止RPC有完成应答；中位耗时约126ms。826的首次放大约571ms，明显长于其余调用。 | 826多了约0.4s指令等待，是附加时序差异，不能解释其余九次也未补偿。所有样本仍缺实际倍率回读；通用ACK并非变焦已生效的证明。 |
+
+#### 任务认为折返、运控发出前进、相机缩小：三条时间线
+
+| 相机文件／名义开录时间 | 任务趋势判折返 | pnc首个前进命令 | 缩小指令应答 | 里程计位移峰值样本 | 本次判断 || VID_20261102_161646_814.mp416:16:14.383 | 6.232s | 4.597s | 8.600s | 6.097s／4.782m | 路径与指令大体一致；相机效果仍未补偿。 || VID_20261102_161729_815.mp416:16:56.965 | 6.216s | 4.514s | 8.603s | 6.074s／4.871m | 路径与指令大体一致；相机效果仍未补偿。 || VID_20261102_161842_816.mp416:18:10.148 | 1.536s早于运控前进指令 | 4.531s | 1.642s | 6.395s／5.132m | 缩小后仍下发后退约2.89s；漏过正常停放大阶段。 || VID_20261102_162005_817.mp416:19:32.932 | 6.300s | 4.547s | 8.756s | 6.060s／4.876m | 路径与指令大体一致；相机效果仍未补偿。 || VID_20261102_162328_820.mp416:22:56.510 | 6.330s | 4.573s | 8.647s | 6.168s／4.877m | 路径与指令大体一致；相机效果仍未补偿。 || VID_20261102_162456_821.mp416:24:24.051 | 6.395s | 4.636s | 8.867s | 6.298s／4.983m | 路径与指令大体一致；相机效果仍未补偿。 || VID_20261102_162614_822.mp416:25:41.946 | 6.362s | 4.543s | 8.662s | 6.166s／4.928m | 路径与指令大体一致；相机效果仍未补偿。 || VID_20261102_162733_823.mp416:27:00.939 | 3.913s早于运控前进指令 | 4.553s | 9.049s | 6.460s／5.207m | 趋势提前约0.64s；因位移>3m，缩小仍等到回程。 || VID_20261102_162907_825.mp416:28:35.219 | 6.648s | 4.577s | 9.133s | 6.420s／5.190m | 路径与指令大体一致；相机效果仍未补偿。 || VID_20261102_162944_826.mp416:29:12.249 | 6.732s | 4.649s | 9.274s | 6.544s／5.236m | 路径与指令大体一致；相机效果仍未补偿。 |
+
+[IMG ../plots/hitchcock_camera/mcap_command_alignment.png 30日807、今天814、816和823的任务位移、运控命令及相机事件对照]
+命令与相机事件均来自各自原始记录。红虚线是任务趋势判折返，蓝虚线是pnc首个前进指令；色块是相机指令区间，不是实际倍率。片内事件仍使用开录应答名义对齐，未独立标定相机首帧时钟。
+#### 约1.5～1.9秒的“切段到位移峰值”不能直接诊断运控故障
+
+acc_x=1.0、acc_x_accel=1.0，说明下层有加减速约束；仅按1.4m/s和1.0m/s²估算，刹到零需约1.4s、刹车距离v²/(2a)约0.98m。814在路径进度约3.77m切段，3.77+0.98≈4.75m，与里程计峰值4.782m接近，提示需要审查切段是否考虑了下层制动距离。这是与现象相符的解释，不是对运行中内部速度的直接测量。录包缺原始odom与实测机身速度，不能将全部差值都算成物理制动，也不能认定为里程计延迟。
+
+#### 单次差分判折返：已经定位到的逻辑薄弱点
+
+```
+distance = hypot(odom.x - start.x, odom.y - start.y)
+delta = distance - previous_distance
+delta > +0.005m → 标记已远离
+已远离，且一次 delta < −0.005m → 进入折返分支
+折返后 distance < 3m → 请求连续缩小
+```
+
+```
+[2026-11-02 16:16:20.615398][Info][3516][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793607378.979614366] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.77m/4.00m
+```
+
+```
+[INFO] [1793607384.279525225] [trajectory_tracker]: Intelligent motion task_id=7703481074709430280 completed: Reached trajectory end
+```
+
+```
+[2026-11-02 16:16:24.291693][Info][3516][hitchcock.cpp:259] HitchcockTask: algorithm task finished, task_id=7703481074709430280
+```
+
+```
+[2026-11-02 16:16:26.649108][Info][3516][hitchcock.cpp:346] HitchcockTask::StopRecord recording stopped & CloseTracking executed
+```
+
+```
+[2026-11-02 16:16:26.649126][Warn][3516][hitchcock.cpp:278] HitchcockTask: stopped before algorithm task completion
+```
+
+```
+[2026-11-02 16:16:26.655616][Info][3516][hitchcock.cpp:37] HitchcockTask::Run exit, task_state=Ready
+```
+
+```
+[2026-11-02 16:18:11.684215][Info][3512][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793607494.678363871] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.80m/4.00m
+```
+
+```
+[INFO] [1793607500.279014005] [trajectory_tracker]: Intelligent motion task_id=7703481074709430282 completed: Reached trajectory end
+```
+
+```
+[2026-11-02 16:18:20.300688][Info][3512][hitchcock.cpp:259] HitchcockTask: algorithm task finished, task_id=7703481074709430282
+```
+
+```
+[2026-11-02 16:18:23.172262][Info][3512][hitchcock.cpp:346] HitchcockTask::StopRecord recording stopped & CloseTracking executed
+```
+
+```
+[2026-11-02 16:18:23.172281][Warn][3512][hitchcock.cpp:278] HitchcockTask: stopped before algorithm task completion
+```
+
+```
+[2026-11-02 16:18:23.180183][Info][3512][hitchcock.cpp:37] HitchcockTask::Run exit, task_state=Ready
+```
+
+```
+[2026-11-02 16:27:04.853074][Info][3512][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793608025.491778755] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.79m/4.00m
+```
+
+```
+[INFO] [1793608031.193166724] [trajectory_tracker]: Intelligent motion task_id=7703481074709430289 completed: Reached trajectory end
+```
+
+```
+[2026-11-02 16:27:11.209321][Info][3512][hitchcock.cpp:259] HitchcockTask: algorithm task finished, task_id=7703481074709430289
+```
+
+```
+[2026-11-02 16:27:13.373856][Info][3512][hitchcock.cpp:346] HitchcockTask::StopRecord recording stopped & CloseTracking executed
+```
+
+```
+[2026-11-02 16:27:13.373875][Warn][3512][hitchcock.cpp:278] HitchcockTask: stopped before algorithm task completion
+```
+
+```
+[2026-11-02 16:27:13.385243][Info][3512][hitchcock.cpp:37] HitchcockTask::Run exit, task_state=Ready
+```
+
+```
+[2026-11-02 16:14:44.348609][Error][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/command/command.h:82 @detect_device_protocol]No connected Insta360 device found
+```
+
+```
+[2026-11-02 16:14:52.723147][Error][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:77 @ControlInsta360]Failed to video_mode_and_start_capture
+```
+
+```
+[2026-11-02 16:14:55.239092][Error][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:176 @ControlInsta360]Failed to start continuous zoom (direction=0)
+```
+
+```
+[2026-11-02 16:14:55.241076][Info][3515][photo_skill.cpp:275] [trace:] PhotoSkill: 执行ControlInsta360成功, photo_type: 13, set-zoom_scale: 0, get-zoom_scale: 0, continuous_zoom_direction: 0
+```
+
+```
+[2026-11-02 16:14:52.728848][Info][3515][hitchcock.cpp:101] HitchcockTask::StartHitchcockTask recording started
+```
+
+```
+[2026-11-02 16:16:54.918997][Warn][2301][monitor.cc:386] [cpu|fsm|H_cpu_core-saturated] [异常复现] 单核CPU饱和
+```
+
+```
+[2026-11-02 16:14:48.861734][Warn][2561][common_state_publisher.cc:187] mc_common_state publish common state too slow: 21860 us
+```
+
+```
+[2026-11-02 16:14:43.601634][Warn][2082][CoreonFusionModule][trajectory_collision_detector.cpp:1483][T1OccupancyGrid] ground fit. camera=human_main_front, success=false, points(input/height_kept/downsampled)=392/392/392, time_ms(preprocess/fit)=0.016/0.184, support_initial=0.000, dominant_z_refit(attempted/succeeded/mode/points/span)=false/false/0.000/0/0.000, extrapolation(distance/height_change/origin_height)=0.000/0.000/0.000, error=no ground plane found that satisfies the angle constraint
+```
+
+```
+[2026-11-02 16:14:45.208551][Warn][2082][CoreonFusionModule][t1_node_utils.cpp:352][AvoidanceNode] Ofilm TOF cloud 0 still in collision, distance: 0, axis_distance: 0.13018802, prediction_distance: 1.5, collision_time_seconds: 0, first_box: 0
+```
+
+```
+239: 008113b8: ldr      d12, [x0, #0xb08] ; @edab08 f64=0.005, f32=89128.9609375
+242: 008113c4: ldr      d13, [x0, #0xb10] ; @edab10 f64=-0.005, f32=89128.9609375
+295: 00811498: fsub     d9, d8, d11
+301: 008114b0: fcmpe    d9, d12
+304: 008114bc: cbnz     w0, #0x811a80
+350: 00811574: mov      x0, #0x9680
+351: 00811578: movk     x0, #0x98, lsl #16
+```
+
+```
+276: 00811a80: fcmpe    d9, d13
+277: 00811a84: b.mi     #0x811cbc
+440: 00811d10: fmov     d11, d8
+441: 00811d14: str      w21, [sp, #0x40]
+```
+
+```
+152: 00811ec8: mov      x0, x19
+153: 00811ecc: bl       #0x80fae0
+205: 00811f9c: add      x3, x3, #0x7d8 ; 'HitchcockTask: stopped before algorithm task completion'
+257: 0081206c: add      x4, x4, #0x630 ; 'HitchcockTask: distance turning point detected, switched continuous zoom direction to 1'
+312: 00812148: b        #0x811e44
+```
+
+```
+161:     cmd_x_min: -1.4
+162:     cmd_x_max: 1.4
+213:   acc_x: 1.0        # x 方向减速/刹车加速度
+214:   acc_x_accel: 1.0 # x 方向加速时加速度（原 acc_x * 0.25）
+220:   bias_vx : -0.02
+221:   bias_dyaw : -0.018
+```
+
+### 4.6 前进与后退为什么采用不同减速策略
+
+当前差异主要来自路径跟踪器对前后方向采用了不同的纠偏分支；CSV决定几何和方向切换，WBC再限制命令变化速度。 不能把0.91／0.63m/s的台阶、折返时机和机身实际刹停混为一种“减速”。
+
+| 决定层 | 输入／条件 | 决定什么 || CSV几何点列 | 每点x、y、yaw、direction；本文件没有时间、速度或加速度列。 | 决定去哪里、路径朝向、何处从倒退段切到前进段；未给每点减速曲线。 || 路径跟踪器 | 前后基准速度均1.4m/s；当前位置／航向与路径参考产生横向、航向误差。 | 决定每个控制周期的pnc速度命令；前进纠偏会把1.4降为0.91、0.63等档位。 || 直线倒退特殊分支 | 当前路径已锚定、为倒退、几何曲率小于0.02，且disable_reverse_straight_path_correction=true。 | 置零横向误差修正项并跳过这一段路径恢复降速；倒退名义速度通常保持−1.4m/s。航向项仍有0.55缩放，不能解释为所有纠偏／保护都关闭。 || 双足WBC命令整形 | 根据目标与上一步内部命令选择加速或制动限制；acc_x=1.0、acc_x_accel=1.0，运行周期10ms。 | 平滑内部运动命令，并做缩放、限幅与转向耦合；没有为本任务配置独立的“前进减速度”和“后退减速度”。 || 终点与停障 | 路径完成或停障事件覆盖速度。 | 完成时发0；本批相机样本未触发路径Obstacle stop。机身实际停稳仍由下层响应决定。 |
+
+#### 前进段的0.91、0.63m/s从哪里来
+
+| 降速比例 | 航向误差绝对值（rad） | 横向偏差绝对值（m） | 1.4m/s对应命令 || 100% | ≤0.125（约7.2°） | ≤0.12 | 1.40m/s || 65% | >0.125且≤0.25 | >0.12且≤0.18 | 0.91m/s || 45% | >0.25且≤0.45 | >0.18且≤0.30 | 0.63m/s || 25% | >0.45 | >0.30 | 0.35m/s；本批未观测到该档 |
+
+#### 814：同一套CSV，实际命令会按反馈先降再升
+
+| 相对开录应答 | pnc前后速度命令 | 所处过程 || 0.299s | -1.40m/s | 开始倒退，直线倒退特殊分支。 || 4.597s | +0.91m/s | 进入前进段并采用65%恢复速度。 || 5.397s | +0.63m/s | 降至45%恢复速度。 || 6.897s | +0.91m/s | 恢复到65%。 || 7.896s | +1.40m/s | 恢复到基准速度；并非越接近终点越慢。 || 9.896s | +0.00m/s | 路径完成，下发停止。 |
+
+[IMG ../plots/hitchcock_camera/speed_strategy_comparison.png 30日810、今天814与816的前后速度命令，倒退恒定、前进按误差降速]
+复用已校验的MCAP解码。红线是任务趋势判折返，灰线是路径运动段切换；它们不改变该图是速度命令、而非实测速度的口径。30日810在同一CSV上回程一直为1.4m/s，也说明减速档位不是固定写在点序号里的。
+#### 折返与最终停车：下层的加减速限制是另一层
+
+(目标vx−上一步内部vx)×上一步内部vx<0选择制动参数acc_x，否则选择acc_x_accel。两者本配置均为1.0；它区分的是加速／制动状态，而不是前进／倒退方向。PNC从−1.4切到正值后，下层内部命令还需经过减速至零、反向加速。因此切段时刻不会自动等于机身折返时刻。WBC内部整形后的vx没有录到这批bag中，不能把PNC台阶当作模型最终输入或实际速度。
+
+```
+109:             'backward_forward_speed': 1.4,                   # 前进段线速度(m/s)
+110:             'backward_backward_speed': 1.4,                  # 后退段线速度(m/s)
+117:             'backward_enable_path_recovery_control': True,
+118:             'backward_path_recovery_min_linear_speed': 0.18,
+119:             'backward_heading_slowdown_angle': 0.25,
+120:             'backward_cross_track_slowdown_distance': 0.12,
+129:             'disable_reverse_straight_path_correction': True,
+130:             'reverse_straight_curvature_threshold': 0.02,
+131:             'reverse_straight_heading_scale': 0.55,
+```
+
+```
+168:     xlim_with_yaw: 0.3
+169:     x_acc_clip_scale: 0.5
+213:   acc_x: 1.0        # x 方向减速/刹车加速度
+214:   acc_x_accel: 1.0 # x 方向加速时加速度（原 acc_x * 0.25）
+```
+
+### 4.7 视频中的两次蹲起：需要与速度台阶分开分析
+
+此前对PNC多次降速的解释，不能直接解释视频里机身的蹲起。 回看11月2日80、81、82段现场视频，以82段（VID_20261102_161822）重点核对：下肢关节的目标角本身就在共同伸展、屈曲，实际反馈也随之变化。这是当前WBC下层输出的姿态变化，CSV没有蹲起、身高或关节角字段。
+
+[IMG ../plots/hitchcock_camera/posture_frames_82.jpg 82段现场视频伸膝、屈膝、再次伸膝的局部画面]
+从已验证的现场视频浏览副本抽帧、裁出机器人局部；没有改变帧内机器人几何。相机也在移动，不能用不同帧的像高直接换算身高；姿态变化同时用关节角核对。手机与机器人时钟仍未独立标定。
+
+| 82段手机名义时间 | 两膝目标角平均 | 两膝反馈角平均 || 1.875s · 第一次明显伸膝 | -30.8° | -46.4° || 4.625s · 中段明显屈膝 | -55.7° | -70.2° || 7.125s · 末段回升中 | -44.8° | -61.1° |
+
+[IMG ../plots/hitchcock_camera/posture_and_pnc.png PNC保持恒定时膝关节目标和反馈仍变化，82段与30日810对照]
+实线为反馈角，虚线为目标角，均为RL／RR两膝平均，未平滑。上排为原始PNC速度命令。82段横轴为手机名义时间；810横轴为相机开录应答名义时间。关节与速度命令之间的相对时序来自同一机器人录包。
+两条独立证据：82段约1.3～3.5s，PNC保持+0.91m/s，膝目标平均仍约−30°→−49°；约3.7～6.2s，PNC保持+1.4m/s，膝目标仍在约−48°～−58°变化。30日810回程约4.54～11.14s，PNC始终为+1.4m/s，膝目标也出现约−34°～−58°的变化。因此，上层降速次数与身体蹲起次数不是一一对应的。
+
+仅看真机日志时的归因边界：蹲起的直接表现位于WBC／下肢关节目标输出层；速度反转、内部加减速整形、平衡状态与反馈都可能诱发它。现有数据没有模型原始输入输出、内部整形后的vx或实测机身高度，不能进一步指定某一项为唯一原因。对运镜而言，这种明显上下起伏需要单独评估WBC在折返、再加速和停车时的姿态平顺性，不能只用“轨迹跟踪器降速”解释。下节4.8补充同一WBC的恒速、换向和实测命令复放试验，用仿真进一步区分这些因素。
+
+### 4.8 仿真验证：两次回落与双足WBC有什么关系
+
+结论：WBC确实产生了与视频相似的动态屈伸和轮速回落；恒速稳态没有反复两次大幅蹲起。上层轨迹跟踪器决定速度档位，下层WBC及命令整形决定折返、加速、停车中的轮腿响应。“画面上下起伏”“轮轴速度下降”和“机身实际前向减速”是不同测量，以下分开呈现。
+
+#### 先看最关键的反证：两次轮速回落时，上层没有两次降档
+
+| 实测轮轴回落（相机时间） | 真机轮轴折算值 | 仿真同类回落 | 这段PNC请求 || 815 · 7.14→7.84s | 1.28→0.75 m/s | 7.12→7.84s | 0.91→1.40 m/s；未降档 || 815 · 8.95→9.68s | 1.48→1.23 m/s | 8.93→9.67s | 1.40 m/s；未降档 || 816 · 7.46→7.87s | 1.26→0.94 m/s | 7.47→8.18s | 0.91→1.40 m/s；未降档 || 816 · 8.76→9.70s | 1.57→1.19 m/s | 8.78→9.68s | 1.40 m/s；未降档 |
+
+不能把r×轮编码器转速直接当作基座速度。表中极值在100Hz重采样、0.31s二阶Savitzky–Golay滤波后提取，避免把单点噪声当成一次减速；下图保留原始未平滑曲线。
+
+[IMG ../plots/hitchcock_wbc_validation/wheel_vs_body_816.png 816两次主要轮轴回落：真机与仿真轮轴曲线、WBC目标及反馈、仿真物理基座速度。蓝／黄底为关注区间；虚竖线为PNC停车。]
+816两次主要轮轴回落：真机与仿真轮轴曲线、WBC目标及反馈、仿真物理基座速度。蓝／黄底为关注区间；虚竖线为PNC停车。 点击图片可打开原分辨率。
+
+#### 试验一：分别恒定0.63、0.91、1.40m/s
+
+| 请求vx | 仿真物理基座vx均值 | 基座参考点离地 | 反馈两膝平均 | 稳态高度摆幅 || 0.63 m/s | 0.638 m/s | 66.63 cm | -56.0° | 0.05 mm || 0.91 m/s | 0.908 m/s | 65.62 cm | -60.9° | 0.05 mm || 1.40 m/s | 1.267 m/s | 63.20 cm | -71.5° | 0.17 mm |
+
+高速姿态更低，但不会在恒速稳态按固定周期主动“蹲两次”。启动阶段仍有阻尼振荡：1.40档实际速度约1.417→1.221→1.285→1.267m/s后稳定，即使请求始终1.40，也会因下层动态响应短暂回落；不能把“稳态稳定”写成“全程没有回落”。
+
+[IMG ../plots/hitchcock_wbc_validation/constant_speeds.png 三档恒速的请求、策略输入、物理速度、基座高度和两膝目标／反馈；没有对曲线平滑。]
+三档恒速的请求、策略输入、物理速度、基座高度和两膝目标／反馈；没有对曲线平滑。 点击图片可打开原分辨率。三档恒速并排，展示准备末段、启动与恒速运行。 原速1×；相机只跟随水平位置，视点高度固定。画面由已保存的真实MuJoCo自由基座轨迹渲染；不是给机器人播放目标姿态。
+#### 试验二：后退转前进，以及14次真实命令复放
+
+1.00～1.22°，中位数1.10°。这支持当前ONNX＋PD闭环能解释主要目标屈伸；反馈极值仍有数度、数百毫秒差异，不能宣称完全还原真机。
+
+| 阶段 | 真机反馈极值 | 仿真反馈极值 | 目标角极值仿真−真机时间差 || 814 · 折返伸膝 | 5.700s / -44.1° | 5.680s / -40.2° | +0.014s || 814 · 前进屈膝 | 9.646s / -72.9° | 9.350s / -72.5° | +0.045s || 815 · 折返伸膝 | 5.626s / -43.8° | 5.600s / -40.2° | +0.017s || 815 · 前进屈膝 | 9.278s / -73.0° | 9.010s / -72.5° | +0.068s || 816 · 折返伸膝 | 5.966s / -43.8° | 5.920s / -40.1° | -0.031s || 816 · 前进屈膝 | 9.085s / -73.7° | 8.940s / -73.1° | -0.041s |
+
+[IMG ../plots/hitchcock_wbc_validation/real_vs_sim_replays.png 810／814／815／816的命令、两膝目标、两膝反馈和仿真基座高度对照；竖线分别为开始前进请求、PNC停车。]
+810／814／815／816的命令、两膝目标、两膝反馈和仿真基座高度对照；竖线分别为开始前进请求、PNC停车。 点击图片可打开原分辨率。11月2日814／815／816三次原始vx＋yaw复放；零点沿用各自开录应答。 原速1×；相机只跟随水平位置，视点高度固定。画面由已保存的真实MuJoCo自由基座轨迹渲染；不是给机器人播放目标姿态。
+
+| 原片／已复放 | 前进段PNC请求序列（m/s） | 两膝目标平均RMSE | 两膝反馈平均RMSE || VID_20261030_101739_807.mp4 | 1.40@4.60s → 0.91@4.80s → 1.40@7.50s → 0.00@9.90s | 1.03° | 1.80° || VID_20261030_101858_808.mp4 | 1.40@4.54s → 0.91@4.74s → 1.40@7.54s → 0.00@9.84s | 1.15° | 1.81° || VID_20261030_102001_809.mp4 | 1.40@4.56s → 0.91@4.96s → 1.40@7.66s → 0.00@10.16s | 1.00° | 1.75° || VID_20261030_102145_810.mp4 | 1.40@4.54s → 0.00@11.14s | 1.08° | 1.82° || VID_20261102_161646_814.mp4 | 0.91@4.60s → 0.63@5.40s → 0.91@6.90s → 1.40@7.90s → 0.00@9.90s | 1.22° | 1.86° || VID_20261102_161729_815.mp4 | 0.91@4.51s → 0.63@5.61s → 0.91@6.51s → 1.40@7.61s → 0.00@9.71s | 1.08° | 1.71° || VID_20261102_161842_816.mp4 | 1.40@4.53s → 0.91@5.13s → 1.40@7.53s → 0.00@10.13s | 1.10° | 1.76° || VID_20261102_162005_817.mp4 | 0.91@4.55s → 0.63@5.05s → 0.91@7.15s → 1.40@8.05s → 0.00@9.95s | 1.18° | 1.80° || VID_20261102_162328_820.mp4 | 0.91@4.57s → 0.63@5.37s → 0.91@6.77s → 1.40@7.77s → 0.00@9.88s | 1.18° | 1.77° || VID_20261102_162456_821.mp4 | 1.40@4.64s → 0.91@4.84s → 1.40@7.74s → 0.00@10.04s | 1.14° | 1.86° || VID_20261102_162614_822.mp4 | 1.40@4.54s → 0.91@4.74s → 1.40@7.64s → 0.00@9.94s | 1.12° | 1.73° || VID_20261102_162733_823.mp4 | 1.40@4.55s → 0.91@5.45s → 1.40@7.65s → 0.00@10.25s | 1.09° | 1.72° || VID_20261102_162907_825.mp4 | 1.40@4.58s → 0.91@5.58s → 1.40@7.68s → 0.00@10.38s | 1.06° | 1.83° || VID_20261102_162944_826.mp4 | 1.40@4.65s → 0.91@5.35s → 1.40@7.75s → 0.00@10.45s | 1.00° | 1.84° |
+
+#### 触发链：为何在前进阶段看到多次姿态变化
+
+先制动后退，再建立前进。例如816在4.53s发出正向请求，经过转向限幅与加减速整形，仿真内部vx约6.23s才过0，物理基座约6.32s过0。PNC在5.13s由1.40降为0.91时，仿真内部vx仍约−1.08m/s；这时不能说“正在以1.40前进并突然减到0.91”。WBC输出先伸膝、抬高，随后进入前进加速。
+
+加速过程中，轮与腿共同调节。随着正向速度建立，WBC目标膝角转向更深屈曲。814／815中间的0.63／0.91平台、随后升至1.40，会改变加速持续时间及屈伸的局部起伏。816约5.97s伸膝、9.09s深屈膝的反馈极值，仿真约5.92s／8.94s出现。仿真相应基座高低差约6cm；真机没有基座高度测量。
+
+接近结束与停车回升。PNC最终直接变0，下层按加速度约束刹车，膝角与轮速继续动态调整并回到低速姿态。此前高速建立过程本身已有超调及恢复，因此轮轴第二次回落可能在PNC停车前出现，不能全部归为终点停车指令。
+
+转向为什么也重要：这些直线回程仍有约±0.1467rad/s的yaw修正。配置令 |vx|上限=1.40−0.30×|yaw|，约为1.356m/s；请求1.40时触发耦合裁剪，重建逻辑将加减速幅度乘0.5，约为0.5m/s²；请求0.91／0.63通常不触发该项。于是同一条“直线”也可能在不同速度档下以不同斜率改变内部vx，进一步改变姿态时序。这是命令整形，不是CSV逐点携带加速度或蹲起参数。
+
+#### 试验三：去掉PNC降档，能否消除蹲起
+
+不是产生大幅轮腿姿态变化的必要条件。另做无命令整形、无偏置、自由上肢对照；恒速稳态仍稳定，直接阶跃输入会增大启动倾角（1.40档约22.5°，有整形约4.6°），不宜简单删除加减速约束。
+
+[IMG ../plots/hitchcock_wbc_validation/ablation.png 左列保留yaw，右列两组yaw请求同时置0；实测vx序列与取消正向降档的对照。]
+左列保留yaw，右列两组yaw请求同时置0；实测vx序列与取消正向降档的对照。 点击图片可打开原分辨率。
+#### 定位结果与修改方向
+
+证据较强：两次主要轮轴回落与蹲起包含WBC策略／轮腿闭环的动态响应，不能全归因于路径序列降速；14段膝目标可由同一策略和真实命令较好复现。仍有边界：真机实际基座速度、内部整形后vx和原始模型输出未录，无法证明每一次视觉减速的大小，更不能从ONNX推定训练奖励或设计意图。
+
+下载指标与来源哈希JSON · 47组运行清单。
+
+```
+.venv/bin/python analysis/experiments/verify_hitchcock_wbc_speeds.py --workers 3 --reuse
+MUJOCO_GL=egl .venv/bin/python analysis/experiments/summarize_hitchcock_wbc_speeds.py --videos
+```
+
+### 逐段画面、设备与日志依据
+
+```
+[2026-10-30 10:17:12.540060][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/command/command.h:65 @detect_device_protocol]Insta360 Device - name: Luna H76CHM, alias: Luna H76CHM, address: 02:00:00:00:00:00, dev_path: /org/bluez/hci0/dev_F0_55_82_24_8C_73, char_write_path: /org/bluez/hci0/dev_F0_55_82_24_8C_73/service0028/char0029, char_notify_path: /org/bluez/hci0/dev_F0_55_82_24_8C_73/service0028/char002b, connected: true, product: Luna, protocol: UCD2
+```
+
+```
+[2026-10-30 10:17:12.540253][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/command/command.h:87 @detect_device_protocol]Detected protocol: UCD2 (camera_model=4, camera_version=0x04)
+```
+
+```
+[2026-11-02 16:16:12.548595][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/command/command.h:65 @detect_device_protocol]Insta360 Device - name: Luna H76CHM, alias: Luna H76CHM, address: 02:00:00:00:00:00, dev_path: /org/bluez/hci0/dev_F0_55_82_24_8C_73, char_write_path: /org/bluez/hci0/dev_F0_55_82_24_8C_73/service0028/char0029, char_notify_path: /org/bluez/hci0/dev_F0_55_82_24_8C_73/service0028/char002b, connected: true, product: Luna, protocol: UCD2
+```
+
+```
+[2026-11-02 16:16:12.548673][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/command/command.h:87 @detect_device_protocol]Detected protocol: UCD2 (camera_model=4, camera_version=0x04)
+```
+
+[IMG ../plots/hitchcock_camera/VID_20261030_101739_807.jpg VID_20261030_101739_807.mp4逐秒全幅抽帧]
+
+```
+[2026-10-30 10:17:14.963284][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=4 total_rpc_time=857349us (857.35ms)
+```
+
+```
+[2026-10-30 10:17:26.963914][Info][3484][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:91 @ControlInsta360]Video URI: /DCIM/Camera01/VID_20261030_101739_807.mp4, filesize: 0, totaltime: 0
+```
+
+```
+[2026-10-30 10:17:15.727172][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=246845us (246.84ms)
+```
+
+```
+[2026-10-30 10:17:18.530095][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=136541us (136.54ms)
+```
+
+```
+[2026-10-30 10:17:23.729052][Info][3484][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=132364us (132.36ms)
+```
+
+```
+[2026-10-30 10:17:25.017170][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=140818us (140.82ms)
+```
+
+```
+[INFO] [1793326639.560221313] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.84m/4.00m
+```
+
+```
+[2026-10-30 10:17:21.416342][Info][3505][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793326644.860910914] [trajectory_tracker]: Intelligent motion task_id=7702276795944402945 completed: Reached trajectory end
+```
+
+[IMG ../plots/hitchcock_camera/VID_20261030_101858_808.jpg VID_20261030_101858_808.mp4逐秒全幅抽帧]
+
+```
+[2026-10-30 10:18:34.128503][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=4 total_rpc_time=858056us (858.06ms)
+```
+
+```
+[2026-10-30 10:18:45.845295][Info][3484][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:91 @ControlInsta360]Video URI: /DCIM/Camera01/VID_20261030_101858_808.mp4, filesize: 0, totaltime: 0
+```
+
+```
+[2026-10-30 10:18:34.797654][Info][3484][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=155311us (155.31ms)
+```
+
+```
+[2026-10-30 10:18:37.616310][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=126497us (126.50ms)
+```
+
+```
+[2026-10-30 10:18:42.771101][Info][3484][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=97814us (97.81ms)
+```
+
+```
+[2026-10-30 10:18:44.194716][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=220125us (220.12ms)
+```
+
+```
+[INFO] [1793326718.662796448] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.80m/4.00m
+```
+
+```
+[2026-10-30 10:18:40.497628][Info][3508][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793326723.963457128] [trajectory_tracker]: Intelligent motion task_id=7702276795944402946 completed: Reached trajectory end
+```
+
+[IMG ../plots/hitchcock_camera/VID_20261030_102001_809.jpg VID_20261030_102001_809.mp4逐秒全幅抽帧]
+
+```
+[2026-10-30 10:19:37.008437][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=4 total_rpc_time=838823us (838.82ms)
+```
+
+```
+[2026-10-30 10:19:48.844636][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:91 @ControlInsta360]Video URI: /DCIM/Camera01/VID_20261030_102001_809.mp4, filesize: 0, totaltime: 0
+```
+
+```
+[2026-10-30 10:19:37.763482][Info][3484][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=244277us (244.28ms)
+```
+
+```
+[2026-10-30 10:19:40.475077][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=100889us (100.89ms)
+```
+
+```
+[2026-10-30 10:19:45.907992][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=109478us (109.48ms)
+```
+
+```
+[2026-10-30 10:19:47.256737][Info][3484][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=82780us (82.78ms)
+```
+
+```
+[INFO] [1793326781.565256642] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.84m/4.00m
+```
+
+```
+[2026-10-30 10:19:43.446627][Info][3508][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793326787.165617326] [trajectory_tracker]: Intelligent motion task_id=7702276795944402947 completed: Reached trajectory end
+```
+
+[IMG ../plots/hitchcock_camera/VID_20261030_102145_810.jpg VID_20261030_102145_810.mp4逐秒全幅抽帧]
+
+```
+[2026-10-30 10:21:20.632360][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=4 total_rpc_time=1018661us (1018.66ms)
+```
+
+```
+[2026-10-30 10:21:34.177527][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:91 @ControlInsta360]Video URI: /DCIM/Camera01/VID_20261030_102145_810.mp4, filesize: 0, totaltime: 0
+```
+
+```
+[2026-10-30 10:21:21.441699][Info][3484][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=268830us (268.83ms)
+```
+
+```
+[2026-10-30 10:21:24.335330][Info][3491][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=316968us (316.97ms)
+```
+
+```
+[2026-10-30 10:21:30.711979][Info][3484][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=261926us (261.93ms)
+```
+
+```
+[2026-10-30 10:21:32.390373][Info][3484][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=605720us (605.72ms)
+```
+
+```
+[INFO] [1793326885.169249764] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.82m/4.00m
+```
+
+```
+[2026-10-30 10:21:27.857790][Info][3505][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793326891.769808986] [trajectory_tracker]: Intelligent motion task_id=7702276795944402948 completed: Reached trajectory end
+```
+
+[IMG ../plots/hitchcock_camera/VID_20261102_161646_814.jpg VID_20261102_161646_814.mp4逐秒全幅抽帧]
+
+```
+[2026-11-02 16:16:14.383628][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=4 total_rpc_time=969242us (969.24ms)
+```
+
+```
+[2026-11-02 16:16:26.536841][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:91 @ControlInsta360]Video URI: /DCIM/Camera01/VID_20261102_161646_814.mp4, filesize: 0, totaltime: 0
+```
+
+```
+[2026-11-02 16:16:15.034913][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=142955us (142.96ms)
+```
+
+```
+[2026-11-02 16:16:18.028718][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=170696us (170.70ms)
+```
+
+```
+[2026-11-02 16:16:22.984053][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=94848us (94.85ms)
+```
+
+```
+[2026-11-02 16:16:24.423580][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=124738us (124.74ms)
+```
+
+```
+[INFO] [1793607378.979614366] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.77m/4.00m
+```
+
+```
+[2026-11-02 16:16:20.615398][Info][3516][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793607384.279525225] [trajectory_tracker]: Intelligent motion task_id=7703481074709430280 completed: Reached trajectory end
+```
+
+[IMG ../plots/hitchcock_camera/VID_20261102_161729_815.jpg VID_20261102_161729_815.mp4逐秒全幅抽帧]
+
+```
+[2026-11-02 16:16:56.965905][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=4 total_rpc_time=849738us (849.74ms)
+```
+
+```
+[2026-11-02 16:17:09.135259][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:91 @ControlInsta360]Video URI: /DCIM/Camera01/VID_20261102_161729_815.mp4, filesize: 0, totaltime: 0
+```
+
+```
+[2026-11-02 16:16:57.642234][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=161090us (161.09ms)
+```
+
+```
+[2026-11-02 16:17:00.393406][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=91766us (91.77ms)
+```
+
+```
+[2026-11-02 16:17:05.568734][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=189450us (189.45ms)
+```
+
+```
+[2026-11-02 16:17:06.931135][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=240744us (240.74ms)
+```
+
+```
+[INFO] [1793607421.478431931] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.84m/4.00m
+```
+
+```
+[2026-11-02 16:17:03.181779][Info][3513][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793607426.678823951] [trajectory_tracker]: Intelligent motion task_id=7703481074709430281 completed: Reached trajectory end
+```
+
+[IMG ../plots/hitchcock_camera/VID_20261102_161842_816.jpg VID_20261102_161842_816.mp4逐秒全幅抽帧]
+
+```
+[2026-11-02 16:18:10.148434][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=4 total_rpc_time=917603us (917.60ms)
+```
+
+```
+[2026-11-02 16:18:22.843505][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:91 @ControlInsta360]Video URI: /DCIM/Camera01/VID_20261102_161842_816.mp4, filesize: 0, totaltime: 0
+```
+
+```
+[2026-11-02 16:18:10.820902][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=152491us (152.49ms)
+```
+
+```
+[2026-11-02 16:18:11.790315][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=97935us (97.94ms)
+```
+
+```
+[2026-11-02 16:18:20.429627][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=126424us (126.42ms)
+```
+
+```
+[INFO] [1793607494.678363871] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.80m/4.00m
+```
+
+```
+[2026-11-02 16:18:11.684215][Info][3512][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793607500.279014005] [trajectory_tracker]: Intelligent motion task_id=7703481074709430282 completed: Reached trajectory end
+```
+
+[IMG ../plots/hitchcock_camera/VID_20261102_162005_817.jpg VID_20261102_162005_817.mp4逐秒全幅抽帧]
+
+```
+[2026-11-02 16:19:32.932388][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=4 total_rpc_time=830976us (830.98ms)
+```
+
+```
+[2026-11-02 16:19:44.693666][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:91 @ControlInsta360]Video URI: /DCIM/Camera01/VID_20261102_162005_817.mp4, filesize: 0, totaltime: 0
+```
+
+```
+[2026-11-02 16:19:33.617585][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=162685us (162.69ms)
+```
+
+```
+[2026-11-02 16:19:36.438497][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=144188us (144.19ms)
+```
+
+```
+[2026-11-02 16:19:41.688183][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=109967us (109.97ms)
+```
+
+```
+[2026-11-02 16:19:42.969507][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=75540us (75.54ms)
+```
+
+```
+[INFO] [1793607577.478832231] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.83m/4.00m
+```
+
+```
+[2026-11-02 16:19:39.232110][Info][3512][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793607582.879292676] [trajectory_tracker]: Intelligent motion task_id=7703481074709430283 completed: Reached trajectory end
+```
+
+[IMG ../plots/hitchcock_camera/VID_20261102_162328_820.jpg VID_20261102_162328_820.mp4逐秒全幅抽帧]
+
+```
+[2026-11-02 16:22:56.510090][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=4 total_rpc_time=742194us (742.19ms)
+```
+
+```
+[2026-11-02 16:23:08.471209][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:91 @ControlInsta360]Video URI: /DCIM/Camera01/VID_20261102_162328_820.mp4, filesize: 0, totaltime: 0
+```
+
+```
+[2026-11-02 16:22:57.186526][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=154725us (154.72ms)
+```
+
+```
+[2026-11-02 16:23:00.095215][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=196132us (196.13ms)
+```
+
+```
+[2026-11-02 16:23:05.157202][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=119885us (119.89ms)
+```
+
+```
+[2026-11-02 16:23:06.578049][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=179319us (179.32ms)
+```
+
+```
+[INFO] [1793607781.082429124] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.85m/4.00m
+```
+
+```
+[2026-11-02 16:23:02.840114][Info][3516][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793607786.386453212] [trajectory_tracker]: Intelligent motion task_id=7703481074709430286 completed: Reached trajectory end
+```
+
+[IMG ../plots/hitchcock_camera/VID_20261102_162456_821.jpg VID_20261102_162456_821.mp4逐秒全幅抽帧]
+
+```
+[2026-11-02 16:24:24.051317][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=4 total_rpc_time=742372us (742.37ms)
+```
+
+```
+[2026-11-02 16:24:35.931822][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:91 @ControlInsta360]Video URI: /DCIM/Camera01/VID_20261102_162456_821.mp4, filesize: 0, totaltime: 0
+```
+
+```
+[2026-11-02 16:24:24.788412][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=197273us (197.27ms)
+```
+
+```
+[2026-11-02 16:24:27.591717][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=91524us (91.52ms)
+```
+
+```
+[2026-11-02 16:24:32.918428][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=151639us (151.64ms)
+```
+
+```
+[2026-11-02 16:24:34.198612][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=98992us (98.99ms)
+```
+
+```
+[INFO] [1793607868.685643417] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.85m/4.00m
+```
+
+```
+[2026-11-02 16:24:30.446369][Info][3512][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793607874.086522412] [trajectory_tracker]: Intelligent motion task_id=7703481074709430287 completed: Reached trajectory end
+```
+
+[IMG ../plots/hitchcock_camera/VID_20261102_162614_822.jpg VID_20261102_162614_822.mp4逐秒全幅抽帧]
+
+```
+[2026-11-02 16:25:41.946654][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=4 total_rpc_time=839620us (839.62ms)
+```
+
+```
+[2026-11-02 16:25:54.629786][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:91 @ControlInsta360]Video URI: /DCIM/Camera01/VID_20261102_162614_822.mp4, filesize: 0, totaltime: 0
+```
+
+```
+[2026-11-02 16:25:42.639803][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=121786us (121.79ms)
+```
+
+```
+[2026-11-02 16:25:45.443682][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=96456us (96.46ms)
+```
+
+```
+[2026-11-02 16:25:50.608732][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=90155us (90.16ms)
+```
+
+```
+[2026-11-02 16:25:52.108485][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=198150us (198.15ms)
+```
+
+```
+[INFO] [1793607946.488948896] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.78m/4.00m
+```
+
+```
+[2026-11-02 16:25:48.308232][Info][3515][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793607951.889236306] [trajectory_tracker]: Intelligent motion task_id=7703481074709430288 completed: Reached trajectory end
+```
+
+[IMG ../plots/hitchcock_camera/VID_20261102_162733_823.jpg VID_20261102_162733_823.mp4逐秒全幅抽帧]
+
+```
+[2026-11-02 16:27:00.939692][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=4 total_rpc_time=930429us (930.43ms)
+```
+
+```
+[2026-11-02 16:27:13.150163][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:91 @ControlInsta360]Video URI: /DCIM/Camera01/VID_20261102_162733_823.mp4, filesize: 0, totaltime: 0
+```
+
+```
+[2026-11-02 16:27:01.590698][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=124735us (124.73ms)
+```
+
+```
+[2026-11-02 16:27:04.409305][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=95437us (95.44ms)
+```
+
+```
+[2026-11-02 16:27:09.989092][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=84306us (84.31ms)
+```
+
+```
+[2026-11-02 16:27:11.349662][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=137480us (137.48ms)
+```
+
+```
+[INFO] [1793608025.491778755] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.79m/4.00m
+```
+
+```
+[2026-11-02 16:27:04.853074][Info][3512][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793608031.193166724] [trajectory_tracker]: Intelligent motion task_id=7703481074709430289 completed: Reached trajectory end
+```
+
+[IMG ../plots/hitchcock_camera/VID_20261102_162907_825.jpg VID_20261102_162907_825.mp4逐秒全幅抽帧]
+
+```
+[2026-11-02 16:28:35.219018][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=4 total_rpc_time=771572us (771.57ms)
+```
+
+```
+[2026-11-02 16:28:47.454517][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:91 @ControlInsta360]Video URI: /DCIM/Camera01/VID_20261102_162907_825.mp4, filesize: 0, totaltime: 0
+```
+
+```
+[2026-11-02 16:28:35.952079][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=219846us (219.85ms)
+```
+
+```
+[2026-11-02 16:28:38.740612][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=93722us (93.72ms)
+```
+
+```
+[2026-11-02 16:28:44.352037][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=121575us (121.58ms)
+```
+
+```
+[2026-11-02 16:28:45.701245][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=98946us (98.95ms)
+```
+
+```
+[INFO] [1793608119.795391661] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.81m/4.00m
+```
+
+```
+[2026-11-02 16:28:41.867199][Info][3512][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793608125.595852170] [trajectory_tracker]: Intelligent motion task_id=7703481074709430290 completed: Reached trajectory end
+```
+
+[IMG ../plots/hitchcock_camera/VID_20261102_162944_826.jpg VID_20261102_162944_826.mp4逐秒全幅抽帧]
+
+```
+[2026-11-02 16:29:12.249419][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=4 total_rpc_time=907678us (907.68ms)
+```
+
+```
+[2026-11-02 16:29:24.581125][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:91 @ControlInsta360]Video URI: /DCIM/Camera01/VID_20261102_162944_826.mp4, filesize: 0, totaltime: 0
+```
+
+```
+[2026-11-02 16:29:13.418081][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=570741us (570.74ms)
+```
+
+```
+[2026-11-02 16:29:15.851631][Info][3652][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=117532us (117.53ms)
+```
+
+```
+[2026-11-02 16:29:21.523214][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=13 total_rpc_time=230159us (230.16ms)
+```
+
+```
+[2026-11-02 16:29:22.886254][Info][3655][Insta360Module][/builds/software/qiyuan/modules/insta360/src/module/service.cpp:320 @ControlInsta360][RPC] ControlInsta360 control_type=14 total_rpc_time=155581us (155.58ms)
+```
+
+```
+[INFO] [1793608156.896642342] [trajectory_tracker]: Motion segment transition: index 20 -> 21 (dir 1), progress=3.82m/4.00m
+```
+
+```
+[2026-11-02 16:29:18.981424][Info][3514][hitchcock.cpp:210] HitchcockTask: distance turning point detected, switched continuous zoom direction to 1
+```
+
+```
+[INFO] [1793608162.697296405] [trajectory_tracker]: Intelligent motion task_id=7703481074709430291 completed: Reached trajectory end
+```
+
+## 双足 ToF 与三种模式的障碍处理
+
+下载原始依据 JSON ↓
+
+[IMG ../plots/shooting_flows/biped-tof-obstacle-perception.png 双足本体的三路 ToF 朝向，以及转圈、希区柯克与跟随的障碍感知和处理流程]
+本体参考项目仿真；位置与感知锥体为示意，不代表实测视场。点击图片可放大。
+下载总图高度窗说明 ↓
+
+感知来源不同。转圈／希区柯克将腰部前、后向 ToF 点云合成过滤后计数；双足跟随融合主 ToF、双目深度和语义信息，形成障碍云与地图。图中的 rear／front 是驱动话题名，与物理前后朝向相反。
+
+遇障后的走法不同。拍摄轨迹达到点数门槛就停车，满足清除条件后继续原路；跟随按人物与地图持续规划，可以绕行，也可能停止接近、保留转向或评估脱困动作。
+
+本次问题在触发与恢复。86 段人体样本以 13 点触发停车，剩 6 点就满足清除条件并恢复 0.7 m/s 指令，随后画面出现接触；76／77 段积木样本则未触发轨迹停障。点数清除不等于人已让开，零速命令也不等于本体已停稳。
+
+[IMG ../plots/shooting_flows/height-window-z-base.png 高度窗依据 base_link 相对 z 坐标筛点：转圈为 0.10 至 0.65 米，希区柯克为 0.10 至 0.80 米，不能直接当作离地高度]
+高度窗说明：同一个 z=0.72 m 的点，转圈排除、希区柯克通过高度筛选；通过高度筛选仍须满足其他检测条件。点击图片可放大。
+
+### 相关录像与实测记录
+
+| 样本 | 已确认的时序／行为 | 应如何解释 || 76／77 · 积木 | 画面接触附近重新读取MCAP，分别20／30条pnc均保持0.7m/s。查看同步回放 76 → · 查看同步回放 77 → | 没有产生轨迹停车。高度窗、采样、遮挡、ROI和点数不足是候选原因；缺原始云，不能断言某一步已被唯一定位。 || 86 · 人体接触 | 16:39:00.414：13点触发；00.510：12点保持；00.915：9点清除1/5；01.311：6点清除5/5。MCAP在00.415发0，01.317恢复0.7。查看同步回放 86 → | 确实检测、停车、清除、恢复，随后画面约8.1～9.3s接触。恢复时仍有6点，没有额外人体已离开原路的确认。 || 87 · 人体让行 | 12点触发停车，剩余5点、连续5帧后恢复，零速请求约0.5s。查看同步回放 87 → | 同类点数规则；该段未确认碰撞，不能与86合并成“均撞人”。 || 85 · 中心人物离场 | Action1定距后关闭人物感知，Action2继续原圆周并完成。查看同步回放 85 → | 人物离场不是几何障碍清除事件；固定圆心与主体保持取景没有闭合。 || 78 · 跟随绕行／受阻 | 有MPPI_DETOUR；16:12:48.030记录目标位于障碍边缘。MCAP显示vx减至0，仍有转向。查看同步回放 78 → | 跟随规划允许绕行，也允许停止接近并调整方向；不是圆周的线角速度一起置零。 || 83 · 跟随规划失败／脱困拒绝 | 16:21:16.818无可行路径；49.720时fail=12、左右旋转候选均below_min_score，随后仍有搜索转向。查看同步回放 83 → | 安全快照safety_gen=0、pose_valid=0，不能证明现实两侧都被堵死；“脱困未选出动作”与“地图确认无路”不同。 || 14段希区柯克相机样本 | 10月30日4段、11月2日10段，没有对应轨迹Obstacle stop触发。 | 说明本批未验证这一停障分支，不能据无停车推出功能被关闭，也不能把全部速度回落叫避障。 |
+
+## 四足后轮的作用与双足 WBC 上坡轮速
+
+下载后轮分析与证据 JSON ↓
+
+《分析 Primebot T1 侧移抓包》中的后续轮腿分析，汇总10月28日真机片段及已有同速平地仿真。“四足越野”对应MC的QUADRUPED_LOCOMOTION_TERRAIN，也称四足地形模式。以下区分控制设置、直接观测和机制推断。
+
+#### 四足默认：零轮速目标与阻尼
+
+#### 四足越野：与步态协调的轮轴调速
+
+#### 双足WBC：推进和平衡共同调轮
+
+通道与物理量：四足自身视角：RL为左后轮、RR为右后轮；双足自身视角：RL通道对应右腿／右轮，RR对应左腿／左轮。轮速是轮相对小腿的关节速度。RPM=ω×30/π；正负按关节轴定义，不能直接当作机身前进／后退。反馈力矩τ×同帧轮速ω得到机械功率，正为输出、负为吸能，不能据此认定回充。
+
+### 6.1 默认与越野：平地、楼梯和斜坡中分别做什么
+
+| 模型／场景 | 后轮的主要作用 | 本批直接证据 | 结论范围 || 四足默认 · 平地 | 轮式足端参与支撑；电机以零轮速目标和阻尼抑制受动滚动。 | 第11段同步回放 →；目标始终为0，Kd=1.0。 | 受动转动不等于自由轮；零目标也不是机械锁止。 || 四足默认 · 楼梯 | 保留配置仍为零轮速目标／阻尼方式；理论上轮子随腿转移，并约束滚动。 | 本批已选窗口中没有默认模式完整上下楼梯的对照。 | 这里只能给控制配置解释，不能补写越障结果或载荷比例。 || 四足默认 · 斜坡 | 已有尝试仍以约束后轮滚动为主，没有切成主动轮速策略。 | 第28段同步回放 →；前肢上坡、后轮在坡脚附近，未完成上坡。 | 不能据这一次尝试将困难完全归因于后轮，也不能代表所有坡度。 || 四足越野 · 平地 | 速度目标随步态正反调节，后轮主动参与足端运动。 | 第15段同步回放 →；目标约−3～+4.6rad/s，Kd=0.5。 | 活动显著增大；没有证据等同为持续滚动推进或更省电。 || 四足越野 · 楼梯 | 接地承托并控制滚动；抬轮跨阶时调速，落足前后收速；下楼交替驱动和制动。 | 第20段同步回放 →／第18段同步回放 → | 上楼腿部主要做正功，轮轴选段净吸能；下楼也不能描述成全程只刹车。 || 四足越野 · 斜坡 | 后轮随支撑—换步—再支撑调速；支撑期与腿部协调。 | 第17段同步回放 →／第20段同步回放 → | 上坡两轮选段净吸能，下坡反而小幅输出；不同于双足持续双轮支撑。 |
+
+### 6.2 为什么两种四足模式的轮子表现不同
+
+| 控制模式 | 模型文件（配置映射） | 配置 | 轮动作缩放 RL／RR | 轮动作启用 RL／RR | 轮 Kp；Kd（均按RL／RR） || 四足默认 | t2_quad_walk_0902.onnx | quad_walk.yaml | 0／0 | 0／0 | 0／0；1／1 || 四足越野（MC称地形模式） | t2_quad_terrain_push_0926.onnx | quad_walk_terrain.yaml | 1／1 | 1／1 | 0／0；0.5／0.5 || 双足 WBC | wbcterrain2026092602.onnx | bi_wbc_run.yaml | 2／2 | 未单列此字段；实测持续调轮 | 0／0；0.5／0.5 |
+
+### 6.3 平地：默认抑制滚动，越野主动往复调轮
+
+| 平地窗口 | 回放与视频内时间 | 输入 m/s | 平均绝对轮速 RPM · RL／RR | 带符号平均 RPM · RL／RR | 平均绝对反馈力矩 N·m · RL／RR || 四足默认 | 第11段同步回放 →50.30～52.20s | 0.5 | 2.05／1.54 | 1.02／0.60 | 0.23／0.18 || 四足地形 | 第15段同步回放 →9.15～10.55s；15.05～16.35s | 0.6 | 15.86／17.82 | 2.09／2.22 | 0.28／0.27 |
+
+[IMG ../plots/rear_wheel_roles/flat.png 真机平地后轮目标、反馈和力矩；两段各自从平地窗口起点计时，未对齐步态相位。]
+真机平地后轮目标、反馈和力矩；两段各自从平地窗口起点计时，未对齐步态相位。 点击查看原尺寸。
+#### 同指令仿真作为补充，而非真机同速结论
+
+| 模型 | 相同前进输入 m/s | 仿真实际机身vx m/s | 平均绝对轮速 RPM · RL／RR || 四足默认 | 0.3 | 0.221 | 3.00／2.64 || 四足越野（MC称地形模式） | 0.3 | 0.215 | 15.10／16.27 |
+
+### 6.4 越野上下楼：支撑、跨阶与落足调速
+
+上楼：接地后轮配合后腿承托后部，髋膝抬起并前移足轮跨阶，再在落足前后收速。一次换步不必恰好对应一级台阶，也不是踩稳后才开始减速。20段近侧RR轮的一个循环如下：
+
+| 视频20时间 | 视频相位附近 | 通道 | 反馈 RPM | 反馈τ N·m | 反馈P W || 11.30s | 抬轮跨阶附近 | RR | +121.9 | -2.45 | -31.23 || 11.50s | 重新支撑附近 | RR | +15.8 | +0.13 | +0.22 || 11.80s | 下一次抬轮换步附近 | RR | +90.8 | +0.07 | +0.70 |
+
+下楼：18段前足先落到低踏面，后轮仍在较高踏面承托后部，随后后腿屈曲、足轮转移下一级。轮轴在驱动、低力矩转动和制动之间交替，选段净吸能，不是全程恒定刹车。
+
+[IMG ../plots/rear_wheel_roles/stairs.png 四足越野上下楼关键帧；支撑／抬轮标签来自视频观察，对齐约±0.10s，不是触地力传感器判据。]
+四足越野上下楼关键帧；支撑／抬轮标签来自视频观察，对齐约±0.10s，不是触地力传感器判据。 点击查看原尺寸。
+
+### 6.5 四足坡面：不要把下楼制动直接套到下坡
+
+越野上坡：17段呈支撑—抬轮换步—重新支撑。18.20s RR轮约77RPM、力矩接近0，说明高转速不一定带来较大轮驱动功；支撑期反向关节轮速也不证明机身沿坡后退。所选窗口腿部合计+48.80W，两轮−1.44W，主要正功来自腿部。
+
+越野下坡：20段后腿控制身体下放，并把足轮抬起、前摆、重新接地；轮子没有一直贴坡滚下。腿部合计−2.03W、两轮+0.60W，轮轴也会输出机械能配合腿部，不能概括为后轮始终刹车。
+
+[IMG ../plots/rear_wheel_roles/slopes.png 坡面连续换步及轮轴做功：上排为17段上坡，下排为20段下坡。上坡对齐约±0.15s，下坡约±0.10s。]
+坡面连续换步及轮轴做功：上排为17段上坡，下排为20段下坡。上坡对齐约±0.15s，下坡约±0.10s。 点击查看原尺寸。
+#### 原生帧时间加权统计：同帧力矩×角速度
+
+| 所选运动窗口 | 回放与视频内时间 | 平均绝对RPM · RL／RR | 两轮合计平均机械功率 W | 其余12关节合计 W | 状态／范围 || 四足上楼梯 | 第20段同步回放 →10.60～12.70s | 42.8／38.5 | -4.42 | +87.73 | 四足越野／地形 || 四足下楼梯 | 第18段同步回放 →5.50～7.20s；13.50～15.20s | 19.1／19.9 | -1.30 | -0.16 | 四足越野／地形 || 四足上斜坡 | 第17段同步回放 →17.70～19.80s | 25.2／21.9 | -1.44 | +48.80 | 四足越野／地形 || 四足下斜坡 | 第20段同步回放 →24.60～26.00s；29.95～31.40s | 15.3／14.8 | +0.60 | -2.03 | 四足越野／地形 || 四足默认上坡尝试 | 第28段同步回放 →15.00～35.00s | 2.9／6.3 | -1.20 | +7.26 | 未完成上坡，仅为尝试 |
+
+默认上坡尝试：28段15～35s前肢已在坡上、后轮仍在坡脚附近，未形成完整上行。零轮速目标与Kd=1.0保持，两轮约2.86／6.28RPM、合计−1.20W，符合约束滚动。但缺同坡同速、姿态及足端接触对照，不能把未完成的原因全部归给轮子，或据此否定默认模型的所有斜坡能力。
+
+[IMG ../plots/rear_wheel_roles/terrain-curves.png 四足越野四场景曲线；显示相对各自运动窗口的响应，不是同一时间轴上的同任务对照。]
+四足越野四场景曲线；显示相对各自运动窗口的响应，不是同一时间轴上的同任务对照。 点击查看原尺寸。
+
+### 6.6 双足 WBC 上坡：推进 → 反转吸能 → 恢复推进
+
+第43段同步回放 →：只分析上行。人员仅做保护，没有外力助推（用户已确认）。MC全段为BIPED_LOCOMOTION_WBC；上行统计范围从片头到前进输入归零约0～2.337s，App输入持续0.8m/s。这个输入是速度请求，不是独立测得的机身速度。
+
+| 轮指标（0～2.337s*） | RL通道 · 双足自身右轮 | RR通道 · 双足自身左轮 || 最终目标轮速范围 RPM | -166～+47 | -175～+52 || 反馈轮速范围 RPM | -145～+58 | -152～+61 || 平均绝对反馈轮速 RPM | 72.5 | 72.0 || 带符号平均反馈轮速 RPM | -63.9 | -63.2 || 平均绝对反馈力矩 N·m | 1.48 | 1.48 || 平均有符号机械功率 W | +10.35 | +10.46 |
+
+| 轮轴响应阶段* | 已观测变化 | 两轮合计平均机械功率 | 作用与解释边界 || 0.00～1.31s* · 向坡顶推进为主 | 轮速和反馈力矩主要均为负，反馈功率为正；双轮接地，屈膝支撑。 | +28.37 W | 轮驱动提供主要上行机械输出，同时维持平衡。 || 1.31～1.61s* · 减速、短暂反向并吸能 | 两轮反馈短暂转正，最高约+58／+61RPM，反馈力矩仍为负；目标轮速与指令力矩也曾转正。 | -5.79 W | 控制器持续参与纠偏；不是切断驱动后自由滑行。躯干收直、向坡脚回摆的解释与视频／IMU一致，但触发机制未被唯一识别。 || 1.61～2.34s* · 恢复主要驱动方向 | 轮速再转负、反馈力矩仍主要为负；功率重新为正，RR有短暂近零速保持。 | +18.15 W | 调整支撑相对位置后继续推进；不能只用轮速推断机身停住或倒退。 |
+
+[IMG ../plots/rear_wheel_roles/biped-curves.png 43段上坡轮目标、实际反馈、指令力矩与同帧反馈机械功率。底色表示能量流向，不表示开启或关闭控制器。]
+43段上坡轮目标、实际反馈、指令力矩与同帧反馈机械功率。底色表示能量流向，不表示开启或关闭控制器。 点击查看原尺寸。
+#### 轮速为何会反转：平衡纠偏的解释与边界
+
+[IMG ../plots/rear_wheel_roles/biped-posture.png 上坡三阶段视频关键帧与IMU倾斜；这是连续运动中的轮轴响应分段，不是三条独立轨迹或三次上层速度命令。]
+上坡三阶段视频关键帧与IMU倾斜；这是连续运动中的轮轴响应分段，不是三条独立轨迹或三次上层速度命令。 点击查看原尺寸。
+*43段视频与录包时钟尚未标定。目前以容器结束时间减片长并核对动作趋势估算名义起点；三阶段边界和图像／IMU逐帧对应均是暂定。0～2.337s与此前0.6～2.2s的60.8／60.7RPM、+16.77W属于不同统计窗口，不能混用。按7cm轮半径换算约0.532／0.528m/s只是关节轮缘等效速度，不能与App的0.8相减推算滑移。
+
+[IMG ../plots/rear_wheel_roles/biped-stop.png 43段完整上行和停止后轮响应；图中0.6～2.2s为早先内段统计，4.5～9.5s为停止后保持。]
+43段完整上行和停止后轮响应；图中0.6～2.2s为早先内段统计，4.5～9.5s为停止后保持。 点击查看原尺寸。
+
+### 6.7 可确认到哪里：来源、核验与缺失观测
+
+| 材料 | 原始输入／核验方式 || 平地：11／15 | 复用参考会话CRC校验的关节命令／状态；本次核对遥测SHA-256，重算平均轮速和反馈力矩。 || 楼梯／斜坡：20／18／17／28 | 复用原始JointState与命令解码结果；本次从同帧ω×τ和原生帧时间权重重算机械功率。 || 双足上坡：43 | 复用原始MCAP的轮目标、反馈、输入与IMU；本次重算0～2.337s整体和三阶段功率，核对WBC配置哈希。 || 视频接触相位 | 来自原片关键帧观察；楼梯约±0.10s，上坡约±0.15s，下坡约±0.10s。43仅估算对齐，未标定。 || 模型与控制配置 | 直接读取抓包保留的3份YAML，分别保存路径、行号、哈希、轮动作缩放、启用量和增益；模型文件名为配置映射。 |
+
+```
+1: BaseConfig:
+2:   model_type: "Walk"
+3:
+4:   use_debug: true
+5:   dt: 0.01  # 100Hz
+6:
+7:   # policy:
+8:   #   type: "rknn"
+9:   #   device: "rk3588"
+10:   #   path: "./rl_models/model_run.rknn"
+11:   policy:
+12:     type: "onnx"
+13:     device: "cpu"
+14:     # path: "./rl_models/t2_quad_walk_new_0814.onnx"
+15:     path: "./rl_models/t2_quad_walk_0902.onnx"
+16:
+17:   # obs-action nums will be obtained by urdf
+18:   obs_nums: 57
+19:   q_nums: 14
+20:   action_nums: 14
+21:
+22:   joints_name:
+23:     [
+24:       'FL_HIP_ROLL_Joint',
+85:     ]
+86:
+87:   action_scale: [ 0.1, 0.25, 0.25,
+88:                   0.1, 0.25, 0.25,
+89:                   0.1, 0.25, 0.25, 0.0,
+90:                   0.1, 0.25, 0.25, 0.0 ]
+91:   imu_pitch_offset: 0.0
+92:
+93:
+94: ACConfig:
+95:   infer:
+96:     frame_stack: 10
+97:
+98:   clips:
+99:     obs_clip: 50.0
+100:     action_clip: 50.0
+101:
+102:   reduction:
+103:     wheel_reduction: 0.25
+104:     hip_reduction: 0.5
+105:
+106:   action:
+107:     activation: [   1.0, 1.0, 1.0,
+108:                     1.0, 1.0, 1.0,
+109:                     1.0, 1.0, 1.0, 0.0,
+110:                     1.0, 1.0, 1.0, 0.0 ]
+111:   # planner:
+112:   #   enable: false
+113:   #   velocity: 10
+114:   #   acceleration: 10
+115:   #   dt: 1   # ms
+116:
+117:   robot:
+118:     # seq same as action_seq
+119:     # real params
+120:     kps: [
+121:       30.0, 30.0, 30.0,
+122:       30.0, 30.0, 30.0,
+123:       30.0, 30.0, 30.0, 0.0,
+124:       30.0, 30.0, 30.0, 0.0 ]
+125:     kds: [
+126:       0.5, 0.5, 0.5,
+127:       0.5, 0.5, 0.5,
+128:       0.5, 0.5, 0.5, 1.0,
+129:       0.5, 0.5, 0.5, 1.0 ]
+130:     default_dof_pos: [
+131:       0.0, 0.6781, -1.3533,
+132:       0.0, 0.6781, -1.3533,
+133:       0.0, 1.0624, -1.8321, 0.0,
+134:       0.0, 1.0624, -1.8321, 0.0 ]
+135:     default_kp: 30
+136:     default_kd: 1.0
+137:
+138:
+```
+
+```
+1: BaseConfig:
+2:   model_type: "Walk"
+3:
+4:   use_debug: true
+5:   dt: 0.01  # 100Hz
+6:
+7:   # policy:
+8:   #   type: "rknn"
+9:   #   device: "rk3588"
+10:   #   path: "./rl_models/model_run.rknn"
+11:   policy:
+12:     type: "onnx"
+13:     device: "cpu"
+14:     # path: "./rl_models/t2_quad_terrain_0911.onnx"
+15:     path: "./rl_models/t2_quad_terrain_push_0926.onnx"
+16:
+17:   # obs-action nums will be obtained by urdf
+18:   obs_nums: 57
+19:   q_nums: 14
+20:   action_nums: 14
+21:
+22:   joints_name:
+23:     [
+24:       'FL_HIP_ROLL_Joint',
+85:     ]
+86:
+87:   action_scale: [ 0.1, 0.25, 0.25,
+88:                   0.1, 0.25, 0.25,
+89:                   0.1, 0.25, 0.25, 1.0,
+90:                   0.1, 0.25, 0.25, 1.0 ]
+91:   imu_pitch_offset: 0.0
+92:
+93:
+94: ACConfig:
+95:   infer:
+96:     frame_stack: 10
+97:
+98:   clips:
+99:     obs_clip: 50.0
+100:     action_clip: 50.0
+101:
+102:   reduction:
+103:     wheel_reduction: 1.0
+104:     hip_reduction: 0.5
+105:
+106:   action:
+107:     activation: [   1.0, 1.0, 1.0,
+108:                     1.0, 1.0, 1.0,
+109:                     1.0, 1.0, 1.0, 1.0,
+110:                     1.0, 1.0, 1.0, 1.0 ]
+111:   # planner:
+112:   #   enable: false
+113:   #   velocity: 10
+114:   #   acceleration: 10
+115:   #   dt: 1   # ms
+116:
+117:   robot:
+118:     # seq same as action_seq
+119:     # real params
+120:     kps: [
+121:       30.0, 32.0, 30.0,
+122:       30.0, 32.0, 30.0,
+123:       30.0, 30.0, 30.0, 0.0,
+124:       30.0, 30.0, 30.0, 0.0 ]
+125:     kds: [
+126:       0.5, 0.5, 0.5,
+127:       0.5, 0.5, 0.5,
+128:       0.5, 0.5, 0.5, 0.5,
+129:       0.5, 0.5, 0.5, 0.5 ]
+130:     default_dof_pos: [
+131:       0.0, 0.60, -1.3533,
+132:       0.0, 0.60, -1.3533,
+133:       0.0, 1.0624, -1.8321, 0.0,
+134:       0.0, 1.0624, -1.8321, 0.0 ]
+135:     default_kp: 30
+136:     default_kd: 1.0
+137:
+138:
+```
+
+```
+1: BaseConfig:
+2:   model_type: "Walk"
+3:
+4:   use_debug: true
+5:   dt: 0.01  # 100Hz
+6:
+7:   # policy:
+8:   #   type: "rknn"
+9:   #   device: "rk3588"
+10:   #   path: "./rl_models/model_run.rknn"
+11:   policy:
+12:     type: "onnx"
+13:     device: "cpu"
+14:     # path: "./rl_models/wbc_delay0110.onnx"
+15:     # path: "./rl_models/t1_bi_wbc_v1.0_0110_delay.onnx"
+16:     # path: "./rl_models/wbc_terrain_lift0515.onnx"
+17:     # path: "./rl_models/wbc2026071201.onnx"
+18:     # path: "./rl_models/wbcterrain2026081801.onnx"
+19:     # path: "./rl_models/wbc_terrain20260807.onnx"
+20:     # path: "./rl_models/wbcterrain2026083102.onnx"
+21:     path: "./rl_models/wbcterrain2026092602.onnx"
+22:
+23:
+24:   # obs-action nums will be obtained by urdf
+85:       'RL_KNEE_Joint',
+86:       'RL_FOOT_Joint',
+87:
+88:       'RR_HIP_ROLL_Joint',
+89:       'RR_HIP_PITCH_Joint',
+90:       'RR_KNEE_Joint',
+91:       'RR_FOOT_Joint',
+92:     ]
+93:
+94:   action_scale: [ 0.1, 0.1, 0.1,
+95:                   0.1, 0.1, 0.1,
+96:                   0.1, 0.2, 0.2, 2.0,
+97:                   0.1, 0.2, 0.2, 2.0 ]
+98:
+99:   imu_pitch_offset: 0.0
+100:
+101:
+102: ACConfig:
+103:   infer:
+104:     frame_stack: 10
+105:
+106:   clips:
+107:     obs_clip: 20.0
+108:     action_clip: 20.0
+109:
+110:   reduction:
+111:     wheel_reduction: 1.0
+112:     hip_reduction: 0.0
+113:
+114:   # planner:
+115:   #   enable: false
+116:   #   velocity: 10
+117:   #   acceleration: 10
+118:   #   dt: 1   # ms
+119:
+120:   robot:
+121:     # seq same as action_seq
+122:     # real params
+123:     kps: [
+124:       1.0, 0.5, 0.5,
+125:       1.0, 0.5, 0.5,
+126:       180.0, 30.0, 30.0, 0.0,
+127:       180.0, 30.0, 30.0, 0.0 ]
+128:     kds: [
+129:       0.2, 0.2, 0.2,
+130:       0.2, 0.2, 0.2,
+131:       1.5, 1.0, 1.0, 0.5,
+132:       1.5, 1.0, 1.0, 0.5 ]
+133:
+134:     default_dof_pos: [
+135:       0.0, 1.57080, 0.6302,
+136:       0.0, 1.57080, 0.6302,
+137:       0.0, 1.91986, -0.6579, 0.0,
+138:       0.0, 1.91986, -0.6579, 0.0 ]
+```
+
+下载本模块数据与核验记录 · 下载指定会话的相关问答 · 打开参考会话

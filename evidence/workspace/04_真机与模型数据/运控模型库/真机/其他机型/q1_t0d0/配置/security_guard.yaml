@@ -1,0 +1,25 @@
+# 键名须与 C++ 中 mc::runner::parameter::SecurityGuard 字段一致：cmd_guard、body_posture_guard（勿用 CommandGuard/BodyPostureGuard）
+cmd_guard:
+  expiration_time_ms: 200 # unit: ms
+
+body_posture_guard:
+  fall_count_threshold: 1    # 连续超阈值次数上限
+  fall_delta_threshold: 40.0  # 越小越容易触发防摔
+  stand_arm_delta: 45.0       # 站立阶段解锁阈值（越大越早解锁）
+  # Q1 防摔监控动作列表
+  monitored_actions_q1:
+    - BIPED_WALK_RUN
+    - BIPED_BLIND_TERRAIN
+    - BIPED_WHOLE_BODY_CTRL
+    - BIPED_RECORD_UPPER
+    - BIPED_WALK_RUN_DEFAULT
+  # Q1 delta+gyro 方案A：通道2。gyro_norm_threshold_rad_s<=0 时仅通道1；启用通道2 时必须配置 fall_delta_soft_threshold>0
+  gyro_norm_threshold_rad_s: 6.0   # 躯干 |ω| 超过此值(rad/s) 且 delta>软门槛 时累计通道2
+  fall_delta_soft_threshold: 48.0  # 通道2 的 delta 软门槛（deg），必填（启用通道2 时）
+  gyro_fall_count_threshold: 3     # 通道2 连续满足次数
+
+data_timeout_guard:
+  enabled: true
+  imu_timeout_ms: 10    # IMU 数据接收超时阈值（ms）
+  joint_timeout_ms: 10  # Joint 数据接收超时阈值（ms）
+  hds_report_interval_ms: 1000  # 持续超时期间的 HDS 周期性上报间隔（ms）

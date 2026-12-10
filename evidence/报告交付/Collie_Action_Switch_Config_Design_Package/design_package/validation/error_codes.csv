@@ -1,0 +1,47 @@
+﻿code,category,message,expected_behavior
+ASW-S001,schema,缺少必填字段,reject_load
+ASW-S002,schema,字段类型错误,reject_load
+ASW-S003,schema,非法枚举值,reject_load
+ASW-S004,schema,未知字段（strict document）,reject_load
+ASW-R001,reference,Action ID 引用不存在,reject_load
+ASW-R002,reference,Transition/Profile 引用不存在,reject_load
+ASW-R003,reference,GuardSet 引用不存在,reject_load
+ASW-R004,reference,Signal 引用不存在,reject_load
+ASW-R005,reference,Scope/Ownership 引用不存在,reject_load
+ASW-R006,reference,RecoveryRule 引用不存在,reject_load
+ASW-G001,graph,跨形态普通边未经过 Q2B/B2Q,reject_load
+ASW-G002,graph,PASSIVE_OUTPUT 存在软件普通后继,reject_load
+ASW-G003,graph,恢复完成边错误标为 normal,reject_load
+ASW-G004,graph,Scenario 边端点不连续或引用缺失,reject_load_or_review
+ASW-G005,graph,存在重复 edge_id / Action ID,reject_load
+ASW-C001,context,Context 缺少必填键,reject_request
+ASW-C002,context,Context 枚举未知或 raw 值未映射,reject_request
+ASW-C003,context,DAMPING_SAFE reset 缺 form/return_anchor,reject_request
+ASW-C004,context,平行边匹配不唯一,reject_request
+ASW-P001,profile,Profile 参数缺失,block_edge
+ASW-P002,profile,Profile 参数单位错误,reject_load
+ASW-P003,profile,Profile 前提 Guard 不满足/未知,wait_or_reject
+ASW-P004,profile,不支持的 Profile/参数字段,reject_load
+ASW-U001,unit,物理量缺 unit/frame,reject_load
+ASW-U002,unit,时间单位不是 ms,reject_load
+ASW-U003,unit,向量维度/坐标 frame 不匹配,reject_load
+ASW-O001,ownership,Overlay 与 base scope 重叠,reject_load
+ASW-O002,ownership,同一 scope 存在多个 writer,runtime_fault
+ASW-O003,ownership,handoff 无 epoch 或 epoch 不匹配,runtime_fault
+ASW-O004,ownership,等待期间源 writer 被撤销（控制空窗）,runtime_fault
+ASW-V001,value,安全关键字段仍 pending,block_edge
+ASW-V002,value,pending 被当作 0/默认值,reject_load
+ASW-V003,value,负 timeout/rate/limit,reject_load
+ASW-V004,value,未知信号/过期信号未按 unknown 处理,reject_request
+ASW-RC001,recovery,RecoveryRule 重叠但无优先级/互斥,reject_load
+ASW-RC002,recovery,同级 RecoveryRule 多命中,safety_reclassify
+ASW-RC003,recovery,ABORT/COMPLETE 双分支或重复切换,safety_reclassify
+ASW-RC004,recovery,RecoveryRule 目标 Action 不在验证域,block_edge
+ASW-H001,hardware,HARDWARE bypass 依赖普通准入,reject_load
+ASW-H002,hardware,PASSIVE_OUTPUT 被配置软件后继,reject_load
+ASW-L001,lifecycle,under_review/blocked 对象被请求,reject_request
+ASW-L002,lifecycle,未提供 evidence_ref 却升级 verified,reject_load
+ASW-M001,migration,旧 ID 重命名未提供映射,reject_load
+ASW-M002,migration,T1 数值/拓扑被直接复制到 Collie,reject_load
+ASW-B001,build,配置 hash/版本与 source workbook 不一致,reject_publish
+ASW-B002,build,staging 校验失败仍覆盖旧包,reject_publish

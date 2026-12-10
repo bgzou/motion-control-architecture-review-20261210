@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>双目 RGB 楼梯运控：硬件适配、MuJoCo 仿真与训练验收</title>
+<style>
+:root{--ink:#172234;--sub:#546176;--muted:#788499;--edge:#dbe1e9;--pale:#f5f7fa;--red:#c8102e;--redlight:#fff3f4;--blue:#1e5280;--bluebg:#eef5fb;--green:#21674d;--greenbg:#eff8f3;--amber:#9a6217;--amberbg:#fff7e9;--font:'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Arial',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f1f4f7;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.7}a{color:#165a90;text-decoration:none}a:hover{text-decoration:underline}code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}code{background:#edf1f5;border-radius:3px;padding:1px 4px;font-size:.9em}sup{font-size:.75em}
+.layout{display:grid;grid-template-columns:248px minmax(0,1fr);max-width:1660px;margin:auto;min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid var(--edge);padding:25px 17px 22px;overflow-y:auto;scrollbar-width:thin}.brand{display:flex;align-items:center;gap:10px;padding:3px 10px 20px;border-bottom:1px solid var(--edge)}.brand .mark{height:29px;width:7px;background:var(--red);border-radius:2px}.brand strong{font-size:16px;line-height:1.25}.brand small{display:block;font-size:10.5px;letter-spacing:1.2px;color:var(--muted);font-weight:500;margin-top:5px}.sidecap{font-size:11px;letter-spacing:1px;color:#9ba6b5;margin:19px 11px 9px}.nav a{display:block;border-radius:6px;padding:9px 11px;margin:2px 0;font-size:12.5px;color:#47566b}.nav a:hover{background:#f6f7f9;text-decoration:none}.nav a.active{background:#fff0f1;color:#ae1731;font-weight:700;border-left:3px solid var(--red);padding-left:8px}.sidebar .foot{margin:28px 9px 0;padding-top:13px;border-top:1px solid var(--edge);font-size:11px;color:var(--muted)}.content{min-width:0;padding:29px 34px 58px;max-width:1340px;width:100%;margin:auto}.head{background:#fff;border:1px solid var(--edge);border-top:5px solid var(--red);border-radius:8px;padding:32px 36px 26px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--red)}h1{font-size:30px;line-height:1.26;letter-spacing:-.5px;margin:10px 0 9px}h2{font-size:21px;letter-spacing:-.35px;margin:0}h3{font-size:15.4px;margin:0 0 9px}h4{font-size:13px;margin:0 0 6px}.subtitle{font-size:14.5px;color:var(--sub);max-width:960px}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.tag{font-size:11px;border:1px solid #dce2e9;background:#f8fafc;border-radius:3px;padding:3px 8px;color:#536177}.head .verdict{border-left:3px solid var(--red);background:#fbf7f7;margin-top:20px;padding:12px 15px;font-size:14px}.section{margin-top:22px;background:#fff;border:1px solid var(--edge);border-radius:8px;padding:24px 26px 25px;scroll-margin-top:15px}.sectionhead{display:flex;gap:13px;align-items:flex-start;border-bottom:1px solid var(--edge);padding-bottom:15px;margin-bottom:17px}.num{font-weight:800;color:var(--red);border:1px solid #f0c2ca;background:var(--redlight);border-radius:4px;font-size:12px;padding:2px 8px}.section-desc{color:var(--sub);margin:6px 0 0;font-size:12.5px}.lead{font-size:14px;color:#3f4b5d;margin:0 0 14px}.grid2,.grid3,.grid4{display:grid;gap:12px}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{border:1px solid var(--edge);border-radius:6px;padding:14px 15px;min-width:0;background:#fff}.tile.gray{background:#fbfcfd}.tile .cap{font-size:10.5px;color:var(--muted);letter-spacing:.5px}.tile .big{font-size:21px;font-weight:800;line-height:1.2;margin:6px 0}.tile p{font-size:12px;color:#536176;margin:5px 0 0}.tile strong{font-size:13px}.tile.red{border-left:3px solid var(--red)}.tile.blue{border-left:3px solid #3881ae}.tile.green{border-left:3px solid #3b9365}.tile.amber{border-left:3px solid #ca9238}.note{padding:10px 13px;border-left:3px solid #47789d;background:var(--bluebg);font-size:12.5px;color:#354e65;margin:13px 0;border-radius:0 4px 4px 0}.note.warn{background:var(--amberbg);border-color:#c08a3e;color:#655033}.note.critical{background:var(--redlight);border-color:var(--red);color:#74303d}.small{font-size:12px;color:var(--sub)}.tiny{font-size:11px;color:var(--muted)}.tablewrap{overflow-x:auto;border:1px solid var(--edge);border-radius:5px;margin:12px 0}.data{border-collapse:collapse;width:100%;font-size:12px;line-height:1.56;min-width:700px}.data th{background:#f0f3f7;color:#38465c;text-align:left;font-size:11.5px;font-weight:700;white-space:nowrap;padding:10px 11px;border-bottom:1px solid #d5dce5}.data td{padding:9px 11px;vertical-align:top;border-bottom:1px solid #e9edf2}.data tr:last-child td{border-bottom:0}.data tr:nth-child(even) td{background:#fafbfd}.data .key{font-weight:700;color:#253b53;white-space:nowrap}.data .no{font-weight:700;color:#a72b3f}.chip{font-size:10.5px;display:inline-block;padding:1px 6px;border-radius:3px;font-weight:700;background:#eef1f5;color:#52657d;white-space:nowrap}.chip.p0{color:#ad2035;background:#fae7ea}.chip.p1{color:#966119;background:#fff1d8}.chip.ok{color:#206445;background:#e7f4ec}.chip.info{background:#e7effb;color:#205583}.formula{font-family:Georgia,'Times New Roman',serif;text-align:center;padding:14px 12px;background:#f6f8fb;border:1px solid #e6ebf1;border-radius:5px;margin:12px 0;font-size:19px;line-height:1.6;color:#162b45}.formula .ann{display:block;font:11px var(--font);color:#738096;margin-top:4px}.graphcard{border:1px solid var(--edge);border-radius:6px;padding:13px;background:#fcfdfe}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:12px 0}.field label{font-size:11px;color:#5e6e81;display:block;margin-bottom:3px;font-weight:700}.field input,.field select{width:100%;height:35px;padding:5px 9px;border:1px solid #ccd5df;border-radius:4px;background:white;color:#1c2a3c;font-size:13px;outline-color:#b23b4e}.measure{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.measure>div{border:1px solid #e2e8ef;background:#fff;padding:10px;border-radius:5px}.measure b{display:block;font-size:20px;line-height:1.25;color:#1a435e}.measure small{font-size:10px;color:#6a778a}.svgplot{width:100%;height:auto;display:block}.stepflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:16px 0 3px}.step{background:#f8fafc;border:1px solid #d6dfe9;border-top:3px solid var(--red);border-radius:5px;padding:13px;position:relative;min-height:122px}.step:not(:last-child)::after{content:'→';position:absolute;right:-15px;top:42%;background:#fff;color:#c8102e;font-size:20px;z-index:1;line-height:1}.step h4{font-size:13px;margin-bottom:5px}.step p{font-size:11.5px;line-height:1.6;color:#5c6a7d;margin:0}.lane{border:1px solid #d9e0e8;border-radius:5px;display:grid;grid-template-columns:115px 1fr;overflow:hidden;margin:7px 0}.lane .lname{background:#ecf0f5;padding:12px 10px;font-size:11px;font-weight:700;display:flex;align-items:center}.lane .blocks{padding:9px;display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}.lane .blocks>span{font-size:11.2px;color:#294157;border:1px solid #e2e7ee;border-radius:3px;padding:6px 8px;background:#fff}.lane .blocks .arr{background:transparent;border:0;padding:6px 1px;color:var(--red);font-weight:800}.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}.compare>div{border:1px solid var(--edge);border-radius:5px;padding:13px 15px}.compare .yes{border-left:3px solid #2e7f5b}.compare .no{border-left:3px solid #bc5462}ul.compact,ol.compact{margin:6px 0 0;padding-left:20px}ul.compact li,ol.compact li{margin:4px 0}.split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:15px;align-items:start}.figure{margin:0;border:1px solid #e0e5ed;border-radius:6px;background:#fcfdfd;padding:12px}.figure figcaption{font-size:11px;color:#718095;margin-top:7px}.callout{font-size:12.5px;font-weight:600;background:#f7f8fa;padding:10px 12px;border:1px solid #e3e7ed;border-radius:4px;margin:11px 0}.phase{display:grid;grid-template-columns:86px 1fr;gap:9px;padding:9px 0;border-bottom:1px solid #edf0f4}.phase:last-child{border:0}.phase .phaseid{color:var(--red);font-weight:800;font-size:12px}.phase h4{margin:0 0 3px}.phase p{margin:0;font-size:12px;color:var(--sub)}.kpi{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.kpi span{font:11px var(--font);padding:2px 7px;background:#edf2f7;border-radius:3px;color:#485b70}.sources{margin:0;padding-left:20px;font-size:12px}.sources li{margin:8px 0}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#708094}.swatch{display:inline-block;width:11px;height:4px;vertical-align:middle;margin-right:4px;border-radius:2px}.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}.btn{appearance:none;border:1px solid #bdcad8;border-radius:4px;padding:8px 12px;color:#334c67;background:#fff;font-size:11.5px;font-weight:700;cursor:pointer}.btn:hover{background:#f5f8fb}.btn.red{color:#fff;background:#c8102e;border-color:#c8102e}.btn.red:hover{background:#a90823}.completion{font-size:10px;color:#778599}.timeline{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}.timeline span{border:1px solid #dce2e8;background:#f9fafb;font-size:11px;padding:5px 8px;border-radius:4px}.footer{padding:22px 2px 10px;color:#8b96a5;font-size:11px;text-align:right}.nowrap{white-space:nowrap}button:focus-visible,input:focus-visible{outline:2px solid #ba2642;outline-offset:2px}
+@media(max-width:1200px){.layout{grid-template-columns:200px minmax(0,1fr)}.sidebar{padding-left:9px;padding-right:9px}.content{padding:22px}.grid4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:950px){.layout{display:block}.sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--edge);padding:13px 17px}.brand{padding:5px 2px 8px}.nav{display:flex;overflow-x:auto}.nav a{white-space:nowrap}.sidecap,.sidebar .foot{display:none}.content{padding:15px}.head{padding:23px}.section{padding:20px}.stepflow{grid-template-columns:repeat(2,1fr)}.step::after{display:none}.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){h1{font-size:23px}h2{font-size:18px}.grid2,.grid3,.grid4,.compare{grid-template-columns:minmax(0,1fr)}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.stepflow{grid-template-columns:1fr}.measure{grid-template-columns:1fr}.lane{grid-template-columns:80px 1fr}.head,.section{border-radius:0}.content{padding:6px}}
+@media print{body{background:#fff}.layout{display:block}.sidebar,.tools{display:none}.content{padding:0;max-width:none}.head,.section{break-inside:avoid-page;border-color:#d7dce2}.section{margin-top:12px;padding:15px 18px}.head{padding:18px 20px}a{color:#1f4e73}.field input{border:0;border-bottom:1px solid #ddd}.formula{font-size:16px}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><span class="mark"></span><div><strong>楼梯视觉运控评估</strong><small>STEREO RGB × LOCOMOTION</small></div></div>
+  <div class="sidecap">目录 · 技术决策</div>
+  <nav class="nav" id="sideNav">
+    <a href="#decision">01 / 结论与判定链</a><a href="#requirements">02 / 任务与可观测性</a><a href="#optics">03 / 双目成像与误差</a><a href="#geometry">04 / 相机安装和盲区</a><a href="#mujoco">05 / MuJoCo 实现</a><a href="#policy">06 / 策略训练路线</a><a href="#experiments">07 / 对照实验和验收</a><a href="#hardware">08 / 硬件参数对齐</a><a href="#execution">09 / 落地顺序与产出</a><a href="#references">10 / 资料与边界</a>
+  </nav>
+  <div class="foot">技术研究与工程评审稿<br>2026-11-25 · 单文件离线版<br>交互计算基于理想简化模型</div>
+</aside>
+<main class="content">
+<header class="head">
+  <div class="eyebrow">ROBOT PERCEPTIVE LOCOMOTION / DESIGN REVIEW</div>
+  <h1>一对双目 RGB 够不够支撑楼梯运控？</h1>
+  <div class="subtitle">从视野覆盖、双目测量精度、运动中图像质量，到 MuJoCo 感知—策略—执行闭环的系统评估。最终产出是能否采用单组双目、相机安装怎么选、应当向硬件团队要求什么的可测量结论。</div>
+  <div class="meta"><span class="tag">对象：两颗同步 RGB 组成的单组双目</span><span class="tag">任务：上楼 / 下楼 / 斜向接近</span><span class="tag">路线：理想环境 → 有限视野 → 真实双目 → RL</span><span class="tag">示例频率：策略 50 Hz</span><span class="tag">2026-11-25</span></div>
+  <div class="verdict"><b>当前判断：</b>单组双目 RGB <b>在一定机器人结构、安装角度、速度和环境范围内可能足够</b>，但不能从“有两颗 RGB”直接得出结论。必须同时过 <b>视野、几何误差、有效数据率、控制成功率</b> 四道门。<b>下楼的近场盲区</b>与<b>低纹理台阶边缘</b>通常更值得先测。</div>
+</header>
+
+<section class="section" id="decision">
+  <div class="sectionhead"><span class="num">01</span><div><h2>判定逻辑：先找信息瓶颈，再决定是否加相机</h2><p class="section-desc">“策略没走好”不等于“相机不够”。先把机器人运动能力、几何覆盖、视觉测量和网络训练分离。</p></div></div>
+  <div class="stepflow">
+    <div class="step"><h4>① 理想地形策略</h4><p>给 RL 真值高度场 / 台阶几何。仍不能稳定上下楼，先检查机器人运动学、动力学、动作空间和奖励。</p><p><span class="chip p0">未通过：非相机问题</span></p></div>
+    <div class="step"><h4>② 单双目视野真值</h4><p>只给两摄像头实际能看见的理想深度 / 局部高度。若失败明显，检查安装位置、近距盲区和历史信息。</p><p><span class="chip p0">未通过：可观测性不足</span></p></div>
+    <div class="step"><h4>③ 真实双目视觉</h4><p>MuJoCo 左右 RGB → 实际匹配算法 → 有效掩码、时延和误差。如果在这一层下降，定位为传感器或视觉算法问题。</p><p><span class="chip p1">未通过：成像 / 深度质量</span></p></div>
+    <div class="step"><h4>④ 在线视觉策略</h4><p>真实观测、延迟、50 Hz 控制闭环。用相同测试集与视觉真值策略比较，判断训练与部署链路是否够用。</p><p><span class="chip ok">通过：单组双目可行</span></p></div>
+  </div>
+  <div class="grid3" style="margin-top:14px">
+    <div class="tile green"><strong>可能够用的条件</strong><p>踏面与前沿始终在有效视野；近场未被机身遮挡；低纹理条件下深度可用；实测延迟没有吃掉动作预判时间。</p></div>
+    <div class="tile amber"><strong>应先调整配置</strong><p>近场看不见，但改变安装高度 / 俯仰 / 视场能补足；或精度不足，但提高有效像素、基线、短曝光能解决。</p></div>
+    <div class="tile red"><strong>考虑第二视角的条件</strong><p>单组双目无法同时覆盖前方预判距离和脚前方危险区域，且调姿、减速、历史地图仍不能满足控制验收。</p></div>
+  </div>
+  <p class="note">先不讨论模型有多复杂。单组双目如果在关键时间看不到台阶边缘，增加 CNN、Transformer 或训练量，都不能稳定补出从未进入图像的信息；只能利用运动历史、接触信息或保守动作减少风险。</p>
+</section>
+
+<section class="section" id="requirements">
+  <div class="sectionhead"><span class="num">02</span><div><h2>首先明确：爬楼时到底需要看见什么？</h2><p class="section-desc">以“即将发生的足端接触”为中心评价，而不是只算整幅深度图的平均误差。</p></div></div>
+  <div class="grid4">
+    <div class="tile gray"><div class="cap">01 / 近端几何</div><strong>下一阶台阶立面</strong><p>高度差、最近前沿与身体距离，影响抬脚高度、落脚时刻及碰撞风险。</p></div>
+    <div class="tile gray"><div class="cap">02 / 可落脚区域</div><strong>踏面可用范围</strong><p>前沿与后沿位置、踏面宽度、是否已有足端占据或遮挡。</p></div>
+    <div class="tile gray"><div class="cap">03 / 身体与台阶</div><strong>相对姿态</strong><p>楼梯轴线方向、机器人偏航与横向偏移、局部高度变化。</p></div>
+    <div class="tile gray"><div class="cap">04 / 状态与历史</div><strong>已观察但暂时不可见</strong><p>来自历史深度、IMU、关节位置与接触的估计；不得直接读取仿真真值。</p></div>
+  </div>
+  <div class="split" style="margin-top:15px">
+    <div>
+      <h3>上楼、下楼应当分开建模</h3>
+      <div class="tablewrap"><table class="data"><thead><tr><th>场景</th><th>主要视觉信息</th><th>常见失败方式</th><th>验收时特别观察</th></tr></thead><tbody>
+        <tr><td class="key">上楼</td><td>下一阶立面高度、踏面位置和足端抬升空间</td><td>误判高度、脚尖碰立面、落脚太靠近前沿</td><td>足端净空、前沿定位误差、落脚支撑裕量</td></tr>
+        <tr><td class="key">下楼</td><td>脚前方下降边沿、下一级踏面位置、台阶深度</td><td>近场盲区、前脚踩空、下探不足、落脚点不确定</td><td>下降沿提前可见距离、首次落脚前的新鲜观测</td></tr>
+        <tr><td class="key">斜向 / 转向</td><td>左右踏面边界、横向角度、两侧不同高度</td><td>一侧视野不足、台阶边缘遮挡、接触顺序不稳</td><td>双目重叠区域、侧向可见率、支撑多边形裕量</td></tr>
+      </tbody></table></div>
+    </div>
+    <div>
+      <h3>建议第一轮使用的任务包络 <span class="chip info">仅示例</span></h3>
+      <div class="tablewrap"><table class="data" style="min-width:0"><thead><tr><th>变量</th><th>初始试验范围</th></tr></thead><tbody>
+        <tr><td>台阶高度 <i>h</i></td><td>0.10–0.22 m，先筛选机体可跨越范围</td></tr>
+        <tr><td>踏面深度 <i>l</i></td><td>0.22–0.35 m</td></tr>
+        <tr><td>接近速度</td><td>0.1 / 0.3 / 0.5 m·s⁻¹</td></tr>
+        <tr><td>接近角度</td><td>0° / ±15° / ±25°</td></tr>
+        <tr><td>典型地面</td><td>木纹、粗糙灰面、纯色、亮面、暗光</td></tr>
+        <tr><td>方向</td><td>上楼、下楼、平台进出、停顿再起步</td></tr>
+      </tbody></table></div>
+      <p class="tiny">这些是实验维度而非目标平台规格，也不是楼梯设计标准。必须根据机器人腿长、最大抬脚高度、足长、控制误差重新设限。</p>
+    </div>
+  </div>
+  <p class="callout">一个对控制更有意义的量：在第 <i>k</i> 次落脚决策时，目标踏面及危险边沿是否有足够近期、可信的观测，且预测落脚区域包含可用支撑面积。</p>
+</section>
+
+<section class="section" id="optics">
+  <div class="sectionhead"><span class="num">03</span><div><h2>双目测距不是一个“精度”参数：距离、基线与图像质量共同决定</h2><p class="section-desc">以下理想公式适用于已标定、已校正、近似平行的双目。真实误差还包括标定、同步、匹配失败和离群点。</p></div></div>
+  <div class="grid2">
+    <div>
+      <div class="formula">Z = <span style="display:inline-block;vertical-align:middle;text-align:center"><span style="display:block;border-bottom:1px solid #27435e;padding:0 8px">f<sub>x</sub> B</span><span style="display:block">d</span></span> &nbsp;&nbsp;,&nbsp; σ<sub>Z</sub> ≈ <span style="display:inline-block;vertical-align:middle;text-align:center"><span style="display:block;border-bottom:1px solid #27435e;padding:0 8px">Z²</span><span style="display:block">f<sub>x</sub> B</span></span> σ<sub>d</sub><span class="ann">Z：光轴方向距离；B：两相机基线；fₓ：水平焦距（像素）；d：视差（像素）；σd：匹配误差尺度</span></div>
+      <p class="small"><b>结论：</b>在相同匹配误差下，距离加倍，深度误差约增加四倍；增加有效基线或焦距有利于远处精度，但也可能缩小公共视野、增加近距遮挡或损失广角覆盖。增加分辨率只有在光学质量、曝光和真实匹配都跟得上时才有效。</p>
+      <div class="fields">
+        <div class="field"><label for="base">基线 B（mm）</label><input id="base" type="number" min="20" max="500" step="10" value="100"></div>
+        <div class="field"><label for="fpx">焦距 fₓ（px）</label><input id="fpx" type="number" min="100" max="3000" step="20" value="420"></div>
+        <div class="field"><label for="sigmad">匹配误差 σd（px）</label><input id="sigmad" type="number" min="0.05" max="5" step="0.05" value="0.5"></div>
+      </div>
+      <div class="measure">
+        <div><b id="e1">11.9 mm</b><small>1.0 m 理想深度误差尺度</small></div><div><b id="e15">26.8 mm</b><small>1.5 m 理想深度误差尺度</small></div><div><b id="e2">47.6 mm</b><small>2.0 m 理想深度误差尺度</small></div>
+      </div>
+      <p class="tiny">这里的 σZ 不是实测总误差或 95% 误差；若 σd 只是一个假设，就只能得到理论敏感度。应使用实机不同材料、运动状态的实测视差误差分布替换。</p>
+    </div>
+    <div class="graphcard">
+      <h4>理论深度误差随距离变化（可调整左侧参数）</h4>
+      <svg id="depthPlot" class="svgplot" viewBox="0 0 560 330" role="img" aria-label="深度误差随距离上升的曲线">
+        <rect x="58" y="18" width="464" height="263" fill="#fff" stroke="#e1e6ec"/><g id="plotGrid"></g><path id="depthCurve" d="" fill="none" stroke="#c8102e" stroke-width="3" stroke-linejoin="round"/><g id="plotPoints"></g>
+        <text x="290" y="318" text-anchor="middle" font-size="13" fill="#64748b">目标距离 Z（m）</text><text x="16" y="149" transform="rotate(-90,16,149)" text-anchor="middle" font-size="12" fill="#64748b">σZ（mm）</text>
+      </svg>
+      <div class="legend"><span><i class="swatch" style="background:#c8102e"></i>纯几何传播项</span><span>不含错误匹配、失效点和外参误差</span></div>
+    </div>
+  </div>
+  <div class="split" style="margin-top:18px">
+    <div>
+      <h3>快速运动时，曝光时间和硬件同步不能忽略</h3>
+      <div class="formula" style="font-size:17px">Δu<sub>blur</sub> ≈ f<sub>x</sub> (v<sub>⊥</sub>/Z + |ω|) T<sub>exp</sub><span class="ann">估计运动导致的像素拖影：横向相对速度、角速度、曝光时间均会影响</span></div>
+      <div class="formula" style="font-size:17px">Δu<sub>skew</sub> ≈ f<sub>x</sub> (v<sub>⊥</sub>/Z + |ω|) |Δt<sub>LR</sub>|<span class="ann">左右相机时间偏差引入的像素不一致量级，不代表所有方向均加到视差上</span></div>
+      <div class="fields">
+        <div class="field"><label>横向速度上界 v⊥（m/s）</label><input id="vTrans" type="number" min="0" max="3" step="0.1" value="0.5"></div>
+        <div class="field"><label>相机角速度上界 ω（rad/s）</label><input id="omega" type="number" min="0" max="5" step="0.1" value="0.6"></div>
+        <div class="field"><label>目标距离 Z（m）</label><input id="targetZ" type="number" min="0.2" max="5" step="0.1" value="1"></div>
+        <div class="field"><label>曝光 Texp（ms）</label><input id="exposure" type="number" min="0.1" max="30" step="0.5" value="4"></div>
+        <div class="field"><label>左右时间偏差（ms）</label><input id="sync" type="number" min="0" max="20" step="0.1" value="1"></div>
+        <div class="field"><label>允许偏差预算（px）</label><input id="pixelBudget" type="number" min="0.1" max="10" step="0.1" value="0.5"></div>
+      </div>
+      <div class="measure"><div><b id="blur">1.85 px</b><small>近似曝光拖影</small></div><div><b id="skew">0.46 px</b><small>近似不同步像移</small></div><div><b id="maxSkew">1.08 ms</b><small>给定像素预算下的时间偏差上界</small></div></div>
+      <p class="tiny">此处计算针对图像中局部特征、以横向平移和相关角速度近似，是硬件早期量级估算。真实滚动快门、立体外参、相机运动方向与图像位置需要使用投影模型或实测。</p>
+    </div>
+    <div>
+      <h3>造成“深度质量差”的四种不同机制</h3>
+      <div class="tablewrap"><table class="data" style="min-width:0"><thead><tr><th>机制</th><th>相机指标 / 后果</th><th>要看什么图</th></tr></thead><tbody>
+        <tr><td class="key">几何分辨率不足</td><td>基线小、有效焦距小、距离远</td><td>误差随距离曲线；台阶前沿误差</td></tr>
+        <tr><td class="key">匹配失效</td><td>纯色、反光、重复纹理、阴影、遮挡</td><td>有效像素率；错误匹配和空洞掩码</td></tr>
+        <tr><td class="key">动态成像退化</td><td>运动模糊、滚动快门、左右时间差</td><td>运动时 P95 误差；拖影像素</td></tr>
+        <tr><td class="key">时空对齐错误</td><td>外参漂移、图像陈旧、IMU/相机错时</td><td>映射到机身坐标后边沿漂移</td></tr>
+      </tbody></table></div>
+      <div class="note warn">不要用“MuJoCo 真值深度 + 一点高斯噪声”直接代表双目 RGB。它无法体现纯色踏面上的大片无效区域、立面交界处的视差错误和自遮挡。</div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="tile blue"><h3>新鲜度预算：看到之后还来不来得及动作？</h3><p><b>可行动时间</b>可先按 <span class="mono">T_available ≈ (d_first − d_commit) / v</span> 估算，其中 d_first 是首次可靠观测距危险沿的距离，d_commit 是最晚开始准备动作的距离。对比 <b>图像帧龄 + 感知/策略/执行延迟 + 机械动作准备时间</b>，剩余量须有安全裕量。</p><p>例：从 0.35 m 看到边沿，到 0.15 m 前必须开始动作，以 0.5 m/s 接近时仅有约 0.40 s；若视觉到关节生效需 40 ms、机械提前准备需 300 ms，则留给波动和误差的空间约 60 ms。<b>这些数值只是方法示例。</b></p></div>
+    <div class="tile red"><h3>误差预算：深度误差怎么影响脚尖和落脚？</h3><p>对某个动作，应分别测量 <b>台阶几何误差、机身姿态/外参误差、执行器跟踪误差</b> 向脚端净空和踏面支撑裕量的传播。用联合仿真或保守上界分配误差，而不是把全图深度 RMSE 直接当作机器人安全性。</p><p>例如预留脚尖净空只有 40 mm，而视觉高度误差 P95 已有 30 mm，通常缺乏足够空间容纳姿态和执行误差；但是否失败仍取决于误差方向、动作轨迹和相关性。</p></div>
+  </div>
+</section>
+
+<section class="section" id="geometry">
+  <div class="sectionhead"><span class="num">04</span><div><h2>一对相机最大的结构性约束：前方预判距离 vs. 脚下近场盲区</h2><p class="section-desc">能测 2 m 外的台阶，并不代表下降沿进入足端前仍可见。相机安装决定哪些信息从物理上可用。</p></div></div>
+  <div class="split">
+    <div>
+      <div class="fields">
+        <div class="field"><label>光心离地 h（m）</label><input id="camH" type="number" min="0.2" max="1.5" step="0.05" value="0.55"></div>
+        <div class="field"><label>向下俯仰 θ（°）</label><input id="camPitch" type="number" min="0" max="85" step="5" value="30"></div>
+        <div class="field"><label>垂直视场 VFOV（°）</label><input id="vfov" type="number" min="20" max="140" step="5" value="60"></div>
+      </div>
+      <figure class="figure"><svg id="fovPlot" viewBox="0 0 580 284" class="svgplot" aria-label="相机垂直视野与地面的几何关系">
+        <rect x="0" y="0" width="580" height="284" fill="#fcfdfd"/><g stroke="#e5ebf1" stroke-width="1"><path d="M35 44H564M35 87H564M35 130H564M35 173H564M35 216H564M35 259H564"/></g>
+        <path d="M35 251H564" stroke="#566779" stroke-width="2"/><path d="M310 251H345V228H380V206H415V184H450V162H485V140H520V118H555" fill="none" stroke="#9babbc" stroke-width="3" stroke-dasharray="4 5" opacity=".6"/>
+        <path id="fovFill" fill="#dcecf7" opacity=".7" d=""/><path id="fovRayTop" stroke="#2c729e" stroke-width="2" d=""/><path id="fovRayBottom" stroke="#2c729e" stroke-width="2" d=""/>
+        <line id="camStem" x1="88" y1="251" x2="88" y2="126" stroke="#52687a" stroke-width="2" stroke-dasharray="5 4"/><circle id="camDot" cx="88" cy="126" r="7" fill="#c8102e"/>
+        <g id="fovHighlight"></g><text x="33" y="272" font-size="11" fill="#6c7e90">相机下方地面</text><text x="370" y="272" font-size="11" fill="#6c7e90">前方距离（示意）→</text><text id="fovNearText" x="101" y="102" font-size="12" fill="#a43246">近场盲区</text>
+      </svg><figcaption>二维简化截面：同一高度的水平地面与向下视场。楼梯立面、足端、身体偏转和实际地形会改变遮挡关系；仅靠本图不能替代逐像素可见性分析。</figcaption></figure>
+      <div class="measure" style="margin-top:10px"><div><b id="nearGround">0.32 m</b><small>最近水平地面交点</small></div><div><b id="farGround">6.29 m</b><small>最远水平地面交点（或地平线）</small></div><div><b id="blankCheck">需验近场</b><small>与下一落脚区距离对比</small></div></div>
+    </div>
+    <div>
+      <h3>需要做的是“整段动作中的可见性统计”</h3>
+      <div class="phase"><span class="phaseid">V1 预判</span><div><h4>进入楼梯前</h4><p>是否能看到至少一个即将使用的完整踏面，以及上楼立面或下楼下降沿；记录首次有效观测与接触间的时间。</p></div></div>
+      <div class="phase"><span class="phaseid">V2 接近</span><div><h4>前脚抬起与落脚决策</h4><p>目标落脚区有效像素比例、边沿位置分布、左右相机公共视野、网络实际输入帧时间戳。</p></div></div>
+      <div class="phase"><span class="phaseid">V3 遮挡</span><div><h4>四足 / 轮足机身与肢体运动</h4><p>机身俯仰、横滚、摆腿和轮组是否遮住目标；左右目一侧被遮挡时是否仍有可靠深度。</p></div></div>
+      <div class="phase"><span class="phaseid">V4 下楼</span><div><h4>跨越下降沿前后</h4><p>脚前方是否有无法补救的盲区；历史地图重投影在机身俯仰和里程计误差下是否漂移。</p></div></div>
+      <div class="phase"><span class="phaseid">V5 横向</span><div><h4>楼梯偏航与转弯</h4><p>单侧近脚区是否落在双目重叠视场外；FOV 扩大后有效水平焦距是否被压低。</p></div></div>
+      <p class="note critical"><b>判断第二组相机是否需要的硬门：</b>在完整可行的安装范围内，若关键接触区域反复不可见，并且减速、机身姿态调整、历史信息融合均不能让策略通过安全验收，则单一视角不够。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="mujoco">
+  <div class="sectionhead"><span class="num">05</span><div><h2>MuJoCo 怎么仿真：物理、双目成像、数据队列、策略闭环分开实现</h2><p class="section-desc">建议做一条能够逐层替换的评估链。物理状态必须是同一时间源，视觉输出不能提前获取未来的仿真信息。</p></div></div>
+  <h3>建议的软件模块和真实数据流</h3>
+  <div class="lane"><div class="lname">物理 / 环境<br><span class="tiny">例：500 Hz</span></div><div class="blocks"><span>机器人 MJCF / 关节惯量 / 执行器</span><span class="arr">→</span><span>台阶几何 + 接触摩擦</span><span class="arr">→</span><span>q / dq / IMU / 接触真值（日志）</span></div></div>
+  <div class="lane"><div class="lname">图像传感器<br><span class="tiny">例：30–90 Hz</span></div><div class="blocks"><span>机体上两个独立 camera</span><span class="arr">→</span><span>同时间戳左右 RGB</span><span class="arr">→</span><span>曝光 / 失真 / 模糊 / 噪声 / 丢帧</span></div></div>
+  <div class="lane"><div class="lname">视觉感知<br><span class="tiny">按实机耗时</span></div><div class="blocks"><span>去畸变 / 极线校正</span><span class="arr">→</span><span>立体匹配 / 视差置信度</span><span class="arr">→</span><span>机身坐标局部高度 / 深度潜变量</span></div></div>
+  <div class="lane"><div class="lname">运动控制<br><span class="tiny">例：50 / 200 Hz</span></div><div class="blocks"><span>视觉 + 本体观测 + 历史</span><span class="arr">→</span><span>RL Actor / Motion Tracker</span><span class="arr">→</span><span>目标关节 → PD / 执行器</span></div></div>
+  <div class="note"><b>推荐时钟组织：</b>物理步进 <code>dt=0.002 s</code>（示例）；渲染按真实相机帧率触发；视觉处理和排队用带时间戳的事件队列；策略每 20 ms 读取最新<b>已处理完</b>帧，旧帧可重复使用；关节输出依实际接口更高频执行。所有更新均使用仿真时间而非墙上时间。</div>
+  <h3 style="margin-top:17px">MuJoCo 实施清单</h3>
+  <div class="tablewrap"><table class="data"><thead><tr><th style="width:125px">子系统</th><th>实现内容</th><th>容易出错的地方</th><th>验收方法</th></tr></thead><tbody>
+    <tr><td class="key">楼梯模型</td><td>使用独立刚性踏面 / 立面或几何一致的碰撞形状；生成多高度、多深度、平台及边沿。</td><td>可视网格与碰撞形状不一致；踏面穿插，出现虚假碰撞。</td><td>输出碰撞几何图、足端接触点与台阶尺寸。</td></tr>
+    <tr><td class="key">机器人模型</td><td>使用与真机一致的关节顺序、驱动模式、PD、限幅、碰撞、自身视觉网格。</td><td>仅用机器人简化碰撞体会漏掉遮挡；电机与延迟差异掩盖视觉问题。</td><td>平地站立/步行基线，关节响应，执行器限幅一致性。</td></tr>
+    <tr><td class="key">两颗 RGB</td><td>在同一机体坐标系安装 <code>stereo_left</code> / <code>stereo_right</code> 两个 camera；设置实际相对位姿、<code>focalpixel</code> / <code>principalpixel</code> / <code>resolution</code> 等。</td><td><code>ipd</code> 是立体显示选项，不等于实际两个传感器的完整硬件标定。推荐两个独立相机。</td><td>棋盘格 / 标靶重投影；左右图视差方向、尺寸、时戳。</td></tr>
+    <tr><td class="key">渲染方式</td><td>按相机名分别渲染左右 RGB；另取深度/分割作为<b>评估真值</b>；Linux 无头环境可选择 GPU EGL 路线。</td><td>直接把渲染真值深度当双目算法输出，相当于绕过了视觉测量。</td><td>保存同一时刻的 left RGB、right RGB、GT depth、GT edge。</td></tr>
+    <tr><td class="key">真实视觉前端</td><td>同一套极线校正、立体匹配、置信度、近/远距过滤；可先用 SGBM，再换硬件团队实际模块。</td><td>只模拟高斯噪声，不会产生真实边缘伪匹配与空洞。</td><td>台阶 ROI 有效率、前沿误差、点云抖动、运行耗时。</td></tr>
+    <tr><td class="key">图像退化</td><td>低照度、高增益、过曝、纹理、遮挡、模糊、滚动快门、压缩与镜头畸变分别注入。</td><td>静态理想渲染不能自动代表 CMOS 曝光/行读出特性。</td><td>视觉误差分布与实采图像比较，再形成噪声配置。</td></tr>
+    <tr><td class="key">时序模拟</td><td>采集时间、数据就绪、匹配完成、策略读取与关节生效时间分开记录；允许抖动、丢帧和突发延迟。</td><td>把“当前帧”强行等于“当前仿真状态”，会严重高估性能。</td><td>逐帧检查 <code>t_capture ≤ t_ready ≤ t_policy ≤ t_effective</code>。</td></tr>
+    <tr><td class="key">姿态与高度图</td><td>用部署可获得的 IMU、关节、运动估计把相机深度转换到机身坐标；实现历史局部地图。</td><td>高度图直接读取仿真世界坐标会偷偷提供完美定位。</td><td>姿态扰动后对比真实边沿位置与策略输入。</td></tr>
+  </tbody></table></div>
+  <div class="compare" style="margin-top:12px">
+    <div class="yes"><h4>MuJoCo 可以直接做</h4><p class="small">机器人/楼梯接触动力学、相机位姿、两路投影图像、场景遮挡、理想深度真值、灯光和纹理变化、机器人运动、RL 闭环。</p></div>
+    <div class="no"><h4>需要自行添加或以实测标定</h4><p class="small">真实镜头 MTF、CMOS 曝光和滚动读出、ISP、低照度噪声、硬触发偏差、真实立体匹配失败、GPU 计算与传输尾延迟。</p></div>
+  </div>
+</section>
+
+<section class="section" id="policy">
+  <div class="sectionhead"><span class="num">06</span><div><h2>训练设计：建议先验证“几何信息够不够”，再挑战原始双 RGB 端到端</h2><p class="section-desc">相同运动动作空间、奖励和评估场景；通过观测条件变化定位性能瓶颈。</p></div></div>
+  <div class="grid3">
+    <div class="tile blue"><div class="cap">路线 A · 推荐首选</div><h3>双 RGB → 深度 / 局部高度 → RL</h3><p>图像经标定与立体匹配，生成深度、置信度和机器人局部高度特征；与本体观测拼接或双编码器融合后输入 Actor。</p><p><b>优点：</b>可测量每层误差，便于与硬件对齐和定位故障。<b>难点：</b>近处空洞、状态估计误差、稀疏高度图的失效机制。</p></div>
+    <div class="tile amber"><div class="cap">路线 B · 后续验证</div><h3>左右原始 RGB → 视觉编码器 → RL</h3><p>左右视图分别或联合编码，和 IMU / 关节历史融合；可以做自监督深度或地形特征辅助损失，策略不一定显式输出深度。</p><p><b>优点：</b>有机会利用图像细节及时间线索。<b>难点：</b>需要更强渲染域随机化、计算资源和真实图像适配，难以直接归因。</p></div>
+    <div class="tile green"><div class="cap">路线 C · 诊断上限</div><h3>理想地形 Teacher → Student</h3><p>Teacher 使用仿真真值地形与本体状态训练稳定动作；Student 从可部署视觉与本体观测模仿，之后在扰动视觉下 RL 微调。</p><p><b>优点：</b>把运动能力和视觉难度分开；可定量比较视觉损失。<b>限制：</b>Teacher 成功不代表视觉 Student 能成功。</p></div>
+  </div>
+  <div class="split" style="margin-top:16px">
+    <div>
+      <h3>建议的观测合同</h3>
+      <div class="tablewrap"><table class="data" style="min-width:0"><thead><tr><th>输入</th><th>包含内容</th><th>处理建议</th></tr></thead><tbody>
+        <tr><td class="key">本体观测</td><td>基座角速度、重力方向、关节位置/速度、上一拍动作、速度命令、可用足接触反馈</td><td>与部署完全一致；IMU / 关节噪声独立建模</td></tr>
+        <tr><td class="key">视觉观测</td><td>双目图像，或深度+置信度/有效掩码，或机身局部高度特征</td><td>保留无效掩码、测量年龄和最近帧时间戳</td></tr>
+        <tr><td class="key">时序信息</td><td>2–5 帧历史、状态估计、视觉帧时间年龄</td><td>历史队列按真实采样间隔；避免真值未来帧</td></tr>
+        <tr><td class="key">动作输出</td><td>足端目标或关节目标；轮足平台另按驱动合同处理轮电机</td><td>保持关节限幅、动作平滑、部署 PD 和安全门一致</td></tr>
+      </tbody></table></div>
+    </div>
+    <div>
+      <h3>RL 训练时需要明确的奖励和约束</h3>
+      <ul class="compact small">
+        <li><b>任务：</b>前进进度、到达楼梯平台、目标速度或命令跟踪、每阶完成。</li>
+        <li><b>安全：</b>跌倒、身体/腿部非预期碰撞、脚尖撞立面、危险滑动和不可恢复姿态。</li>
+        <li><b>足端：</b>目标踏面支撑率、脚尖净空、落脚偏离台阶安全区域。</li>
+        <li><b>动作质量：</b>目标跳变、关节速度/力矩、能耗、过度抬腿。</li>
+        <li><b>感知失效：</b>不能奖励策略使用完美地图；应训练低置信或无深度时减速、维持稳定、停止。</li>
+      </ul>
+      <div class="note">对轮足机器人，先确认上楼到底是“轮滚动+腿抬升”、纯踏步，还是特定混合模式。不同接触与动作合同会改变对台阶高度、前沿和落脚区误差的容忍度。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="experiments">
+  <div class="sectionhead"><span class="num">07</span><div><h2>实验矩阵：用对照组回答“这一对双目到底够不够”</h2><p class="section-desc">核心不是训练一个策略给出成功率，而是控制其他变量，把视觉的价值、损失和限制区分出来。</p></div></div>
+  <h3>六组核心对照</h3>
+  <div class="tablewrap"><table class="data"><thead><tr><th>组别</th><th>策略可见信息</th><th>回答的问题</th><th>预期用途</th></tr></thead><tbody>
+    <tr><td class="key">G0</td><td>仅本体感知 + 命令</td><td>没有相机也能靠碰撞反馈慢速完成吗？</td><td>视觉增益基线</td></tr>
+    <tr><td class="key">G1</td><td>全局理想地形 / 足端高度真值</td><td>机器人动作控制与物理本身有没有能力？</td><td>运动上限，不可部署</td></tr>
+    <tr><td class="key">G2</td><td><b>双目位置可见范围内</b>的理想几何（不含不可见区域）</td><td>双目安装视野在理论上是否覆盖所需信息？</td><td>区分视野问题与感知算法问题</td></tr>
+    <tr><td class="key">G3</td><td>理想图像条件下的左右 RGB → 真实立体匹配</td><td>双目几何和匹配算法在干净图像下能否工作？</td><td>测测距精度和匹配边界</td></tr>
+    <tr><td class="key">G4</td><td>退化 RGB → 立体匹配 → 延迟 / 空洞 / 外参 / 状态噪声</td><td>指定硬件参数和真实环境下是否足够？</td><td><b>主要工程决策组</b></td></tr>
+    <tr><td class="key">G5</td><td>退化左右 RGB → 视觉编码器 → Actor</td><td>端到端能否超过显式深度路线？</td><td>在 G4 后研究，避免过早复杂化</td></tr>
+  </tbody></table></div>
+  <p class="small">对照要求：G1–G5 尽量保持同一机器人、楼梯测试集、关节控制与动作定义；多随机种子；最终比较必须包括独立的未见楼梯外观和运动组合。G1 的额外信息只是诊断上限，不能把 G1→G4 的差值全部归为相机误差。</p>
+  <h3 style="margin-top:18px">环境与相机参数消融：按类别分阶段，不要一次性全随机</h3>
+  <div class="tablewrap"><table class="data"><thead><tr><th>维度</th><th>建议档位 / 变化</th><th>失效征象</th><th>第一优先级</th></tr></thead><tbody>
+    <tr><td class="key">安装几何</td><td>高度、向下俯仰、前后位置、水平/垂直 FOV、基线</td><td>关键踏面不可见；近场盲区；左右目公共视野不足</td><td><span class="chip p0">P0</span></td></tr>
+    <tr><td class="key">采样与延迟</td><td>30 / 60 / 90 Hz；总延迟、抖动、丢帧和重复旧帧</td><td>接近台阶时视觉信息来得太晚</td><td><span class="chip p0">P0</span></td></tr>
+    <tr><td class="key">运动成像</td><td>短/中/长曝光；躯干俯仰角速度；左右同步误差；全局/滚动快门</td><td>边沿拖影、假视差、重建不稳</td><td><span class="chip p0">P0</span></td></tr>
+    <tr><td class="key">几何精度</td><td>不同焦距、分辨率、基线、有效匹配误差</td><td>台阶高度与前沿位置抖动</td><td><span class="chip p0">P0</span></td></tr>
+    <tr><td class="key">表面与光照</td><td>浅色纯色、重复纹理、地毯、瓷砖反光、暗光/逆光</td><td>大片空洞、错误匹配、曝光异常</td><td><span class="chip p0">P0</span></td></tr>
+    <tr><td class="key">状态估计</td><td>IMU 噪声、外参扰动、相机机身振动、局部里程计漂移</td><td>高度图在机身坐标抖动或缓慢漂移</td><td><span class="chip p1">P1</span></td></tr>
+    <tr><td class="key">动力学</td><td>摩擦、质量/惯量、执行器增益/延迟、关节零偏、足端接触</td><td>视觉良好却失衡，或者感知改进不改变结果</td><td><span class="chip p1">P1</span></td></tr>
+  </tbody></table></div>
+  <div class="note warn"><b>实验方法：</b>先用单因子扫描找敏感项；再对敏感因素做组合测试（例如低纹理×快运动×下楼）。训练集与验收集按楼梯几何、材料和光照分开，不要只在换随机种子的同一组纹理上测试。</div>
+  <h3 style="margin-top:18px">三层验收指标与建议门槛</h3>
+  <div class="tablewrap"><table class="data"><thead><tr><th>层次</th><th>建议记录指标</th><th>如何判定 / 建议初始门槛</th></tr></thead><tbody>
+    <tr><td class="key">可见性</td><td>目标踏面 ROI 可见率、边沿首次可见距离、接触前有效观测时间、足端自遮挡时长</td><td>关键落脚决策应有可靠的近期几何观测；若连续盲区覆盖决策窗口则不通过</td></tr>
+    <tr><td class="key">深度 / 边沿</td><td>台阶高度误差 P50/P95、边沿位置 P95、置信度与有效深度比例、严重离群点率</td><td>先以 <b>高度 P95 ≤ 20 mm、边沿 P95 ≤ 20 mm</b> 作示例目标，再按实际足部净空和支撑裕量推导真正上限</td></tr>
+    <tr><td class="key">时序</td><td>相机帧龄 P50/P95/P99、左右 skew P99、成像→关节生效延迟 P99、丢帧突发长度</td><td>以“首次看见危险边沿→最晚动作时刻”的时间裕量为硬约束；不只验平均 FPS</td></tr>
+    <tr><td class="key">控制</td><td>每阶成功率、整段上下楼成功率、跌倒次数、滑步/碰撞次数、最大俯仰/横滚、足端安全余量</td><td>示例：独立测试上楼 ≥95%、下楼 ≥90%；高风险真实应用应进一步提高，并在安全策略下验证</td></tr>
+    <tr><td class="key">相机贡献</td><td>G4 相对 G2 成功率差、G4 相对 G0 增益、两种路线的速度与鲁棒性</td><td>示例：<b>G4 与 G2 差 ≤5 个百分点</b>；差距大就定位匹配、延迟或训练问题</td></tr>
+    <tr><td class="key">统计置信</td><td>每组测试次数、95% 置信区间、失败原因分布</td><td>零跌倒 300 次仍不等于风险为零；独立同分布近似下，单侧 95% 失败率上界约为 1%</td></tr>
+  </tbody></table></div>
+  <p class="tiny">表内 20 mm、95%/90%、5 个百分点均为启动评估时的工程参考目标，不是相机或机器人行业通用标准。最终用目标台阶间隙、可支持的脚部面积、风险要求与产品工况重新分配误差预算。</p>
+  <div class="callout">决策归因表：G1 失败 → 先修运控；G1 通过但 G2 失败 → 先修安装和视角；G2 通过但 G3 失败 → 修测距与标定；G3 通过但 G4 失败 → 修传感器动态质量/时延；G4 可用但 G5 失败 → 先用显式深度方案，不应得出“RGB 不够”的结论。</div>
+</section>
+
+<section class="section" id="hardware">
+  <div class="sectionhead"><span class="num">08</span><div><h2>与相机硬件同事对齐的参数表：不能只要数据手册</h2><p class="section-desc">要求交付实际测量数据、相机模式和时间戳，不只给规格的“最好值”。P0 是仿真建模及判断能否用一对双目必须获取的内容。</p></div></div>
+  <div class="tablewrap"><table class="data" id="hardwareTable"><thead><tr><th>优先级</th><th>参数 / 交付</th><th>需要对方提供的具体内容</th><th>用于何处</th></tr></thead><tbody>
+    <tr><td><span class="chip p0">P0</span></td><td class="key">RGB 原始帧</td><td>左右帧可以同步读取吗？RAW/YUV/RGB 格式、ISP 是否可绕过；提供有完整时间戳的真实楼梯录制。</td><td>真实匹配前端、图像域适配</td></tr>
+    <tr><td><span class="chip p0">P0</span></td><td class="key">实际输出分辨率和帧率</td><td>每目 W×H、30/60/90 Hz 模式、ROI 裁切、降采样方式、长时间持续帧率，是否会自动掉帧。</td><td>像素精度、运动中有效数据率</td></tr>
+    <tr><td><span class="chip p0">P0</span></td><td class="key">内参 K、畸变 D</td><td>每目 fx/fy/cx/cy（与目标输出分辨率一致）、畸变系数、校准温度、校正输出 FOV 与裁切。</td><td>MuJoCo 投影、真实极线校正</td></tr>
+    <tr><td><span class="chip p0">P0</span></td><td class="key">双目外参和基线</td><td>左右相机 R、t、实际 B（mm）、整机安装刚性、温漂或振动造成的变化，重标定方式。</td><td>深度精度、公共视野、外参随机化</td></tr>
+    <tr><td><span class="chip p0">P0</span></td><td class="key">镜头水平/垂直 FOV</td><td>有效 FOV（校正和裁切后）、最小对焦距离、近距离锐度、图像边缘畸变及有效成像区域。</td><td>近场盲区和下楼边沿可见性</td></tr>
+    <tr><td><span class="chip p0">P0</span></td><td class="key">快门类型与曝光</td><td>全局还是滚动；行读出总时长；可设曝光范围、不同照度下 AE 实际曝光日志及最大帧率限制。</td><td>运动拖影、行畸变、暗光能力</td></tr>
+    <tr><td><span class="chip p0">P0</span></td><td class="key">左右硬件同步</td><td>是否共同硬触发、曝光中心时间差、skew P50/P95/P99；是曝光同步还是仅帧到达同步。</td><td>快运动时假视差与像移</td></tr>
+    <tr><td><span class="chip p0">P0</span></td><td class="key">端到端延迟分解</td><td>曝光时间 → ISP → 出帧 → 传输 → 匹配 → 发布，分别给平均、P95、P99；时间戳对应曝光开始/中点/结束？</td><td>视觉队列和关节生效延迟模型</td></tr>
+    <tr><td><span class="chip p0">P0</span></td><td class="key">真实立体匹配方案</td><td>SGBM / 专用 ASIC / NPU / GPU？视差分辨率、搜索范围、置信度/无效掩码、深度输出速度与实际运行时延。</td><td>G3/G4 真实双目链路</td></tr>
+    <tr><td><span class="chip p0">P0</span></td><td class="key">实测近距深度质量</td><td>对 0.3 / 0.5 / 0.8 / 1.0 / 1.5 / 2.0 m 的台阶材质，提供高度/边沿 P95 误差、空洞和离群率。</td><td>确定误差预算是否满足接触任务</td></tr>
+    <tr><td><span class="chip p0">P0</span></td><td class="key">运动数据集</td><td>机器人姿态改变、往复俯仰、接近台阶；录制左右 RGB、IMU、真实时间戳、相机配置。</td><td>运动模糊、外参、匹配错误校准</td></tr>
+    <tr><td><span class="chip p0">P0</span></td><td class="key">安装结构自由度</td><td>可装在什么位置？相机中心高度、偏前量、俯仰调整区间、与腿/机壳干涉、可能的机械震动。</td><td>G2 可观测性扫描、视角选型</td></tr>
+    <tr><td><span class="chip p1">P1</span></td><td class="key">低照度/高动态范围</td><td>有效动态范围、增益、噪声、SNR；暗光、逆光、瓷砖反光/纯色材质的真实样例。</td><td>外观与传感器噪声分布</td></tr>
+    <tr><td><span class="chip p1">P1</span></td><td class="key">ISP 图像处理</td><td>去噪、锐化、局部 HDR、多帧融合、压缩是否改变特征位置和时间；能否锁定参数。</td><td>立体校正一致性、时延尾部</td></tr>
+    <tr><td><span class="chip p1">P1</span></td><td class="key">连接与计算预算</td><td>USB/GMSL/MIPI 带宽和压缩、功耗、主机 CPU/GPU/NPU 耗时、内存拷贝次数。</td><td>计算延迟和掉帧概率</td></tr>
+    <tr><td><span class="chip p1">P1</span></td><td class="key">标定与生产一致性</td><td>出厂精度、热稳定性、振动影响、重标定方法、批次偏差，是否带 IMU 及其外参时延。</td><td>随机化范围与批量部署风险</td></tr>
+  </tbody></table></div>
+  <div class="tools"><button class="btn" id="copyHardware">复制硬件对齐问题</button><button class="btn red" id="csvHardware">导出硬件需求 CSV</button><button class="btn" onclick="window.print()">打印 / 保存 PDF</button></div><div class="completion" id="hardwareStatus" style="text-align:right;margin-top:5px">可离线复制或导出；CSV 使用 UTF-8 BOM 以方便 Excel 直接打开</div>
+  <h3 style="margin-top:18px">建议要求硬件团队做的最小实测</h3>
+  <p class="small">固定标定尺寸的阶梯或台阶模型，覆盖 0.3–2.0 m 的近距范围；至少包含高纹理/低纹理、强光/暗光、静止/轻微机身俯仰/目标速度运动。对每个条件保留<b>左右原始图、时间戳、曝光、增益、匹配深度、置信度、测距真值与处理耗时</b>，不能只交最终拼接的视频。高度/前沿误差要在目标 ROI 统计，而不是只统计全图均值。</p>
+</section>
+
+<section class="section" id="execution">
+  <div class="sectionhead"><span class="num">09</span><div><h2>推荐执行顺序与工程交付</h2><p class="section-desc">先做低成本的可观测性和理论精度筛查，再投入端到端视觉 RL 训练。</p></div></div>
+  <div class="grid2">
+    <div>
+      <div class="phase"><span class="phaseid">Phase 0</span><div><h4>冻结任务包络和机器人能力</h4><p>确定可跨阶梯高度、踏面、速度、上下楼、运动驱动方式和关键足端安全间隙。形成固定验收集。</p><div class="kpi"><span>机器人 URDF/MJCF</span><span>动作合同</span><span>楼梯测试库</span></div></div></div>
+      <div class="phase"><span class="phaseid">Phase 1</span><div><h4>相机视野与成像敏感性扫描（不训 RL）</h4><p>扫描安装位置/俯仰/FOV/基线/有效焦距；在真实运动轨迹上计算可见性、近场盲区、理想深度精度。</p><div class="kpi"><span>相机可行安装集</span><span>关键 ROI 覆盖表</span><span>理论误差曲线</span></div></div></div>
+      <div class="phase"><span class="phaseid">Phase 2</span><div><h4>G1 理想地形运动策略</h4><p>先验证上下楼的控制能力与接触，再加入 G2 可见理想地形，分离“观测盲区”与“运动能力”问题。</p><div class="kpi"><span>运动上限</span><span>视觉几何上限</span></div></div></div>
+    </div>
+    <div>
+      <div class="phase"><span class="phaseid">Phase 3</span><div><h4>真实视觉前端标定</h4><p>MuJoCo RGB 与实拍数据都送入同一个深度前端；统计 ROI 深度/边沿错误、空洞、模糊、曝光与延迟。</p><div class="kpi"><span>模型参数 JSON</span><span>视觉质量报告</span></div></div></div>
+      <div class="phase"><span class="phaseid">Phase 4</span><div><h4>G3/G4 视觉策略闭环</h4><p>部署一致的队列、时间戳、Actor、关节执行器；按上楼/下楼、速度和材质评估并分析失败。</p><div class="kpi"><span>对照实验数据</span><span>失败根因统计</span></div></div></div>
+      <div class="phase"><span class="phaseid">Phase 5</span><div><h4>实采回放 / Sim2Real 风险确认</h4><p>把硬件实测误差和时延用于更新仿真配置；实采视觉输入在线/离线回放，逐步开展真实机器人低风险验证。</p><div class="kpi"><span>相机硬件结论</span><span>是否增补视角决议</span></div></div></div>
+    </div>
+  </div>
+  <h3 style="margin-top:17px">建议的日志与报告结构</h3>
+  <div class="tablewrap"><table class="data"><thead><tr><th>产物</th><th>至少记录</th><th>价值</th></tr></thead><tbody>
+    <tr><td class="key">camera_spec.json</td><td>K、D、R、t、B、像素尺寸、帧率、快门/曝光、输出格式、安装位姿、标定版本</td><td>使仿真与实机设置可复现</td></tr>
+    <tr><td class="key">stair_scenarios.csv</td><td>高度/深度/阶数、表面纹理、照度、上/下楼、接近角和速度、种子</td><td>测试可重复，便于交叉场景统计</td></tr>
+    <tr><td class="key">stereo_record</td><td>左右 RGB + 各自 capture timestamp、GT 深度（仅仿真）、视差、无效掩码、实时曝光/增益</td><td>深度误差与漏检根因</td></tr>
+    <tr><td class="key">policy_log</td><td>image capture/ready/use/effective timestamps、观测、动作、q/dq、机身姿态、足端触点、成功/终止原因</td><td>视觉与关节动作同一时钟可回放</td></tr>
+    <tr><td class="key">report.html / metrics.csv</td><td>上/下楼成功率、边沿误差、有效率、帧龄、危险接触、G0–G5 对照和失效样例</td><td>给硬件/算法/运控做一致决策</td></tr>
+  </tbody></table></div>
+  <div class="note critical"><b>最终评审要回答的不是“视觉策略能不能训起来”，而是：</b>在给定楼梯范围和机器人速度下，单组双目有没有稳定可见的信息、成像/算法能否在真实时延内提供可信几何、G4 控制是否达到验收目标。如果任何一项不通过，要指出是“改安装”“换硬件/视觉算法”“改控制/减速”，还是“增加第二视角”。</div>
+</section>
+
+<section class="section" id="references">
+  <div class="sectionhead"><span class="num">10</span><div><h2>技术来源与适用边界</h2><p class="section-desc">以下链接对应实际存在的论文及官方资料。本文的数值验收阈值为建议值，不作为文献结论。</p></div></div>
+  <ol class="sources">
+    <li><b>MuJoCo — XML Reference / camera</b>：相机位置、-Z 光轴、<code>focalpixel</code>、<code>principalpixel</code>、分辨率和 <code>ipd</code> 的官方定义。<a href="https://mujoco.readthedocs.io/en/3.13.0/XMLreference.html#body-camera" target="_blank" rel="noopener">官方文档</a></li>
+    <li><b>MuJoCo — Rendering</b>：多视角渲染、深度输出、无头渲染与 GPU EGL。<a href="https://mujoco.readthedocs.io/en/latest/programming/rendering.html" target="_blank" rel="noopener">官方文档</a></li>
+    <li><b>OpenCV — StereoSGBM</b>：校正双目图的视差估计及固定点视差输出。<a href="https://docs.opencv.org/4.x/d2/d85/classcv_1_1StereoSGBM.html" target="_blank" rel="noopener">官方文档</a></li>
+    <li><b>Teledyne Vision Solutions — Stereo Accuracy and Error Modeling</b>：匹配误差、标定误差与三维精度关系。<a href="https://www.teledynevisionsolutions.com/en-150/support/support-center/application-note/iis/stereo-accuracy-and-error-modeling/" target="_blank" rel="noopener">技术说明</a></li>
+    <li><b>Miki et al., “Learning robust perceptive locomotion for quadrupedal robots in the wild,” Science Robotics, 7(62), eabk2822 (2022)</b>：通过 Teacher–Student 学习并融合外部感知与本体状态，讨论真实环境中局部高度图的缺失和噪声。<a href="https://leggedrobotics.github.io/rl-perceptiveloco/" target="_blank" rel="noopener">项目与论文</a></li>
+    <li><b>Stereolabs — How does the ZED 3D perception work?</b>：立体测距在低纹理、反光、快运动和不同距离下的实际限制。<a href="https://support.stereolabs.com/articles/6815914373" target="_blank" rel="noopener">厂商技术说明</a></li>
+  </ol>
+  <div class="note">本文严格区分：<b>理想解析公式</b>（只能做前期量级估算）、<b>MuJoCo 理想渲染</b>（只能代表已建模的光学与遮挡）、<b>实采数据标定模型</b>（可近似特定相机的真实行为）和<b>实机安全验收</b>（仍必须独立进行）。单组双目支持楼梯的范围不能脱离具体机型和相机安装位姿单独声称。</div>
+</section>
+<div class="footer">CXX · 双目 RGB 楼梯视觉运控技术评估 · 本页不依赖外部 JS / CSS / 图片资源 · 2026-11-25</div>
+</main>
+</div>
+<script>
+(function(){
+  'use strict';
+  const el=id=>document.getElementById(id);
+  const num=(id,fallback)=>{const v=Number(el(id).value);return Number.isFinite(v)?v:fallback;};
+  function safe(v,a,b){return Math.min(b,Math.max(a,v));}
+  const fmt=(v,d)=>Number.isFinite(v)?v.toFixed(d):'—';
+  function updateOptics(){
+    const B=safe(num('base',100),1,1000)/1000,fx=safe(num('fpx',420),1,10000),sd=safe(num('sigmad',.5),0,10);
+    const err=z=>1000*z*z*sd/(fx*B);
+    el('e1').textContent=fmt(err(1),1)+' mm';el('e15').textContent=fmt(err(1.5),1)+' mm';el('e2').textContent=fmt(err(2),1)+' mm';
+    const yMax=Math.max(30,Math.ceil(err(3)/25)*25),sx=z=>58+z/3*464,sy=e=>281-safe(e/yMax,0,1)*263;
+    let g='',p='';for(let i=0;i<=6;i++){let z=i*.5;g+=`<line x1="${sx(z)}" x2="${sx(z)}" y1="18" y2="281" stroke="#edf0f4"/><text x="${sx(z)}" y="296" text-anchor="middle" font-size="11" fill="#748396">${fmt(z,1)}</text>`;}
+    for(let i=0;i<=5;i++){let y=i*yMax/5;g+=`<line x1="58" x2="522" y1="${sy(y)}" y2="${sy(y)}" stroke="#edf0f4"/><text x="49" y="${sy(y)+4}" text-anchor="end" font-size="11" fill="#748396">${Math.round(y)}</text>`;}
+    el('plotGrid').innerHTML=g;
+    let d='';for(let i=0;i<=100;i++){let z=i*.03;d+=(i?' L':'M')+sx(z).toFixed(2)+','+sy(err(z)).toFixed(2);}el('depthCurve').setAttribute('d',d);
+    for(let z of [1,1.5,2])p+=`<circle cx="${sx(z)}" cy="${sy(err(z))}" r="4" fill="#c8102e" stroke="white" stroke-width="2"><title>${z} m: ${fmt(err(z),1)} mm</title></circle>`;
+    el('plotPoints').innerHTML=p;updateMotion();
+  }
+  function updateMotion(){
+    const fx=safe(num('fpx',420),1,10000),v=safe(num('vTrans',.5),0,20),w=safe(num('omega',.6),0,20),z=safe(num('targetZ',1),.01,50),Te=safe(num('exposure',4),0,100)/1000,dt=safe(num('sync',1),0,100)/1000,budget=safe(num('pixelBudget',.5),.01,100);
+    const rate=fx*(v/z+w),blur=rate*Te,skew=rate*dt,allowed=rate>0?budget/rate*1000:Infinity;
+    el('blur').textContent=fmt(blur,2)+' px';el('skew').textContent=fmt(skew,2)+' px';el('maxSkew').textContent=(Number.isFinite(allowed)?fmt(allowed,2):'不受此模型限制')+(Number.isFinite(allowed)?' ms':'');
+  }
+  function updateGeometry(){
+    const h=safe(num('camH',.55),.01,3),theta=safe(num('camPitch',30),0,85),v=safe(num('vfov',60),1,170);
+    const low=theta+v/2,high=theta-v/2;
+    const near=low>=90?0:low>0?h/Math.tan(low*Math.PI/180):Infinity;
+    const far=high<=0?Infinity:h/Math.tan(high*Math.PI/180);
+    el('nearGround').textContent=Number.isFinite(near)?fmt(near,2)+' m':'不可见';el('farGround').textContent=Number.isFinite(far)?fmt(far,2)+' m':'至地平线';
+    el('blankCheck').textContent=near>.5?'盲区较大':near>.25?'需验近场':'近场较好';
+    const camX=88,camY=251-h*220,scaleX=115,groundY=251;
+    el('camDot').setAttribute('cy',String(camY));el('camStem').setAttribute('y2',String(camY));
+    function endpoint(angle){let a=angle*Math.PI/180;if(a<=0)return [563,camY-130];const xInt=h/Math.tan(a),endX=Math.min(563,camX+xInt*scaleX);const yInt=camY+(endX-camX)*Math.tan(a)*(220/scaleX);return [endX,Math.min(251,yInt)];}
+    const pt1=endpoint(high),pt2=endpoint(low);
+    el('fovRayTop').setAttribute('d',`M${camX},${camY} L${pt1[0]},${pt1[1]}`);el('fovRayBottom').setAttribute('d',`M${camX},${camY} L${pt2[0]},${pt2[1]}`);
+    el('fovFill').setAttribute('d',`M${camX},${camY}L${pt1[0]},${pt1[1]}L${pt2[0]},${pt2[1]}Z`);
+    const xNear=Number.isFinite(near)?Math.min(563,camX+near*scaleX):563;
+    el('fovHighlight').innerHTML=`<path d="M${camX},251H${xNear}" stroke="#c8102e" stroke-width="5" opacity=".82"/><text x="${Math.min(430,camX+16)}" y="${Math.max(24,camY-16)}" font-size="11" fill="#c8102e">光心 h=${fmt(h,2)}m</text>`;
+    el('fovNearText').setAttribute('x',String(Math.min(360,camX+20)));
+  }
+  for(let id of ['base','fpx','sigmad'])el(id).addEventListener('input',updateOptics);
+  for(let id of ['vTrans','omega','targetZ','exposure','sync','pixelBudget'])el(id).addEventListener('input',updateMotion);
+  for(let id of ['camH','camPitch','vfov'])el(id).addEventListener('input',updateGeometry);
+  updateOptics();updateGeometry();
+  function rowsAsText(){let out=[];for(let tr of el('hardwareTable').querySelectorAll('tr')){const cells=[...tr.children].map(c=>c.textContent.trim().replace(/\s+/g,' '));out.push(cells);}return out;}
+  const csvEscape=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  el('csvHardware').addEventListener('click',()=>{
+    const csv='\ufeff'+rowsAsText().map(row=>row.map(csvEscape).join(',')).join('\r\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='双目RGB相机硬件参数对齐清单.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+    el('hardwareStatus').textContent='CSV 已生成，可在 Excel 中打开。';
+  });
+  el('copyHardware').addEventListener('click',async()=>{
+    const t=rowsAsText().map(row=>row.join(' | ')).join('\n');let ok=false;
+    try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true;}}catch(e){}
+    if(!ok){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy');}catch(e){}ta.remove();}
+    el('hardwareStatus').textContent=ok?'硬件清单已复制到剪贴板。':'浏览器阻止自动复制，请使用 CSV 导出。';
+  });
+  const as=[...document.querySelectorAll('.nav a')];
+  if('IntersectionObserver' in window){const obs=new IntersectionObserver(entries=>{const seen=entries.filter(x=>x.isIntersecting);if(!seen.length)return;const id=seen[0].target.id;as.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+id));},{rootMargin:'-12% 0px -70% 0px',threshold:0});document.querySelectorAll('.section').forEach(s=>obs.observe(s));}
+})();
+</script>
+</body>
+</html>

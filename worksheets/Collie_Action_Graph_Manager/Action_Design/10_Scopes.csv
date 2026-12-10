@@ -1,0 +1,13 @@
+excel_row,"values in original column order, starting at A"
+1,scope_ref,form_scope,display_name,members_json,source_of_truth,status,owner
+2,SCOPE_QUAD_POSE,quad,四足姿态/姿态过渡关节,[],RobotProfile/HardwareIO (pending),pending,本体/运控团队
+3,SCOPE_QUAD_MOVING,quad,四足移动/轮端/步态,[],RobotProfile/HardwareIO (pending),pending,本体/运控团队
+4,SCOPE_QUAD_TRANSITION,transition_quad_to_biped,Q2B 变身相关关节与机构,[],RobotProfile/HardwareIO (pending),pending,本体/运控团队
+5,SCOPE_BIPED_TRANSITION,transition_biped_to_quad,B2Q 变身相关关节与机构,[],RobotProfile/HardwareIO (pending),pending,本体/运控团队
+6,SCOPE_QUAD_ACTION_RESOURCE,quad,四足动作资源声明关节,[],RobotProfile/HardwareIO (pending),pending,本体/运控团队
+7,SCOPE_BIPED_BASE_BALANCE,biped,双足下肢/躯干平衡基座,[],RobotProfile/HardwareIO (pending),pending,本体/运控团队
+8,SCOPE_BIPED_UPPER_BODY,biped,双足上肢非承载关节,[],RobotProfile/HardwareIO (pending),pending,本体/运控团队
+9,SCOPE_BIPED_FULLBODY,biped,全身 RL 技能关节,[],RobotProfile/HardwareIO (pending),pending,本体/运控团队
+10,SCOPE_SAFETY_CONTROLLED_CHANNELS,multi_form,安全接管可控通道,[],RobotProfile/HardwareIO (pending),pending,本体/运控团队
+11,SCOPE_HARDWARE_OUTPUTS,multi_form,硬件保护输出通道,[],RobotProfile/HardwareIO (pending),pending,本体/运控团队
+12,SCOPE_PENDING,unknown,未映射/待确认 scope,[],RobotProfile/HardwareIO (pending),pending,本体/运控团队

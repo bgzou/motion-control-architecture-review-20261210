@@ -1,0 +1,9 @@
+excel_row,"values in original column order, starting at A"
+1,profile_id,name,operation,parameters,constraints
+2,DIRECT,直接交接,条件通过后原子交接；目标初始化、首拍检查,无固定时间；按动作条件,已提交输出与目标首拍需兼容；禁止双写
+3,GATED,条件后交接,源持续可控；等待源退出与目标入口,等待超时：待冻结,等待超时不撤销平衡输出
+4,RAMP_CMD,命令渐变交接,目标初始化；对速度命令做变化率限制,速度/加速度/jerk上限：待冻结,不是Actor输出混合
+5,OVERLAY,局部控制权交接,底座持续控制，原子交接指定关节或输入资源,owns_mask/首拍限制：待冻结,平衡相关关节不得被覆盖
+6,SEQUENCE,动作序列调度,请求序列接管调度；源控制器在安全交接前持续运行,分阶段超时：待冻结,调度进入不等于PD立即接管
+7,RECOVERY,异常接管,状态分类后选择验证范围内的恢复Action；保持必要支撑控制,恢复时间/最大尝试：待冻结,不能仅凭源Action名称回退
+8,HARDWARE,硬件安全响应,独立保护链选择已验证硬件响应,按驱动器安全设计,不能等待普通Action完成

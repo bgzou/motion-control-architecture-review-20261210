@@ -1,0 +1,195 @@
+common_rules:
+  # 允许所有action切换到指定的action
+  allow_all_switch_to:
+    - PASSIVE_DEFAULT
+    - DAMPING_DEFAULT
+  allow_switch_to_all: []
+
+  # 设置需要跳过的action
+  skip_actions:
+    - PASSIVE_DEFAULT
+    - BIPED_WALK_RUN
+    - BIPED_BLIND_TERRAIN
+    - MIMIC
+    - MIMIC_V2
+    - MIMIC_LINKCRAFT
+    - BIPED_STAND_DEFAULT
+    - LIE_FACE_UP
+    - LIE_FACE_DOWN
+    - STAND_UP
+    - STORE_DEFAULT
+    - BIPED_WALK_RUN_DEFAULT
+
+action_rules:
+  PASSIVE_DEFAULT:
+    next_actions:
+      - BIPED_STAND_DEFAULT
+      - LYING_DEFAULT
+      - STAND_UP
+      - STORE_DEFAULT
+      - BIPED_GROUND_POSE
+      - LIE_FACE_DOWN
+      - LIE_FACE_UP
+
+  DAMPING_DEFAULT:
+    next_actions:
+      - PASSIVE_DEFAULT
+
+  BIPED_STAND_DEFAULT:
+    next_actions:
+      - BIPED_WALK_RUN
+      - BIPED_WALK_RUN_DEFAULT
+      # - MIMIC
+      # - MIMIC_V2
+      # store_default需要前置姿态为LYING_FACE_UP, 但是stand_default是STANDING
+      - STORE_DEFAULT
+      - BIPED_BLIND_TERRAIN
+
+  # BIPED_FOLD_UP:
+  #   next_actions:
+  #     - LYING_DEFAULT
+
+  BIPED_WHOLE_BODY_CTRL:
+    next_actions:
+      - BIPED_STAND_DEFAULT
+      - BIPED_WALK_RUN
+      - BIPED_WALK_RUN_DEFAULT
+      - MIMIC_V2
+      - BIPED_BLIND_TERRAIN
+      - LIE_FACE_UP
+      - LIE_FACE_DOWN
+      - MIMIC_LINKCRAFT
+      - STORE_DEFAULT
+      - BIPED_RECORD_UPPER
+
+  # 二开上肢控制
+  BIPED_CUSTOM_UPPER:
+    next_actions:
+      - BIPED_STAND_DEFAULT
+      - BIPED_WALK_RUN
+
+  STORE_DEFAULT:
+    next_actions:
+      - BIPED_GROUND_POSE
+      - LIE_FACE_DOWN
+      - LIE_FACE_UP
+
+  BIPED_WALK_RUN:
+    next_actions:
+      - BIPED_STAND_DEFAULT
+      - BIPED_WHOLE_BODY_CTRL
+      - MIMIC
+      - MIMIC_V2
+      # mimic_linkcraft的实现配套的onnx文件并不存在 因此没法切换过去
+      - MIMIC_LINKCRAFT
+      - MIMIC_OPENSOURCE
+      - MIMIC_OPENSOURCE_V2
+      - LIE_FACE_UP
+      - LIE_FACE_DOWN
+      - BIPED_BLIND_TERRAIN
+      - STORE_DEFAULT
+      - BIPED_RECORD_UPPER
+      - BIPED_CUSTOM_UPPER
+      - BIPED_WALK_RUN_DEFAULT
+  
+  BIPED_WALK_RUN_DEFAULT:
+    next_actions:
+      - BIPED_STAND_DEFAULT
+      - BIPED_WHOLE_BODY_CTRL
+      - MIMIC
+      - MIMIC_V2
+      # mimic_linkcraft的实现配套的onnx文件并不存在 因此没法切换过去
+      - MIMIC_LINKCRAFT
+      - MIMIC_OPENSOURCE
+      - MIMIC_OPENSOURCE_V2
+      - BIPED_WALK_RUN
+
+  BIPED_BLIND_TERRAIN:
+    next_actions:
+      - BIPED_STAND_DEFAULT
+      - BIPED_WHOLE_BODY_CTRL
+      - MIMIC
+      - MIMIC_V2
+      # mimic_linkcraft的实现配套的onnx文件并不存在 因此没法切换过去
+      - MIMIC_LINKCRAFT
+      - MIMIC_OPENSOURCE
+      - MIMIC_OPENSOURCE_V2
+      - LIE_FACE_UP
+      - LIE_FACE_DOWN
+      - BIPED_WALK_RUN
+      - STORE_DEFAULT
+      - BIPED_RECORD_UPPER
+      - BIPED_WALK_RUN_DEFAULT
+
+  ################### 躺下站立相关action ###################
+  LYING_DEFAULT:
+    next_actions:
+      - STORE_DEFAULT
+
+  # 站立到仰卧
+  LIE_FACE_UP:
+    next_actions:
+      - LYING_DEFAULT
+
+  # 站立到俯卧
+  LIE_FACE_DOWN:
+    next_actions:
+      - LYING_DEFAULT
+
+  STAND_UP:
+    next_actions:
+      - BIPED_WALK_RUN
+      - BIPED_BLIND_TERRAIN
+
+  # 任意姿态倒地到地面姿态
+  BIPED_GROUND_POSE:
+    next_actions:
+      - STAND_UP
+      - STORE_DEFAULT
+
+  #---------------- 躺下站立相关action ----------------#
+  MIMIC:
+    next_actions:
+      # - BIPED_STAND_DEFAULT
+      - BIPED_WALK_RUN
+      - BIPED_WALK_RUN_DEFAULT
+
+  MIMIC_V2:
+    next_actions:
+      # - BIPED_STAND_DEFAULT
+      # - BIPED_WALK_RUN
+      - BIPED_BLIND_TERRAIN
+      - BIPED_WALK_RUN_DEFAULT
+      # - BIPED_WHOLE_BODY_CTRL
+
+  MIMIC_LINKCRAFT:
+    next_actions:
+      # - BIPED_STAND_DEFAULT
+      - BIPED_WALK_RUN
+      - BIPED_WALK_RUN_DEFAULT
+
+  MIMIC_OPENSOURCE:
+    next_actions:
+      # - BIPED_STAND_DEFAULT
+      - BIPED_WALK_RUN
+      - BIPED_WALK_RUN_DEFAULT
+
+  MIMIC_OPENSOURCE_V2:
+    next_actions:
+      # - BIPED_STAND_DEFAULT
+      - BIPED_WALK_RUN
+      - BIPED_WALK_RUN_DEFAULT
+
+  BIPED_BLIND_TERRAIN:
+    next_actions:
+      - BIPED_STAND_DEFAULT
+      - BIPED_WALK_RUN
+      - BIPED_WALK_RUN_DEFAULT
+
+  #---------------- 上肢录制动作 ----------------#
+  BIPED_RECORD_UPPER:
+    next_actions:
+      - BIPED_WHOLE_BODY_CTRL
+      - BIPED_BLIND_TERRAIN
+      - BIPED_WALK_RUN
+      - BIPED_WALK_RUN_DEFAULT

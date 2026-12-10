@@ -1,0 +1,204 @@
+animation_cfg:
+  # --- 入场过渡 PRE_PLAYING（新动画启动：当前姿态 -> CSV 第 0 帧；z/rpy 从 0 -> 第 0 帧参考）---
+  action_period_ms: 2   # 每次 Run 累加的伪时间 (ms)，建议与 AnimationPlayer 实际控制周期一致
+  preplaying_tick: 50   # 入场过渡步数；时长约 preplaying_tick * (1000/动画fps) ms
+
+  default_kp: 30
+  default_kd: 1
+
+  # --- 打断/退场 INTERRUPTING（打断切动作、回 idle、自然播完；z/rpy 与关节共用 intr_total_cycles_）---
+  # 总拍数 N = ceil(最大关节位移 / (intr_speed_rad / intr_freq))，时长约 N / intr_freq 秒
+  intr_speed_rad: 0.3   # 越大过渡越快 (rad)；位移大时 N 增大，时长仍随位移自适应
+  intr_freq: 100        # 与 AnimationPlayer Run 频率一致 (Hz)
+  intr_max_cycles: 1000 # 过渡最长拍数上限
+
+planner:
+  enable: true
+  # velocity: 10
+  velocity: 1
+  acceleration: 1
+  dt: 1 # ms
+  default_pos: [0.0, 1.57080, 0.52360, 0.0, 1.57080, 0.52360]
+  tau: [0.5, 0.2, 0.5, 0.5, 0.2, 0.5]
+  # tau: [1.0, 0.5, 1.0, 1.0, 0.5, 1.0]
+
+  joints:
+    - name: "FL_HIP_ROLL_Joint"
+      kp: 4.0
+      kd: 0.2
+      gravity_scale: 0.6
+    - name: "FL_HIP_PITCH_Joint"
+      kp: 2.0
+      kd: 0.2
+      gravity_scale: 0.6
+    - name: "FL_KNEE_Joint"
+      kp: 4.0
+      kd: 0.2
+      gravity_scale: 0.6
+    - name: "FR_HIP_ROLL_Joint"
+      kp: 4.0
+      kd: 0.2
+      gravity_scale: 0.6
+    - name: "FR_HIP_PITCH_Joint"
+      kp: 2.0
+      kd: 0.2
+      gravity_scale: 0.6
+    - name: "FR_KNEE_Joint"
+      kp: 4.0
+      kd: 0.2
+      gravity_scale: 0.6
+
+# hold 播放/保持末帧（kp 较高；不做重力补偿）
+hold:
+  - name: "FL_HIP_ROLL_Joint"
+    kp: 30
+    kd: 1
+    gravity_scale: 1.0
+  - name: "FL_HIP_PITCH_Joint"
+    kp: 30
+    kd: 1
+    gravity_scale: 1.0
+  - name: "FL_KNEE_Joint"
+    kp: 30
+    kd: 1
+    gravity_scale: 1.0
+  - name: "FR_HIP_ROLL_Joint"
+    kp: 30
+    kd: 1
+    gravity_scale: 1.0
+  - name: "FR_HIP_PITCH_Joint"
+    kp: 30
+    kd: 1
+    gravity_scale: 1.0
+  - name: "FR_KNEE_Joint"
+    kp: 30
+    kd: 1
+    gravity_scale: 1.0
+
+# 柔性动画播放 / PrePlaying / Transition*；tau_g 缩放见各关节 gravity_scale
+animation:
+  - name: "FL_HIP_ROLL_Joint"
+    kp: 4.0
+    kd: 0.2
+    gravity_scale: 0.9
+  - name: "FL_HIP_PITCH_Joint"
+    kp: 2.0
+    kd: 0.2
+    gravity_scale: 0.9
+  - name: "FL_KNEE_Joint"
+    kp: 4.0
+    kd: 0.2
+    gravity_scale: 0.7
+  - name: "FR_HIP_ROLL_Joint"
+    kp: 4.0
+    kd: 0.2
+    gravity_scale: 0.9
+  - name: "FR_HIP_PITCH_Joint"
+    kp: 2.0
+    kd: 0.2
+    gravity_scale: 0.9
+  - name: "FR_KNEE_Joint"
+    kp: 4.0
+    kd: 0.2
+    gravity_scale: 0.7
+
+# 刚性动画播放 / PrePlaying / Transition*；默认 kp=15 kd=1
+rigid:
+  - name: "FL_HIP_ROLL_Joint"
+    kp: 15
+    kd: 1
+    gravity_scale: 1.0
+  - name: "FL_HIP_PITCH_Joint"
+    kp: 15
+    kd: 1
+    gravity_scale: 1.0
+  - name: "FL_KNEE_Joint"
+    kp: 15
+    kd: 1
+    gravity_scale: 1.0
+  - name: "FR_HIP_ROLL_Joint"
+    kp: 15
+    kd: 1
+    gravity_scale: 1.0
+  - name: "FR_HIP_PITCH_Joint"
+    kp: 15
+    kd: 1
+    gravity_scale: 1.0
+  - name: "FR_KNEE_Joint"
+    kp: 15
+    kd: 1
+    gravity_scale: 1.0
+
+# idle 静止下垂；tau_g 缩放见各关节 gravity_scale
+idle:
+  - name: "FL_HIP_ROLL_Joint"
+    kp: 4.0
+    kd: 0.2
+    gravity_scale: 0.6
+  - name: "FL_HIP_PITCH_Joint"
+    kp: 2.0
+    kd: 0.2
+    gravity_scale: 0.6
+  - name: "FL_KNEE_Joint"
+    kp: 4.0
+    kd: 0.2
+    gravity_scale: 0.6
+  - name: "FR_HIP_ROLL_Joint"
+    kp: 4.0
+    kd: 0.2
+    gravity_scale: 0.6
+  - name: "FR_HIP_PITCH_Joint"
+    kp: 2.0
+    kd: 0.2
+    gravity_scale: 0.6
+  - name: "FR_KNEE_Joint"
+    kp: 4.0
+    kd: 0.2
+    gravity_scale: 0.6
+
+# 重力补偿：按动作类型独立开关（不再使用全局 enable/scale）
+gravity_comp:
+  - mode: animation
+    enable: true
+  - mode: rigid
+    enable: false
+  - mode: hold
+    enable: false
+  - mode: idle
+    enable: true
+  - mode: planner
+    enable: false
+
+# 关节摩擦力 用于补偿
+gravity_friction:
+  - name: "FL_HIP_ROLL_Joint"
+    friction: 0.0001
+  - name: "FL_HIP_PITCH_Joint"
+    friction: 0.0001
+  - name: "FL_KNEE_Joint"
+    friction: 0.2
+  - name: "FR_HIP_ROLL_Joint"
+    friction: 0.0001
+  - name: "FR_HIP_PITCH_Joint"
+    friction: 0.0001
+  - name: "FR_KNEE_Joint"
+    friction: 0.2
+
+# PD 跟踪力矩上限 (N·m)；重力项在限幅后叠加（与 Q1 一致）
+clip_tau:
+  FL_HIP_ROLL_Joint: 1.0
+  FL_HIP_PITCH_Joint: 1.0
+  FL_KNEE_Joint: 0.5
+  FR_HIP_ROLL_Joint: 1.0
+  FR_HIP_PITCH_Joint: 1.0
+  FR_KNEE_Joint: 0.5
+  default: 1.0
+
+# ani_table.animation_type: animation（柔性，默认）/ rigid（刚性）/ hold（播完保持末帧）
+ani_table:
+  - animation: 1
+    animation_type: animation
+    resources:
+      - area: 1
+        fps: 30
+        path: "./classic/animation/SM_joint_angles_Handshake.csv"

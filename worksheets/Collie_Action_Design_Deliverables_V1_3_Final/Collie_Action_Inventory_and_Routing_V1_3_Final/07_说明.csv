@@ -1,0 +1,12 @@
+excel_row,"values in original column order, starting at A"
+1,主题,说明
+2,版本,V1.3：按用户修订的 Action 总表和本轮五项反馈重新组织。
+3,Action 与内部切换边界,Action 总表列出大脑或安全管理器可调用的动作/动作组合、姿态过渡、形态过渡、异常恢复和安全状态。Ramp、Runner 初始化、owns_mask 原子移交等放在内部切换机制。
+4,过渡 Action,所有可调用的过渡动作序列都在 Action 总表，例如 Q_MOVING_TO_STAND_PD、Q2B/B2Q、ABORT/COMPLETE、UPPER_BODY_RETURN_HOME_PD。
+5,Q2B/B2Q 回退,回退不是原策略倒放。按 phase、支撑状态和机构锁止判断源侧回退与目标侧完成的可行性；源侧可恢复则 ABORT，目标侧更可行则 COMPLETE，两侧均不可行才安全终端。
+6,Q_MOVING_TO_STAND_PD,统一接受 QUAD_ROLLING 和 QUAD_STEPPING 两种源模式；Rolling 仍可能包含腿部步态/支撑调整，yaw 可由轮端差速实现。
+7,双足默认模式,BIPED_RL_BALANCE_BASE 是下肢/躯干平衡底座；BIPED_HAND_GUIDED 是默认交互 Bundle，包含上肢重力补偿低阻抗和外力到速度的导纳映射。
+8,上肢回位复用,UPPER_BODY_RETURN_HOME_PD 统一用于 CSV 结束/中断、TEACH_DRAG 中断、上肢动作结束，以及全身 RL 交回平衡基座后的上肢回位。外力未解除时不得强行回位。
+9,CSV 外力异常,外力阻挡时先暂停 CSV，调用 BIPED_UPPER_BODY_COMPLIANT_HOLD；下肢平衡基座继续运行。该状态不把外力自动映射成底座速度。
+10,证据边界,无腕部力传感器时，电流/力矩残差只能作为外力估计代理量；摩擦、减速器回差和重力模型误差会影响估计精度，需标定。
+11,验证要求,P1/P2 恢复动作在仿真、故障注入和实机验证完成前，不应作为已具备能力对外承诺。

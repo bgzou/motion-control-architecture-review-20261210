@@ -1,0 +1,120 @@
+# events.yaml
+# T1 post-process trigger events.
+#
+# Context key:
+#   post_process_signal_value (0~255)
+#
+# Rule:
+#   one signal value corresponds to one trigger event.
+#   EventManager only processes when signal value changes.
+
+events:
+  - name: "t1_pp_invalid"
+    id: 2000
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 0
+    trigger_func: "t1_pp_noop"
+
+  - name: "t1_pp_hard_stop"
+    id: 2018
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 18
+    trigger_func: "t1_pp_noop"
+
+  - name: "t1_pp_damping_fall"
+    id: 2043
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 43
+    trigger_func: "t1_pp_damping_fall"
+
+  - name: "t1_pp_safety_lie_down"
+    id: 2053
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 53
+    trigger_func: "t1_pp_safety_lie_down"
+
+  - name: "t1_pp_motion_limit"
+    id: 2099
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 99
+    trigger_func: "t1_pp_motion_limit"
+
+  - name: "t1_pp_motion_limit_high"
+    id: 2100
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 100
+    trigger_func: "t1_pp_motion_limit"
+
+  - name: "t1_pp_perception_disable"
+    id: 2132
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 132
+    trigger_func: "t1_pp_noop"
+
+  - name: "t1_pp_perception_limit"
+    id: 2141
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 141
+    trigger_func: "t1_pp_interrupt"
+
+  - name: "t1_pp_voice_disable"
+    id: 2161
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 161
+    trigger_func: "t1_pp_noop"
+
+  - name: "t1_pp_restore_default"
+    id: 2255
+    type: "post_process"
+    one_shot: false
+    conditions_group:
+      - conditions:
+          - key: "post_process_signal_value"
+            op: "=="
+            threshold: 255
+    trigger_func: "t1_pp_noop"

@@ -1,0 +1,9 @@
+{
+  "case_id": "BAD-04",
+  "mutation": "cross_form_edge",
+  "bad_fragment": {
+    "description": "QUAD_STAND → BIPED_RL_BALANCE_BASE normal"
+  },
+  "expected_error": "ASW-G001",
+  "expected_behavior": "配置拒绝加载或请求拒绝；不允许降级放行。"
+}

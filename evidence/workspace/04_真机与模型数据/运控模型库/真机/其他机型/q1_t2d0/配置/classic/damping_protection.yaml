@@ -1,0 +1,14 @@
+DampingProtectionControllerConfig:
+  damping_default_config: "./classic/damping_default.yaml"
+  fall_protection_config: "./classic/fall_protection.yaml"
+
+  # mimic 类型动作发生摔倒时，无论 forward_pitch 方向如何都执行护头保护。
+  protected_actions:
+    - MIMIC
+    - MIMIC_V2
+    - MIMIC_OPENSOURCE
+    - MIMIC_OPENSOURCE_V2
+
+  auto_transition:
+    enable: true
+    protection_window_s: 3.0

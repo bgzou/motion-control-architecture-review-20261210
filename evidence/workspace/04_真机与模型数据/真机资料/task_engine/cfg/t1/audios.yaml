@@ -1,0 +1,42 @@
+## 纯音频/语音配置组
+
+# 全部走nlg 场景播放  目前先保留文件字段以防错误
+# 低电量
+- name: LOWBATTERY_30
+  id: 301
+  type: "meta"
+  priority: 61 # 优先级
+  text: "电量小于30%，请尽快为我充电"
+  speak_mode: 0 # 播一次
+  speak_gap: 300 # 播报间隔, 仅循环播报时有效
+  description: "机器人30%低电量"
+
+# 低电量
+- name: LOWBATTERY_15
+  id: 302
+  type: "meta"
+  priority: 61 # 优先级
+  scene_id: "Battery_below_15"
+  speak_mode: 1 # 循环播报
+  speak_gap: 300 # 播报间隔, 仅循环播报时有效
+  description: "机器人15%极低电量"
+
+# 极低电量
+- name: LOWBATTERY_5
+  id: 303
+  type: "meta"
+  priority: 61 # 优先级
+  text: "电量不足 5% ，1 分钟后我会自动进入折叠状态，快给我充电吧"
+  speak_mode: 0 # 播一次
+  speak_gap: 300 # 播报间隔, 仅循环播报时有效
+  description: "机器人5%低电量"
+
+# 低电量
+- name: LOWBATTERY_1
+  id: 304
+  type: "meta"
+  priority: 61 # 优先级
+  text: "再见，我要关机了"
+  speak_mode: 1 # 循环播报
+  speak_gap: 300 # 播报间隔, 仅循环播报时有效
+  description: "机器人1%极低电量"

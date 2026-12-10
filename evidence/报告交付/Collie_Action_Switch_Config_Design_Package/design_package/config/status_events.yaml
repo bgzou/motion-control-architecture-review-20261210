@@ -1,0 +1,80 @@
+document_type: status_events
+schema_version: '1.0'
+statuses:
+- status: requested
+  meaning: 收到请求，尚未受理
+- status: accepted
+  meaning: 边/调用方/context/版本合法，不代表物理准入
+- status: planned
+  meaning: Transition/Profile/目标资源解析完成
+- status: waiting
+  meaning: 条件暂未满足，源 writer 保持
+- status: admitted
+  meaning: G0-G6 通过，G7 持续独立监控
+- status: source_exit_ready
+  meaning: 源确认可让出控制
+- status: handoff_committed
+  meaning: 控制周期边界原子更新 writer map 与 epoch
+- status: entered
+  meaning: 目标初始化与首拍完成
+- status: stabilizing
+  meaning: 目标稳定窗口检查中
+- status: running
+  meaning: 目标稳定并运行
+- status: completed
+  meaning: Transition 完成判据通过
+- status: aborted
+  meaning: 过渡中止，记录源控制是否仍有效
+- status: failed
+  meaning: 执行失败，记录阶段和恢复选择
+- status: rejected
+  meaning: 请求/准入拒绝，源控制保持（若可信）
+- status: degraded
+  meaning: 仅非安全可选能力不可用，附原因码
+switch_ready:
+  type: boolean
+  true_when:
+  - 目标 stable_guard 通过
+  - writer map 与 epoch 一致
+  - 无未完成 Transition
+  - 无安全锁存
+  - 无 pending 安全关键字段
+  false_reason_codes:
+  - TRANSITION_IN_PROGRESS
+  - TARGET_NOT_STABLE
+  - OWNERSHIP_MISMATCH
+  - SAFETY_LATCHED
+  - CONFIG_PENDING
+event_fields:
+  event_id: string
+  request_id: string
+  transition_instance_id: string
+  edge_id: string|null
+  from_action_id: string|null
+  to_action_id: string|null
+  status: enum
+  phase: string|null
+  gate_id: string|null
+  result: pass|wait|reject|unknown
+  reason_code: string|null
+  stage_elapsed_ms: number|null
+  total_elapsed_ms: number|null
+  signal_snapshot_ref: string|null
+  owner_map_ref: string|null
+  epoch: integer
+  selected_recovery_rule_id: string|null
+  config_version: string
+  content_hash: string
+  switch_ready: boolean
+publish_policy:
+  on_state_change: true
+  periodic_rate_hz:
+    value: null
+    unit: Hz
+    status: pending
+    owner: 框架团队
+    validation_method: 按上层订阅和实时预算冻结
+    evidence_ref: null
+  monotonic_clock_required: true
+  time_unit: ms
+  wall_clock_for_timeout: false

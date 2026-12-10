@@ -1,0 +1,2 @@
+﻿legacy_id,current_id,source,policy,status
+BIPED_FULLBODY_TO_BALANCE_PD,BIPED_FULLBODY_TO_BALANCE,会话挂载的旧本地工作簿 vs 仓库 data/Actions.csv,仅在明确识别旧工作簿版本后迁移；不得静默重命名,pending_owner_confirmation

@@ -1,0 +1,102 @@
+{
+  "workbook": "报告交付/Collie_Action_Graph_Manager/Action_Design.xlsx",
+  "sha256": "e544f2dbd07d510ae17b3333a82fc022060f07169ed22ed3d7a75386881bab66",
+  "sheets": [
+    {
+      "sheet": "Actions",
+      "path": "worksheets/Collie_Action_Graph_Manager/Action_Design/01_Actions.csv",
+      "last_value_row": 37,
+      "physical_cols": 21,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "Routes",
+      "path": "worksheets/Collie_Action_Graph_Manager/Action_Design/02_Routes.csv",
+      "last_value_row": 89,
+      "physical_cols": 16,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "Profiles",
+      "path": "worksheets/Collie_Action_Graph_Manager/Action_Design/03_Profiles.csv",
+      "last_value_row": 8,
+      "physical_cols": 5,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "RecoveryRules",
+      "path": "worksheets/Collie_Action_Graph_Manager/Action_Design/04_RecoveryRules.csv",
+      "last_value_row": 6,
+      "physical_cols": 9,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "Dependencies",
+      "path": "worksheets/Collie_Action_Graph_Manager/Action_Design/05_Dependencies.csv",
+      "last_value_row": 8,
+      "physical_cols": 5,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "Scenarios",
+      "path": "worksheets/Collie_Action_Graph_Manager/Action_Design/06_Scenarios.csv",
+      "last_value_row": 9,
+      "physical_cols": 5,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "OpenIssues",
+      "path": "worksheets/Collie_Action_Graph_Manager/Action_Design/07_OpenIssues.csv",
+      "last_value_row": 14,
+      "physical_cols": 4,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "V1.3原路由",
+      "path": "worksheets/Collie_Action_Graph_Manager/Action_Design/08_V1.3原路由.csv",
+      "last_value_row": 28,
+      "physical_cols": 8,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "Signals",
+      "path": "worksheets/Collie_Action_Graph_Manager/Action_Design/09_Signals.csv",
+      "last_value_row": 17,
+      "physical_cols": 12,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "Scopes",
+      "path": "worksheets/Collie_Action_Graph_Manager/Action_Design/10_Scopes.csv",
+      "last_value_row": 12,
+      "physical_cols": 7,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "ProfileParams",
+      "path": "worksheets/Collie_Action_Graph_Manager/Action_Design/11_ProfileParams.csv",
+      "last_value_row": 33,
+      "physical_cols": 9,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "Guards",
+      "path": "worksheets/Collie_Action_Graph_Manager/Action_Design/12_Guards.csv",
+      "last_value_row": 210,
+      "physical_cols": 8,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    }
+  ]
+}

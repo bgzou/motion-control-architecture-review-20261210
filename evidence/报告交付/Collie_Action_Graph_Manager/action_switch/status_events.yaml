@@ -1,0 +1,52 @@
+# YAML 1.2 (JSON subset). Generated from Action_Design.xlsx.
+# All 88 explicit edges + REC-05 hardware contract; NOT runtime-loadable.
+{
+  "document_type": "status_events",
+  "schema_version": "1.0",
+  "statuses": [
+    "idle",
+    "requested",
+    "accepted",
+    "planned",
+    "waiting",
+    "admitted",
+    "source_exit_ready",
+    "handoff_committed",
+    "entered",
+    "stabilizing",
+    "running",
+    "completed",
+    "failed",
+    "aborted",
+    "rejected",
+    "degraded"
+  ],
+  "switch_ready": {
+    "definition": "目标稳定且允许接受下一个普通请求；不等于动作完成或安全。",
+    "requires": [
+      "target stable_guard passed",
+      "ownership/writer map consistent",
+      "no unfinished transition",
+      "no safety latch",
+      "no safety-critical pending"
+    ]
+  },
+  "event_fields": {
+    "edge_id": "string",
+    "transition_instance_id": "string",
+    "phase": "string",
+    "gate": "string",
+    "result": "string",
+    "reason_code": "string",
+    "elapsed_ms": "number",
+    "writer_map_ref": "string",
+    "epoch": "integer",
+    "selected_recovery_rule": "string",
+    "switch_ready": "boolean"
+  },
+  "publish_policy": {
+    "frequency_hz": null,
+    "status": "pending",
+    "note": "具体频率由框架决定；事件变化必须发布。"
+  }
+}

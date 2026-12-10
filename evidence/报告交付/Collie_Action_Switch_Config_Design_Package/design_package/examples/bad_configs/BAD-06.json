@@ -1,0 +1,9 @@
+{
+  "case_id": "BAD-06",
+  "mutation": "recovery_kind_mislabel",
+  "bad_fragment": {
+    "description": "恢复动作完成边 kind=normal"
+  },
+  "expected_error": "ASW-G003",
+  "expected_behavior": "配置拒绝加载或请求拒绝；不允许降级放行。"
+}

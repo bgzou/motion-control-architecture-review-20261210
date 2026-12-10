@@ -1,0 +1,9 @@
+{
+  "case_id": "BAD-03",
+  "mutation": "dangling_reference",
+  "bad_fragment": {
+    "description": "to_action_id=NOT_DEFINED"
+  },
+  "expected_error": "ASW-R001",
+  "expected_behavior": "配置拒绝加载或请求拒绝；不允许降级放行。"
+}

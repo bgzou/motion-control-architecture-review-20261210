@@ -1,0 +1,42 @@
+document_type: events
+schema_version: '1.0'
+events:
+- event_id: EV_E001
+  display_name: 请求滑行
+  source_edge_id: E001
+- event_id: EV_E003
+  display_name: 请求停止
+  source_edge_id: E003
+- event_id: EV_E005
+  display_name: 站定完成
+  source_edge_id: E005
+- event_id: EV_E036
+  display_name: 请求变身
+  source_edge_id: E036
+- event_id: EV_E037
+  display_name: 变身完成
+  source_edge_id: E037
+- event_id: EV_E041
+  display_name: 变身异常：源侧回退
+  source_edge_id: E041
+- event_id: EV_E042
+  display_name: 变身异常：目标侧完成
+  source_edge_id: E042
+- event_id: EV_E056
+  display_name: 请求CSV
+  source_edge_id: E056
+- event_id: EV_E060
+  display_name: 持续外力阻挡
+  source_edge_id: E060
+- event_id: EV_E059
+  display_name: 用户取消
+  source_edge_id: E059
+- event_id: EV_E052
+  display_name: 请求退出交互
+  source_edge_id: E052
+- event_id: EV_E099
+  display_name: 授权复位后重建控制
+  source_edge_id: E099
+- event_id: EV_HARDWARE_PROTECTION
+  display_name: 独立硬件保护触发
+  source_rule_id: REC-05

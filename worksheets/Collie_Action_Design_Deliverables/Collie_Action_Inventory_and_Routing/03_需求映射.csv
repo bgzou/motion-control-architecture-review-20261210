@@ -1,0 +1,39 @@
+excel_row,"values in original column order, starting at A"
+1,需求编号,需求名称,映射对象,归类,处理说明
+2,D0-01,整机形态基线,速度包络,不是Action,速度上限进入形态配置；四轮足3m/s、双轮足2.5m/s、室内≤1.5m/s、近人≤0.8m/s。
+3,D0-02,异构算力平台,实时周期,不是Action,200Hz实时核基线；与D11-03的500Hz检测频率冲突待裁决。
+4,D0-04,传感器配置基线,安全输入,不是Action,下视ToF用于防跌落；牵绳张力传感器由D1-11联动纳入。
+5,D1-01,双形态平滑变换,Q2B/B2Q,独立Action,跨形态必须独立过渡策略；≤3s为需求目标，需本体验证。
+6,D1-02,四种静态姿势,QUAD_STAND/SIT/LIE；BIPED balance_hold,独立Action/子模式,双轮足站立并入BIPED_LOCOMOTION零速平衡，不另建重复Runner。
+7,D1-03,变换安全互斥与回滚,Q2B/B2Q守卫,安全守卫,配件、电量、坡度、空间和回滚；电量5%/10%口径冲突。
+8,D1-04,语音行走控制,QUAD_LOCOMOTION命令,已合并,已合并到D3-05；前进/后退/转向/停止是命令原语。
+9,D1-05,APP遥控,速度/动作命令源,不是Action,遥控断连≤5s保持/重连，>5s软急停；由Action风险分级停车。
+10,D1-06,地形通过性,QUAD_LOCOMOTION terrain_adaptive,配置档,越障≤17cm、坡道≤30°、砂石起伏±5cm；双轮足限平整硬地。
+11,D1-07,极限运动模式,high_speed_unlock,配置档P2,只改速度/加速度包络，不新建Action。
+12,D1-10,人形牵手随行,BIPED_HAND_GUIDED,复合ActionBundle,力/电流估算+平衡内环；无法配平时退化四轮足，时机待定。
+13,D1-11,四足牵绳随行,QUAD_LEASH_FOLLOW,复合ActionBundle,张力5–15N、急拉>40N、响应<150ms。
+14,D1-12,多模态智能跟随,FollowTask→locomotion,上层任务,目标识别、距离保持、遮挡重捕获由感知/任务负责，MC接速度。
+15,D1-13,负载与载物约束,loaded profile + QUAD_LIE_DOWN,配置档+Guard,四轮足≤5kg；超载持续10s趴下；双轮足禁载。
+16,D1-14,楼梯连续攀爬,QUAD_STAIR_CLIMB,独立Action P1,连续爬楼与单点越障不同；有停驻/让行/续爬要求。
+17,D1-16,静音步态,quiet profile,配置档P1,调整触地速度和噪声，不新建Runner。
+18,D2-01,全向避障,ObstacleGuard→locomotion,安全速度覆写,限速/绕行/停障，不新建Action。
+19,D2-02,地形识别,TerrainPerception→QUAD_LOCOMOTION,感知输入,先定义运控需要的地形类别、置信度、时间戳和坐标系。
+20,D2-03/04,SLAM与导航,NavTask→locomotion,上层任务,地图/路径/到点判定不新建关节Runner。
+21,D2-07,声源定位定向,TurnToSpeaker→yaw command,一次性任务,用当前形态的角速度/航向控制；无独立头部自由度证据。
+22,D2-09,跟随遮挡恢复,FollowTask search/reacquire,上层任务,搜索转圈通过locomotion角速度命令执行。
+23,D2-10,防跌落,SAFETY_OVERRIDE,安全触发器,落差>8cm，距边缘≥15cm急停；制动包络待仿真。
+24,D3-03,分级打断,所有Action interrupt policy,全局规则,双手表演可打断，双腿/支撑类不可硬切；与D5-01泛化打断表述需统一。
+25,D3-05,离线语音控制,语音意图→Action Router,触发入口,语音映射到动作原语，不是独立Action。
+26,D5-01/04,动作库/撒娇,MOTION_PLAYBACK,资源驱动Action,同一播放框架加载不同动作资源，不为每个clip建Runner。
+27,D5-05,零力矩示教,TEACH_DRAG,独立控制模式P2,重力补偿、低阻抗拖动和轨迹录制。
+28,D5-06,积木编程,ProgramTask→Action Router,上层编排,编排已有Action，不为每个程序建Runner。
+29,D5-07,音乐节拍律动,MOTION_PLAYBACK beat_sync,播放子模式P2,节拍触发动作资源，不新建电机Runner。
+30,D5-08,视觉动作模仿,VISUAL_MIMIC,独立Overlay P2,在线视觉跟踪与离线轨迹播放不同；先限制上肢。
+31,D6-06,云台协同运镜,CameraMoveTask→locomotion,上层任务+负载配置,路径规划给速度；云台/相机质量质心需标定，不自动新建Action。
+32,D10-04/05,低电/充电互锁,B2Q→QUAD_LIE_DOWN；充电Guard,安全路由,低电切形态与禁变形矛盾；充电态禁止运动。
+33,D11-01/02/03/09,急停/拎起/跌倒/自检,SAFETY_OVERRIDE,安全Action,硬急停走安全岛；软急停分级停车；自恢复未纳入V0.83。
+34,D11-04,上肢柔性碰撞,BIPED_UPPER_COMPLIANCE,安全Overlay,>15N触发；静止近人态启用，行进态禁用。
+35,D11-06,超载,QUAD_LIE_DOWN + LoadGuard,安全触发器,与D1-13合并：立即告警，持续10s后缓降趴下。
+36,D11-08,动态礼让,SpeedLimit/ObstacleGuard,速度覆写,近人限速不是新Action。
+37,D19-02,快拆轮毂/前足罩,BIPED_FRONTLIMB_COMPLIANCE,配件Overlay P1,检测防滑罩后锁前轮电机并柔顺随动；附件检测和锁止反馈待定义。
+38,D19-03/04,头部/背部扩展载荷,locomotion load/config,配置约束,质量、质心、惯量进入形态参数，不新建Action。

@@ -1,0 +1,81 @@
+document_type: sequences
+schema_version: '1.0'
+sequences:
+- sequence_id: SEQ_QUAD_ROLLING_TO_STAND
+  purpose: Rolling 正常停止并进入四足站立
+  status: under_review
+  runtime_enabled: false
+  steps:
+  - step_id: S1
+    action_ref: QUAD_ROLLING
+    operation: 速度命令参考渐变至零；源策略保持输出
+    completion_guard_set_id: G_EDGE_E003
+  - step_id: S2
+    action_ref: QUAD_ROLLING
+    operation: 轮速/机身速度收敛；source_mode 映射需先澄清
+    completion_guard_set_id: G_EDGE_E003
+  - step_id: S3
+    action_ref: Q_MOVING_TO_STAND_PD
+    operation: 从实测状态进入统一 PD 站定末段
+    completion_guard_set_id: G_Q_MOVING_TO_STAND_PD_STABLE
+  total_timeout:
+    value: null
+    unit: ms
+    status: pending
+    owner: 运控团队
+    validation_method: SIL/HIL 逐阶段记录并冻结
+    evidence_ref: null
+- sequence_id: SEQ_QUAD_STEPPING_TO_STAND
+  purpose: Stepping 正常停止并进入四足站立
+  status: under_review
+  runtime_enabled: false
+  steps:
+  - step_id: S1
+    action_ref: QUAD_STEPPING
+    operation: 等待允许退出的步态相位
+    completion_guard_set_id: G_EDGE_E003
+  - step_id: S2
+    action_ref: QUAD_STEPPING
+    operation: 完成落脚并建立稳定支撑
+    completion_guard_set_id: G_QUAD_STAND_ENTRY
+  - step_id: S3
+    action_ref: Q_MOVING_TO_STAND_PD
+    operation: 统一 PD 站定末段
+    completion_guard_set_id: G_Q_MOVING_TO_STAND_PD_STABLE
+  total_timeout:
+    value: null
+    unit: ms
+    status: pending
+    owner: 运控团队
+    validation_method: SIL/HIL 逐阶段记录并冻结
+    evidence_ref: null
+- sequence_id: SEQ_Q2B_PHASE_RECOVERY
+  purpose: Q2B 中途异常后的源侧 ABORT 或目标侧 COMPLETE 二选一
+  status: under_review
+  runtime_enabled: false
+  phase_map:
+    value: null
+    unit: phase_map
+    status: pending
+    owner: 本体/机构/运控团队
+    validation_method: 逐 phase 故障注入、支撑顺序和机构可逆性验证
+    evidence_ref: null
+  branch_lock: SOURCE_ABORT 与 TARGET_COMPLETE 一旦选择不可互换
+  abort_action_ref: Q2B_ABORT_TO_QUAD_STAND
+  complete_action_ref: Q2B_COMPLETE_TO_BIPED_BALANCE
+  failure: 所选分支失败直接进入安全升级，不尝试另一分支
+- sequence_id: SEQ_B2Q_PHASE_RECOVERY
+  purpose: B2Q 中途异常后的源侧 ABORT 或目标侧 COMPLETE 二选一
+  status: under_review
+  runtime_enabled: false
+  phase_map:
+    value: null
+    unit: phase_map
+    status: pending
+    owner: 本体/机构/运控团队
+    validation_method: 逐 phase 故障注入、支撑顺序和机构可逆性验证
+    evidence_ref: null
+  branch_lock: SOURCE_ABORT 与 TARGET_COMPLETE 一旦选择不可互换
+  abort_action_ref: B2Q_ABORT_TO_BIPED_BALANCE
+  complete_action_ref: B2Q_COMPLETE_TO_QUAD_STAND
+  failure: 所选分支失败直接进入安全升级，不尝试另一分支

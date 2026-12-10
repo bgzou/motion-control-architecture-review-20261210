@@ -1,0 +1,9 @@
+{
+  "case_id": "BAD-01",
+  "mutation": "missing_required_field",
+  "bad_fragment": {
+    "description": "ActionSpec 缺 action_id"
+  },
+  "expected_error": "ASW-S001",
+  "expected_behavior": "配置拒绝加载或请求拒绝；不允许降级放行。"
+}

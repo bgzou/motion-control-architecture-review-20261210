@@ -1,0 +1,48 @@
+# https://code.iqiyuan-robot.com/software/qiyuan/interface/-/blob/feat/t1/ros2/robot/hal/srv/LedStripCommand.srv
+- control_level: 0
+  led_mode: 0
+  r: 0
+  g: 0
+  b: 0
+  period: 0
+
+# 红 常亮
+- control_level: 1
+  led_mode: 255
+  r: 242
+  g: 0
+  b: 0
+  period: 0
+
+# 橙 常亮
+- control_level: 2
+  led_mode: 255
+  r: 100
+  g: 125
+  b: 0
+  period: 0
+
+# 蓝 常亮
+- control_level: 3
+  led_mode: 255
+  r: 36
+  g: 80
+  b: 160
+  period: 0
+
+# 白 常亮
+- control_level: 4
+  led_mode: 255
+  r: 150
+  g: 150
+  b: 150
+  period: 0
+
+# 白 呼吸
+- control_level: 5
+  led_mode: 20
+  r: 150
+  g: 150
+  b: 150
+  period: 0
+

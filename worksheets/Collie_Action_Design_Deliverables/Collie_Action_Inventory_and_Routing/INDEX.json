@@ -1,0 +1,70 @@
+{
+  "workbook": "报告交付/Collie_Action_Design_Deliverables/Collie_Action_Inventory_and_Routing.xlsx",
+  "sha256": "dbedccfd7c166c3e71a3d48b00c4547fb22d326a46aa32ae43a71ec8c09ee98e",
+  "sheets": [
+    {
+      "sheet": "Action总表",
+      "path": "worksheets/Collie_Action_Design_Deliverables/Collie_Action_Inventory_and_Routing/01_Action总表.csv",
+      "last_value_row": 17,
+      "physical_cols": 14,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "路由边表",
+      "path": "worksheets/Collie_Action_Design_Deliverables/Collie_Action_Inventory_and_Routing/02_路由边表.csv",
+      "last_value_row": 29,
+      "physical_cols": 9,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "需求映射",
+      "path": "worksheets/Collie_Action_Design_Deliverables/Collie_Action_Inventory_and_Routing/03_需求映射.csv",
+      "last_value_row": 38,
+      "physical_cols": 5,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "切换模式",
+      "path": "worksheets/Collie_Action_Design_Deliverables/Collie_Action_Inventory_and_Routing/04_切换模式.csv",
+      "last_value_row": 7,
+      "physical_cols": 7,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "待决策问题",
+      "path": "worksheets/Collie_Action_Design_Deliverables/Collie_Action_Inventory_and_Routing/05_待决策问题.csv",
+      "last_value_row": 17,
+      "physical_cols": 6,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "配置档归并",
+      "path": "worksheets/Collie_Action_Design_Deliverables/Collie_Action_Inventory_and_Routing/06_配置档归并.csv",
+      "last_value_row": 11,
+      "physical_cols": 6,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "验收清单",
+      "path": "worksheets/Collie_Action_Design_Deliverables/Collie_Action_Inventory_and_Routing/07_验收清单.csv",
+      "last_value_row": 11,
+      "physical_cols": 4,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    },
+    {
+      "sheet": "说明",
+      "path": "worksheets/Collie_Action_Design_Deliverables/Collie_Action_Inventory_and_Routing/08_说明.csv",
+      "last_value_row": 9,
+      "physical_cols": 2,
+      "formula_count": 0,
+      "formulas_without_cached_value": 0
+    }
+  ]
+}

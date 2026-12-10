@@ -1,0 +1,1527 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collie.local/schema/action_switch.schema.json",
+  "title": "Collie Action Switch Configuration Contract",
+  "type": "object",
+  "$defs": {
+    "PendingValue": {
+      "type": "object",
+      "required": [
+        "value",
+        "unit",
+        "status",
+        "owner",
+        "validation_method",
+        "evidence_ref"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "null",
+            "number",
+            "string",
+            "boolean",
+            "object",
+            "array"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "unknown",
+            "assumed",
+            "frozen"
+          ]
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_ref": {
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Predicate": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "op",
+            "predicates",
+            "unknown_policy"
+          ],
+          "properties": {
+            "op": {
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "predicates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Predicate"
+              }
+            },
+            "unknown_policy": {
+              "enum": [
+                "fail_closed",
+                "wait",
+                "reject"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "op",
+            "signal_id",
+            "comparator",
+            "unknown_policy"
+          ],
+          "properties": {
+            "op": {
+              "const": "compare"
+            },
+            "signal_id": {
+              "type": "string"
+            },
+            "comparator": {
+              "enum": [
+                "equals",
+                "not_equals",
+                "lt",
+                "lte",
+                "gt",
+                "gte",
+                "in",
+                "not_in",
+                "norm_lte",
+                "norm_gte"
+              ]
+            },
+            "value": {},
+            "threshold": {
+              "$ref": "#/$defs/PendingValue"
+            },
+            "metric": {
+              "type": "string"
+            },
+            "unknown_policy": {
+              "enum": [
+                "fail_closed",
+                "wait",
+                "reject"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "op",
+            "guard_set_id"
+          ],
+          "properties": {
+            "op": {
+              "const": "ref"
+            },
+            "guard_set_id": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "op",
+            "signal_id",
+            "max_age_ms",
+            "unknown_policy"
+          ],
+          "properties": {
+            "op": {
+              "const": "fresh"
+            },
+            "signal_id": {
+              "type": "string"
+            },
+            "max_age_ms": {
+              "$ref": "#/$defs/PendingValue"
+            },
+            "unknown_policy": {
+              "enum": [
+                "fail_closed",
+                "wait",
+                "reject"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "op",
+            "predicate"
+          ],
+          "properties": {
+            "op": {
+              "const": "not"
+            },
+            "predicate": {
+              "$ref": "#/$defs/Predicate"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "op",
+            "signal_id",
+            "lower",
+            "upper",
+            "unknown_policy"
+          ],
+          "properties": {
+            "op": {
+              "const": "between"
+            },
+            "signal_id": {
+              "type": "string"
+            },
+            "lower": {
+              "$ref": "#/$defs/PendingValue"
+            },
+            "upper": {
+              "$ref": "#/$defs/PendingValue"
+            },
+            "inclusive": {
+              "type": "boolean"
+            },
+            "unknown_policy": {
+              "enum": [
+                "fail_closed",
+                "wait",
+                "reject"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "op",
+            "signal_id",
+            "values",
+            "unknown_policy"
+          ],
+          "properties": {
+            "op": {
+              "const": "in"
+            },
+            "signal_id": {
+              "type": "string"
+            },
+            "values": {
+              "type": "array"
+            },
+            "unknown_policy": {
+              "enum": [
+                "fail_closed",
+                "wait",
+                "reject"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "op",
+            "signal_id",
+            "frame",
+            "region_ref",
+            "unknown_policy"
+          ],
+          "properties": {
+            "op": {
+              "const": "within"
+            },
+            "signal_id": {
+              "type": "string"
+            },
+            "frame": {
+              "type": "string"
+            },
+            "region_ref": {
+              "type": "string"
+            },
+            "unknown_policy": {
+              "enum": [
+                "fail_closed",
+                "wait",
+                "reject"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "op",
+            "signal_id",
+            "comparator",
+            "threshold",
+            "window_ms",
+            "unknown_policy"
+          ],
+          "properties": {
+            "op": {
+              "const": "rate"
+            },
+            "signal_id": {
+              "type": "string"
+            },
+            "comparator": {
+              "enum": [
+                "lt",
+                "lte",
+                "gt",
+                "gte"
+              ]
+            },
+            "threshold": {
+              "$ref": "#/$defs/PendingValue"
+            },
+            "window_ms": {
+              "$ref": "#/$defs/PendingValue"
+            },
+            "unknown_policy": {
+              "enum": [
+                "fail_closed",
+                "wait",
+                "reject"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "op",
+            "predicate",
+            "duration_ms",
+            "unknown_policy"
+          ],
+          "properties": {
+            "op": {
+              "const": "dwell"
+            },
+            "predicate": {
+              "$ref": "#/$defs/Predicate"
+            },
+            "duration_ms": {
+              "$ref": "#/$defs/PendingValue"
+            },
+            "unknown_policy": {
+              "enum": [
+                "fail_closed",
+                "wait",
+                "reject"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "op",
+            "predicate",
+            "stable_for_ms",
+            "unknown_policy"
+          ],
+          "properties": {
+            "op": {
+              "const": "debounce"
+            },
+            "predicate": {
+              "$ref": "#/$defs/Predicate"
+            },
+            "stable_for_ms": {
+              "$ref": "#/$defs/PendingValue"
+            },
+            "unknown_policy": {
+              "enum": [
+                "fail_closed",
+                "wait",
+                "reject"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "op",
+            "signal_id",
+            "min_confidence",
+            "unknown_policy"
+          ],
+          "properties": {
+            "op": {
+              "const": "confidence"
+            },
+            "signal_id": {
+              "type": "string"
+            },
+            "min_confidence": {
+              "$ref": "#/$defs/PendingValue"
+            },
+            "unknown_policy": {
+              "enum": [
+                "fail_closed",
+                "wait",
+                "reject"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ActionSpec": {
+      "type": "object",
+      "required": [
+        "action_id",
+        "display_name",
+        "category",
+        "priority",
+        "form_scope",
+        "control_mode",
+        "control_scope",
+        "ownership_spec_id",
+        "entry_guard_set_id",
+        "exit_guard_set_id",
+        "stable_guard_set_id",
+        "interruptibility",
+        "failure_policy",
+        "caller_policy",
+        "terminal",
+        "latched",
+        "review_status",
+        "runtime_availability",
+        "parameter_refs",
+        "parameter_refs_status",
+        "source_metadata"
+      ],
+      "properties": {
+        "action_id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]+$"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "string"
+        },
+        "form_scope": {
+          "enum": [
+            "quad",
+            "biped",
+            "transition_quad_to_biped",
+            "transition_biped_to_quad",
+            "multi_form",
+            "multi_form_upper_body",
+            "unknown"
+          ]
+        },
+        "control_mode": {
+          "type": "string"
+        },
+        "control_scope": {
+          "type": "object",
+          "required": [
+            "scope_refs",
+            "source_description"
+          ],
+          "properties": {
+            "scope_refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "source_description": {
+              "type": "string"
+            }
+          }
+        },
+        "ownership_spec_id": {
+          "type": "string"
+        },
+        "entry_guard_set_id": {
+          "type": "string"
+        },
+        "exit_guard_set_id": {
+          "type": "string"
+        },
+        "stable_guard_set_id": {
+          "type": "string"
+        },
+        "interruptibility": {
+          "type": "object"
+        },
+        "interrupt_handler_ref": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "failure_policy": {
+          "type": "object"
+        },
+        "caller_policy": {
+          "type": "object"
+        },
+        "terminal": {
+          "type": "boolean"
+        },
+        "latched": {
+          "type": "boolean"
+        },
+        "review_status": {
+          "enum": [
+            "under_review",
+            "reviewed",
+            "implemented",
+            "verified",
+            "disabled"
+          ]
+        },
+        "runtime_availability": {
+          "enum": [
+            "blocked",
+            "planned",
+            "enabled",
+            "disabled"
+          ]
+        },
+        "parameter_refs": {
+          "type": "array"
+        },
+        "parameter_refs_status": {
+          "enum": [
+            "pending",
+            "frozen"
+          ]
+        },
+        "source_metadata": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    },
+    "TransitionSpec": {
+      "type": "object",
+      "required": [
+        "edge_id",
+        "from_action_id",
+        "to_action_id",
+        "event",
+        "kind",
+        "initiator",
+        "source_exit",
+        "target_entry",
+        "edge_guard",
+        "profile",
+        "timeouts",
+        "rejection_policy",
+        "failure_policy",
+        "context",
+        "review_status",
+        "runtime_enabled",
+        "source_metadata"
+      ],
+      "properties": {
+        "edge_id": {
+          "type": "string"
+        },
+        "from_action_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to_action_id": {
+          "type": "string"
+        },
+        "source_selector": {
+          "type": "object"
+        },
+        "event": {
+          "type": "object",
+          "required": [
+            "event_id",
+            "display_name"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "normal",
+            "interrupt",
+            "exception",
+            "recovery",
+            "reset"
+          ]
+        },
+        "initiator": {
+          "enum": [
+            "brain",
+            "mc_internal",
+            "safety_manager",
+            "hardware_or_safety_manager"
+          ]
+        },
+        "source_exit": {
+          "type": "object"
+        },
+        "target_entry": {
+          "type": "object"
+        },
+        "edge_guard": {
+          "type": "object",
+          "required": [
+            "guard_set_id"
+          ]
+        },
+        "profile": {
+          "type": "object",
+          "required": [
+            "profile_id",
+            "parameter_values",
+            "precondition_guard_set_id"
+          ]
+        },
+        "timeouts": {
+          "type": "object"
+        },
+        "rejection_policy": {
+          "type": "object"
+        },
+        "failure_policy": {
+          "type": "object"
+        },
+        "context": {
+          "type": "object"
+        },
+        "review_status": {
+          "enum": [
+            "under_review",
+            "reviewed",
+            "implemented",
+            "verified",
+            "disabled"
+          ]
+        },
+        "runtime_enabled": {
+          "type": "boolean"
+        },
+        "source_metadata": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    },
+    "ProfileSpec": {
+      "type": "object",
+      "required": [
+        "profile_id",
+        "display_name",
+        "operation",
+        "parameter_schema",
+        "admission",
+        "exit",
+        "completion",
+        "failure",
+        "applicable",
+        "not_applicable",
+        "guarantees",
+        "does_not_guarantee",
+        "safety_critical_fields",
+        "precondition_guard_set_id",
+        "status",
+        "runtime_enabled"
+      ],
+      "properties": {
+        "profile_id": {
+          "enum": [
+            "DIRECT",
+            "GATED",
+            "RAMP_CMD",
+            "OVERLAY",
+            "SEQUENCE",
+            "RECOVERY",
+            "HARDWARE"
+          ]
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "parameter_schema": {
+          "type": "array"
+        },
+        "admission": {
+          "type": "string"
+        },
+        "exit": {
+          "type": "string"
+        },
+        "completion": {
+          "type": "string"
+        },
+        "failure": {
+          "type": "string"
+        },
+        "applicable": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "not_applicable": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "guarantees": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "does_not_guarantee": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "safety_critical_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "precondition_guard_set_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "runtime_enabled": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "GuardSet": {
+      "type": "object",
+      "required": [
+        "guard_set_id",
+        "description",
+        "expression",
+        "status",
+        "owner",
+        "validation_method",
+        "source_ref",
+        "unknown_policy",
+        "temporal_policy"
+      ],
+      "properties": {
+        "guard_set_id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "expression": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Predicate"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "reviewed",
+            "verified",
+            "disabled"
+          ]
+        },
+        "owner": {
+          "type": "string"
+        },
+        "validation_method": {
+          "type": "string"
+        },
+        "source_ref": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "unknown_policy": {
+          "enum": [
+            "fail_closed",
+            "wait",
+            "reject"
+          ]
+        },
+        "temporal_policy": {
+          "type": "object",
+          "required": [
+            "debounce_ms",
+            "dwell_ms",
+            "hysteresis",
+            "confidence_min"
+          ],
+          "properties": {
+            "debounce_ms": {
+              "$ref": "#/$defs/PendingValue"
+            },
+            "dwell_ms": {
+              "$ref": "#/$defs/PendingValue"
+            },
+            "hysteresis": {
+              "$ref": "#/$defs/PendingValue"
+            },
+            "confidence_min": {
+              "$ref": "#/$defs/PendingValue"
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "SignalSpec": {
+      "type": "object",
+      "required": [
+        "signal_id",
+        "value_type",
+        "unit",
+        "frame",
+        "source",
+        "nominal_rate_hz",
+        "freshness_ms",
+        "missing_policy",
+        "unknown_policy",
+        "status",
+        "timestamp_field",
+        "sequence_field",
+        "timebase",
+        "validity_signal_id",
+        "confidence_signal_id",
+        "validity_semantics",
+        "confidence_semantics"
+      ],
+      "properties": {
+        "signal_id": {
+          "type": "string"
+        },
+        "value_type": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "frame": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "nominal_rate_hz": {
+          "$ref": "#/$defs/PendingValue"
+        },
+        "freshness_ms": {
+          "$ref": "#/$defs/PendingValue"
+        },
+        "missing_policy": {
+          "const": "unknown"
+        },
+        "unknown_policy": {
+          "enum": [
+            "fail_closed",
+            "wait",
+            "reject"
+          ]
+        },
+        "status": {
+          "type": "string"
+        },
+        "timestamp_field": {
+          "type": "string"
+        },
+        "sequence_field": {
+          "type": "string"
+        },
+        "timebase": {
+          "enum": [
+            "monotonic",
+            "wall_clock",
+            "unknown"
+          ]
+        },
+        "validity_signal_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confidence_signal_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "validity_semantics": {
+          "type": "string"
+        },
+        "confidence_semantics": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "RecoveryRule": {
+      "type": "object",
+      "required": [
+        "rule_id",
+        "source_action_ids",
+        "target_action_id",
+        "event",
+        "guard_set_id",
+        "profile_id",
+        "precedence_class",
+        "specificity_class",
+        "exclusive_group",
+        "decision_lock",
+        "context_requirements",
+        "review_status",
+        "runtime_enabled",
+        "source_metadata"
+      ],
+      "properties": {
+        "rule_id": {
+          "type": "string"
+        },
+        "source_action_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "target_action_id": {
+          "type": "string"
+        },
+        "event": {
+          "type": "object"
+        },
+        "guard_set_id": {
+          "type": "string"
+        },
+        "profile_id": {
+          "enum": [
+            "RECOVERY",
+            "HARDWARE"
+          ]
+        },
+        "precedence_class": {
+          "type": "string"
+        },
+        "specificity_class": {
+          "type": "string"
+        },
+        "exclusive_group": {
+          "type": "string"
+        },
+        "decision_lock": {
+          "type": "boolean"
+        },
+        "context_requirements": {
+          "type": "object"
+        },
+        "review_status": {
+          "type": "string"
+        },
+        "runtime_enabled": {
+          "type": "boolean"
+        },
+        "source_metadata": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    },
+    "ScopeSpec": {
+      "type": "object",
+      "required": [
+        "scope_ref",
+        "form_scope",
+        "display_name",
+        "members",
+        "member_set_status",
+        "source_of_truth"
+      ],
+      "properties": {
+        "scope_ref": {
+          "type": "string"
+        },
+        "form_scope": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "members": {
+          "$ref": "#/$defs/PendingValue"
+        },
+        "member_set_status": {
+          "type": "string"
+        },
+        "source_of_truth": {
+          "type": "string"
+        }
+      }
+    },
+    "OwnershipSpec": {
+      "type": "object",
+      "required": [
+        "ownership_spec_id",
+        "scope_refs",
+        "ownership_mode",
+        "writer_cardinality",
+        "joint_membership",
+        "epoch_required",
+        "handoff_policy",
+        "old_epoch_write",
+        "status"
+      ],
+      "properties": {
+        "ownership_spec_id": {
+          "type": "string"
+        },
+        "scope_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ownership_mode": {
+          "type": "string"
+        },
+        "writer_cardinality": {
+          "const": "single_writer_per_scope"
+        },
+        "joint_membership": {
+          "$ref": "#/$defs/PendingValue"
+        },
+        "epoch_required": {
+          "type": "boolean"
+        },
+        "handoff_policy": {
+          "type": "string"
+        },
+        "old_epoch_write": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "actions"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "actions"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ActionSpec"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "transitions"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "transitions"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TransitionSpec"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "profiles"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "profiles"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProfileSpec"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "guard_sets"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "guards"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "guard_sets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GuardSet"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "signals"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "signals"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SignalSpec"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "rules"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "recovery_rules"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecoveryRule"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "scopes",
+        "ownership_specs"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "ownership"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScopeSpec"
+          }
+        },
+        "ownership_specs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OwnershipSpec"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "dependencies"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "dependencies"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "dependencies": {
+          "type": "array"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "scenarios"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "scenarios"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "scenarios": {
+          "type": "array"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "events"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "events"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "events": {
+          "type": "array"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "statuses",
+        "switch_ready",
+        "event_fields",
+        "publish_policy"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "status_events"
+        },
+        "schema_version": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "entries",
+        "policy"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "id_registry"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "entries": {
+          "type": "array"
+        },
+        "policy": {
+          "type": "object"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "schema_migrations",
+        "t1_adapter",
+        "deprecation_policy",
+        "compatibility",
+        "runtime_reload_policy"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "migrations"
+        },
+        "schema_version": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "sequences"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "sequences"
+        },
+        "schema_version": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "keys",
+        "matching_policy"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "contexts"
+        },
+        "schema_version": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "release_state",
+        "actions",
+        "transitions",
+        "profiles",
+        "guard_sets",
+        "signals",
+        "recovery_rules",
+        "scopes",
+        "ownership_specs",
+        "contexts",
+        "events",
+        "sequences",
+        "dependencies",
+        "scenarios",
+        "status_events",
+        "id_registry"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "full_example"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "release_state": {
+          "type": "string"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ActionSpec"
+          }
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TransitionSpec"
+          }
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProfileSpec"
+          }
+        },
+        "guard_sets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GuardSet"
+          }
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SignalSpec"
+          }
+        },
+        "recovery_rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecoveryRule"
+          }
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScopeSpec"
+          }
+        },
+        "ownership_specs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OwnershipSpec"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "document_type",
+        "schema_version",
+        "config_version",
+        "release_state",
+        "source_snapshot",
+        "files",
+        "load_order",
+        "runtime_policy",
+        "counts"
+      ],
+      "properties": {
+        "document_type": {
+          "const": "index"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "config_version": {
+          "type": "string"
+        },
+        "release_state": {
+          "type": "string"
+        },
+        "source_snapshot": {
+          "type": "object"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "load_order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "runtime_policy": {
+          "type": "object"
+        },
+        "counts": {
+          "type": "object"
+        }
+      }
+    }
+  ]
+}

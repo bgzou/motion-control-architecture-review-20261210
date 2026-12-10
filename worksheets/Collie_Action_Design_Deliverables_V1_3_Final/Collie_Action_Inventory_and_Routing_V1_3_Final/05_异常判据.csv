@@ -1,0 +1,8 @@
+excel_row,"values in original column order, starting at A"
+1,异常场景,建议观测量,判定逻辑（需标定）,立即接管动作,恢复/退出条件,重要限制
+2,QUAD_STAND 站姿偏离,机身姿态/角速度；关节 q/dq 和跟踪误差；支撑/滑移估计；电机电流/力矩余量。,负载档允许包络 + 多信号持续窗口；小幅静态偏置不直接判失稳；误差持续增长、角速度上升、支撑退化或余量不足才触发。,仍直立且在恢复包络→QUAD_STAND_RECOVERY_PD；已跌倒且在训练域→QUAD_FALL_RECOVERY；否则 DAMPING_SAFE。,负载相关 QUAD_STAND 稳定窗口通过。,无足端力传感器时支撑状态只能估计，需给出置信度。
+3,Q2B/B2Q 变身中途异常,phase_id；关节 q/dq；机身姿态/角速度；轮速；电流/力矩残差；机构限位/锁止状态；源/目标支撑估计。,判断故障类型，再判断 source rollback feasibility 和 target completion feasibility；不能只按超时百分比决定。,源侧可恢复→ABORT；目标侧更可行→COMPLETE；两者均不可行→DAMPING_SAFE/PASSIVE_OUTPUT。,进入 QUAD_STAND 或 BIPED_RL_BALANCE_BASE 并通过稳定窗口。,机构卡死/编码器异常时禁止盲目反向驱动；需要机械锁止状态。
+4,CSV 上肢被抵住/外力干预,CSV q_ref 与实测 q 误差；dq 与轨迹期望速度偏差；电流/估算力矩；模型残差；轨迹时间推进。,持续位置误差 + 速度跟踪下降 + 电流/力矩残差或饱和联合判定；单一瞬时误差不触发；使用进入/释放迟滞。,暂停 CSV 时间推进；调用 BIPED_UPPER_BODY_COMPLIANT_HOLD；下肢平衡基座继续运行。,外力残差低于释放阈值并持续保持后，调用 UPPER_BODY_RETURN_HOME_PD；仅在允许且重规划成功时恢复 CSV。,无腕部力传感器时只能估计关节外力矩代理量，受摩擦、回差和模型误差影响。
+5,BIPED_HAND_GUIDED 外力输入,上肢关节电流/力矩残差；末端 Jacobian；底座姿态/角速度；速度命令和实测速度。,外力估计经滤波、死区、迟滞、限幅和变化率限制后映射为速度参考；异常残差时冻结导纳输出。,估计异常→零速平衡保持，上肢保持柔顺；下肢平衡异常走独立安全链路。,外力估计恢复且底座稳定后恢复交互输入。,无腕部力传感器时需标定并保守限速，不能把估计值当直接测量。
+6,BIPED_FULL_BODY_RL 异常,策略输出有效性；q/dq 跟踪误差；机身姿态/角速度；轮速；电流/力矩饱和；技能进展指标。,判断当前状态是否落入专门训练验证的 full-body abort envelope。,在验证包络内→BIPED_FULLBODY_ABORT_TO_BALANCE；否则 DAMPING_SAFE/PASSIVE_OUTPUT。,平衡基座接管范围通过后，再按需调用 UPPER_BODY_RETURN_HOME_PD。,全身异常恢复不能用上肢回位 Action 替代；恢复策略未验证前不开放。
+7,传感/驱动失效,反馈时间戳/有效位；驱动 fault；电流/力矩和 q/dq 合理性；通信看门狗。,安全链路独立判定反馈失效/超时/驱动 fault。,反馈可信且可控→局部/全身 DAMPING_SAFE；不可信或主动输出更危险→PASSIVE_OUTPUT。,人工检查、驱动自检、状态重评估和明确复位。,Passive 语义按驱动器确认，不能默认等同于零力矩。

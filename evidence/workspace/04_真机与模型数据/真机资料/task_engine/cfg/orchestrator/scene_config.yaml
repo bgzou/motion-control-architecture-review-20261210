@@ -1,0 +1,42 @@
+scene_configs:
+  - name: "openbox_q"
+    scene_type: "openbox"
+    model: "q1"
+    description: "Q1开箱流程"
+    priority: 100
+    conditions:
+      - condition_ref: "robot_type"
+        value: "Q1"
+      - condition_ref: "first_boot"
+    script: "./cfg/orchestrator/openbox_q1.yaml"
+
+  - name: "openbox_t"
+    scene_type: "openbox"
+    model: "t1"
+    description: "T1开箱一阶段（首次开机自动执行）"
+    priority: 100
+    conditions:
+      - condition_ref: "robot_type"
+        value: "T1"
+      - condition_ref: "first_boot"
+    script: "./cfg/orchestrator/openbox_t1_pharse1.yaml"
+
+  - name: "openbox_t_pharse2"
+    scene_type: "openbox_t1_pharse2"
+    model: "t1"
+    description: "T1开箱二阶段（外部触发执行）"
+    priority: 100
+    conditions:
+      - condition_ref: "robot_type"
+        value: "T1"
+    script: "./cfg/orchestrator/openbox_t1_pharse2.yaml"
+
+  - name: "openbox_t_pharse3"
+    scene_type: "openbox_t1_pharse3"
+    model: "t1"
+    description: "T1开箱三阶段（外部触发执行）"
+    priority: 100
+    conditions:
+      - condition_ref: "robot_type"
+        value: "T1"
+    script: "./cfg/orchestrator/openbox_t1_pharse3.yaml"

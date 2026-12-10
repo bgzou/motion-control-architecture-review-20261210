@@ -1,0 +1,9 @@
+{
+  "case_id": "BAD-08",
+  "mutation": "missing_unit",
+  "bad_fragment": {
+    "description": "base.angular_velocity 缺 unit/frame"
+  },
+  "expected_error": "ASW-U001",
+  "expected_behavior": "配置拒绝加载或请求拒绝；不允许降级放行。"
+}

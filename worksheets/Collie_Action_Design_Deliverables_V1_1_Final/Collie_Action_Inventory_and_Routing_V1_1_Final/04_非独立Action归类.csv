@@ -1,0 +1,12 @@
+excel_row,"values in original column order, starting at A"
+1,能力/场景,归属对象,分类,处理原则
+2,多地形适应,QUAD_ROLLING + QUAD_STEPPING,两种四足移动 Action 的基础能力要求,两种移动方式都要覆盖定义的多地形范围；各自可验证范围可以不同，不另建 terrain_adaptive Action。
+3,地形识别与可通行性判断,上层感知/任务输入,不是 MC Action,MC 定义地形类别和策略可用范围；地形数据是否有效、何时切换由上层感知/大脑管理。
+4,导航、跟随、语音/APP 遥控,上层任务/命令源,不是 MC Action,向当前形态移动 Action 提供速度、方向或目标命令；不复制关节控制 Runner。
+5,双轮足站立,BIPED_RL_BALANCE_BASE，cmd_vel=0,不是独立静态 PD Action,零速度时仍持续运行 RL 平衡闭环。
+6,双轮足上身动作,BIPED_BALANCE_CSV_OVERLAY 或 BIPED_FULL_BODY_RL,两种执行组织,CSV 覆写时下身 RL 基座持续运行；全身 RL 时由全身策略独占该技能控制范围。
+7,视觉动作模仿,上层动作参考 → CSV Overlay 或全身 RL,不是固定独立 Action,最终选择哪种执行方式由动作资源/策略能力决定；视觉感知有效性不写入 MC Action 准入。
+8,音乐节拍,节拍事件 → 动作资源,不是独立关节 Action,节拍只提供动作时序；具体执行归入 CSV Overlay 或全身 RL 技能。
+9,四足滑行停止,QUAD_ROLLING 的正常退出过程,不是默认独立 Action,优先由滑行策略将速度参考降为零，实际速度达标后交给站立；只有验证不通过才新增制动过渡 Action。
+10,四足踏步停止,Q_STEPPING_TO_STAND_PD,不是直接切换,需要步态相位收尾、落脚和 PD 站定。
+11,动作名称/动作库条目,动作资源 manifest,不是每个名称一套 Runner,资源声明形态、控制范围、初末态、可中断性和结束方式；执行框架按类型复用。

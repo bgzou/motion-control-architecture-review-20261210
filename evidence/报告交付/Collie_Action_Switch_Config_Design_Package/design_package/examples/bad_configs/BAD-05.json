@@ -1,0 +1,9 @@
+{
+  "case_id": "BAD-05",
+  "mutation": "passive_successor",
+  "bad_fragment": {
+    "description": "PASSIVE_OUTPUT → QUAD_STAND normal"
+  },
+  "expected_error": "ASW-G002",
+  "expected_behavior": "配置拒绝加载或请求拒绝；不允许降级放行。"
+}

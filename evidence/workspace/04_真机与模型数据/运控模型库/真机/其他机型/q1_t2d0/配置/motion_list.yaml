@@ -1,0 +1,849 @@
+##################################################################
+#
+# 配置说明:
+# name:            动作名称
+# type:            动作类型
+# motion_area:     动作执行的区域
+# interrupt_type:  打断类型
+# policy_path:     模型文件路径
+# custom:          扩展的配置
+#  start_count       动作开始帧
+#  end_count         动作结束帧
+#  trajectory_path   额外的依赖文件路径
+#  interrupt_frames   打断帧
+#
+##################################################################
+
+motion_types:
+  MIMIC:                  {body: whole, action: MIMIC}
+  MIMIC_V2:               {body: whole, action: MIMIC_V2}
+  MIMIC_LINKCRAFT:        {body: whole, action: MIMIC_LINKCRAFT}
+  MIMIC_OPENSOURCE:       {body: whole, action: MIMIC_OPENSOURCE}
+  MIMIC_OPENSOURCE_V2:    {body: whole, action: MIMIC_OPENSOURCE_V2}
+  # QUADRUPED_MIMIC:        {body: whole, action: QUADRUPED_MIMIC}
+  # BIPED_MIMIC:            {body: whole, action: BIPED_MIMIC}
+  ANIMATION:              {body: upper, action: BIPED_WHOLE_BODY_CTRL}
+  # BIPED_LINGCHUANG_MIMIC: {body: whole, action: BIPED_LINGCHUANG_MIMIC}
+
+# Session Pool 配置
+session_pool:
+  max_dynamic_sessions: 10      # DYNAMIC 类型最大缓存Session数
+
+# 打断恢复：共享基座模型；各动作的 interrupt_meta / interrupt_traj_bank 见 motion_configs.custom
+recovery:
+  policy:
+    type: "onnx"
+    device: "cpu"
+    path: "./rl_models/q1_mimicBaseModel_v1.3_20260825.onnx"
+  stepping_trajectory: "./res/mimic_generator/tabu_mimic32_0901.csv"
+  stepping_distance_threshold: 0.22
+
+motion_configs:
+  #############################################################################
+  #
+  # 全身模仿动作
+  #
+  #############################################################################
+
+  ###################### 亮相动作1 ######################
+  - name: INTRO_POSE1  
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_introPose1_v2.0_20260327.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_introPose1.csv"
+
+  ###################### 亮相动作3 ######################
+  - name: INTRO_POSE3
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_introPose3_v2.0_20260327.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_introPose3.csv"
+  ###################### 亮相动作6 ######################
+  - name: INTRO_POSE6
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_introPose6_v2.0_20260327.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_introPose6.csv"
+  ###################### 亮相动作7 ######################
+  - name: INTRO_POSE7
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_introPose7_v5.0_20260603.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_introPose7_v4.0_20260422.csv"
+  ###################### 耐克 ######################
+  # - name: NIKE_POSE
+  #   type: MIMIC
+  #   motion_area: 0
+  #   policy_path: "./rl_models/q1_nikePose_v1.0_20260228.onnx"
+  #   custom:
+  #     start_count: 0
+  #     end_count: 10
+  #     trajectory_path: "./res/mimic_motion/csv/q1_nikePose.csv"
+
+  ###################### 拳击 ######################
+  - name: BOXING  # 拳击
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 2
+    policy_path: "./rl_models/q1_boxing_v2.0_20260330.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_boxing.csv"
+      interrupt_frames: [100,266,420,537]
+      interrupt_meta: "./res/mimic_generator/metadata/q1_boxing_v1.0_20260902_metadata.csv"
+      interrupt_traj_bank: "./res/mimic_generator/traj/q1_boxing_v1.0_20260902_recovery_traj.csv"
+
+  ###################### 踢月转体 ######################
+  - name: SPINNING_CRESCENT_KICK
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_moonKickSpin_v11.2_20260419.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_moonKickSpin_v6.0_20260409.csv"
+
+  ###################### 头旋 ######################
+  # - name: HEAD_SPIN
+  #   type: MIMIC
+  #   motion_area: 0
+  #   policy_path: "./rl_models/q1_headSpin_v1.0_20260227.onnx"
+  #   custom:
+  #     start_count: 0
+  #     end_count: 10
+  #     trajectory_path: "./res/mimic_motion/csv/q1_headSpin.csv"
+
+  ###################### 托马斯大回环 ######################
+  # - name: THOMAS_FLAIR
+  #   type: MIMIC
+  #   motion_area: 0
+  #   policy_path: "./rl_models/q1_thomasFlair_v1.0_20260223.onnx"
+  #   custom:
+  #     start_count: 0
+  #     end_count: 10
+  #     trajectory_path: "./res/mimic_motion/csv/q1_thomasFlair.csv"
+
+  ###################### 小地板动作 ######################
+  # - name: FLOOR_COMBO
+  #   type: MIMIC
+  #   motion_area: 0
+  #   policy_path: "./rl_models/q1_floorCombo_v1.0_20260302.onnx"
+  #   custom:
+  #     start_count: 0
+  #     end_count: 10
+  #     trajectory_path: "./res/mimic_motion/csv/q1_floorCombo.csv"
+
+  ###################### 原地侧空翻 ######################
+  - name: STANDING_SIDE_FLIP
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_standingSideFlip_v9.1_20260328.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_standingSideFlip.csv"
+  
+  ###################### 肘倒立动作 ######################
+  # - name: ELBOW_STAND
+  #   type: MIMIC
+  #   motion_area: 0
+  #   policy_path: "./rl_models/q1_elbowStand_v1.0_20260301.onnx"
+  #   custom:
+  #     start_count: 0
+  #     end_count: 10
+  #     trajectory_path: "./res/mimic_motion/csv/q1_elbowStand.csv"
+    
+  ###################### 助跑前空翻 ######################
+  # - name: RUNNING_FRONT_FLIP
+  #   type: MIMIC
+  #   motion_area: 0
+  #   policy_path: "./rl_models/q1_runningFrontFlip_v1.0_20260304.onnx"
+  #   custom:
+  #     start_count: 0
+  #     end_count: 10
+  #     trajectory_path: "./res/mimic_motion/csv/q1_runningFrontFlip.csv"
+  
+  ###################### 后手翻加后空翻 ######################
+  # - name: BACK_HAND_SPRING_BACK_SOMERSAULT
+  #   type: MIMIC
+  #   motion_area: 0
+  #   policy_path: "./rl_models/q1_backHandspringAndBackSomersault_v6.0_20260330.onnx"
+  #   custom:
+  #     start_count: 0
+  #     end_count: 10
+  #     trajectory_path: "./res/mimic_motion/csv/q1_backHandspringAndBackSomersault.csv"
+
+  ###################### 站立到躺下 ######################
+  - name: STANDING_TO_LYING_FACE_UP
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_standingToLyingFaceUp_v3.0_20260326.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_standingToLyingFaceUp.csv"
+
+  ###################### 躺下到站立 ######################
+  - name: LYING_FACE_UP_TO_STANDING
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_lyingFaceUpToStanding_v5.0_20260421.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_lyingFaceUpToStanding.csv"
+  
+  ###################### 站立到趴下 ######################
+  - name: STANDING_TO_LYING_FACE_DOWN
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_standingToLyingFaceDown_v5.0_20260724.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_standingToLyingFaceDown_v2.0_20260724.csv"
+  
+  ###################### 趴下到站立 ######################
+  - name: LYING_FACE_DOWN_TO_STANDING
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_lyingFaceDownToStanding_v3.0_20260404.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_lyingFaceDownToStanding.csv"
+  
+  ###################### 趴下到站立-特技版 ######################
+  # - name: LYING_FACE_DOWN_TO_STANDING_BY_STANDING
+  #   type: MIMIC
+  #   motion_area: 0
+  #   policy_path: "./rl_models/q1_lyingFaceDownToStandingByTrick_v1.0_20260306.onnx"
+  #   custom:
+  #     start_count: 0
+  #     end_count: 10
+  #     trajectory_path: "./res/mimic_motion/csv/q1_lyingFaceDownToStandingByTrick.csv"
+  
+  ###################### 锁舞 ######################
+  - name: DANCE_LOCKING
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 2
+    policy_path: "./rl_models/q1_danceLocking_v1.0_20260401.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_danceLocking.csv"
+      interrupt_frames: [80,309,350,510,680,720,810]
+      interrupt_meta: "./res/mimic_generator/metadata/q1_danceLocking_v1.0_20260902_metadata.csv"
+      interrupt_traj_bank: "./res/mimic_generator/traj/q1_danceLocking_v1.0_20260902_recovery_traj.csv"
+
+  ###################### 后空翻 ######################
+  - name: BACKFLIP_SQUAT
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_backflipSquat_v8.2_20260721.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_backflipSquat_v2.0_20260417.csv"
+
+  ###################### 麦克杰克逊舞蹈 ######################
+  - name: DANCE_MJ
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 2
+    policy_path: "./rl_models/q1_mg_v1.0_20260820.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_mg_v1.0_20260820.csv"
+      interrupt_frames: []
+      interrupt_meta: "./res/mimic_generator/metadata/q1_mg_v1.0_20260902_metadata.csv"
+      interrupt_traj_bank: "./res/mimic_generator/traj/q1_mg_v1.0_20260902_recovery_traj.csv"
+
+  ###################### 后手翻 ######################
+  # - name: BACKHAND_FLIP
+  #   type: MIMIC
+  #   motion_area: 0
+  #   policy_path: "./rl_models/q1_backhandFlip_v1.0_20260412.onnx"
+  #   custom:
+  #     start_count: 0
+  #     end_count: 10
+  #     trajectory_path: "./res/mimic_motion/csv/q1_backhandFlip.csv"
+  
+  ###################### 开源模仿 ######################
+  - name: FLY
+    type: MIMIC_OPENSOURCE_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_fly_0604.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/npz/q1_fly_0604.npz"
+
+  ###################### 仰躺站起 ######################
+  - name: LYING_FACE_UP_GET_UP_OS
+    type: MIMIC_OPENSOURCE_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_getUp_v4.0_20260708.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/npz/q1_getUp_v4.0_20260708.npz"
+
+  ###################### 仰面躺下 ######################
+  - name: BIPED_LIE_FACE_UP
+    type: MIMIC_OPENSOURCE_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_lie_v1.1_20260709.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/npz/q1_lie_v1.1_20260709.npz"
+
+  ###################### 坐下 ######################
+  - name: BIPED_SIT_DOWN
+    type: MIMIC_OPENSOURCE_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_sit_v1.1_20260714.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/npz/q1_sit_v1.0_20260516.npz"
+
+  ###################### 躺姿折叠 ######################
+  - name: BIPED_LIE_TO_FOLD
+    type: MIMIC_OPENSOURCE_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_lying_to_fold.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/npz/q1_lying2Fold.npz"
+
+  ###################### 趴姿折叠 ######################
+  - name: BIPED_CRAWL_TO_FOLD
+    type: MIMIC_OPENSOURCE_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_crawl2fold_v1.1_20260722.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/npz/q1_crawl2fold_v1.1_20260722.npz"
+
+  ###################### 落座 ######################
+  - name: BIPED_STANCE_TO_SITTING
+    type: MIMIC_OPENSOURCE_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_seat_v1.1_20260821.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/npz/q1_seat_v1.1_20260821.npz"
+
+  ###################### 离座 ######################
+  - name: BIPED_SITTING_TO_STANCE
+    type: MIMIC_OPENSOURCE_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_seat_up_v1.0_20260811.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/npz/q1_seat_up_v1.0_20260811.npz"
+
+  ###################### 灵创模型动作 #####################
+  # - name: LINKCRAFT_MIMIC_SIMPLE
+  #   type: MIMIC_LINKCRAFT
+  #   motion_area: 0
+  #   policy_path: "./rl_models/model_1500_you_are_mon.onnx"
+  #   custom:
+  #     start_count: 0
+  #     end_count: 10
+  #     trajectory_path: "./rl_models/model_1500_you_are_mon.onnx"
+
+  ###################### 拉丁舞 ######################
+  - name: LADING
+    type: MIMIC_V2
+    motion_area: 0
+    interrupt_type: 2
+    policy_path: "./rl_models/q1_ladingwu2_v4.2_20260608.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_ladingwu2_v2.0_20260607.csv"
+      interrupt_frames: [153,240,317,400,722,919,1150,1596,1813,1957,2368,2548,2853,3050,3363,3540,3871,4050,4250,4503,4761,5128,5280,5625,5841,6385,6433,6795,6942]
+  
+  ###################### siu ######################
+  - name: SIUZHUAN
+    type: MIMIC_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_cluoSiuZhuanShou_v1.0_20260618.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_clouSiuZhuanShou.csv"
+
+  ###################### RUN_JUMP ######################
+  - name: RUN_JUMP
+    type: MIMIC_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_run_jump_v1.1_20260728.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_run_jump_v1.1_20260728.csv"
+      interrupt_meta: "./res/mimic_generator/metadata/q1_run_jump_v1.1_20260728_diffusion_ddim_recovery_mimic32_codebook.csv"
+      interrupt_traj_bank: "./res/mimic_generator/traj/q1_run_jump_v1.1_20260728_diffusion_ddim_recovery_mimic32.csv"
+
+  ###################### LYING_CRY_1 ######################
+  - name: LYING_CRY_1
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_sapodagun1_v0.1_20260701.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_sapodagun1_v0.1_20260701.csv"
+
+  ###################### LYING_CRY_3 ######################
+  - name: LYING_CRY_3
+    type: MIMIC
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_sapodagun3_v0.1_20260701.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_sapodagun3_v0.1_20260701.csv"
+
+  ###################### DANCE_GO ######################
+  - name: DANCE_GO
+    type: MIMIC_V2
+    motion_area: 0
+    interrupt_type: 2
+    policy_path: "./rl_models/q1_danceGo_v2.0_20260817.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_danceGo_v1.0_20260816.csv"
+      interrupt_meta: "./res/mimic_generator/metadata/q1_danceGo_v1.0_20260902_metadata.csv"
+      interrupt_traj_bank: "./res/mimic_generator/traj/q1_danceGo_v1.0_20260902_recovery_traj.csv"
+
+  ###################### 走秀出场 ######################
+  - name: SHOW_ENTER
+    type: MIMIC_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_5mKeai_v2.0_20260818.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_5mKeai_v1.0_20260817.csv"
+
+  ###################### 走秀返回 ######################
+  - name: SHOW_RETURN
+    type: MIMIC_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_5mKeaihui_v2.0_20260818.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_5mKeaihui_v1.0_20260817.csv"
+
+  ###################### 快乐拾趣 ######################
+  - name: HAPPY_PICK
+    type: MIMIC_V2
+    motion_area: 0
+    interrupt_type: 2
+    policy_path: "./rl_models/q1_kuaileshiqu2_v3.0_20260824.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_kuaileshiqu2_v2.0_20260823.csv"
+      interrupt_meta: "./res/mimic_generator/metadata/q1_kuaileshiqu2_v1.0_20260902_metadata.csv"
+      interrupt_traj_bank: "./res/mimic_generator/traj/q1_kuaileshiqu2_v1.0_20260902_recovery_traj.csv"
+
+  ###################### Q之舞 ######################
+  - name: DANCE_Q
+    type: MIMIC_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q_qzhiwu_v2.1_20260825.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q_qzhiwu_v1.0_20260825.csv"
+      interrupt_meta: "./res/mimic_generator/metadata/q_qzhiwu_v1.0_20260825_31d_diffusion_ddim_recovery_mimic32_codebook.csv"
+      interrupt_traj_bank: "./res/mimic_generator/traj/q_qzhiwu_v1.0_20260825_31d_diffusion_ddim_recovery_mimic32.csv"
+
+  ###################### 稚梦飞扬 ######################
+  - name: DREAM_FLY
+    type: MIMIC_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_zhimemgfeiyang_v1.0_20260829.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_zhimemgfeiyang_v1.0_20260829.csv"
+      interrupt_meta: "./res/mimic_generator/metadata/q1_zhimemgfeiyang_v1.0_20260829_diffusion_ddim_recovery_mimic32_codebook.csv"
+      interrupt_traj_bank: "./res/mimic_generator/traj/q1_zhimemgfeiyang_v1.0_20260829_diffusion_ddim_recovery_mimic32.csv"
+
+  ###################### DANCE_BABYQ ######################
+  - name: DANCE_BABYQ
+    type: MIMIC_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_babyQ_v1.0_20260831.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_babyQ_v1.0_20260831.csv"
+      interrupt_meta: "./res/mimic_generator/metadata/q1_babyQ_v1.0_20260831_diffusion_ddim_recovery_mimic32_codebook.csv"
+      interrupt_traj_bank: "./res/mimic_generator/traj/q1_babyQ_v1.0_20260831_diffusion_ddim_recovery_mimic32.csv"
+
+  ###################### TAIJI ######################
+  - name: TAIJI
+    type: MIMIC_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_chenshitaiji_v1.0_20260831.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_chenshitaiji_v1.0_20260831.csv"
+
+  ###################### Explosive gunfire ######################
+  - name: EXPLOSIVE_GUNFIRE
+    type: MIMIC_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_baozhaqianghuo-nan_v3.0_20260831.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_baozhaqianghuo-nan_v1.0_20260830.csv"
+
+  ###################### 新宝岛 ######################
+  - name: XINBAODAO
+    type: MIMIC_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_xinbaodao_v2.0_20260906.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_xinbaodao_v2.0_20260906.csv"
+
+  ###################### 库里 ######################
+  - name: KULI
+    type: MIMIC_V2
+    motion_area: 0
+    interrupt_type: 0
+    policy_path: "./rl_models/q1_kuli_v1.1_20260909.onnx"
+    custom:
+      start_count: 0
+      end_count: 10
+      trajectory_path: "./res/mimic_motion/csv/q1_kuli_v1.1_20260909.csv"
+  
+  #############################################################################
+  #
+  # 上肢动作
+  #
+  #############################################################################
+
+  ###################### 上肢动作-恢复默认姿态 ######################
+  - name: 0
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_0_恢复默认姿态.csv"
+
+  ###################### 上肢动作-招手 ######################
+  - name: 3001
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3001_招手.csv"
+
+  ###################### 上肢动作-握手 ######################
+  - name: 3002
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3002_握手.csv"
+
+  ###################### 上肢动作-碰拳 ######################
+  - name: 3003
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3003_碰拳.csv"
+
+  ###################### 上肢动作-挥手 ######################
+  - name: 3004
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3004_挥手.csv"
+
+  ###################### 上肢动作-情绪动作开心 ######################
+  - name: 3005
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3005_情绪动作开心.csv"
+
+  ###################### 上肢动作-双手比心 ######################
+  - name: 3007
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3007_双手比心.csv"
+
+  ###################### 上肢动作-加油 ######################
+  - name: 3008
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3008_加油.csv"
+
+  ###################### 上肢动作-伸懒腰 ######################
+  - name: 3010
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3010_伸懒腰.csv"
+
+  ###################### 上肢动作-讲话动作A ######################
+  - name: 3012
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3012_讲话动作A.csv"
+
+  ###################### 上肢动作-讲话动作B ######################
+  - name: 3013
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3013_讲话动作B.csv"
+
+  ###################### 上肢动作-讲话动作C ######################
+  - name: 3014
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3014_讲话动作C.csv"
+
+  ###################### 上肢动作-讲话动作D ######################
+  - name: 3015
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3015_讲话动作D.csv"
+
+  ###################### 上肢动作-拥抱 ######################
+  - name: 3018
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3018_拥抱.csv"
+
+  ###################### 上肢动作-拒绝 ######################
+  - name: 3021
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3021_拒绝.csv"
+
+  ###################### 上肢动作-上半身跳舞1 ######################
+  - name: 3046
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3061_上半身跳舞1.csv"
+
+  ###################### 上肢动作-上半身跳舞2 ######################
+  - name: 3047
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3062_上半身跳舞2.csv"
+
+  ###################### 上肢动作-上半身跳舞3 ######################
+  - name: 3048
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3063_上半身跳舞3.csv"
+
+  ###################### 上肢动作-害怕 ######################
+  - name: 3049
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3049_害怕.csv"
+
+  ###################### 上肢动作-聆听 ######################
+  - name: 3050
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3050_聆听.csv"
+
+  ###################### 上肢动作-思考 ######################
+  - name: 3051
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3051_思考.csv"
+
+  ###################### 上肢动作-招手左手 ######################
+  - name: 3052
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3052招手左手.csv"
+
+  ###################### 上肢动作-招手双手 ######################
+  - name: 3053
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3053招手双手.csv"
+
+  ###################### 上肢动作-握手左手 ######################
+  - name: 3054
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3054握手左手.csv"
+
+  ###################### 上肢动作-碰拳右手 ######################
+  - name: 3055
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3055碰拳右手.csv"
+
+  ###################### 上肢动作-碰拳双手 ######################
+  - name: 3056
+    type: ANIMATION
+    motion_area: 1
+    interrupt_type: 1
+    policy_path: ""
+    custom:
+      fps: 120
+      trajectory_path: "./res/upper_body_motion/q1_3056碰拳双手.csv"

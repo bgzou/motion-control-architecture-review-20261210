@@ -1,0 +1,240 @@
+跳到正文
+← 所有专题目录task_engine 专题
+搜索完整报告⌘ / Ctrl K
+
+A−17pxA+深色打印
+
+R运行C配置D静态I推断U未知
+查阅 17 条证据
+
+← 返回图表目录
+
+# task_engine 模块专题分析
+
+双层仲裁端到端案例规则与日志附表
+
+图表速读完整报告展开各章收起各章
+
+## 核心判断
+
+| 核心问题 | 分析结论 | 依据 || 模块定位 | RK 侧交互任务编排中心：接收意图、准入、冲突仲裁、执行 Task 与 Skill、协调外部服务 | E01 E03 E06 || 调度核心 | RuleManager 与 ActionManager 分层；规则名、TaskType、TaskCategory、Worker 优先级需分别理解 | E03 E04 E05 || 运行模型 | 一个 AimRT 模块 InteractionModule；多个服务与订阅插件；Worker 执行任务 | E01 E02 || 主要输出 | MC 动作与速度、Orin 算法任务、相机操作、表情、音频及系统状态迁移 | E01 E06 E07 || 最需核实的入口 | ControlTask 运镜请求未观察到 camera_move 规则检查记录；是否静默检查仍未知 | E06；全日志检索见 JSON || 结果判断陷阱 | Worker completed 可出现在 Skill 失败之后，不能当作业务成功标志 | E08 |
+
+## 分析范围与阅读入口
+
+### 设备与证据范围
+
+| 项目 | 范围 || 分析日期 | 2026-11-03，Asia/Shanghai || 设备 | T1-2X / v2d2；RK3576 soc0；跨板依赖涉及 Orin soc1 || 当前部署包 | release-v1.2.1.patch1004；commit eeafe299 || pipeline 构建时间 | 2026-10-05T04:25:16+0800；原模块卡片日期需据此修正 E09 || 二进制 | ELF arm64；SHA-256 84073559cc070617736cff014f5de7fef0f88e820c8b1d5ccc3717405cde70de || 历史日志 | 7 份，共 284,712 行；2026-10-11 至 2026-10-30，逐文件范围见附表 || 证据标记 | C＝配置/协议声明；R＝历史运行记录；D＝二进制原始字节/元数据；I＝综合推断；U＝待核实 || 静态边界 | 无业务源码；REA 已识别目标，但本机会话无可用反编译 provider，未恢复调用图 || 时间边界 | 文件快照和历史日志属于不同时间批次；10-19 OTA 前后不能默认使用同一配置 |
+
+### 文件阅读入口
+
+| 文件 | 用途 || 本文 | 架构、执行链、仲裁、场景、排障及风险 || 配置与日志附表 | 23 条规则、28 个服务、14 类 Worker 任务、准入统计、日志范围 || 结构化数据 | 可检索字段、行号、来源 SHA-256、完整统计 || 复算脚本 | 纯标准库，离线提取，不执行板端程序 |
+
+## 职责与系统边界
+
+### 职责分工
+
+| 层次 | task_engine 承担 | 协作模块承担 || 用户意图 | 接收 App/Agent 请求并转成任务 | app_proxy 转发 App 请求；Agent 产生交互意图 || 任务决策 | 检查状态、规则、资源冲突；编排执行顺序 | HDS、SM、MC、算法模块提供状态 || 运动执行 | 请求动作、发布速度、启动智能运镜 | MC 负责底层运控；Orin 提供跟随及轨迹算法 || 多媒体 | 协调录像、跟踪、变焦、音频、表情 | insta360、音频服务、display_ui 执行具体操作 || 系统流程 | 启动交互、省电恢复、关机、内部开箱脚本 | PM 管理进程；SM 迁移系统状态 |
+
+图 1 · 职责与系统边界放大查看
+
+### 易混淆组件
+
+| 易混淆对象 | 正确区分 || task_engine 内部 SceneManager / SceneEngine | 编排开箱脚本，执行 SceneTask；日志已出现 E14 || 独立 scene_engine 软件包 | 另一个进程；不能把内部 SceneEngine 的执行记录归给它 || task_engine 与 MC | 前者编排意图；后者执行底层动作和控制 || 规则 enable 与功能开关 | 规则可启用，而对应业务功能被 t1_cfg 开关关闭 |
+
+## 内部组件分解
+
+### 组件与输入输出
+
+| 层 | 组件 | 输入 | 输出 | 证据性质 || 框架 | AimRT / InteractionModule | 合并配置 | RPC、Channel、执行器 | C/R E01 E02 || 入口 | 各 *_service_plugin | RPC 请求 | 准入检查或具体 Task | R E02 E06 || 状态 | 订阅插件 / StateManager | MC、里程计、跟随、相机、HDS、SM 等 | 状态缓存、事件、灯效等级 | R；组件职责为 I || 准入 | RuleManager | function_name、来源、姿态、电量、运行任务 | passed / rejected、原因码 | C/R E04 E10 || 构造 | TaskFactory / T1MotionEngine | 任务参数、动作标识、配置 | Task 或 Skill 组合 | R E06；C E15 || 派发 | TaskRuntimeDispatcher | Task | WorkerManager 请求 | R E07 || 冲突决策 | WorkerManager / ActionManager | 正在运行与新 Task | parallel / override / reject | C/R E03 E07 || 执行 | Worker / Task | Task、参数、Skill | 外部调用、任务退出 | R E06 E08 || 长任务 | Follow / OrbitShot / Hitchcock / SceneTask | 请求、算法与设备反馈 | 多阶段流程与清理 | R E06 E13 E14 |
+
+## 启动与配置选择
+
+图 2 · 启动与配置选择放大查看
+
+### 配置选择链
+
+| 配置层 | 实际作用 | 分析注意事项 || em_run.sh | 设置库路径、日志与音频运行环境，切换 bin 工作目录，启动主程序 | 相对配置路径依赖工作目录 E16 || interaction_module_config.yaml | 用户覆盖配置、日志、订阅 QoS、HTTP 地址 | 文件较短，不能代表全部接口 || .yaml.dump / cfg/tmp/*.yaml | 展开配置，包括客户端、服务端、话题与执行器 | 属快照，需与目标启动批次核对 E01 || robot_model.yaml | SKU→T/Q 型号，速度及模式参数 | 本机为 T1-2X→T；Q1 分支不自动纳入 || cfg/rule/t1/*.yaml | 23 项准入与业务冲突策略 | move 日志命中 T1 特有恢复规则，支持选用 T1 分支 E10 || action_manager.yaml | TaskCategory / TaskType 冲突策略 | 默认 parallel；按 running→incoming 查表 E03 || cfg/motions/t1、t1/actions_transfer.yaml | 动作描述、姿态黑名单、形态转换边 | use_motion_engine: true E15 || cfg/t1/t1_move_cfg.yaml | 移动相关配置 | use_move_engine: false；不能默认新移动引擎正在运行 || cfg/orchestrator | 内部开箱脚本与场景选择 | 当前开关关闭；历史执行另行看待 E14 || task_rules.yaml | 旧式 task_list / mutex_block 文件 | 未证明加载；不能与 T1 规则合并使用 |
+
+### 执行器与线程
+
+| 执行资源 | 配置 | 可得结论 || work_thread_pool | 10 线程 | RPC 与多数插件使用的处理池 || worker_pool | 5 线程 | 任务执行线程池；不能据此断定最多只有 5 个逻辑任务 || power_save_pool | 2 线程 | SM / 省电相关处理隔离 || idle_event_pool / am_status_pub_pool | 各 1 线程 | 闲时事件 / 状态发布执行资源 || ROS2 executor | MultiThreaded，2 线程 | ROS2 后端处理配置 || HTTP 监听 | 127.0.0.1:57881 | 本机入口；外部访问需其他代理链路 |
+
+E01；线程数不能推导队列深度、调度公平性或延迟上限。
+
+## 请求路径与任务生命周期
+
+### 业务入口路径
+
+| 入口族 | 已观察路径 | 语义 || AmRequest | RPC→RuleManager→返回准入结果 | move、follow 的规则注释明确区分预检查与实际派发 || PlayMove | RPC→MoveTask→Worker→MoveSkill | 实际移动执行；停止时出现 5 次停止脉冲 E17 || InteractWithId / PlayAnimation | RPC→动作描述/引擎→AnimationTask→Skill | 姿态检查、动作转换与 MC 调用 || FollowTaskCtrl | RPC→FollowTask→FollowSkill→算法/相机 | 持续任务，由状态反馈驱动 || ControlTask 运镜 | RPC→TaskFactory→Hitchcock/OrbitShot→Worker | 所查启动窗口无可见 RuleManager 检查 E06 || ShutdownTask | RPC→SelfCheckTask→音频/生物动作/系统 Skill | 可在个别 Skill 失败后继续关机 E08 |
+
+图 3 · 请求路径与任务生命周期放大查看
+
+### 生命周期判断
+
+| 阶段 | 可以证明 | 不能直接证明 || RPC 收到 | 请求进入进程 | 已获准、已执行 || ArbitrateCheck passed | 此次可见准入通过 | 后续 RPC 必定执行、资源已预留 || Worker started | 进入任务执行段 | 外部服务就绪、动作成功 || Skill RPC success | 相应日志点报告调用成功 | 全流程成功、效果达到用户预期 || Worker completed | Worker 执行流程返回 | 所有 Skill 成功、相机/算法清理完整 |
+
+## 两层仲裁及优先级
+
+### 两层仲裁对照
+
+| 对比维度 | RuleManager | ActionManager / WorkerManager || 配置 | cfg/rule/t1/*.yaml | cfg/action_manager.yaml || 决策对象 | 功能规则名与机器人状态 | 正在运行的 Task 与新 Task || 文件方向 | 当前文件代表 incoming；列表 task_name 是 running | policies[running][incoming] || 判断粒度 | 电量、姿态、里程计、来源、告警、功能冲突 | 类别策略与 TaskType 细粒度策略 || 状态来源 | 规则运行态、状态反馈等 | 活跃 Worker / 当前 Task || 返回 | passed/rejected 与原因码；策略含 reject/override/parallel/interrupt | parallel/override/reject || 证据 | E04 E05 E10 | E03 E07 |
+
+### 冲突策略案例
+
+| running | incoming | RuleManager 文件声明 | ActionManager 声明 | 解读 || follow | move / MoveTask | move.yaml：override | follow.task_types.MoveTask：parallel | 分层语义不同；需追踪实际入口 || follow | 动画 / AnimationTask | 按姿态、上肢、全身规则分别定义 | reject；注释指向 follow_context_gate 特例 | 不能只看 animation 的类别 || follow | 遥控 / RcTask | 按摇杆、陀螺仪规则区分 | override | 功能名与 TaskType 非一一对应 || follow | 摇杆 / RcTask | rc_joystick.yaml：interrupt | follow.task_types.RcTask：override | 规则注释称暂停；暂停与覆盖不能直接等同 || follow | 语音 / SpeechTask | 不能从未匹配规则直接推导 | parallel | 跟随中可并行语音的配置依据 || SelfCheckTask | FollowTask | 需结合当时功能规则 | reject | 自检/系统流程可阻止新跟随 || OrbitShotTask（日志分类 Follow） | EmotionTask（Emoticon） | 此窗口无相关准入记录 | 未命中策略→默认 parallel | 已观察到实际并行 E07 |
+
+### 三类优先级
+
+| 数值体系 | 示例 | 能否跨层比较 || 规则 priority | camera_move=45，follow=50，move=70 | 仅能比较配置声明；执行影响仍须代码证实 || Worker task_priority | Hitchcock=0、Follow=50、Move=70 | 不等于规则 priority || Worker resource_priority | Hitchcock=50、Follow=50、Move=70 | 与 task_priority 也非始终一致 || 反例 | posture/upper_body/whole_body 的规则 priority 为 50/40/45，AnimationTask 日志为 70/70 | 不能认为“数值越大就绕过准入” |
+
+## 准入门槛与功能状态
+
+### 功能准入门槛
+
+| 功能 | 规则最低电量 % | 关键约束或例外 | 状态 || move | 1 | 要求可信里程计；坐下/趴下/被动姿态存在恢复例外；禁充电 | C；PAUSED 例外已见 R E10 || follow | 6 | 要求可信里程计；存在静止姿态恢复例外；禁充电 | C；亮度前置开关 false || camera_move | 15 | 排除被动、阻尼、倒地、收纳等姿态；运动态 idle/preemptable；禁充电 | C；ControlTask 是否走此规则 U || app_gyro_ctrl | 30 | 陀螺仪玩法门槛 | C || motion_record / playback | 25 | 录制/回放任务规则 | C || mapping / navigation | 25 / 20 | 规则 enable=true | 业务总开关 false || shutdown | 0 | priority=100 | C；历史关机流程 R |
+
+附表。最低电量字段为配置声明，临界等号语义仍需执行代码确认。
+
+### 当前功能开关
+
+| t1_cfg 参数 | 快照值 | 影响 || enable_openbox_flow / enable_idle_behavior | false / false | 不能默认开箱与闲时行为当前自动执行 || enable_mapping_function / enable_map_localization_function / enable_navigation_function | 全 false | 服务注册不代表对应业务开放 || enable_charge_point_setup_function / enable_charge_point_sit_function | false / false | 设置专座与自主回坐/回充功能关闭 || use_motion_engine / use_move_engine | true / false | 动作使用配置驱动引擎；移动仍为另一分支 || use_velocity_for_moving_detection | false | 注释说明采用 MC is_moving；0.05 等速度检测参数不能当作当前启用依据 || standby_power_save_enabled / idle_power_save_enabled | true / true | 与 enable_idle_behavior 为独立开关 || standby_power_save_timeout_s / idle_power_save_timeout_s | 180 / 480 s | 不同无活动条件的省电计时 || power_save_sm_ready_timeout_ms / max_retries | 30000 / 3 | 恢复 Ready 的超时与额外重试配置 || power_save_algorithm_ready_delay_ms | 1000 ms | SM 恢复后等待算法出流 |
+
+E15；不能由 enable_idle_behavior=false 推导自动省电关闭。
+
+## 外部接口与协作
+
+### 服务接口分组
+
+| 接口族 | RPC | 用途 || 准入与取消 | AmRequest、AmCancel | 功能请求与取消 || 通用任务 | ControlTask、GetTaskInfo、TaskInjection、AgentFlowTaskCtrl | 任务控制、查询及注入 || 移动与动作 | PlayMove、PlayMoveWithWalkMode、PlayAnimation、InteractWithId、TransformTask、SetMode | 移动、姿态、动作和模式 || 跟随与交互 | FollowTaskCtrl、FaceGreet、SetFaceMode、TouchEnable | 持续跟随及交互 || 动作资源 | GetMotionList、PlayCustomMotion、RecordMotion | 查询、回放、录制 || 表情 | PlayDefaultEmoji、PlayEmotion | 显示输出 || 地图与充电点 | MapCommandTask、MapLocalizationTask、NaviTaskCtrl、SetChargePointTask | 注册存在；启用状态另看功能开关 || 系统 | ControlPowerSave、ShutdownTask、SetAppConfig | 省电、关机、应用配置 |
+
+E01 E02
+
+### 外部协作模块
+
+| 对端 | 调用 / 反馈 | 在任务中的作用 || app_proxy / Agent | ControlTask、FollowTaskCtrl / AmRequest 等 | 请求来源；不能把所有 App 请求都当作直接 HTTP || MC | SetMcAction、Motion 类 RPC；速度发布；common/state | 姿态、动作和运动反馈 || Orin path_follow | SpawnIntelligentMotionTask；intelligent_task_state | 智能运镜轨迹执行 || Orin follow | SetFollowTaskBiped 客户端；follow/state | 跟随控制；具体 Skill 调用对应关系仍需补证 || insta360 | ControlInsta360、AssignInsta360Task；task_state | 录像、跟踪、变焦、合照 || display_ui | Emotion 类 HTTP→127.0.0.1:18080 | 表情、叠加表情、流式文字 || 音频 / Agent 服务 | NLG、TTS、音频文件 RPC | 语音反馈与提示 || SM / HDS / HAL | 状态迁移、告警、电量、触摸等 | 准入状态、省电与关机协作 || data_exporter | DeviceSyncTaskService→127.0.0.1:51260 | 数据同步服务客户端 |
+
+E01，实际调用以场景日志为准。
+
+### 状态订阅入口
+
+| 状态入口 | 用途 | 关注点 || /aima/mc/common/state | 机器人姿态/运动状态 | 与规则检查当时的状态对齐 || /odom、/odom/status | 位移、可信度 | PAUSED 不一定一律拒绝，有显式恢复例外 || /aima/algo/follow/state | 跟随执行状态 | 区分 FACE、BODY、PHOTO || /aima/motion/intelligent_task_state | 智能运动任务状态 | 用 task_id 关联 task_engine 与 Orin || /insta360/task_state | 相机任务反馈 | 判断阶段完成与清理 || /aima/hds/alert_code_list、触摸状态 | 告警与交互 | 用户配置将相关订阅设为 reliable || /aima/hal/bms/state、/aima/sm/system_state | 电量与系统状态 | 关机、省电及准入依据 |
+
+## Task 与 Skill 执行单元
+
+### Skill职责与边界
+
+| 执行单元 | 作用 | 证据与局限 || ActionSkill | 请求 MC action | 成功与 state=-1008 失败均有日志 || MotionSkill | 预设或文件动作播放 | 具体 RPC 映射不能只凭名称确定 || MoveSkill | 移动控制与停止脉冲 | 已见发布 5 个停止脉冲；发布到哪个速度话题须补发布者证据 E17 || FollowSkill | 跟随启停 | PHOTO 场景结束记录 trigger=false E13 || OrbitSkill | SpawnAlgorithmTask | 返回 task_id，用于跨模块关联 E06 || PhotoSkill / GroupPhotoSkill | 相机控制 / 合照 | RPC success 只说明该调用报告成功 || AudioSkill / LocalWavSkill | NLG 与本地音频 | 关机流程曾使用 Q1 命名音频，不能据文件名改判机型 E08 || EmoticonSkill / TextShowSkill | 表情与文字 | 可与运镜并行 E07 || SysSkill / BiologicalEntrySkill | 系统迁移 / 生物动作 | 生物动作失败后仍继续关机 E08 || TimeSkill / 等待类 Skill | 延时与状态等待 | 延时、超时、任务退出必须分开判断 |
+
+## 五个端到端案例
+
+### 希区柯克运镜
+
+| 阶段 | 2026-10-30 时间 | 观察 || 接收 | 10:17:12.528472 | ControlTask，control_type=1，task_type=12 || 构造与执行 | 10:17:12.531129 / .531549 | CreateTaskHitchcock→Worker started；入口到启动约 3.08 ms || 相机准备 | 10:17:13–14 | 设置变焦，回正/开启跟踪，开始录像 || 启动算法 | 10:17:14.977565 | SpawnAlgorithmTask 返回 task_id 7702276795944402945 || 距离反馈 | 10:17:15 起 | 使用 odom 计算离起点距离与运动趋势 || 变焦协调 | 10:17:21.416342 | 发现距离转折，切换连续变焦方向 || 重要边界 | 启动窗口 | 无可见 RuleManager 检查；不能据此证明没有内部静默检查 |
+
+E06。3.08 ms 是该请求至 Worker 日志点的时间差，不是算法启动延迟或性能基准。
+
+### 环绕与并行表情
+
+| 阶段 | 2026-10-30 时间 | 观察 || 入口 | 10:26:26.708030 | ControlTask task_type=11→OrbitShotTask || Worker | 10:26:26.709910 | task_priority=0，resource_priority=50 || 并行仲裁 | 10:26:26.845893 起 | OrbitShot 分类 Follow；EmotionTask 分类 Emoticon；默认 parallel || 算法 | 10:26:26.865611 | task_id 7702276795944402949 || 新移动请求 | 10:26:29.487539 | agent 请求 move；code=15 拒绝：已有 moving 状态，mc_common_state.is_moving=true（主日志27825行） || 返回跟随 | 10:27:04–07 | 临时跟随约 3 s 后取消 || 清理退出 | 10:27:11.113805 | 停录与 CloseTracking→Run exit Ready→Worker completed |
+
+E07 E12。并行表情与业务清理是独立阶段；仅凭 Worker 结束不能代替逐阶段核验。
+
+### 移动准入的里程计例外
+
+| 条件 | 行为 | 含义 || 2026-10-29 11:58:57，odom=PAUSED | rest_posture_move_recovery 放行 | 满足显式恢复例外 || 当前姿态 QUADRUPED_SIT_DOWN_DEFAULT(111) | 日志点明命中例外 | “里程计不可信一律禁止移动”不成立 || 随后的 ActionSkill 调用失败 | MC state=-1008 | 准入通过与 MC 执行成功为两层结果 |
+
+E10；MC 失败见主日志 8491 行。
+
+### PHOTO 跟随结束
+
+| 顺序 | 2026-10-30 时间 | 观察 || 1 | 10:28:16.910060 | PhotoSkill 停止录像 || 2 | 10:28:16.910156 | FollowTask::StopRecord done || 3 | 10:28:17.001852 | FollowSkill trigger=false || 4 | 10:28:17.002273 | FollowTask completed |
+
+E13。状态消息、相机停录和算法停止共同形成判断依据。
+
+### 关机中的失败与继续执行
+
+| 顺序 | 2026-10-30 时间 | 观察 | 结论 || 1 | 10:05:53.246837 | agent ShutdownTask→SelfCheckTask | SelfCheckTask 也承载系统流程 || 2 | 10:05:54–57 | NLG、Q1_shutdown_audio.wav | 多媒体提示 || 3 | 10:06:01.102215 | BiologicalEntrySkill timeout | Skill 局部失败 || 4 | 10:06:01.102241 | Task skill execution failed | 任务明确记录失败 || 5 | 10:06:01.102295–.135737 | PowerDownOrin cmd=3；SM→Shutdown | 继续执行后续 Skill || 6 | 10:06:01.136477 | SelfCheckTask completed | completed 不是全成功 || 7 | 10:06:06.672181 | AimRT 收到 shutdown signal | 进程开始退出；不等于证明整机已掉电 |
+
+E08。该样本证明存在失败后继续执行的路径；全体 Task 是否采用相同策略仍未知。
+
+## 历史负载与统计口径
+
+### 日志统计结果
+
+| 指标 | 本次复算 | 可解释范围 || 日志 | 7 份 / 284,712 行 | 仅本地保存的轮转文件 || Worker started | 10,988 条 / 14 类 TaskType | 启动日志条数，未跨文件去重为业务请求 || EmotionTask / TextTask | 8,456 / 1,376 | 合计约占 started 的 89.5%；高频显示类任务 || MoveTask / AnimationTask | 317 / 222 | 移动与动作启动记录 || Follow / Hitchcock / OrbitShot | 31 / 20 / 1 | 持续任务类型分布 || GroupPhoto / SceneTask | 3 / 1 | 少量合照与开箱样本 || camera_move 检查文本 | 0 条 | 7 份日志固定字符串检索；不等于证明未检查 || 对照窗口检查日志 | 64 行 | 10-30 10:00–10:59 的 ArbitrateCheck 请求与结果行 |
+
+### 统计口径限制
+
+| 统计限制 | 避免的错误结论 || 轮转缺失、过滤、重复及历史版本变化 | 不把计数当作全生命周期使用量 || started 与 completed 无统一结果字段关联 | 不计算业务成功率 || 某些运镜 trace 为空 | 不仅靠 trace 串联；联合时间、TaskType、task_id || LightTask 有 dispatch，无 Worker started 匹配 | 不能直接判定丢任务；执行路径 U || Error 行含重试与同事件重复 | 不把 Error 行数当作故障数量 |
+
+## 设计评价与风险
+
+### 设计机制评价
+
+| 维度 | 已有机制 | 代价或风险 | 判断 || 配置驱动 | 规则、动作转换图、场景脚本 | 配置存在/被选用/被执行三个层次易混淆 | C/R/I || 多模态协作 | Task 分阶段调用 MC、算法、相机、音频与显示 | 任一环节超时会影响任务阶段收敛 | R/I || 分层仲裁 | 功能准入与运行冲突分开 | 同名功能与 TaskType 的策略可能被误读为矛盾 | C/R || 并发 | 显示与跟随可并行；专用执行器 | 默认 parallel 对新增类别的互斥覆盖要求高 | C/R/I || 容错 | 某些 Skill 失败后继续系统流程 | completed 语义不足以判断最终业务状态 | R || 可观测性 | trace、task_id、源文件行号 | trace 空缺、状态枚举分散，端到端关联成本较高 | R |
+
+### 风险与改进项
+
+| 优先级 | 待核实或改进点 | 依据 | 完成条件 || 高 | 运镜入口的统一准入覆盖 | ControlTask 启动窗无可见检查；camera_move 有独立约束 | 源码/调用图确认入口检查，或板端受控边界用例证实行为 || 高 | 任务终态表达 | Skill failed 后仍 completed | 区分执行结束、业务成功、局部降级及清理失败 || 中 | 取消与故障清理一致性 | 正常停录/取消路径可见，异常组合未覆盖 | 每类长任务验证算法、速度、相机、跟踪及状态登记的清理 || 中 | 新任务默认并行 | action_manager default=parallel | 新类别与运行类别矩阵逐项确认，覆盖省电/关机/运镜 || 中 | 状态与动作映射 | Rule priority、TaskType、TaskCategory、Worker priority 不一致 | 提供明确映射与每次决策的规则来源 || 中 | 日志字段可信度 | 参数转储存在异常大 start_time/duration 等值 | 核对初始化与格式化；不能仅凭数值认定内存错误 || 低 | 旧配置管理 | task_rules.yaml 与新规则共存 | 明确废弃状态与实际加载配置清单 |
+
+## 分层排障索引
+
+### 现象与检查路径
+
+| 现象 | 第一检查点 | 第二检查点 | 判定证据 || 请求无响应 | app_proxy / Agent 是否转发、服务是否注册 | HTTP/ROS2 路由与处理执行器 | Receive/Serve 日志 || 请求被拒绝 | ArbitrateCheck 的 code / reason | 电量、姿态、里程计、不可打断动画 | 拒绝时刻状态；如 code=28 E11 || 准入成功却未动作 | 是否另有 PlayMove/业务执行请求 | Worker started、Skill 与 MC 返回 | 不把 AmRequest passed 当成已派发 || 跟随中动画被拒绝 | ActionManager TaskType 策略 | follow_context_gate 的具体特例 | 新任务类型、运行任务、decision || 运镜没录像 | PhotoSkill 各阶段结果 | insta360 的设备反馈、任务状态 | 录像开始与结束都需核对 || 运镜运动异常 | Spawn task_id、算法状态 | Orin path_follow、MC 与 odom 同窗 | 用时间+task_id 关联 || 显示正常但运动不执行 | 分别检查 Emoticon 与 Motion 的路径 | 准入/类别仲裁是否各自成功 | 并行表情成功不代表运动成功 || 任务 completed 但效果失败 | completed 前的 Skill failed / timeout | 下游业务状态与清理日志 | 终态不可只看 Worker || 省电后恢复失败 | SM Ready / IN_READY、重试与锁存 | 感知/亮度 RPC 与算法准备等待 | 各阶段超时分开记录 |
+
+## 未知项与补证方式
+
+### 未知项与最小补证
+
+| 问题 | 当前结论 | 最小补证 || ControlTask 是否执行 camera_move 准入 | U；检查文本零命中，不能证明绕过 | 入口实现/反汇编可达路径，或受控边界请求 || Rule priority 如何映射到 Worker | U；存在明显不一致样本 | TaskFactory、Dispatcher、WorkerManager 参数来源 || MotionSkill 使用哪项 MC RPC | U | 调用点或同窗服务追踪 || MoveSkill 实际速度话题 | U；存在 core 与 mc 两个发布路由 | ROS2 发布者或同窗 MCAP source/调用证据 || LightTask 不出现 started 的原因 | U | 实现或更细粒度执行日志 || 旧 task_rules.yaml 是否仍加载 | U；本次主二进制 literal 搜索零命中 | 启动配置加载日志或代码 || 开箱脚本版本变化 | 历史执行 openbox_t1.yaml，当前入口 pharse1 | OTA 前后包或对应批次配置 || 源码级锁、队列、取消竞态 | U；现有日志无法证实 | 源码、线程/调度追踪或相关转储 |
+
+## 原始证据与既有分析勘误
+
+### 原始证据索引
+
+| 编号 | 原始来源 | 支持的内容 || E01 | 合并配置 | 插件、RPC 路由、Channel、执行器、唯一模块；服务从454行，执行器从565行 || E02 | 服务注册 | 28 个 aimdk 服务启动注册 || E03 | ActionManager 配置 | running→incoming 方向、缺省 parallel、细粒度策略 || E04 | move 规则 | 前置检查、优先级、里程计恢复与冲突 || E05 | follow 规则 | 跟随准入、运行态跟踪与防抖 || E06 | 希区柯克启动与执行 | ControlTask→工厂→Worker→相机与算法 || E07 | 环绕与并行仲裁 | OrbitShotTask 与 EmotionTask 并行 || E08 | 关机流程与 Skill 失败 | 超时后继续执行并 completed || E09 | pipeline | 构建时间、版本、commit || E10 | 里程计恢复例外 | PAUSED 例外放行 || E11 | 不可打断动画拒绝 | app_joystick_ctrl code=28 || E12 | 环绕清理退出 | 停录、CloseTracking、退出与 completed || E13 | PHOTO 跟随清理 | 停录与关闭跟随 || E14 | 开箱历史执行 | SceneManager、SceneTask 与内部场景脚本 || E15 | T1 功能配置 | 开关、引擎与省电恢复参数 || E16 | 启动脚本 | 工作目录、环境、启动参数 || E17 | 移动停止脉冲 | MoveTask 与 5 次停止脉冲 |
+
+### 既有分析勘误
+
+| 既有模块卡片字段 | 旧记录 | 本次核对 || 构建时间 | 2026-10-04T14:25+0800 | pipeline：2026-10-05T04:25:16+0800 || EmotionTask started | 6960 | 同样7份文件固定正则复算：8456 || MoveTask started | 209 | 同口径复算：317 || FollowTask started | 30 | 同口径复算：31 || worker_pool=5 的含义 | Worker 并发上限 | 仅证实线程数，逻辑任务并发上限未知 |
+
+### 配置内部差异
+
+| 配置内部差异 | 实际键值 | 解读依据 || rc_joystick.yaml 注释称“move运行中拒绝” | action=override（38–39行） | 配置事实以键值为准，不能沿用陈旧注释 || idle.yaml / interaction.yaml 对 posture 的注释称拒绝 | action=override | 区分注释意图与当前声明 || actions_transfer.yaml 注释称转换无需等待 | 紧接的 WBC→ANIMATION delay_ms=50 | 采用具体转换边数值 || motions/t1/common.yaml | 文件头声明仅供参考，分类文件自包含 | 修改公共参考文件未必改变运行配置 |
+
+## 配置与日志统计附表
+
+### T1 准入规则清单
+
+| 文件 | 规则名 | 实际 TaskType | priority | 最低电量 % | 跟踪运行态 | 配置行 || camera_move.yaml | camera_move | OrbitShotTask | 45 | 15 | true | 5 || factory_reset.yaml | factory_reset | "" | 90 | 20 | true | 5 || follow.yaml | follow | FollowTask | 50 | 6 | false | 4 || idle.yaml | idle | IdleTask | 10 | 0 | true | 5 || interaction.yaml | interaction | InteractionTask | 30 | 0 | true | 4 || localization.yaml | localization | "MapLocalizationTask" | 55 | 10 | true | 4 || mapping.yaml | mapping | "" | 55 | 25 | true | 5 || motion_canvas.yaml | app_canvas | AgentFlowTask | 50 | 30 | false | 4 || motion_playback.yaml | motion_playback | PlayCustomMotionTask | 60 | 25 | true | 4 || motion_record.yaml | motion_record | RecordTask | 60 | 25 | true | 4 || motion_teach.yaml | app_teach_demo | ArrangeTask | 50 | 5 | true | 5 || move.yaml | move | MoveTask | 70 | 1 | false | 4 || navigation.yaml | navigation | NavigationTask | 50 | 20 | true | 5 || openbox.yaml | openbox | Unknown | 90 | 5 | false | 5 || posture.yaml | posture | AnimationTask | 50 | 0 | true | 5 || rc_gyro.yaml | app_gyro_ctrl | RcTask | 50 | 30 | true | 5 || rc_joystick.yaml | app_joystick_ctrl | RcTask | 50 | 1 | false | 5 || set_mode.yaml | set_mode | SetModeTask | 50 | 6 | false | 5 || shutdown.yaml | shutdown | "" | 100 | 0 | true | 6 || touch.yaml | touch | TouchTask | 25 | 0 | true | 4 || upper_body.yaml | upper_body | AnimationTask | 40 | 6 | true | 5 || wake_turn.yaml | wake_turn | InteractionTask | 35 | 0 | true | 4 || whole_body.yaml | whole_body | AnimationTask | 45 | 6 | true | 5 |
+
+### Worker 启动记录
+
+| TaskType | started 次数 | task_priority / resource_priority 与次数 | 首条证据 || EmotionTask | 8456 | 0/50 ×8456 | rk/robot/persist/log/task_engine/task_engine.log:4 || TextTask | 1376 | 0/50 ×1376 | rk/robot/persist/log/task_engine/task_engine.log:332 || MoveTask | 317 | 70/70 ×317 | rk/robot/persist/log/task_engine/task_engine.log:61 || AnimationTask | 222 | 70/70 ×222 | rk/robot/persist/log/task_engine/task_engine.log:2176 || SpeechTask | 191 | 0/50 ×176; 0/0 ×15 | rk/robot/persist/log/task_engine/task_engine.log:2927 || SelfCheckTask | 141 | 0/50 ×141 | rk/robot/persist/log/task_engine/task_engine.log:3500 || TouchTask | 134 | 50/50 ×134 | rk/robot/persist/log/task_engine/task_engine.log_1:20768 || InteractionTask | 89 | 50/50 ×89 | rk/robot/persist/log/task_engine/task_engine.log:3457 || FollowTask | 31 | 50/50 ×31 | rk/robot/persist/log/task_engine/task_engine.log:18340 || HitchcockTask | 20 | 0/50 ×20 | rk/robot/persist/log/task_engine/task_engine.log:24052 || PowerSaveTask | 6 | 10/10 ×6 | rk/robot/persist/log/task_engine/task_engine.log_3:39058 || GroupPhotoTask | 3 | 50/50 ×3 | rk/robot/persist/log/task_engine/task_engine.log_4:36076 || OrbitShotTask | 1 | 0/50 ×1 | rk/robot/persist/log/task_engine/task_engine.log:27694 || SceneTask | 1 | 50/50 ×1 | rk/robot/persist/log/task_engine/task_engine.log_1:1746 |
+
+### 服务路由配置
+
+| 服务 | 后端 | dump 行 || AgentFlowTaskCtrl | ros2, http | 454 || AmCancel | ros2, http | 458 || AmRequest | ros2, http | 462 || ControlPowerSave | ros2, http | 466 || ControlTask | ros2, http | 470 || FaceGreet | ros2, http | 474 || FollowTaskCtrl | ros2, http | 478 || GetMotionList | ros2, http | 482 || GetTaskInfo | ros2, http | 486 || InteractWithId | ros2, http | 490 || MapCommandTask | ros2, http | 494 || MapLocalizationTask | ros2, http | 498 || NaviTaskCtrl | ros2, http | 502 || PlayAnimation | ros2, http | 506 || PlayCustomMotion | ros2, http | 510 || PlayDefaultEmoji | ros2, http | 514 || PlayEmotion | ros2, http | 518 || PlayMove | ros2, http | 522 || PlayMoveWithWalkMode | ros2, http | 526 || RecordMotion | ros2, http | 530 || SetAppConfig | ros2 | 534 || SetChargePointTask | ros2, http | 537 || SetFaceMode | ros2, http | 541 || SetMode | ros2, http | 545 || ShutdownTask | ros2, http | 549 || TaskInjection | ros2, http | 553 || TouchEnable | ros2, http | 557 || TransformTask | ros2, http | 561 |
+
+### 准入结果日志
+
+| 规则名 | passed 行数 | rejected 行数 || app_gyro_ctrl | 0 | 1 || app_joystick_ctrl | 62 | 7 || follow | 44 | 17 || move | 164 | 8 || openbox | 1 | 0 || posture | 153 | 0 || shutdown | 55 | 6 || upper_body | 25 | 0 || whole_body | 21 | 1 |
+
+### 日志范围
+
+| 文件 | 行数 | 最早时间 | 最晚时间 || task_engine.log | 38206 | 2026-10-28 16:20:05.821353 | 2026-10-30 11:28:59.084599 || task_engine.log_1 | 40922 | 2026-10-11 14:23:54.276417 | 2026-10-11 19:39:09.230918 || task_engine.log_2 | 42926 | 2026-10-11 19:39:09.230922 | 2026-10-13 16:36:11.043381 || task_engine.log_3 | 42978 | 2026-10-13 16:36:11.050049 | 2026-10-20 08:53:43.528788 || task_engine.log_4 | 40245 | 2026-10-20 08:53:43.528861 | 2026-10-26 08:34:36.706921 || task_engine.log_5 | 42231 | 2026-10-26 08:34:36.706948 | 2026-10-27 20:11:44.166946 || task_engine.log_6 | 37204 | 2026-10-27 20:11:44.167670 | 2026-10-28 16:20:05.623259 |
+
+### Error 日志来源
+
+| 日志源文件 | Error 行数 || avoidance_control.h | 292 || task_factory.cpp | 242 || scheduler.cpp | 224 || brightness_enable_skill.cpp | 169 || am_request_service_plugin.cpp | 61 || biological_skill.cpp | 53 || action_skill.cpp | 46 || follow_task.cpp | 20 || motion_skill.cpp | 13 || touch_plugin.cpp | 7 || emoticon_skill.cpp | 6 || scene_engine_utils.h | 4 || task.cpp | 2 || audio_skill.cpp | 1 || bms_plugin.cpp | 1 || photo_skill.cpp | 1 || hitchcock.cpp | 1 |
+
+## 流程图
+关闭
+
+缩小放大适合宽度100%
+
+## 证据与原始定位
+关闭
+
+按编号、模块或关键词搜索证据证据类型所有类型R 运行C 配置D 静态I 推断U 未知

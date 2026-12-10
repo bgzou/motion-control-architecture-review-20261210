@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AS2-W FLATSTEP / WALK 速度跟踪审阅与离线实施方案</title>
+<style>
+:root{--bg:#f3f6f8;--paper:#fff;--ink:#17232d;--muted:#607080;--line:#dce4e9;--blue:#176b87;--teal:#14766c;--amber:#a65b12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.72 "Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif}
+a{color:#126987;text-decoration:none}a:hover{text-decoration:underline}.wrap{max-width:1180px;margin:auto;padding:28px}
+header{background:linear-gradient(135deg,#142c3b,#20596d);color:white;border-radius:16px;padding:34px 38px}
+header h1{font-size:29px;line-height:1.4;margin:8px 0}header p{color:#e0edf1;max-width:900px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}.pill{font-size:12px;border:1px solid #ffffff66;border-radius:20px;padding:3px 10px}
+.layout{display:grid;grid-template-columns:225px 1fr;gap:24px;margin-top:24px;align-items:start}
+nav{position:sticky;top:14px;background:white;border:1px solid var(--line);border-radius:12px;padding:16px;max-height:calc(100vh - 28px);overflow:auto}
+nav b{display:block;margin-bottom:8px}nav a{display:block;font-size:12px;padding:4px 0;color:#465b6b}
+main{min-width:0}section{background:white;border:1px solid var(--line);border-radius:13px;padding:25px 29px;margin-bottom:18px;scroll-margin-top:16px}
+h2{font-size:21px;margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--line)}h3{font-size:16px;margin:21px 0 8px}h4{font-size:14px;margin:16px 0 6px}
+p{margin:8px 0 12px}ul,ol{padding-left:22px}li{margin:4px 0}
+.lead{font-size:16px;color:#354b5b}.call{border-left:4px solid var(--blue);background:#edf5f8;padding:12px 15px;border-radius:6px;margin:13px 0}.warn{border-color:var(--amber);background:#fff5e9}.good{border-color:var(--teal);background:#edf7f4}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.card{border:1px solid var(--line);border-radius:9px;padding:13px}.card b{display:block}.muted,.small{color:var(--muted);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0 17px}th,td{border:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top}th{background:#eef3f6}tr:nth-child(even) td{background:#fbfcfd}
+.eq{font:16px Cambria,"Times New Roman",serif;background:#f6f8f9;border:1px solid var(--line);border-radius:7px;padding:10px 13px;margin:9px 0;overflow:auto}
+code{font: .92em Consolas,monospace;background:#edf1f4;padding:1px 4px;border-radius:4px}pre{background:#152431;color:#e8f0f4;padding:15px;border-radius:9px;overflow:auto;font:12px/1.6 Consolas,monospace;white-space:pre-wrap}pre code{background:none;color:inherit}
+.diagram{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fcfdfd;margin:14px 0}svg{max-width:100%;height:auto}
+.prompt{background:#101d29;color:#e8f0f4;border-radius:10px;padding:20px}.prompt h3{color:white}.prompt li,.prompt p{color:#dce7ed}.prompt pre{background:#1c2c3a}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}.foot{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}nav{position:relative;max-height:none}.cards{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.wrap{padding:12px}header{padding:23px}header h1{font-size:23px}section{padding:19px 16px}.cards{grid-template-columns:1fr}table{font-size:12px}th,td{padding:6px}}
+@media print{body{background:white}.wrap{max-width:none;padding:0}nav{display:none}.layout{display:block}section{break-inside:avoid}header{border-radius:0}}
+</style></head><body><div class="wrap">
+<header><div class="small" style="color:#c3dce5;letter-spacing:.12em">CXX · AS2-W · 2026-11-28</div>
+<h1>FLATSTEP 踏步 / WALK 双后轮滑行<br>实机速度跟踪审阅与离线估计实施方案</h1>
+<p>先利用现有日志判断机载六维速度估计能做到什么程度，再通过算法对照与合成数据定位信息缺口，最后据此设计下一轮采集和正式验收。当前没有独立地面位姿或速度真值。</p>
+<div class="pills"><span class="pill">先离线，后改采集</span><span class="pill">不使用高层速度估计</span><span class="pill">不补造稳态数据</span><span class="pill">未经批准不运行新动作</span></div></header>
+<div class="layout"><nav><b>目录</b>
+<a href="#decision">0. 结论与修订</a><a href="#evidence">1. 固定提交与证据</a><a href="#data">2. 现有数据能力</a><a href="#frames">3. 坐标与 −90° 姿态</a><a href="#kin">4. 轮足运动学</a><a href="#obs">5. 六轴可观测性</a><a href="#alg">6. 算法对照</a><a href="#imu">7. IMU 漂移</a><a href="#history">8. 历史结论</a><a href="#workflow">9. agent 顺序</a><a href="#capture">10. 采集修订</a><a href="#gate">11. Gate 与稳态</a><a href="#matrix">12. 实机测试矩阵</a><a href="#metrics">13. 指标与图表</a><a href="#external">14. 外置里程计</a><a href="#prompt">15. agent Prompt</a><a href="#deliver">16. 交付验收</a>
+</nav><main>
+
+<section id="decision"><h2>0. 结论与本次修订</h2>
+<p class="lead"><b>先做现有数据的离线可行性评估，不要先重写采集系统。</b> 现有数据可能足以验证部分角速度、轮速代理和短时运动学关系；是否足以完成六维机身速度估计，必须逐字段、逐时间段判断。</p>
+<div class="call warn"><b>重要前提：</b>AS2-W 低层接管期间不能使用原厂高层速度估计。<code>SportModeState</code> 速度字段不得进入估计器、对照组、回归标签或地面真值。不得为了读取它而启动高层服务、改变控制所有权或退出低层接管。</div>
+<div class="cards"><div class="card"><b>机载估计</b><span class="muted">只用低层实际可获得的 IMU、关节反馈、轮速及经验证的运动学约束。</span></div><div class="card"><b>独立地面真值</b><span class="muted">当前没有。真实地面速度精度结论均为 UNKNOWN。</span></div><div class="card"><b>执行顺序</b><span class="muted">现有数据审计 → 算法对照 → 合成验证 → 数据缺口 → 新采集设计。</span></div></div>
+<ul><li>区分 Base 点、IMU 点、轮心和轮地接触点速度；轮速代理不等于机身速度。</li><li>角速度可由 IMU 直接测量并做坐标投影；平移速度依赖积分或可信接触约束。</li><li>不修改策略、安全门、限速、增益或控制权；本阶段不启动实机运动。</li></ul>
+<div class="diagram"><svg viewBox="0 0 840 135" role="img" aria-label="离线优先顺序"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#537184"/></marker></defs><g font-family="Microsoft YaHei" text-anchor="middle"><g fill="#edf4f7" stroke="#176b87"><rect x="5" y="20" width="145" height="65" rx="8"/><rect x="175" y="20" width="145" height="65" rx="8"/><rect x="345" y="20" width="145" height="65" rx="8"/><rect x="515" y="20" width="145" height="65" rx="8"/><rect x="685" y="20" width="145" height="65" rx="8"/></g><g fill="#17232d" font-size="13" font-weight="bold"><text x="77" y="46">现有数据审计</text><text x="247" y="46">离线算法对照</text><text x="417" y="46">合成数据验证</text><text x="587" y="46">确定信息缺口</text><text x="757" y="46">设计新采集</text></g><g fill="#607080" font-size="10"><text x="77" y="66">字段 / 频率 / 同步</text><text x="247" y="66">IMU / 轮速 / 融合</text><text x="417" y="66">−90° / 摆动轮 / 滑移</text><text x="587" y="66">缺字段还是不可观测</text><text x="757" y="66">按缺口增量修改</text></g><g stroke="#537184" stroke-width="2" marker-end="url(#ar)"><path d="M150 52h20"/><path d="M320 52h20"/><path d="M490 52h20"/><path d="M660 52h20"/></g><text x="420" y="116" fill="#8a4a0b" font-size="11">新数据仍回到同一套离线 QA；实机动作需单独人工批准</text></g></svg></div>
+</section>
+
+<section id="evidence"><h2>1. 固定提交与证据边界</h2>
+<p>审阅基线固定为 <code>b2cd559f6852a3d3a0216ee2a862f03d7f74693c</code>。agent 必须沿仓库内链接检查原始 CSV、图表、源码和配置，并逐文件列出“实际读取 / 未找到 / 读取失败”。</p>
+<table><tr><th>材料</th><th>入口</th><th>用途</th></tr>
+<tr><td>仓库入口</td><td><a href="https://github.com/bgzou/as2w-velocity-tracking-review-20261128/blob/b2cd559f6852a3d3a0216ee2a862f03d7f74693c/README.md">README.md</a></td><td>目录和证据导航</td></tr>
+<tr><td>测试方案</td><td><a href="https://github.com/bgzou/as2w-velocity-tracking-review-20261128/blob/b2cd559f6852a3d3a0216ee2a862f03d7f74693c/05_deliverables/test_plan.md">test_plan.md</a></td><td>测试条件</td></tr>
+<tr><td>六维估计方案</td><td><a href="https://github.com/bgzou/as2w-velocity-tracking-review-20261128/blob/b2cd559f6852a3d3a0216ee2a862f03d7f74693c/05_deliverables/six_axis_velocity_estimator.md">six_axis_velocity_estimator.md</a></td><td>坐标与估计器</td></tr>
+<tr><td>原始数据说明</td><td><a href="https://github.com/bgzou/as2w-velocity-tracking-review-20261128/blob/b2cd559f6852a3d3a0216ee2a862f03d7f74693c/03_field_data/README.md">03_field_data/README.md</a></td><td>CSV 与会话</td></tr>
+<tr><td>已有分析与图</td><td><a href="https://github.com/bgzou/as2w-velocity-tracking-review-20261128/blob/b2cd559f6852a3d3a0216ee2a862f03d7f74693c/02_analysis/README.md">02_analysis/README.md</a></td><td>历史指标和图</td></tr>
+<tr><td>采集源码导览</td><td><a href="https://github.com/bgzou/as2w-velocity-tracking-review-20261128/blob/b2cd559f6852a3d3a0216ee2a862f03d7f74693c/01_source/README.md">01_source/README.md</a></td><td>采集链和字段</td></tr>
+<tr><td>详细审阅任务书</td><td><a href="https://github.com/bgzou/as2w-velocity-tracking-review-20261128/blob/b2cd559f6852a3d3a0216ee2a862f03d7f74693c/06_gpt_qa/REVIEW_REQUEST.md">REVIEW_REQUEST.md</a></td><td>审阅要求</td></tr>
+<tr><td>采集器</td><td><a href="https://github.com/bgzou/as2w-velocity-tracking-review-20261128/blob/b2cd559f6852a3d3a0216ee2a862f03d7f74693c/01_source/diagnostics.cpp">diagnostics.cpp</a></td><td>DDS、队列、时间戳</td></tr>
+<tr><td>CPRO 脚本</td><td><a href="https://github.com/bgzou/as2w-velocity-tracking-review-20261128/blob/b2cd559f6852a3d3a0216ee2a862f03d7f74693c/01_source/field_session_archived.sh">field_session_archived.sh</a></td><td>分块和退出状态</td></tr>
+<tr><td>Windows 回拉</td><td><a href="https://github.com/bgzou/as2w-velocity-tracking-review-20261128/blob/b2cd559f6852a3d3a0216ee2a862f03d7f74693c/01_source/run_outdoor_session_REDACTED.ps1">run_outdoor_session_REDACTED.ps1</a></td><td>会话绑定和 SHA</td></tr>
+<tr><td>发布端摘录</td><td><a href="https://github.com/bgzou/as2w-velocity-tracking-review-20261128/blob/b2cd559f6852a3d3a0216ee2a862f03d7f74693c/01_source/publisher_relevant_excerpts.md">publisher_relevant_excerpts.md</a></td><td>Policy 字段与映射</td></tr></table>
+<div class="call"><b>证据边界：</b>上一轮审阅报告了两份核心 CSV、七张原图及重点源码的检查，但没有逐一列出 CSV 和图片的准确文件名。因此本轮 agent 必须重新生成文件清单，不能用上一轮答复替代实际读取证据。</div>
+<table><tr><th>源码位置</th><th>上一轮发现，需本轮核实</th></tr>
+<tr><td><code>diagnostics.cpp:47–49</code></td><td><code>seconds()</code> 对超过 300 s 参数有限制。</td></tr>
+<tr><td><code>diagnostics.cpp:54–63</code></td><td>DDS 回调保存最新帧，队列深度为 1。</td></tr>
+<tr><td><code>diagnostics.cpp:228–268</code></td><td>定时复制最新帧，可能重复或漏掉回调帧。</td></tr>
+<tr><td>同上</td><td>高频 LowState schema 未包含 accel；需检查其他现有日志是否有 accel。</td></tr>
+<tr><td><code>field_session_archived.sh:328–350</code></td><td>已有分块，监测覆盖和块间缺口需核实。</td></tr>
+<tr><td><code>field_session_archived.sh:342–343,415</code></td><td><code>wait ... || true</code> 可能吞掉失败状态。</td></tr>
+<tr><td><code>run_outdoor_session_REDACTED.ps1:328–345</code></td><td>最新目录回退、逐文件 SHA 校验不足。</td></tr>
+<tr><td><code>publisher_relevant_excerpts.md</code></td><td>Policy 有 gyro、quat、accel、关节状态等字段；<code>mono_ns</code> 是 Policy 日志时间，不是 LowState 硬件采样时间。</td></tr></table>
+</section>
+
+<section id="data"><h2>2. 现有数据能做什么</h2>
+<p>不要先假设现有数据够或不够。先为每个字段记录来源、单位、频率、时间戳语义、坐标系、是否经过映射和缺失比例。</p>
+<table><tr><th>数据</th><th>线索 / 用途</th><th>必须核实</th></tr>
+<tr><td><code>quat_wxyz</code></td><td>Policy 日志可能已有；姿态和重力投影</td><td>顺序、方向、单位、时间戳、是否同帧</td></tr>
+<tr><td><code>gyro_xyz</code></td><td>角速度和竖直投影</td><td>rad/s、传感器坐标系、偏置、频率</td></tr>
+<tr><td><code>imu_accel_xyz</code></td><td>短时 IMU 传播</td><td>specific force 还是线加速度、单位、频率、滤波情况</td></tr>
+<tr><td><code>sensor_q_16 / sensor_dq_16</code></td><td>轮足 FK、Jacobian、轮速</td><td>策略关节顺序、符号、零位、是否实测 dq</td></tr>
+<tr><td>原始电机槽位、力矩、温度</td><td>接触辅助线索</td><td>CSV 是否实际记录、字段语义、饱和状态</td></tr>
+<tr><td>接触状态 / 足端力</td><td>接触约束</td><td>是否有直接传感器，还是只能推断</td></tr>
+<tr><td>tick / 时间戳</td><td>时间对齐和帧完整性</td><td>计数步长、回绕、设备采样与接收时钟关系</td></tr>
+<tr><td>IMU 外参、URDF/MJCF</td><td>参考点换算和运动学</td><td>实际部署版本、外参、模型 SHA</td></tr></table>
+<div class="call warn">若当前日志只有约 50 Hz Policy 快照，而没有独立高频 IMU / LowState 帧，插值后的 500 Hz 序列不能称为 500 Hz 原始测量，也不能恢复已经丢失的冲击信息。</div>
+<table><tr><th>现有数据分析</th><th>要求</th><th>可回答的问题</th></tr>
+<tr><td>采样、时间、缺帧和字段检查</td><td>现有 CSV</td><td>数据是否可用</td></tr>
+<tr><td>gyro 投影和后轮差速</td><td>quat、gyro、轮速、同步</td><td>角速度坐标和差速一致性</td></tr>
+<tr><td>IMU-only 短时积分</td><td>quat、accel、静止窗口</td><td>偏置漂移和积分时间</td></tr>
+<tr><td>完整轮足运动学</td><td>q、dq、模型、映射、gyro</td><td>腿部及机身旋转补偿</td></tr>
+<tr><td>接触融合</td><td>运动学和可信接触</td><td>受约束方向的机载速度</td></tr>
+<tr><td>地面速度精度</td><td>独立地面参考</td><td>当前 UNKNOWN</td></tr></table>
+</section>
+
+<section id="frames"><h2>3. 坐标系与 WALK 近 −90° 姿态</h2>
+<table><tr><th>坐标系</th><th>定义</th><th>用途</th></tr><tr><td>I</td><td>IMU 传感器系</td><td>原始 gyro / specific force</td></tr><tr><td>B</td><td>Base / 模型根系</td><td>机身速度和运动学</td></tr><tr><td>W</td><td>重力对齐世界系</td><td>惯性传播</td></tr><tr><td>N</td><td>任务导航系</td><td>前进、侧向、竖直速度</td></tr><tr><td>C_i</td><td>轮 / 足接触几何点</td><td>接触约束</td></tr></table>
+<p>旋转矩阵必须注明方向，例如 <code>R_WI</code> 表示 I 系向量转到 W 系。禁止只写 R 而不写上下标。</p>
+<div class="call warn">WALK 俯仰接近 −90° 时，机身某些轴接近竖直。用该轴水平投影构造航向会退化；欧拉 yaw 也可能奇异或强耦合。此时 <code>gyro_z</code> 通常不等于绕世界竖直方向的角速度。</div>
+<div class="eq">ω<sub>W</sub> = R<sub>WB</sub>ω<sub>B</sub>，&nbsp; ω<sub>up</sub> = ĝ<sub>up,W</sub><sup>T</sup>ω<sub>W</sub></div>
+<p>任务前向轴必须从模型和策略合同中确认。可在有效姿态初始化重力对齐的固定 N 系；若要动态构造前向，需检查语义前向轴的水平投影模长。模长过小则标记 heading basis invalid，不得除以接近零的数或用欧拉角跳变补救。</p>
+<p>建议分别保存 <code>omega_body</code>、<code>omega_world</code>、<code>omega_up</code> 和 <code>heading_rate_nav</code>。航向基向量退化时最后一项无效。</p>
+<h3>IMU 点和 Base 点速度不同</h3>
+<div class="eq">v<sub>I</sub><sup>W</sup> = v<sub>B</sub><sup>W</sup> + R<sub>WB</sub>(ω<sub>B</sub> × r<sub>BI</sub><sup>B</sup>)</div>
+<div class="eq">v<sub>B</sub><sup>W</sup> = v<sub>I</sub><sup>W</sup> − R<sub>WB</sub>(ω<sub>B</sub> × r<sub>BI</sub><sup>B</sup>)</div>
+<p>IMU 杆臂未知时，只能把结果标记为 IMU 点速度，不能直接命名为 Base 速度。</p></section>
+
+<section id="kin"><h2>4. 轮足运动学与接触约束</h2>
+<h3>轮心速度</h3>
+<div class="eq">v<sub>Ci</sub><sup>W</sup> = v<sub>B</sub><sup>W</sup> + R<sub>WB</sub>(ω<sub>B</sub> × r<sub>BCi</sub><sup>B</sup> + J<sub>Ci</sub>(q)q̇)</div>
+<p>因此 <code>r_eff × wheel_dq</code> 只是轮速代理；它没有自动补偿 Base 旋转和腿部关节运动。</p>
+<h3>滚动轮接触约束</h3>
+<p>定义滚动方向 <code>t_roll</code>、横向方向 <code>t_lat</code>、地面法向 <code>n</code>，轮子自转产生的接触点速度为 <code>v_spin</code>：</p>
+<div class="eq">t<sub>roll</sub><sup>T</sup>(v<sub>Ci</sub><sup>W</sup> + v<sub>spin</sub><sup>W</sup>) = 0</div>
+<div class="eq">t<sub>lat</sub><sup>T</sup>(v<sub>Ci</sub><sup>W</sup> + v<sub>spin</sub><sup>W</sup>) = 0（横向不滑假设可信时）</div>
+<div class="eq">n<sup>T</sup>v<sub>Ci</sub><sup>W</sup> = 0（真实接触且法向可信时）</div>
+<p>滚动项符号要通过轮轴方向、关节正方向和实测 dq 校验。轮半径用有效滚动半径并记录不确定度。</p>
+<h3>足端支撑</h3>
+<div class="eq">v<sub>Fi</sub><sup>W</sup> = v<sub>B</sub><sup>W</sup> + R<sub>WB</sub>(ω<sub>B</sub> × r<sub>BF</sub><sup>B</sup> + J<sub>Fi</sub>(q)q̇) ≈ 0</div>
+<p>一个可信三维固定接触点，在角速度和关节运动学已知时，数学上可约束三个 Base 平移分量。多接触点增加冗余，但不能消除共同滑移。</p>
+<div class="call warn"><b>FLATSTEP 摆动轮误判：</b>不能只靠轮速大小判断接触。轮速为零可能是空中锁止轮，也可能是支撑轮；轮速较大可能是支撑滚动，也可能是摆动轮。电机力矩也不能单独作为接触真值。</div>
+<p>接触推断综合步态相位、腿部几何高度、足端到地面距离、关节速度、运动学残差、可用力矩 / 接触反馈，并输出置信度。无直接传感器时命名为 <code>inferred_contact</code>，不能叫 measured contact。</p>
+<p>对每个接触方向 d_i，将已知角速度、关节速度、几何和轮自转项移到观测右侧，估计 Base 世界线速度 x：</p>
+<div class="eq">H<sub>i</sub> = d<sub>i</sub><sup>T</sup>，&nbsp; z<sub>i</sub> = −d<sub>i</sub><sup>T</sup>[R<sub>WB</sub>(ω<sub>B</sub> × r<sub>BCi</sub> + J<sub>Ci</sub>q̇) + v<sub>spin</sub><sup>W</sup>]</div>
+<div class="eq">z<sub>i</sub> = H<sub>i</sub>x + noise</div>
+</section>
+
+<section id="obs"><h2>5. 六轴可观测性</h2>
+<p>将有效接触观测堆叠为 H，按观测噪声白化 <code>H_w=R^(-1/2)H</code>，做 SVD：<code>H_w=UΣVᵀ</code>。小奇异值方向为弱约束或无约束。用有效右奇异向量构造 <code>Π=V_rV_rᵀ</code>，逐轴得分 <code>s_j=e_jᵀΠe_j</code>。</p>
+<p>初始建议：≥0.9 主要受约束；0.1–0.9 部分 / 弱约束；&lt;0.1 缺少直接约束。此阈值待离线标定，不是已验证标准。历史窗口曾经满秩不能替代当前接触。</p>
+<div class="diagram"><svg viewBox="0 0 740 155" role="img" aria-label="WALK 三方向约束"><g font-family="Microsoft YaHei"><circle cx="90" cy="75" r="7" fill="#176b87"/><path d="M90 75H250" stroke="#176b87" stroke-width="4"/><path d="M250 75l-12 -7v14z" fill="#176b87"/><path d="M90 75V10" stroke="#14766c" stroke-width="4"/><path d="M90 10l-7 12h14z" fill="#14766c"/><path d="M90 75L20 135" stroke="#a65b12" stroke-width="4"/><path d="M20 135l14 -3 -8 -10z" fill="#a65b12"/><g font-size="13"><text x="264" y="79" fill="#176b87">滚动方向：前进约束</text><text x="104" y="17" fill="#14766c">法向：接触高度约束</text><text x="8" y="151" fill="#a65b12">横向：不侧滑假设</text><text x="390" y="38" fill="#17232d">注意：平行双轮的同向观测通常不增加方向秩。</text><text x="390" y="65" fill="#607080">横向不滑可能失效；共同滑移可能欺骗内部残差。</text><text x="390" y="91" fill="#607080">仅滚动约束通常只能约束一个主要平移方向。</text><text x="390" y="117" fill="#607080">滚动 + 法向 + 横向都可信时，才可能三维满秩。</text></g></g></svg></div>
+<table><tr><th>速度轴</th><th>FLATSTEP</th><th>WALK</th><th>主要失效</th></tr>
+<tr><td>v_forward</td><td>可信支撑轮滚动 / 足端运动学</td><td>双后轮滚动 + 完整轮足运动学</td><td>共同滑移、轮径错误、摆动轮误接触</td></tr>
+<tr><td>v_lateral</td><td>侧向支撑约束或足端约束</td><td>额外横向约束或独立观测；不能因 vy_cmd=0 设为零</td><td>侧滑、观测矩阵退化</td></tr>
+<tr><td>v_up</td><td>可信支撑和地面法向</td><td>后轮法向接触约束</td><td>离地、冲击、地面法向未知</td></tr>
+<tr><td>ω_roll / ω_pitch</td><td>IMU gyro 坐标变换</td><td>同左</td><td>gyro 饱和、偏置、错时</td></tr>
+<tr><td>ω_yaw/up</td><td>gyro 投影到重力竖直轴</td><td>禁止直接用 gyro_z / 欧拉 yaw 导数</td><td>姿态变换或重力方向错误</td></tr></table>
+<table><tr><th>状态</th><th>含义</th></tr>
+<tr><td><code>DIRECT_IMU</code></td><td>健康 IMU 角速度，经正确坐标投影。</td></tr>
+<tr><td><code>VALID_CONSTRAINED</code></td><td>可信运动学约束；只作为机载估计指标。</td></tr>
+<tr><td><code>WEAK_CONSTRAINED</code></td><td>观测存在但方向弱或接触不稳。</td></tr>
+<tr><td><code>PREDICTION_ONLY</code></td><td>暂时仅依赖 IMU 传播。</td></tr>
+<tr><td><code>UNOBSERVABLE</code></td><td>当前缺少足够信息估计该轴绝对速度。</td></tr>
+<tr><td><code>INVALID</code></td><td>数据、时间或坐标错误。</td></tr>
+<tr><td><code>NOT_APPLICABLE</code></td><td>该模式没有对应命令通道。</td></tr></table>
+<p>例如 WALK 可以同时出现 <code>cmd_vy_status=NOT_APPLICABLE</code> 和 <code>estimated_lateral_velocity_status=UNOBSERVABLE</code>。</p>
+</section>
+
+<section id="alg"><h2>6. 离线算法对照：先比较，再决定融合器</h2>
+<table><tr><th>算法</th><th>输入</th><th>输出 / 可回答</th><th>限制</th></tr>
+<tr><td>A0 旧轮速代理</td><td>轮 dq、名义轮半径</td><td>复现 r_eff*dq 和差速角速度</td><td>不是机身速度</td></tr>
+<tr><td>A1 IMU 角速度投影</td><td>quat、gyro</td><td>Base / World gyro、竖直角速度</td><td>不能提供平移速度</td></tr>
+<tr><td>A2 IMU-only 传播</td><td>quat、accel、静止标定</td><td>短时速度变化和漂移</td><td>初速未知、偏置累积</td></tr>
+<tr><td>A3 完整轮足运动学</td><td>q、dq、模型、gyro</td><td>轮心 / 足端速度约束</td><td>依赖模型和接触</td></tr>
+<tr><td>A4 接触约束最小二乘</td><td>A3 + 接触掩码 / 权重</td><td>受约束瞬时平移速度、秩和残差</td><td>共同滑移会欺骗估计</td></tr>
+<tr><td>A5 鲁棒融合</td><td>A2 + A3 + 接触观测</td><td>机载速度、协方差、逐轴状态</td><td>协方差不是地面真值精度</td></tr></table>
+<h3>IMU 传播</h3>
+<div class="eq">a<sub>I</sub><sup>W</sup> = R<sub>WI</sub>(f<sub>m</sub><sup>I</sup>−b<sub>a</sub><sup>I</sup>) + g<sup>W</sup></div>
+<div class="eq">v<sub>I,k+1</sub><sup>W</sup> = v<sub>I,k</sub><sup>W</sup> + ā<sub>I,k</sub><sup>W</sup>Δt</div>
+<p>若 accel 已是线加速度，不得再次加重力。必须先用静止姿态核实字段语义和重力符号。</p>
+<h3>最小鲁棒融合</h3>
+<div class="eq">x⁻=x⁺<sub>k−1</sub>+āΔt，&nbsp; P⁻=P⁺+Q</div>
+<div class="eq">y=z−Hx⁻，&nbsp; S=HP⁻Hᵀ+R，&nbsp; K=P⁻HᵀS⁻¹</div>
+<div class="eq">x⁺=x⁻+Ky</div>
+<p>协方差建议用 Joseph 形式更新。噪声考虑编码器、几何、轮半径、gyro、接触点、滑移和同步误差。共享 IMU / 几何误差不能假装成独立噪声。</p>
+<p>归一化创新可先按 |η|≤2 正常、2–3 降权、&gt;3 拒绝做离线起点，再用数据标定。分别检查单轮残差、左右轮差异、留一轮验证和 IMU 整体残差。所有轮共同滑移时，内部残差仍可能很小。</p>
+<h3>必要消融</h3>
+<ul><li>轮速代理 vs 完整轮足运动学。</li><li>仅滚动 vs 滚动 + 法向 vs 再加横向不滑。</li><li>单轮、双后轮、留一轮。</li><li>不同接触置信度、轮半径误差和 gyro 偏置。</li><li>IMU-only、接触-only、IMU + 接触。</li><li>原始采样、抗混叠 100 / 50 Hz、直接抽取 50 Hz。</li></ul>
+<p>仅在确认整机静止时才能把 Base 点速度初始化为零。零命令不等于静止；WALK 平衡时轮子可能持续活动。初速未知时保持不确定度，不强制清零。</p>
+</section>
+
+<section id="imu"><h2>7. IMU 积分震荡与漂移</h2>
+<div class="eq">|δa| ≈ g sin(δθ)，&nbsp;&nbsp; |δv| ≈ g sin(δθ)T</div>
+<p>0.5° 姿态误差约产生 0.086 m/s² 水平加速度误差；连续积分 4 s 的速度误差量级约 0.34 m/s。这是误差预算示例，不是 AS2-W 实测。</p>
+<table><tr><th>来源</th><th>表现</th><th>检查</th></tr>
+<tr><td>真实步态波动</td><td>与步态周期相关</td><td>和关节、接触相位、gyro 对齐</td></tr>
+<tr><td>接触冲击</td><td>加速度尖峰</td><td>高频数据、抗混叠</td></tr>
+<tr><td>姿态误差</td><td>水平去重力残差</td><td>多姿态静止窗口、敏感性</td></tr>
+<tr><td>IMU 杆臂</td><td>与角速度相关</td><td>换点补偿对照</td></tr>
+<tr><td>加速度零偏</td><td>积分持续漂移</td><td>多姿态联合标定</td></tr>
+<tr><td>采样混叠</td><td>降采样后波形改变</td><td>高频 / 100 / 50 Hz 对照</td></tr>
+<tr><td>时间不同步</td><td>残差和冲击错位</td><td>共同序号、tick、时间差</td></tr>
+<tr><td>接触切换</td><td>融合速度突变</td><td>接触权重、创新、更新量</td></tr></table>
+<p>不能把一个静止窗口的世界水平残差直接当作固定 IMU 三轴偏置。应在多个确认静止姿态下使用 <code>f_m^I = -R_WIᵀ g^W + b_a^I</code> 联合估计传感器系偏置，并检查姿态误差是否与偏置混淆。</p>
+<div class="call warn">禁止每个步态周期强制积分归零；禁止用高通滤波删除真实低频速度；禁止跨长时间空档积分；禁止只保留误差小的窗口。零相位滤波只用于离线诊断，不用于实时延迟指标。</div>
+</section>
+
+<section id="history"><h2>8. 14:36 / 15:05 历史结论：哪些受数据支持</h2>
+<p>以下数值是上一轮审阅报告的历史复算值，agent 必须从固定提交 CSV 独立复算并核对原始定义。它们不是地面真值误差。</p>
+<table><tr><th>会话 / 模式</th><th>指标</th><th>数值</th><th>可支持的结论</th></tr>
+<tr><td>14:36 WALK</td><td>后轮轮速代理 MAE</td><td>0.1199069 m/s</td><td>代理量与比较量有差异；不是机身地面速度 MAE</td></tr>
+<tr><td>15:05 WALK</td><td>后轮轮速代理 MAE</td><td>0.1121198 m/s</td><td>同上</td></tr>
+<tr><td>14:36 WALK</td><td>竖直角速度投影 MAE</td><td>0.0664 rad/s</td><td>需核对投影、同步和稳态窗口</td></tr>
+<tr><td>15:05 WALK</td><td>竖直角速度投影 MAE</td><td>0.0250 rad/s</td><td>需核对投影、同步和稳态窗口</td></tr>
+<tr><td>15:05 FLATSTEP</td><td>转向 MAE</td><td>0.1339981 rad/s</td><td>需按重力投影重新验证</td></tr>
+<tr><td>15:05 WALK</td><td>后轮差速对 IMU MAE</td><td>0.0213673 rad/s</td><td>运动学一致性，不是地面真值误差</td></tr>
+<tr><td>15:05</td><td>世界 Y 短窗积分</td><td>0.2657722 / 0.2974372 m/s</td><td>依赖初值和偏置处理，不能直接叫真实侧向速度</td></tr>
+<tr><td>15:05 晚期静止候选</td><td>原始积分 Δv</td><td>ΔvX = −0.57645；ΔvY = +0.35654 m/s</td><td>处理链不能直接用于长期速度估计；先核实候选段是否真静止</td></tr></table>
+<div class="call warn">不能说 WALK 真实前进速度 MAE 是 0.11 m/s；不能说 FLATSTEP 真实转向 MAE 是 0.134 rad/s；不能把短窗积分值当真实侧向速度。没有独立参考时，ground-truth error = UNKNOWN。</div>
+<p>上一轮还指出 15:05 有两个约 23 字节的监测错误文件，15:19 有日志缺失线索；完整原始会话仍需部署端确认。Policy <code>mono_ns</code> 是策略日志时间，不等于硬件采样或 LowState 回调时间。</p>
+</section>
+
+<section id="workflow"><h2>9. agent 工作顺序：先把现有数据离线分析好</h2>
+<ol><li><b>Phase 0 只读盘点：</b>读取固定提交所有入口，递归检查 CSV、图、脚本、源码、配置、模型；生成逐文件 SHA 和字段字典。</li>
+<li><b>Phase 1 复现历史分析：</b>重算 14:36 / 15:05 指标，复现原图，核对稳态窗口和采集失败。</li>
+<li><b>Phase 2 现有数据算法实验：</b>先 A0–A2；模型、外参、q/dq、接触和同步齐全后再做 A3–A5。缺字段就报告不能测试，不用猜测填补。</li>
+<li><b>Phase 3 合成验证：</b>已知真值的刚体和轮足几何序列测试 −90°、摆动轮、滑移、偏置、断帧、坐标错误。合成结果与实机结果分开。</li>
+<li><b>Phase 4 能力结论：</b>按模式和六轴列出字段、有效区间、秩、可观测性、覆盖率、敏感性和 UNKNOWN。</li>
+<li><b>Phase 5 新采集方案：</b>只根据前面确认的信息缺口决定增量修改，不预先大改采集器。</li>
+<li><b>Phase 6 实机测试设计：</b>提供操作员矩阵和 QA 规则；不自动运行，等待人工批准。</li></ol>
+</section>
+
+<section id="capture"><h2>10. 只有确认缺口后才改采集</h2>
+<table><tr><th>字段组</th><th>建议字段</th><th>要求</th></tr>
+<tr><td>会话</td><td><code>schema_version, session_id, block_id</code></td><td>唯一会话与分块</td></tr>
+<tr><td>时间</td><td><code>rx_mono_ns, source_timestamp_ns, write_mono_ns, rx_seq, tick_raw, tick_unwrapped</code></td><td>区分采样、回调、写盘时间；设备未提供则留空</td></tr>
+<tr><td>质量</td><td><code>queue_drop_count, duplicate_count, packet_age_ns, crc_status</code></td><td>记录丢失、重复、年龄</td></tr>
+<tr><td>IMU</td><td><code>quat_wxyz, gyro_xyz, accel_xyz, temperature, status</code></td><td>单位和坐标明确</td></tr>
+<tr><td>电机</td><td><code>m{i}_q, m{i}_dq, m{i}_tau_est, m{i}_mode, m{i}_temperature, m{i}_fault</code></td><td>保留原始槽位</td></tr>
+<tr><td>模式</td><td><code>mode_pr, mode_machine, phase</code></td><td>对齐低层状态</td></tr>
+<tr><td>Policy 关联</td><td><code>policy_seq, lowstate_rx_seq, policy_begin/end_mono_ns</code></td><td>记录实际消费的 LowState 帧</td></tr>
+<tr><td>命令</td><td><code>cmd_raw, cmd_shaped, cmd_limit_flags, lowcmd_publish_mono_ns</code></td><td>区分遥控目标与策略输入</td></tr></table>
+<p>原始电机帧、Policy 关节帧、模型关节帧必须区分：<code>RAW_MOTOR_FRAME</code>、<code>POLICY_JOINT_FRAME</code>、<code>MODEL_JOINT_FRAME</code>。避免重复应用符号和零位转换。</p>
+<h3>采集器与时间同步</h3>
+<ul><li>优先逐 DDS 回调帧记录，回调入口记 monotonic time、序号和完整帧。</li><li>回调线程只做轻量复制和入队；独立写盘线程处理格式化和磁盘操作。</li><li>队列满必须记录丢失，不静默覆盖，不阻塞运控回调。</li><li>Policy 记录实际使用的 LowState 序号；Policy 自己的 <code>mono_ns</code> 不冒充硬件时间。</li><li>同一设备时间戳优先；否则用接收时间并报告不确定性。跨时钟拟合需报告 P50 / P95 / 最大残差。</li><li>优先持续订阅、内部滚动 300 s 文件；兼容方案每块 ≤300 s，记录覆盖和块间空档。</li><li>修复 <code>wait ... || true</code> 的错误吞噬；区分 publisher、采集、回拉和离线 QA 状态。</li><li>Windows 用唯一 session ID 和 manifest；逐文件 SHA256；不以“最新目录”回退；正在写入文件需先封存。</li></ul>
+</section>
+
+<section id="gate"><h2>11. 数据 Gate 与稳态窗口</h2>
+<table><tr><th>Gate</th><th>检查</th><th>初始建议</th></tr>
+<tr><td>G0 文件</td><td>session、SHA、二进制 / 模型版本</td><td>必需文件可追溯；缺件 INCOMPLETE</td></tr>
+<tr><td>G1 时序</td><td>重复、丢帧、间隔、tick 回绕、时间对齐</td><td>重复帧不重复积分；长间隔关闭积分段</td></tr>
+<tr><td>G2 坐标</td><td>四元数、重力、外参、轮轴、关节映射</td><td>未验证不得出正式六维结果</td></tr>
+<tr><td>G3 接触</td><td>接触置信度、残差、观测秩、逐轴状态</td><td>摆动轮不更新；不可观测轴 UNKNOWN</td></tr>
+<tr><td>G4 窗口</td><td>实际命令平台、稳态长度、步态周期</td><td>平台建议 ≥4 s；剔除过渡后 ≥2 s</td></tr>
+<tr><td>G5 指标</td><td>覆盖率、不确定度、重复性</td><td>有效覆盖率初始建议 ≥95%，不足则降级</td></tr></table>
+<ul><li>按实际整形后命令识别平台，不按推杆时长。</li><li>平台容差可先试线速度 ±0.02 m/s、角速度 ±0.02 rad/s，需按实际命令分辨率校准。</li><li>平台进入后固定剔除约 1.5 s，离开前剔除约 0.3 s；剩余不足 2 s 标记 INSUFFICIENT_STEADY。</li><li>FLATSTEP 另要求至少 3 个完整稳定步态周期。</li><li>WALK 回中时若轮子仍参与平衡，不得当成静止零速锚。</li></ul>
+<p>静止候选可以使用命令、gyro、轮速、腿部 dq、姿态变化和持续时间联合筛选；例如 gyro 0.03–0.05 rad/s、轮速 0.1–0.2 rad/s、腿部 dq 0.05–0.10 rad/s、持续 ≥5 s 只能作为初始候选阈值。它们不能独立证明机身相对地面静止，必须保留操作员确认依据。</p>
+</section>
+
+<section id="matrix"><h2>12. 后续实机测试矩阵（离线阶段通过后再批准）</h2>
+<p>以下是人工评审建议，不是本阶段执行指令。幅值先核对策略合同、限幅、场地和现场安全流程。</p>
+<table><tr><th>模式</th><th>测试点</th><th>目的</th><th>重复建议</th></tr>
+<tr><td>FLATSTEP</td><td>零命令；vx ±0.15 / ±0.30 m/s；vy ±0.15 / ±0.30 m/s；wz ±0.30 / ±0.50 rad/s</td><td>静止、前后、侧向、转向及接触约束</td><td>每方向 3 次</td></tr>
+<tr><td>WALK</td><td>零命令；vx ±0.15 / ±0.30 m/s；wz ±0.20 / ±0.40 rad/s</td><td>平衡轮速活动、前后滚动、差速转向</td><td>每方向 3 次</td></tr></table>
+<p>基础单轴有效后，再考虑平移 + 转向、斜向踏步、起步 / 回中 / 制动、不同初始航向和正常地面条件重复。不得为了验证算法故意在实机制造打滑、腾空、失联或保护异常；优先用合成数据做失效注入。</p>
+<ol><li>操作员确认场地、急停、模式和安全流程。</li><li>确认静止并记录 5–10 s 基线；WALK 无法确认真实静止时不生成零速锚。</li><li>进入模式，确认模式字段和采集健康。</li><li>给定单轴命令，按实际策略输入识别平台。</li><li>保持平台并保留过渡数据。</li><li>按既有流程回中、停车，保留停车后数据。</li><li>封存并校验文件后才做离线分析。</li></ol>
+</section>
+
+<section id="metrics"><h2>13. 指标与自动分析图</h2>
+<h3>三类误差必须分开</h3>
+<div class="eq">e_onboard = v̂_fused − v_cmd</div><p>机载估计速度对命令的误差：可用于当前机载跟踪诊断，不是地面真实速度误差。</p>
+<div class="eq">e_consistency = v_kinematic − v_IMU,prediction</div><p>内部一致性误差：用于诊断接触、滑移、模型、同步和 IMU 漂移。</p>
+<div class="eq">e_ground = v_reference − v_cmd；&nbsp; e_estimator = v̂_fused − v_reference</div><p>需要独立地面参考；当前两个指标均 UNKNOWN。</p>
+<table><tr><th>指标</th><th>用途</th></tr><tr><td>Bias / MAE / RMSE / P95</td><td>系统偏差、平均误差、大误差和尾部误差</td></tr><tr><td>STD / Gain</td><td>稳态波动和非零命令增益</td></tr><tr><td>Valid coverage</td><td>有效估计时长 / 窗口时长</td></tr><tr><td>Constraint coverage</td><td>有效接触约束时长 / 窗口时长</td></tr><tr><td>Observability score</td><td>每轴在有效观测子空间中的约束得分</td></tr><tr><td>Sensitivity width</td><td>偏置、轮径、接触阈值变化下估计范围</td></tr></table>
+<p>不等间隔数据需时间加权，或抗混叠后重采样。零命令不计算相对偏差或增益。不可计算项使用 null + reason code，不能填 0。</p>
+<p>FLATSTEP 同时输出瞬时统计与完整步态周期平均：周期均值 MAE / RMSE / P95、周期内速度 STD 和完整周期数量。周期平均不能掩盖机身抖动，瞬时误差也不能单独否定周期表现。</p>
+<h3>图表清单</h3>
+<table><tr><th>组</th><th>文件名</th><th>内容</th></tr>
+<tr><td>采集</td><td><code>session_overview.png</code>、<code>sampling_quality.png</code>、<code>timestamp_alignment.png</code></td><td>模式、命令、空档、采样间隔、tick、数据年龄、对齐残差</td></tr>
+<tr><td>命令</td><td><code>command_shaping.png</code>、<code>steady_windows.png</code></td><td>遥控目标、整形命令、限幅、平台和过渡剔除</td></tr>
+<tr><td>IMU</td><td><code>imu_axes_attitude.png</code>、<code>walk_yaw_projection.png</code>、<code>acceleration_gravity.png</code>、<code>imu_bias_drift.png</code></td><td>姿态、竖直投影、去重力加速度、积分漂移</td></tr>
+<tr><td>接触</td><td><code>wheel_kinematics.png</code>、<code>contact_timeline.png</code>、<code>contact_residuals.png</code></td><td>轮速和腿部补偿、接触候选、创新与拒绝</td></tr>
+<tr><td>估计器</td><td><code>velocity_estimator_comparison.png</code>、<code>velocity_six_axes_body.png</code>、<code>velocity_six_axes_nav.png</code>、<code>observability.png</code>、<code>velocity_uncertainty.png</code></td><td>算法对照、六维速度、观测秩和不确定度</td></tr>
+<tr><td>消融</td><td><code>estimator_ablation.png</code>、<code>imu_rate_ablation.png</code></td><td>接触假设和采样率对照</td></tr>
+<tr><td>跟踪</td><td><code>flatstep_tracking.png</code>、<code>walk_tracking.png</code>、<code>actuator_tracking.png</code>、<code>tracking_error_distributions.png</code>、<code>repeated_response.png</code>、<code>cross_axis_motion.png</code></td><td>跟踪、执行器、误差分布、重复性和寄生运动</td></tr></table>
+<p>每张图标注 session、mode、坐标系、参考点、单位、数据源和估计器版本。无效区间留空或单独着色，不用插值连成完整曲线。显示滤波与正式统计分开。</p>
+</section>
+
+<section id="external"><h2>14. 外置里程计的客观触发条件</h2>
+<p>当前不建议仅因缺少地面真值就立即增加传感器。先完成现有数据算法对照。测试验收设备和产品导航传感器是两种需求。</p>
+<table><tr><th>编号</th><th>触发条件</th><th>动作</th></tr>
+<tr><td>E01</td><td>业务要求独立验证地面速度精度</td><td>测试场地使用独立参考，不代表产品必须装载</td></tr>
+<tr><td>E02</td><td>所需速度轴长期不可观测</td><td>评估额外物理观测</td></tr>
+<tr><td>E03</td><td>采集修复后有效覆盖率仍低于业务要求（初始可评估 95%）</td><td>判断数据问题还是传感器信息不足</td></tr>
+<tr><td>E04</td><td>IMU-only 时间超过允许预测时长</td><td>增加外部速度 / 位置更新</td></tr>
+<tr><td>E05</td><td>偏置、轮径、接触阈值敏感性超过业务误差预算</td><td>标定无效时增加独立观测</td></tr>
+<tr><td>E06</td><td>不同合理接触模型的结果持续分歧</td><td>说明现有信息不能消除模型歧义</td></tr>
+<tr><td>E07</td><td>要求在持续轮滑时仍准确估计地面速度</td><td>使用不依赖驱动轮无滑移的观测</td></tr></table>
+<ul><li>外部光学动捕：适合独立验收，能提供位姿 / 速度参考；有遮挡、场地和成本限制。</li><li>LIO / VIO：适合导航运行时位置 / 速度观测；需评估退化场景、视野和延迟。</li><li>地面光流 + 测距：适合平面相对运动；需处理高度、姿态和视野变化。</li><li>被动测量轮：成本低，但接触和滑移会影响适用性，不宜作为两种形态通用的唯一参考。</li></ul>
+<p>从四足切换到近直立 WALK 时，固定下视传感器视野可能改变，必须检查两种姿态下的视野和安装方向。</p>
+</section>
+
+<section id="prompt"><h2>15. 修订后的 agent Prompt（离线优先）</h2>
+<div class="prompt">
+<p><b>任务：</b>AS2-W FLATSTEP / WALK 现有数据离线速度估计可行性审计、算法实验与后续采集方案设计。</p>
+<h3>一、目标和硬约束</h3>
+<p>先用当前已有数据判断能否离线估计六维机身速度，测试不同算法，识别信息缺口，再设计下一轮采集与分析。当前没有独立地面位姿或速度真值。</p>
+<ul><li>AS2-W 低层接管期间不能使用原厂高层速度估计。禁止将 SportModeState 速度字段作为输入、对照组、标签或地面真值；不得启动高层服务、改变控制权或退出低层接管来读取它。</li><li>只使用低层可获得的 IMU、关节反馈和轮速。</li><li>不连接或控制机器人，不自动发布运动命令。</li><li>不修改策略、安全门、增益、限速、模式切换和控制权。</li><li>原始数据只读，不覆盖、不补造、不跨会话拼接。</li><li>没有证据的结论标 UNKNOWN；机载估计不能称为地面真值。</li><li>插值 / 重采样数据不能称为原始高频传感器数据。</li><li>先完成离线阶段，再提交新采集建议；不自动执行新实机动作。</li></ul>
+<h3>二、Phase 0：只读仓库与数据盘点</h3>
+<ol><li>读取固定提交 <code>b2cd559f6852a3d3a0216ee2a862f03d7f74693c</code> 的 README、test_plan、six_axis_velocity_estimator、field_data README、analysis README、source README 和 REVIEW_REQUEST。</li><li>沿仓库链接检查所有 CSV、图表、分析脚本、源码、配置和模型。逐文件记录实际读取状态。</li><li>检查部署电脑和 CPRO 是否有对应会话完整文件；按 session ID 匹配，不用最新目录补缺。</li><li>生成 <code>file_inventory.csv</code>：路径、大小、SHA256、会话、读取状态、缺失原因。</li><li>生成 <code>field_inventory.csv</code>：字段、单位、来源、坐标系、频率、时间戳语义、缺失比例、映射状态。</li><li>明确字段来自真实 LowState 回调还是 Policy 快照；核对模型、URDF/MJCF、IMU 外参、轮轴、轮半径和关节映射 SHA。</li></ol>
+<h3>三、Phase 1：复现现有分析</h3>
+<ol><li>独立复算 14:36 / 15:05 旧轮速代理、WALK 竖直角速度投影、FLATSTEP 转向、后轮差速对 IMU、短窗积分。</li><li>复现仓库已有图，并列出每张图的真实源文件和代码。</li><li>检查 15:05 监测错误文件、15:19 日志缺失和回拉完整性。</li><li>重新识别命令平台，不得按速度误差挑选窗口。</li><li>每项标记 EXPLORATORY_ONLY、INSUFFICIENT_DATA、INVALID 或可复现状态。</li><li>轮速代理误差不得称为 Base 地面速度 MAE；ground-truth error 保持 UNKNOWN。</li></ol>
+<h3>四、Phase 2：现有数据算法实验</h3>
+<ol><li><b>A0 旧轮速代理：</b>复现 r_eff × wheel_dq 和后轮差速角速度，仅作为 baseline。</li><li><b>A1 IMU 角速度投影：</b>quat + gyro 计算 Base / World gyro 和重力竖直投影；WALK 近 −90° 禁止直接用 gyro_z 或欧拉 yaw 导数代替。</li><li><b>A2 IMU-only 平移传播：</b>只有 accel 语义、quat、时间戳和静止初始化可核实时才运行。输出原始积分、偏置修正和敏感性；初速未知不强制置零。</li><li><b>A3 完整轮足运动学：</b>实际模型和关节映射计算轮心 / 足端 FK、Jacobian、Base 旋转和腿部运动补偿、轮自转项；有限差分验证 Jacobian。</li><li><b>A4 接触约束：</b>FLATSTEP 识别摆动轮并禁止其更新；WALK 以双后轮为候选。分开测试滚动、法向、横向约束，输出观测秩和逐轴可观测性。</li><li><b>A5 鲁棒融合：</b>仅在 A2–A4 的字段和坐标通过后实现；输出协方差、创新、每轮权重、拒绝原因和逐轴状态。</li></ol>
+<p>缺字段时报告“无法测试该算法”和最小补充字段；不得用猜测或合成数填补实机日志。合成数据单独存储。</p>
+<h3>五、Phase 3：合成失效与消融</h3>
+<ul><li>WALK 近 −90°：四元数、重力投影、前向轴投影退化、固定导航系。</li><li>FLATSTEP 摆动轮：零轮速离地、高轮速摆动、支撑滚动、单轮滑移。</li><li>IMU：姿态误差、加速度零偏、杆臂、冲击、错时、采样率变化。</li><li>接触：删除横向 / 法向约束、单轮、双轮共同滑移、无接触传播。</li><li>时间：重复 tick、回绕、丢帧、长断帧、块边界、Policy 不同步。</li><li>符号 / 模型：四元数变号、轮轴反向、重复符号转换、轮径偏差、外参错误。</li></ul>
+<p>至少完成 UT01–UT28 对应的合成单元测试；合成真值只用于代码验证，不混入实机性能统计。</p>
+<h3>六、Phase 4：现有数据能力结论</h3>
+<p>按模式和六轴报告字段完整性、有效区间、观测秩、奇异值、逐轴得分、覆盖率、协方差、敏感性、机载估计对命令误差和 UNKNOWN。区分数据缺字段、时间不同步、坐标不清、模型不完整、接触不可观测和算法问题，不要统称 IMU 噪声。</p>
+<h3>七、Phase 5：根据缺口设计新采集</h3>
+<p>先列已存在、质量不足和完全缺失字段，再决定是否改采集器。新增字段必须对应明确算法或 Gate 需求。必要时再增量实现逐回调 LowState、单调时钟、序号、tick、完整 IMU、原始电机槽位、队列丢失统计、独立写盘、分块 manifest、SHA256、退出码和唯一 session ID。修复 300 s 限制、wait 错误吞噬和 Windows 最新目录回退。Policy 记录实际消费的 LowState 序号；避免关节符号二次转换。</p>
+<h3>八、Phase 6：新采集测试方案</h3>
+<p>离线算法和采集代码通过后，再给出 FLATSTEP / WALK 单轴测试矩阵、操作步骤、静止窗口、命令平台识别、稳态剔除、场地预算和现场安全前置检查。矩阵仅供人工评审，不自动执行。</p>
+<h3>九、报告和交付</h3>
+<p>输出采集质量、同步、IMU、轮足运动学、接触、六维 Base / Navigation 速度、可观测性、协方差、消融、两模式跟踪和重复性图。每个会话输出 manifest、SHA、字段清单、对齐数据、估计数据、接触诊断、segments、summary、qa、sensitivity、figures 和 report.html。失败场次也必须生成报告。</p>
+<h3>十、停止条件</h3>
+<p>最终状态为 <code>OFFLINE_VALIDATED_AWAITING_OPERATOR_APPROVAL</code>。若现有数据不足，报告最小缺口，不得自动进入实机运动。未经人工批准，不运行新动作、不启用高层速度估计、不改变控制权。</p>
+</div></section>
+
+<section id="deliver"><h2>16. 交付与最终验收</h2>
+<table><tr><th>阶段</th><th>必须交付</th></tr>
+<tr><td>Phase 0</td><td>逐文件清单、SHA、字段字典、部署版本、缺件报告</td></tr>
+<tr><td>Phase 1</td><td>14:36 / 15:05 复算、原图复现、稳态窗口清单</td></tr>
+<tr><td>Phase 2</td><td>A0–A5 算法对照、每轴状态、覆盖率、残差、敏感性</td></tr>
+<tr><td>Phase 3</td><td>合成测试、UT01–UT28 结果和失败案例图</td></tr>
+<tr><td>Phase 4</td><td>现有数据能力矩阵、UNKNOWN、最小数据缺口</td></tr>
+<tr><td>Phase 5</td><td>采集增量方案、字段合同、时间同步和回拉方案</td></tr>
+<tr><td>Phase 6</td><td>操作员测试矩阵、稳态规则、Gate 和安全检查表</td></tr></table>
+<ul><li>WALK 近 −90° 没有把 gyro_z 当世界竖直角速度。</li><li>FLATSTEP 摆动轮不会仅因轮速特征被误判为支撑。</li><li>IMU-only 显示偏置、姿态误差和初始速度不确定性。</li><li>轮速代理、完整运动学和融合速度字段不混用。</li><li>不可观测方向不填零；无地面真值不生成 ground-truth MAE。</li><li>低层接管期间不使用 SportModeState 速度估计。</li><li>本阶段不运行未经离线检查的新代码控制机器人。</li></ul>
+<div class="call good"><b>最终状态：</b><code>OFFLINE_VALIDATED_AWAITING_OPERATOR_APPROVAL</code>。只有离线结果明确说明需要新数据，才进入采集链修改和下一轮实机测试设计。</div>
+</section>
+<div class="foot">AS2-W 速度跟踪审阅 · 固定提交 b2cd559f6852a3d3a0216ee2a862f03d7f74693c · 本文件是离线审阅与实现任务书，不是实机运行许可。</div>
+</main></div></div></body></html>

@@ -1,0 +1,323 @@
+跳到正文
+← 所有专题目录SDK 深入分析专题
+搜索完整报告⌘ / Ctrl K
+
+A−17pxA+深色打印
+
+R运行C配置D静态I推断U未知
+查阅 40 条证据
+
+← 返回图表目录
+
+# T1 SDK 深入分析专题报告
+
+4 本机接口、后端与硬件执行链7 BIPED_CUSTOM_UPPER：能力范围与进入方法8 HAL全身关节控制与反馈10 停止、阻尼、被动与关机11 iceoryx接口数据如何获取15 兼容性审计、已发现差异与未知项
+
+下载接口审计JSON · 下载专题Markdown
+
+图表速读完整报告展开各章收起各章
+
+## 分析范围
+
+sdk_t1-v1.0.0.0 源码，以及 T1-2X / v2d2 双板部署快照。报告覆盖 SDK 能力、接口契约、通信与驱动、动作状态机、速度仲裁、关节控制/反馈/停止、媒体及集成示例。
+
+最重要的接入结论：SDK 有类型定义 ≠ 本机启用该接口；ROS2 消息类型 ≠ ROS2 传输后端；服务返回成功 ≠ 实机已完成动作。 本次只运行静态审计与网站构建/验证，没有编译 SDK、改变机器人配置或运行电机、关机及音频远端配置示例。
+
+## 1 结论、范围与快速导航
+
+| 问题 | 已确认结论 | 证据 || SDK 由什么组成 | 36个msg、18个srv、0个ROS action；18组Python/C++示例 | E02、E04、E37 || 默认能否用ROS2直控全身关节 | 本机默认不能；HAL command/state/躯干IMU使用iceoryx | E08、E09、E10、E11 || MC控制入口是否ROS2 | 速度、自定义上肢、11个动作/运动/输入源服务使用ROS2 | E10、E32 || 自定义上肢能控制下肢吗 | 只能直接控制FL/FR六关节；同一动作内保留WBC控制本体 | E12、E13 || 能同时上肢动作与双足行走吗 | WBC与上肢runner并存已确认；该模式下行走速度是否实际有效未验证 | E12；U || 有独立硬件急停吗 | SDK提供阻尼/被动软件动作；未取得独立硬件急停链与停止上界证明 | E21、E32；U || SDK与快照接口完全一致吗 | 53个定义去注释/空白后相同；McAction仅常量集合不同 | E37 || 媒体全部走ROS2吗 | 否；还包含RTSP、PulseAudio/TCP及SSH配置路径 | E26–E29 |
+
+## 2 证据口径与方法
+
+| 标记 | 含义 | 本报告使用方式 || C | 源码、IDL、配置、脚本直接文本 | 参数、字段、启用项和代码分支 || R | 历史日志或录包 | 本报告引用既有汇总时注明历史性质，没有新增机器人运行证据 || D | 二进制静态证据 | 仅引用既有MC专题中的结论，没有在本次重新反汇编 || I | 推断或既有分析汇总 | 必须与直接事实区分 || U | 尚未证实 | 真实执行、停止时间、固件内部协议等 |
+
+E37
+
+## 3 SDK包结构、构建与运行环境
+
+| 路径 | 内容 | 解释与边界 || aimdk_msgs/common | 公共头、响应、任务状态 | 状态语义需按每个srv实际结构读取 || aimdk_msgs/mc | 动作、预设、速度、来源、上肢契约 | mc/action目录是业务分组，当前没有.action文件 || aimdk_msgs/hal | 关节、电池、触摸、音频、相机、灯、舵机 | 类型生成不等于本机所有通道已对外开放 || aimdk_msgs/interaction、agent | TTS、表情、关机、ASR结果 | 不包含完整对话模型/任务编排实现 || aimdk_msgs/config、env-hooks | FastDDS profile与环境钩子 | 不会自动修改Linux内核缓冲区 || examples/python、cpp | 18组示例及动作切换辅助类 | 包含真实运动与远端配置行为 || examples/opencv | OpenCV源码 | 视频处理依赖，不能解释为SDK内置完整感知算法 || examples/ruckig_for_primebot | 轨迹库 | 关节轨迹生成，不提供整机平衡与避障保证 |
+
+aimdk_msgs.msg / aimdk_msgs.srv。它收集action_files但未将其传入生成列表；当前.action数量为0，未来增加时需补构建逻辑。E02
+
+E03、E04
+
+```
+# 在满足SDK说明的Ubuntu 22.04 / ROS2 Humble环境中执行。
+source /opt/ros/humble/setup.bash
+cd <SDK工作区>
+colcon build --packages-select aimdk_msgs --cmake-args -DCMAKE_BUILD_TYPE=Release
+source install/setup.bash
+# 如需C++示例，再按指南构建OpenCV/Ruckig及示例包。
+```
+
+## 4 本机接口、后端与硬件执行链
+
+### 4.1 默认通信拓扑
+
+图 1 · 4.1 默认通信拓扑放大查看
+
+TOPIC_ENABLE_BACKEND=iceoryx，device_manager使用复数变量TOPIC_ENABLE_BACKENDS=iceoryx。两者在MC_LOW_LEVEL_DEV=true时改为ros2。修改调用终端变量不会改变已运行进程。E08、E09
+
+### 4.2 话题清单与启用状态
+
+| 话题 | 类型 | MC方向 | 默认后端 | 状态/用途 || /aima/mc/locomotion/velocity | McLocomotionVelocity | 订阅 | ROS2 | 已启用；速度经输入源仲裁 || /aima/mc/custom/joint/command | McCustomJointCommand | 订阅 | ROS2 | 已启用；仅CUSTOM_UPPER消费上肢目标 || /aima/hal/joint/state | JointStateArray | 订阅 | iceoryx | 关节反馈；等待就绪 || /aima/hal/imu/torso/state | sensor_msgs/Imu | 订阅 | iceoryx | 躯干惯性反馈；等待就绪 || /aima/hal/joint/command | JointCommandArray | 发布 | iceoryx | HAL全身输出；配置200Hz，另有既有同步路径分析 || /aima/mc/common/state | McCommonState | 发布 | ROS2 | 已启用；配置50Hz，当前SDK未附类型 || /robot/trace/events | EventProbeInfoArray | 发布 | ROS2 | 已启用；配置1Hz，当前SDK未附类型 || /aima/hds/diagnostic_list | DiagnosticInfoArray | 发布 | ROS2 | 已启用；配置1Hz，当前SDK未附类型 || /aima/mc/body_pose | McBodyPose | 仅订阅路由 | ROS2声明 | SubscriberManager未启用；当前SDK未附类型 || /aima/teleop_bridge/vr_data | VRData | 仅订阅路由 | ROS2声明 | SubscriberManager未启用 || /aima/mc/action/info | 动作信息 | 仅发布路由 | ROS2声明 | Publisher配置被注释，应使用GetMcAction查询 |
+
+aimdk_msgs/msg/。配置频率不是实测保证；路由存在不等于模块创建了订阅器/发布器。E10、E32
+
+### 4.3 通信、控制与驱动实现
+
+| 层 | 部署实现 | 职责 || ROS2传输 | libaimrt_ros2_plugin.so | 高层话题、服务与状态 || 本机共享内存 | libaimrt_iceoryx_plugin.so + RouDi | HAL实时通道 || MC订阅处理 | libmc_module_main_subscriber.so | 消息转换、速度/上肢入口 || 服务处理 | libmc_module_main_service.so、libmc_manager_service.so | 动作、来源和运动请求 || 仲裁/管理 | libmc_manager_input.so、libmc_manager_action.so、libmc_manager_motion.so | 控制权与任务/动作 || WBC / 上肢 | libmc_runner_rl_bi_loco_wbc.so、libmc_runner_custom_upper.so | 本体控制与上肢覆盖 || MC发布 | libmc_module_main_publisher.so | 输出关节及状态 || 硬件设备 | device_manager的MotorModule，部署包libdevice_manager_pkg.so | CAN-FD收发与关节映射 |
+
+E11、E33
+
+## 5 MC服务、动作与响应契约
+
+### 5.1 11个已配置启用的MC服务
+
+/aimdk_5Fmsgs/srv/，后端ROS2，执行器common_server配置2线程。E10、E32
+
+| 服务后缀 | 功能 | 当前SDK附定义 || GetMcAction | 查询动作、状态与切换就绪 | 是 || SetMcAction | 模式切换、被动/阻尼入口 | 是 || SetMcPresetMotion | 预设/自定义动画请求 | 是 || GetMcPresetMotionState | 查询预设执行状态 | 否 || SetRobotRuntimeModel | 设置运行模式 | 否 || GetRobotRuntimeModel | 查询运行模式 | 否 || SetMcInputSource | ADD/MODIFY/DELETE/DISABLE/ENABLE | 是 || GetCurrentInputSource | 当前速度输入源 | 是 || SetMcMotion | 模型/整身动作请求 | 是 || GetMcMotions | 查询运动动作信息 | 否 || McMotionRecord | 运动录制相关 | 否 |
+
+SetMcAction不是ROS2 Action Server；其请求中使用McActionCommand结构。
+
+### 5.2 响应判定分四层
+
+| 层 | 观察 | 含义 || 发现 | 服务存在 | 通信图中有服务端 || 传输 | future完成且有响应 | RPC有返回，仍可能业务失败 || 业务接纳 | 响应code、state、reason、task_id | 按具体srv结构判断，字段嵌套并非全包统一 || 状态/物理结果 | GetMcAction目标RUNNING、反馈误差/速度 | 才能确认目标模式；到位还需关节/本体观测 |
+
+McActionStatus的RUNNING=100，不能混用。GetMcAction返回header + info，SetMcAction返回response: CommonTaskResponse。E24、E25
+
+### 5.3 SetMcMotion与预设资源
+
+E40
+
+E31
+
+## 6 速度控制与来源仲裁
+
+图 2 · 6 速度控制与来源仲裁放大查看
+
+| 层次 | 当前证据 | 意义 || 示例源 | 先DELETE再ADD固定名称node，priority=80、timeout=1000ms | 多个实例可能互相删除/覆盖来源 || 示例模式 | 自动切换QUADRUPED_LOCOMOTION_DEFAULT | 不能原样拿来验证CUSTOM_UPPER中的双足行走 || 示例发布 | 20ms周期 | 50Hz定时目标，不是网络或执行时延保证 || 转换器 | 既有分析提示字符串来源映射限制 | ADD成功不证明新source能进入执行 || 仲裁 | 既有静态分析：高优先级可抢占，同/低优先级等待当前源超时；零速不能抢占其他源 | 不能把“发布零速”当作无条件急停 || 特殊来源 | coreon_fusion存在既有最高优先级特判 | source是标识，不是身份认证，不应借该名称绕过仲裁 || 命令时效 | MC速度保护200ms，检查任务配置50ms | 与来源持有期1000ms是不同机制 |
+
+E17；仲裁、转换器和保护细节引用既有C/D分析E32。I：验证速度必须同时记录当前动作、实际input_source、接收时效和实际运动；一个发布者停发不能证明整机必停。
+
+## 7 BIPED_CUSTOM_UPPER：能力范围与进入方法
+
+### 7.1 能控制什么
+
+| 需求 | 结论 || 直接指定FL/FR六关节 | 支持，100Hz上肢话题 || 通过该话题指定RL/RR下肢 | 不支持，custom_upper白名单只有FL/FR || 保留下肢自动控制 | 是，该动作内同时运行rl_bi_loco_wbc与custom_upper，均10ms || 行走同时独立上肢 | 结构允许两类输入并存，但模式下实际步态/速度处理未在本次验证 || 直接指定所有14关节 | 使用HAL低层接口，需退出高层控制并自行负责全身协调 |
+
+E12、E13。FL/FR在双足形态的左右手称谓，SDK、配置和既有二进制字符串存在不一致，文档与程序优先使用正式关节名。E32
+
+### 7.2 进入顺序
+
+图 3 · 7.2 进入顺序放大查看
+
+_is_active()仅判断非IDLE，包括TRANSITION，所以还需严格查询RUNNING。E14、E15
+
+### 7.3 只切模式的现成调用
+
+```
+source /opt/ros/humble/setup.bash
+source <SDK工作区>/install/setup.bash
+cd <SDK目录>/examples/python
+python3 set_mc_action.py --ros-args   -p type:=action -p action_desc:=BIPED_CUSTOM_UPPER
+
+# 调用后再次查询，检查header.code、info.action_desc和info.status.value。
+ros2 service call /aimdk_5Fmsgs/srv/GetMcAction   aimdk_msgs/srv/GetMcAction '{}'
+```
+
+E16、E25
+
+upper_body_control.py当作只切换模式的工具：它还会执行上肢运动。该示例的起始姿态来自固定表，不是实测反馈。E18
+
+### 7.4 上肢退出分支的实际行为
+
+should_cancel=lambda: g_stop，辅助类会因停止标志取消切换。不能说“默认姿态保持被取消”，也不能说“收到信号必定回WBC”。E18、E15
+
+## 8 HAL全身关节控制与反馈
+
+### 8.1 指令和反馈字典
+
+| 指令字段 | 类型 | SDK文档单位/含义 || name | string | 正式关节名 || position | float64 | rad，目标位置 || velocity | float64 | rad/s，目标速度 || effort | float64 | N·m，目标力矩 || stiffness | float64 | Kp，位置刚度参数 || damping | float64 | Kd，阻尼参数 |
+
+| 反馈字段 | 类型 | 文档含义 || name | string | 关节名 || position、velocity、effort | float64 | rad、rad/s、N·m || coil_temp、motor_temp | int16 | 线圈/电机温度，℃ || motor_vol | uint8 | 电压，V；实际量化精度需核实 |
+
+E22、E23。数组消息包含MessageHeader：stamp、frame_id、sequence、meas_stamp。U：反馈effort是测量还是估算、精确PD/前馈公式及驱动饱和策略不能仅凭IDL得出。反馈没有独立的estop_latched、enabled、brake_state字段，不能单独确认硬件急停或失能。
+
+### 8.2 HAL示例执行流程
+
+E19
+
+E19、E20
+
+### 8.3 运行前提与保护缺口
+
+| 项目 | 实现事实 | 集成影响（I） || 首帧超时 | 默认10s，开始轨迹后取消等待定时器 | 没有持续反馈过期检查 || 全量索引 | 初始按name映射缓存下标，后续按最新反馈顺序构造数组 | 反馈顺序变化可能把目标覆盖给另一关节 || 完成判定 | Ruckig Finished后发目标帧并停发 | 没有实机误差/速度/保持时间到位判断 || 时间统计 | 记录回调执行耗时和平均频率 | 不等于每次发布间隔都满足实时上界 || 退出 | 正常、异常、信号路径没有显式全量阻尼帧 | 文档退出要求没有被示例完整落实 |
+
+E19、E20。低层开发模式要求手动关闭高层运控；此时不应把MC服务当作唯一停止路径。E07
+
+## 9 关节范围、频率与文档冲突
+
+### 9.1 SDK范围与板端差异
+
+| 关节组（名称均加_Joint） | SDK位置范围rad | 本机核对结果 || FL/FR_HIP_ROLL | -0.4712～0.4712 | 驱动选中配置对应范围可查 || FL/FR_HIP_PITCH | -1.2217～4.3633 | 同上 || FL/FR_KNEE | -2.618～2.618 | 同上 || RL/RR_HIP_ROLL | -1.5708～1.5708 | 同上 || RL/RR_HIP_PITCH | 0～3.1416 | 同上 || RL/RR_KNEE | -2.618～-0.1745 | 本机配置下限为-2.5307，与SDK表不同 || RL/RR_FOOT | -10～10 | 与通用“inf连续转动”文字不能直接等同 |
+
+E21、E11
+
+### 9.2 不同频率和超时的含义
+
+| 来源 | 数值 | 口径 || SDK HAL控制元数据 | 1000Hz | 文档声明 || SDK HAL示例默认 | 500Hz | 定时目标 || SDK HAL反馈元数据 | 500Hz | 文档声明 || device_manager关节反馈 | 1ms周期 | 部署配置，非实测 || MC关节发布器 | 200Hz | 主配置；不覆盖所有内部同步路径 || SDK自定义上肢 | 100Hz | 示例/文档目标 || custom_upper命令超时 | 200ms | 本机配置；断流最终物理行为仍U || SDK首帧反馈等待 | 10s | 客户端初始化等待，不是驱动watchdog |
+
+E10、E11、E13、E19、E21。文档说低于100Hz“可能”触发硬件watchdog，示例注释使用确定语气；本次未核实固件阈值。不能把该说法当作停止时间保证。
+
+E19、E21
+
+## 10 停止、阻尼、被动与关机
+
+| 机制 | 入口 | 能说明什么 | 不能保证什么 || 零速度 | McLocomotionVelocity | 当前速度目标归零 | 不保证抢占其他源或关节失能 || 停发速度 | MC时效保护 | 内部过期速度清零 | 物理停车距离/时间 || 停发上肢 | custom_upper过期 | 既有分析：本周期不写上肢输出 | 最终保持还是其他runner接管 || DAMPING_DEFAULT=2 | SetMcAction | 软件阻尼动作，本机配置Kp=0、Kd非零 | 位置保持、抱闸或独立硬件断电 || PASSIVE_DEFAULT=1 | SetMcAction | 文档称零力矩/被动动作 | 硬件锁存急停与安全等级 || QUAD_LIE_DOWN=3 | SetMcAction | 躺下动作 | 任意姿态的瞬时停止 || 全量阻尼帧 | HAL command | SDK要求退出前Kp=0、Kd=5 | 单帧必达或持续接管 || Ctrl+C/退出进程 | 客户端 | 停止或改变发令流程 | 机器人已停止 || ShutdownTask | 任务层ROS2服务 | 按关机流程停止子系统并断电（文档） | 低时延急停 || 独立硬件急停 | 本次未取得契约 | U | 断电/断使能拓扑、复位与时间上界 |
+
+E21、E32、E39。I：阻尼/被动会失去位置支撑，持物或双足站立时必须把姿态后果纳入设计。HAL低层独占且MC停止时，MC急停服务可能不可用；软件停机方案需与实际运行模式匹配。
+
+文档所称“全量空指令”不能误解为空joints数组。 应包含受控关节及明确的阻尼参数；具体驱动处理和持续发送策略仍应按固件验证。示例未实现退出阻尼，报告不把该要求写成已经发生的保护行为。
+
+## 11 iceoryx接口数据如何获取
+
+| 方案 | 部署位置 | 获取路径 | 边界 || AimRT直接订阅 | RK同机 | iceoryx插件 + 匹配类型 | 需共享IPC环境/权限和兼容版本 || 只读ROS2桥接 | RK转发、PC订阅 | iceoryx输入 → ROS2独立输出话题 | 配置只选后端，仍需转发代码 || DRP离线读取 | PC | 已录MCAP解码 | 历史记录，不是在线状态 || 发布端双后端 | 固件集成 | 同时发布iceoryx/ROS2 | 需变更部署并评估负载 |
+
+E34–E36
+
+/sdk/hal/joint/state，保持原时间戳/序号，记录转发丢帧与实际频率。不要为只读数据观察而直接切换全局低层模式，后者会同时影响关节指令和IMU通道。E08、E09
+
+```
+# 自建AimRT桥接进程中的channel片段，不是完整可运行配置。
+# 还需加载匹配版本的iceoryx/ros2插件和实际转发模块。
+backends:
+  - type: iceoryx
+  - type: ros2
+sub_topics_options:
+  - topic_name: /aima/hal/joint/state
+    enable_backends: [iceoryx]
+pub_topics_options:
+  - topic_name: /sdk/hal/joint/state
+    enable_backends: [ros2]
+```
+
+/dev/shm文件当成JointStateArray直接读，也不应在运行中重启RouDi或清理共享内存来试探。
+
+## 12 交互、音频、视频与硬件能力
+
+### 12.1 能力与端点映射
+
+| 能力 | 端点/协议 | SDK类型或示例 | 本机职责对应（I） || TTS | /aimdk_5Fmsgs/srv/PlayTts | PlayTts | 音频/交互任务链 || 音量/静音 | 同前缀GetVolume、SetVolume、GetMute、SetMute | volume_control | audio_manager || 板端文件播放 | 同前缀PlayAudioFile | play_audio_from_robot | 音频资源与播放链 || PC文件播放 | TCP6001 + SSH设置 | play_audio_from_pc | PulseAudio模块 || 录音 | 本机PulseAudio或远端native TCP | record_audio | 音频设备与服务 || ASR结果 | /aima/agent/asr_result | AsrResult | aimrt_agent || 音频设备列表 | /aima/hal/audio/audio_device_list | AudioDeviceInfoList | 音频设备管理 || 表情/视频 | /aimdk_5Fmsgs/srv/PlayEmotion | PlayEmotion | display_ui/资源链 || 主动关机 | /aimdk_5Fmsgs/srv/ShutdownTask | ShutdownTask | task_engine关机链 || JPEG抓拍 | /aima/hal/camera/CaptureJpegImage | CaptureJpegImage | hal_camera || 实时视频 | rtsp://板卡IP:2554/live_camera_id | get_video_stream/OpenCV | rtsp_server || 舵机 | /aimdk_5Fmsgs/srv/SetServo | SetServo | 硬件管理链 || 灯带/颈灯 | 同前缀LedStripCommand、SetNeckLight；/aima/hal/neck_light/state | play_lights | 硬件/交互链 || 触摸/电池 | /aima/hal/touch/state、/aima/hal/bms/state | TouchState、Bms | 传感器/电源链 |
+
+E26–E30、E37、E39
+
+### 12.2 媒体故障域与副作用
+
+E26、E27
+
+E28、E29
+
+## 13 FastDDS配置、模式与板载集成
+
+### 13.1 实际默认通信配置
+
+| 参数 | 源文件值 | 解释 || RMW | 未设置时填rmw_fastrtps_cpp | 不强制覆盖已有RMW || transport | UDPv4 | participant禁用builtin transports || send/receive buffer | 各20971520 byte | 20MiB；内核上限另行设置 || SHM descriptor | 209715200 byte | 存在但participant未引用 || 网卡白名单 | 注释状态 | 默认不固定某个本机IP || profile环境变量 | 两个均空时用SDK默认；一个已有则补齐另一个 | 两个已有且冲突时不会自动修复 |
+
+E05、E06。source setup不等于默认profile一定生效。排障记录最终RMW、两个profile变量、ROS_DOMAIN_ID、实际网卡/路由、QoS和类型；不要默认SDK中的域建议就是本机实测域。
+
+### 13.2 开发模式与低层模式
+
+E07
+
+## 14 接入调用示例与结果核验
+
+### 14.1 首次只读验证
+
+```
+source /opt/ros/humble/setup.bash
+source <SDK工作区>/install/setup.bash
+ros2 topic list -t
+ros2 service list -t
+ros2 topic echo /aima/hal/bms/state aimdk_msgs/msg/Bms   --qos-reliability best_effort
+ros2 service call /aimdk_5Fmsgs/srv/GetMcAction   aimdk_msgs/srv/GetMcAction '{}'
+```
+
+E10、E37
+
+### 14.2 上肢发布核心片段
+
+```
+# 放入已初始化的rclpy Node；进入目标RUNNING后，100Hz调用。
+from aimdk_msgs.msg import McCustomJointCommand, JointCommand
+from rclpy.qos import qos_profile_sensor_data
+
+pub = node.create_publisher(
+    McCustomJointCommand, '/aima/mc/custom/joint/command',
+    qos_profile_sensor_data)
+upper_names = [f'{side}_{axis}_Joint'
+               for side in ('FL', 'FR')
+               for axis in ('HIP_ROLL', 'HIP_PITCH', 'KNEE')]
+
+def publish_upper(targets):
+    msg = McCustomJointCommand()
+    msg.header.stamp = node.get_clock().now().to_msg()
+    for name in upper_names:
+        j = JointCommand()
+        j.name = name
+        j.position = float(targets[name])  # 从当前姿态平滑生成
+        j.velocity = j.effort = 0.0
+        j.stiffness, j.damping = 20.0, 3.0  # 示例值
+        msg.joints.append(j)
+    pub.publish(msg)
+```
+
+### 14.3 分层排障与验收
+
+| 现象 | 优先核查 | 完成证据 || 找不到类型 | setup、消息包构建 | ros2 interface show可解码 || 服务不可见 | 模块状态、域、RMW、网卡 | 图发现与查询返回 || 图可见但无数据 | 实际后端、QoS、触发条件 | 数据接收与时间戳 || HAL ROS2 pub无动作 | 是否仍为iceoryx、低层模式是否真正生效 | 驱动订阅后端与反馈 || 速度无效 | 当前模式、source映射、实际控制源、时效 | GetCurrentInputSource与运动反馈 || 上肢无效 | CUSTOM_UPPER/RUNNING、六关节名、断流 | 模式查询和六关节反馈 || 退出后仍不确定 | 最后目标、实际模式、其他发令源 | 反馈速度/姿态和驱动状态 || 媒体无响应 | RTSP/TCP独立连通、远端资源和模块 | 对应协议的数据结果 |
+
+## 15 兼容性审计、已发现差异与未知项
+
+### 15.1 54个接口定义比较
+
+E37
+
+| 集合 | 常量 || 仅SDK存在 | BIPED_LOCOMOTION_ROTATE_LOCAL=204 || 仅板端存在 | QUADRUPED_STAND_REVERSE_DEFAULT=122；QUADRUPED_LOCOMOTION_REVERSE_DEFAULT=123；QUADRUPED_BODY_ADJUST_DEFAULT=124；BIPED_LOCOMOTION_WBCDANCE=305；MIMIC_V2=1018；MIMIC_OPENSOURCE_V2=1019 || 两端数据字段 | 均为int32 value |
+
+### 15.2 需要优先处理的集成问题
+
+| 编号 | 问题 | 建议与关闭条件 || K01 | 动作辅助类把TRANSITION视为active | 目标名称+RUNNING=100严格确认 || K02 | HAL示例只做首帧超时 | 增加运行期反馈年龄与中止路径 || K03 | 全量命令缓存初始下标 | 每帧按name映射，验证反馈顺序变化 || K04 | 轨迹Finished即退出 | 实测误差/速度/保持时间判据 || K05 | 示例退出缺少文档阻尼帧 | 按实际控制模式设计并验证退出协议 || K06 | 上肢信号清理切WBC被取消 | 独立清理取消语义并查最终模式 || K07 | 固定node源DELETE/ADD | 唯一来源命名；验证转换器支持及所有权 || K08 | SDK与板端膝关节下限不同 | 采用选中固件/硬件允许范围交集并核验 || K09 | 部分注释、频率和缺省行为与实现不同 | 分开记录文档声明、源码分支、实测值 |
+
+E21、E32
+
+## 16 全量服务定义清单
+
+| 名称 | 定义路径（相对SDK） | 板端比较 || GetMute | aimdk_msgs/hal/audio/srv/GetMute.srv | 定义相同 || GetVolume | aimdk_msgs/hal/audio/srv/GetVolume.srv | 定义相同 || PlayAudioFile | aimdk_msgs/hal/audio/srv/PlayAudioFile.srv | 定义相同 || SetMute | aimdk_msgs/hal/audio/srv/SetMute.srv | 定义相同 || SetVolume | aimdk_msgs/hal/audio/srv/SetVolume.srv | 定义相同 || CaptureJpegImage | aimdk_msgs/hal/camera/srv/CaptureJpegImage.srv | 定义相同 || LedStripCommand | aimdk_msgs/hal/srv/LedStripCommand.srv | 定义相同 || SetNeckLight | aimdk_msgs/hal/srv/SetNeckLight.srv | 定义相同 || SetServo | aimdk_msgs/hal/srv/SetServo.srv | 定义相同 || PlayEmotion | aimdk_msgs/interaction/srv/PlayEmotion.srv | 定义相同 || PlayTts | aimdk_msgs/interaction/srv/PlayTts.srv | 定义相同 || ShutdownTask | aimdk_msgs/interaction/srv/ShutdownTask.srv | 定义相同 || GetMcAction | aimdk_msgs/mc/action/srv/GetMcAction.srv | 定义相同 || SetMcAction | aimdk_msgs/mc/action/srv/SetMcAction.srv | 定义相同 || GetCurrentInputSource | aimdk_msgs/mc/motion/srv/GetCurrentInputSource.srv | 定义相同 || SetMcInputSource | aimdk_msgs/mc/motion/srv/SetMcInputSource.srv | 定义相同 || SetMcMotion | aimdk_msgs/mc/motion/srv/SetMcMotion.srv | 定义相同 || SetMcPresetMotion | aimdk_msgs/mc/motion/srv/SetMcPresetMotion.srv | 定义相同 |
+
+## 17 消息与双语言示例清单
+
+### 17.1 36个消息定义
+
+| 名称 | 定义路径（相对SDK） | 板端比较 || AsrResult | aimdk_msgs/agent/msg/AsrResult.msg | 定义相同 || CommonRequest | aimdk_msgs/common/CommonRequest.msg | 定义相同 || CommonResponse | aimdk_msgs/common/CommonResponse.msg | 定义相同 || CommonState | aimdk_msgs/common/CommonState.msg | 定义相同 || CommonTaskResponse | aimdk_msgs/common/CommonTaskResponse.msg | 定义相同 || MessageHeader | aimdk_msgs/common/MessageHeader.msg | 定义相同 || RequestHeader | aimdk_msgs/common/RequestHeader.msg | 定义相同 || ResponseHeader | aimdk_msgs/common/ResponseHeader.msg | 定义相同 || AudioData | aimdk_msgs/hal/audio/msg/AudioData.msg | 定义相同 || AudioDeviceInfo | aimdk_msgs/hal/audio/msg/AudioDeviceInfo.msg | 定义相同 || AudioDeviceInfoList | aimdk_msgs/hal/audio/msg/AudioDeviceInfoList.msg | 定义相同 || AudioFile | aimdk_msgs/hal/audio/msg/AudioFile.msg | 定义相同 || AudioInfo | aimdk_msgs/hal/audio/msg/AudioInfo.msg | 定义相同 || JpegImage | aimdk_msgs/hal/camera/msg/JpegImage.msg | 定义相同 || Bms | aimdk_msgs/hal/msg/Bms.msg | 定义相同 || JointCommand | aimdk_msgs/hal/msg/JointCommand.msg | 定义相同 || JointCommandArray | aimdk_msgs/hal/msg/JointCommandArray.msg | 定义相同 || JointState | aimdk_msgs/hal/msg/JointState.msg | 定义相同 || JointStateArray | aimdk_msgs/hal/msg/JointStateArray.msg | 定义相同 || NeckLightState | aimdk_msgs/hal/msg/NeckLightState.msg | 定义相同 || TouchState | aimdk_msgs/hal/msg/TouchState.msg | 定义相同 || PlayTtsRequest | aimdk_msgs/interaction/msg/PlayTtsRequest.msg | 定义相同 || PlayTtsResponse | aimdk_msgs/interaction/msg/PlayTtsResponse.msg | 定义相同 || TokenCommon | aimdk_msgs/interaction/msg/TokenCommon.msg | 定义相同 || TtsPriorityLevel | aimdk_msgs/interaction/msg/TtsPriorityLevel.msg | 定义相同 || McAction | aimdk_msgs/mc/action/McAction.msg | McAction常量不同 || McActionCommand | aimdk_msgs/mc/action/McActionCommand.msg | 定义相同 || McActionInfo | aimdk_msgs/mc/action/McActionInfo.msg | 定义相同 || McActionStatus | aimdk_msgs/mc/action/McActionStatus.msg | 定义相同 || McTaskSource | aimdk_msgs/mc/action/McTaskSource.msg | 定义相同 || McControlArea | aimdk_msgs/mc/motion/McControlArea.msg | 定义相同 || McCustomJointCommand | aimdk_msgs/mc/motion/McCustomJointCommand.msg | 定义相同 || McInputAction | aimdk_msgs/mc/motion/McInputAction.msg | 定义相同 || McInputSource | aimdk_msgs/mc/motion/McInputSource.msg | 定义相同 || McLocomotionVelocity | aimdk_msgs/mc/motion/McLocomotionVelocity.msg | 定义相同 || McPresetMotion | aimdk_msgs/mc/motion/McPresetMotion.msg | 定义相同 |
+
+### 17.2 18组示例
+
+| 示例 | 目的/行为 | 执行属性 || get_asr_result | 订阅识别文本结果 | 读取 || get_audio_device_list | 音频设备列表 | 读取 || get_bms_state | 电池状态 | 读取 || get_touch_state | 触摸事件 | 读取 || get_jpg | JPEG抓拍及舵机辅助 | 可能改变舵机状态 || get_video_stream | RTSP取帧保存及舵机辅助 | 文件输出/可能控制舵机 || joint_control | Ruckig HAL关节轨迹 | 直接电机控制 || mc_locomotion_velocity | 四足模式、源注册、速度发布 | 姿态/运动/源表变更 || upper_body_control | 双足上肢演示 | 姿态与关节运动 || set_mc_action | 模式切换或整身动作 | 姿态/运动 || set_preset_motion | 预设或自定义动画 | 动作/资源依赖 || play_audio_from_pc | SSH配置+TCP音频 | 远端模块变更/播放 || play_audio_from_robot | 板端资源播放 | 播放 || record_audio | PulseAudio录音 | 文件输出/远端模式变更 || volume_control | TTS/音量/静音 | 播放与设置 || play_emotion | 表情/视频播放 | 屏幕状态变更 || play_lights | 灯带和颈灯 | 灯光状态变更 || shutdown_task | 主动关机 | 停止系统与供电流程 |
+
+E04、E37
+
+## 18 证据索引与交付说明
+
+| ID | 口径 | 说明 || E01 | C | SDK 官方定位与目录；全能力表述需按部署核实 || E02 | C | 消息扁平化、生成与环境钩子安装 || E03 | C | 包版本与依赖 || E04 | C | 18个C++目标及OpenCV/Ruckig依赖 || E05 | C | UDPv4与缓冲区；SHM未启用 || E06 | C | 已有环境变量保留与profile补齐 || E07 | C | 开发模式与低层运控开发权限 || E08 | C | MC低层后端默认值及配置选择 || E09 | C | device_manager低层后端选择 || E10 | C | MC通道、Publisher、Subscriber、Service启用列表 || E11 | C | 驱动后端、CAN与关节参数 || E12 | C | CUSTOM_UPPER由WBC与上肢runner组成 || E13 | C | FL/FR六关节白名单与200ms时效 || E14 | C | WBC与自定义上肢的动作转移规则 || E15 | C | 逐跳动作切换、超时、取消及非IDLE判定 || E16 | C | 独立模式切换示例；不必执行上肢演示 || E17 | C | 四足模式切换、输入源node与50Hz发布 || E18 | C | 上肢100Hz、固定起点、信号与清理 || E19 | C | 低层轨迹、反馈等待、索引缓存及退出 || E20 | C | C++同类控制与结束路径 || E21 | C | SDK关节范围、步进、时钟、退出阻尼要求 || E22 | C | 六个关节指令字段 || E23 | C | 关节反馈字段 || E24 | C | 状态与原因枚举 || E25 | C | IDLE=0、RUNNING=100、TRANSITION=200 || E26 | C | 48kHz PCM、TCP6001及远端模块加载 || E27 | C | PulseAudio远端录音配置 || E28 | C | RTSP地址与舵机辅助服务 || E29 | C | JPEG专用服务名及舵机服务 || E30 | C | TTS与音量/静音服务名 || E31 | C | 自定义资源路径及接纳状态判断 || E32 | I | 既有C/R/D分析汇总；非本次新做二进制分析 || E33 | I | 关节执行、CAN与历史行为汇总 || E34 | C | iceoryx与ROS2录制通道 || E35 | C | 板端RouDi启动入口 || E36 | C | 本机已有iceoryx关节状态订阅者 || E37 | I | 本次静态枚举和SDK/板端原始定义比较 || E38 | I | 前序关节专题；本报告重新核对并扩展 || E39 | C | ShutdownTask任务层服务调用 || E40 | C | 模型/资源路径与PRELOAD/EXECUTION请求契约 |
+
+audit_sdk.py重建静态清单；运行站点build_sdk.mjs生成专题HTML，再运行build_site.py更新目录。部署记录单独保存，区分静态分析、网页验证与机器人运行验证。
+
+## 流程图
+关闭
+
+缩小放大适合宽度100%
+
+## 证据与原始定位
+关闭
+
+按编号、模块或关键词搜索证据证据类型所有类型R 运行C 配置D 静态I 推断U 未知

@@ -1,0 +1,52 @@
+﻿source_sheet,source_column,target_path,conversion_rule,runtime_field,owner
+Actions,Action ID,actions[].action_id,稳定 ID；只允许显式 rename map,yes,运控团队
+Actions,Action/动作,actions[].display_name,展示名称，不作为路由键,yes,运控团队
+Actions,类别,actions[].category,保留源分类；不推断运行时类型,yes,运控团队
+Actions,优先级,actions[].priority,开发优先级，不是安全抢占优先级,yes,运控团队
+Actions,适用形态,actions[].form_scope,通过 enum_mapping 转为固定 token；未知值拒绝,yes,运控团队
+Actions,控制方式,actions[].control_mode,保留控制方式描述；不替代 PolicyManifest,yes,运控团队
+Actions,控制范围,actions[].control_scope.scope_refs + source_description,scope_ref 单点定义；成员列表从 RobotProfile/HardwareIO 引用,yes,运控团队
+Actions,启动要求（仅动作相关）,actions[].entry_guard_set_id + GuardSet.source_ref,原文保留为审阅来源；执行条件在 Guards/Signals 结构化维护,yes,运控团队
+Actions,退出要求（仅动作相关）,actions[].exit_guard_set_id + stable_guard_set_id,拆成退出条件和稳定/完成判据，不把同一布尔量复用,yes,运控团队
+Actions,用户可中断,actions[].interruptibility,区分普通用户取消；安全抢占另行定义,yes,运控团队
+Actions,中断处理（仅可中断项填写）,actions[].interrupt_handler_ref,引用已定义 Action/Sequence；空值表示无普通用户中断,yes,运控团队
+Actions,失败/异常去向,actions[].failure_policy,拆成明确 recovery rule/action 引用；禁止只留自然语言,yes,运控团队
+Actions,推荐切换方式,source_metadata.source_recommended_switching,仅设计建议；逐边 Profile 以 Routes 为准,review_only,运控团队
+Actions,关联需求,source_metadata.source_requirement_refs,需求追溯 ID 列表,yes,运控团队
+Actions,备注,source_metadata.source_notes,仅评审元数据，不作为运行时条件,review_only,运控团队
+Actions,分组,source_metadata.source_group,展示分组，不授予路由权限,review_only,运控团队
+Actions,状态,actions[].review_status + runtime_availability,中文状态映射；未评审一律 blocked,yes,运控团队
+Actions,调用方,actions[].caller_policy.allowed_initiators,调用权限 enum；未知调用方 fail-closed,yes,运控团队
+Actions,终端/锁存,actions[].terminal + latched,PASSIVE terminal；DAMPING latch 单独表达,yes,运控团队
+Actions,来源,source_metadata.source_origin,证据追溯,review_only,运控团队
+Actions,关键参数（需求清单 V0.83）,actions[].parameter_refs + source_metadata.key_parameters_mapping_status,只映射结构化参数 ID；原始需求数字不能直接编译为控制阈值,yes,运控团队
+Routes,edge_id,transitions[].edge_id,稳定边 ID；不得重用,yes,运控/框架团队
+Routes,from,transitions[].from_action_id,必须引用 ActionSpec,yes,运控/框架团队
+Routes,to,transitions[].to_action_id,必须引用 ActionSpec,yes,运控/框架团队
+Routes,event,transitions[].event.event_id/display_name,event ID 稳定；中文仅 display_name,yes,运控/框架团队
+Routes,kind,transitions[].kind,中文枚举转英文固定 token,yes,运控/框架团队
+Routes,initiator,transitions[].initiator,调用方 enum；安全/硬件旁路单独建模,yes,运控/框架团队
+Routes,source_exit,transitions[].source_exit,普通边引用 Action exit Guard；N/A 必须结构化为 safety/reset/hardware_bypass,yes,运控/框架团队
+Routes,target_entry,transitions[].target_entry,引用目标 entry Guard；恢复目标仍需物理入口判据,yes,运控/框架团队
+Routes,edge_guard,transitions[].edge_guard.guard_set_id,自然语言不能直接作为 Predicate；迁移到 GuardSet AST,yes,运控/框架团队
+Routes,profile_id,transitions[].profile.profile_id + parameter_values,Profile 参数必须满足对应 schema,yes,运控/框架团队
+Routes,timeout,transitions[].timeouts,拆成 wait/asset/first_tick/handoff/stabilize/total；全部 pending 不开放,yes,运控/框架团队
+Routes,rejection,transitions[].rejection_policy,分离 reject/wait/source_hold/reason_code,yes,运控/框架团队
+Routes,failure,transitions[].failure_policy,区分 handoff 前后；明确 RecoveryRule refs；不盲目回源,yes,运控/框架团队
+Routes,context,transitions[].context,键值结构；未映射值保留 raw + UNKNOWN,yes,运控/框架团队
+Routes,status,transitions[].review_status + runtime_enabled,待评审不允许 runtime enabled,yes,运控/框架团队
+Routes,source,transitions[].source_metadata,来源文件/原始边 ID/需求修订追溯,yes,运控/框架团队
+Profiles,profile_id,profiles[].profile_id,七种 Profile 固定枚举；新增 Profile 需扩 schema,yes,框架/运控团队
+Profiles,name,profiles[].display_name,展示名称,yes,框架/运控团队
+Profiles,operation,profiles[].operation,机制语义；不是每条边代码分支,yes,框架/运控团队
+Profiles,parameters,profiles[].parameter_schema + transitions[].profile.parameter_values,参数 schema 与边参数值分离,yes,框架/运控团队
+Profiles,constraints,profiles[].applicable/not_applicable/guarantees/does_not_guarantee,保证与不保证分开,yes,框架/运控团队
+RecoveryRules,rule_id,recovery_rules[].rule_id,稳定 ID,yes,安全/运控团队
+RecoveryRules,sources,recovery_rules[].source_action_ids,分号分隔列表；只生成审计展开，运行时按规则选择,yes,安全/运控团队
+RecoveryRules,to,recovery_rules[].target_action_id,必须引用 ActionSpec,yes,安全/运控团队
+RecoveryRules,event,recovery_rules[].event,稳定 event_id + 展示名,yes,安全/运控团队
+RecoveryRules,guard,recovery_rules[].guard_set_id,迁移为 typed Predicate AST,yes,安全/运控团队
+RecoveryRules,profile_id,recovery_rules[].profile_id,引用 RECOVERY/HARDWARE Profile,yes,安全/运控团队
+RecoveryRules,status,recovery_rules[].review_status + runtime_enabled,未评审一律 blocked,yes,安全/运控团队
+RecoveryRules,source,recovery_rules[].source_metadata,来源追溯,yes,安全/运控团队
+RecoveryRules,context,recovery_rules[].context_requirements,结构化上下文键,yes,安全/运控团队

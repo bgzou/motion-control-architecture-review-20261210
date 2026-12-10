@@ -1,0 +1,30 @@
+excel_row,"values in original column order, starting at A"
+1,起点,终点,意图,切换模式,准入/退出守卫,交接动作,失败回退,来源,优先级
+2,QUAD_STAND,QUAD_LOCOMOTION,开始四轮足移动,RAMPED_HANDOFF,支撑稳定、速度源有效、非充电、安全许可,增益/速度命令渐入,目标首拍失败回QUAD_STAND；不能保持则SAFETY_OVERRIDE,D1-02/D1-04,P0
+3,QUAD_LOCOMOTION,QUAD_STAND,停车/准备姿态或变形,GATED_HANDOFF + 可选POSE_TRAJECTORY,速度归零、轮速/机身速度低、支撑稳定,减速、冻结步态、稳定后原子交接,超时拒绝切换；失稳则SAFETY_OVERRIDE,D1-01/D1-02,P0
+4,QUAD_STAND,QUAD_SIT,坐下,POSE_TRAJECTORY,站姿稳定、落位空间安全,当前姿态到坐姿锚点,失败保持最近安全姿态/SAFETY_OVERRIDE,D1-02,P0
+5,QUAD_SIT,QUAD_STAND,站起,POSE_TRAJECTORY,坐姿稳定、反馈有效,到站姿锚点并检查稳定窗,失败保持坐姿；不直接行走,D1-02,P0
+6,QUAD_STAND,QUAD_LIE_DOWN,趴下/低电/超载保护,POSE_TRAJECTORY,空间安全、支撑和电量足以完成主动落位,到趴卧锚点,无法落位则SAFETY_OVERRIDE,D1-02/D1-13/D10-04/D11-06,P0
+7,QUAD_LOCOMOTION,Q2B_TRANSITION,四轮足变双轮足,GATED_HANDOFF + DEDICATED_TRANSITION,先停稳；配件/载荷/坡度/空间/电量守卫通过；二次确认,独立Q2B相位策略,失败回QUAD_STAND；回滚失败SAFETY_OVERRIDE,D1-01/D1-03,P0
+8,Q2B_TRANSITION,BIPED_LOCOMOTION,变形落位并启动双轮平衡,DEDICATED_TRANSITION + RAMPED_HANDOFF,Q2B相位完成、姿态/重力/支撑通过,目标策略零速度首拍接管，稳定后开放速度,失败按预定义回退到QUAD_STAND，否则SAFETY_OVERRIDE,D1-01/D1-03,P0
+9,BIPED_LOCOMOTION,B2Q_TRANSITION,双轮足变四轮足,GATED_HANDOFF + DEDICATED_TRANSITION,零速平衡稳定、Overlay退出、无牵手/载物、二次确认,独立B2Q相位策略,失败回BIPED_LOCOMOTION零速平衡；回退失败SAFETY_OVERRIDE,D1-01/D1-03/D1-10,P0
+10,B2Q_TRANSITION,QUAD_STAND,变形落位四轮足,DEDICATED_TRANSITION + RAMPED_HANDOFF,四轮支撑稳定、里程计/避障参数重置完成,目标侧先站稳，再开放行走,落位失败回B2Q预定义回退；否则SAFETY_OVERRIDE,D1-01/D1-03,P0
+11,QUAD_LOCOMOTION,QUAD_STAIR_CLIMB,进入连续爬楼,GATED_HANDOFF + RAMPED_HANDOFF,楼梯几何可信、负载≤5kg、起点稳定,进入楼梯策略并确认首阶接触,不满足则保持普通行走/站立,D1-14,P1
+12,QUAD_STAIR_CLIMB,QUAD_LOCOMOTION,楼梯顶部/底部回平地,GATED_HANDOFF + RAMPED_HANDOFF,确认梯段结束、平地接触、姿态稳定,切回普通行走,未确认平地则保持楼梯策略/稳定踏步,D1-14,P1
+13,QUAD_LOCOMOTION,QUAD_LEASH_FOLLOW,开始牵绳随行,DIRECT_HANDOFF + RAMPED_HANDOFF,张力传感器/挂点有效，张力在有效范围,张力输入权重渐入,传感器失效则停车,D1-11,P0
+14,QUAD_LEASH_FOLLOW,QUAD_LOCOMOTION,结束牵绳随行,RAMPED_HANDOFF,松绳/停止，张力回安全区,张力权重归零、速度归零,传感器状态不明则保持停车,D1-11,P0
+15,BIPED_LOCOMOTION,BIPED_HAND_GUIDED,开始牵手随行,GATED_HANDOFF + RAMPED_HANDOFF,零速平衡稳定、牵引估计有效、无侧向硬拉,牵引输入渐入,估计异常拒绝启动；失稳则SAFETY_OVERRIDE,D1-10,P0
+16,BIPED_HAND_GUIDED,BIPED_LOCOMOTION,松手/结束牵手,RAMPED_HANDOFF,牵引释放/停止,牵引参考和速度归零，保持平衡,无法配平时释放后请求B2Q,D1-10,P0
+17,QUAD_STAND,MOTION_PLAYBACK,四轮足静态动作播放,RAMPED_HANDOFF Overlay,动作资源匹配、支撑稳定、owns_mask无冲突,局部关节淡入,失败撤Overlay并回位,D5-01/D5-04,P0
+18,MOTION_PLAYBACK,QUAD_STAND,动作完成/打断回位,POSE_TRAJECTORY,动作完成或允许中断,快照当前角度并回默认位,回位失败SAFETY_OVERRIDE,D3-03/D5-01,P0
+19,BIPED_LOCOMOTION,MOTION_PLAYBACK,双轮足上肢表演,RAMPED_HANDOFF Overlay,零速平衡稳定、上肢资源可用、owns_mask无冲突,平衡继续，上肢淡入,动作失败回中立位,D5-01/D5-04,P0
+20,MOTION_PLAYBACK,BIPED_LOCOMOTION,双轮足动作结束/回位,POSE_TRAJECTORY,动作完成或允许中断,上肢回中立位，保持平衡,回位失败SAFETY_OVERRIDE,D3-03/D5-01,P0
+21,BIPED_LOCOMOTION,VISUAL_MIMIC,进入视觉动作模仿,RAMPED_HANDOFF Overlay,零速平衡稳定、视觉跟踪可信、只占上肢,视觉参考渐入,视觉失效停止参考并回位,D5-08,P2
+22,VISUAL_MIMIC,BIPED_LOCOMOTION,退出视觉模仿,POSE_TRAJECTORY,用户停止/目标丢失/完成,上肢回中立位,回位失败SAFETY_OVERRIDE,D5-08,P2
+23,QUAD_STAND/BIPED_LOCOMOTION(零速),TEACH_DRAG,进入零力矩示教,GATED_HANDOFF + RAMPED_HANDOFF,显式使能、稳定、非充电、其他动作退出,降低刚度/启用重力补偿,失败保持原稳定Action,D5-05,P2
+24,TEACH_DRAG,原形态稳定Action,结束示教,RAMPED_HANDOFF + POSE_TRAJECTORY,显式停止、录制结束,恢复增益并回安全姿态,异常进入SAFETY_OVERRIDE,D5-05,P2
+25,BIPED_LOCOMOTION(零速),BIPED_UPPER_COMPLIANCE,上肢柔顺保护启用,RAMPED_HANDOFF Overlay,静止交互、接触力输入有效、非行进态,启用低刚度/导纳,接触力/底座异常则SAFETY_OVERRIDE,D11-04,P0
+26,BIPED_LOCOMOTION(零速),BIPED_FRONTLIMB_COMPLIANCE,防滑罩前肢柔顺模式,GATED_HANDOFF + RAMPED_HANDOFF,附件识别可信、前轮锁止反馈确认,先锁轮再切柔顺,锁止不确定拒绝运动,D19-02,P1
+27,任意运行Action,SAFETY_OVERRIDE,软急停/拎起/摔倒/悬崖/故障/变形失败,SAFE_OVERRIDE旁路,安全触发；不等待普通Runner,安全控制单写者接管,安全控制失败升级硬件安全岛；不自动恢复,D1-03/D2-10/D11-01/02/03/09,P0
+28,SAFETY_OVERRIDE,QUAD_STAND或BIPED_LOCOMOTION零速,人工复位后恢复,GATED_HANDOFF + POSE_TRAJECTORY,原因解除、自检通过、当前形态可稳定、人工确认,只回当前形态稳定基态,未通过检查继续保持SAFETY_OVERRIDE,D11-01/D11-09,P0
+29,QUAD_STAND,Q2B_TRANSITION,从稳定四轮足站姿直接请求变形,GATED_HANDOFF + DEDICATED_TRANSITION,站姿稳定；配件/载荷/坡度/空间/电量守卫通过；二次确认,源站姿保持到过渡Runner接管，再按Q2B专用相位执行,失败回QUAD_STAND；回滚失败SAFETY_OVERRIDE,D1-01/D1-02/D1-03,P0

@@ -1,0 +1,79 @@
+voices:
+  t1_below_30:
+    steps:
+      - delay_ms: 0
+        scene_tree:
+          select: env
+          indoor: battery_below_30_indoor
+          outdoor:
+            select: robot_form
+            biped: battery_below_30_outdoor_HM
+            quadruped: battery_below_30_outdoor_QM
+
+  t1_below_15:
+    steps:
+      - delay_ms: 0
+        scene_tree:
+          select: env
+          indoor: battery_below_15_indoor_1
+          outdoor:
+            select: robot_form
+            biped: battery_below_15_outdoor_HM
+            quadruped: battery_below_15_outdoor_QM
+
+  t1_below_10:
+    steps:
+      - delay_ms: 0
+        scene_tree:
+          select: env
+          indoor: battery_below_10_indoor_1
+          outdoor:
+            select: robot_form
+            biped: battery_below_10_outdoor_HM
+            quadruped: battery_below_10_outdoor_QM
+
+  t1_below_5:
+    steps:
+      - delay_ms: 0
+        scene_tree:
+          select: safe_posture
+          unsafe_posture:
+            scene_id: battery_below_5_1
+            next_step: 1
+          safe_posture: battery_below_5_prone
+      - delay_ms: 50000
+        scene_tree:
+          select: safe_posture
+          safe_posture: battery_below_5_prone
+          unsafe_posture: battery_below_5_2
+
+  t1_below_1:
+    steps:
+      - delay_ms: 0
+        scene_id: battery_below_1
+
+  q1_below_30:
+    steps:
+      - delay_ms: 0
+        scene_id: low_battery_not_charging
+
+  q1_below_5:
+    steps:
+      - delay_ms: 0
+        next_step: 1
+        scene_tree:
+          select: safe_posture
+          safe_posture: extremely_low_battery_fold_not_charging
+          unsafe_posture: extremely_low_battery_not_fold_not_charging
+      - delay_ms: 60000
+        repeat: true
+        repeat_interval_ms: 300000
+        scene_tree:
+          select: safe_posture
+          safe_posture: extremely_low_battery_fold_not_charging
+          unsafe_posture: extremely_low_battery_not_fold_not_charging_after_one_minute
+
+  q1_below_1:
+    steps:
+      - delay_ms: 0
+        scene_id: one_persent_battery_not_charging_after_one_minute

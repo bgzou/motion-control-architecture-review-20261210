@@ -1,0 +1,313 @@
+aimrt:
+  main_thread:
+    name: device_manager
+    # thread_sched_policy: SCHED_RR:80 # SCHED_OTHER | SCHED_FIFO:xx | SCHED_RR:xx ver = 0.2.2
+    # thread_bind_cpu: [ 6 ]
+  guard_thread:
+    name: guard_thread
+    thread_sched_policy: SCHED_OTHER
+    thread_bind_cpu: []
+
+  log:
+    core_lvl: Error           # 内核日志等级 可选项:Trace/Debug/Info/Warn/Error/Fatal/Off (不区分大小写)
+    default_module_lvl: Info  # 模块日志等级 可选项:Trace/Debug/Info/Warn/Error/Fatal/Off (不区分大小写)
+    backends:
+    - type: console # 控制台日志配置
+      options:
+        color: true
+        pattern: "[%c.%f][%l][%t][%G:%R] %v"
+        module_filter: "(.*)"
+    - type: rotate_file # 文件日志
+      options:
+        path: ${LOG_PATH}  # 日志文件路径
+        filename: device_manager.log   # 日志文件名称
+        max_file_size_m: 10 # 日志文件最大尺寸，单位m
+        max_file_num: 10    # 最大日志文件数量，0代表无限
+        pattern: "[%c.%f][%l][%t][%G:%R] %v"
+
+  plugin:
+    plugins:
+    - name: nsm_plugin
+      path: libaimrt_nsm_plugin.so
+      options:
+        node_name: ${EM_APP_NAME}
+        state_reporting_executor: nsm_state_reporting_executor
+        state_reporting_period:
+          value: 1
+          unit: sec
+        modules_processing_executor: nsm_modules_processing_executor
+    - name: ros2_plugin
+      path: ../lib/libaimrt_ros2_plugin.so
+      options:
+        node_name: device_manager_node
+        executor_name: rt_topic_sub
+        executor_type: StaticSingleThreaded # SingleThreaded/StaticSingleThreaded/MultiThreaded
+        # TODO(caojin): AimRT v1.2.0 不支持当前字段配置
+        # executor_sched_policy: SCHED_OTHER # SCHED_OTHER | SCHED_FIFO:xx | SCHED_RR:xx ver = 0.2.2
+        # executor_bind_cpus: []
+    - name: iceoryx_plugin
+      path: ../lib/libaimrt_iceoryx_plugin.so
+      options:
+        runtime_id: device_manager_node
+        shm_init_size: 4096
+
+  executor:
+    executors:
+    - type: asio_thread
+      name: nsm_state_reporting_executor
+    - type: asio_thread
+      name: nsm_modules_processing_executor
+    - name: rt_dev_ioctl
+      type: asio_thread
+      options:
+        thread_num: 2
+        thread_bind_cpu: [ 2 ]
+        thread_sched_policy: SCHED_RR:80 # SCHED_OTHER | SCHED_FIFO:xx | SCHED_RR:xx ver = 0.2.2
+    - name: rt_dev_poll
+      type: asio_thread
+      options:
+        thread_num: 1
+        thread_bind_cpu: [ 2 ]
+        thread_sched_policy: SCHED_RR:80 # SCHED_OTHER | SCHED_FIFO:xx | SCHED_RR:xx ver = 0.2.2
+    - name: rt_topic_pub
+      type: asio_thread
+      options:
+        thread_num: 1
+        thread_sched_policy: SCHED_RR:80 # SCHED_OTHER | SCHED_FIFO:xx | SCHED_RR:xx ver = 0.2.2
+        thread_bind_cpu: [ 2 ]
+    - name: st_topic_pub
+      type: asio_thread
+      options:
+        thread_num: 1
+        thread_bind_cpu: [  ]
+        thread_sched_policy: SCHED_OTHER # SCHED_OTHER | SCHED_FIFO:xx | SCHED_RR:xx ver = 0.2.2
+
+  channel:
+    backends:
+    - type: local
+    - type: ros2
+      options:
+        pub_topics_options:
+        - topic_name: "/aima/hal/joint/info"
+          qos:
+            depth: 1
+            history: keep_last
+            reliability: reliable
+            durability: transient_local
+        - topic_name: "(.*)"
+          qos:
+            reliability: best_effort
+        sub_topics_options:
+        - topic_name: "(.*)"
+          qos:
+            reliability: best_effort
+    - type: iceoryx
+      options:
+        listener_thread_name: "rt_iceoryx_sub"
+        listener_thread_sched_policy: SCHED_RR:85 # SCHED_OTHER | SCHED_FIFO:xx | SCHED_RR:xx ver = 0.2.2
+        listener_thread_bind_cpu: [ 2 ]
+
+    sub_topics_options:
+    # ros2数据类型 aimdk_msgs::msg::JointCommandArray
+    - topic_name: /aima/hal/joint/command
+      enable_backends: 
+      - ${TOPIC_ENABLE_BACKENDS} 
+    # ros2数据类型 aimdk_msgs::msg::SmSystemState
+    - topic_name: /aima/sm/system_state
+      enable_backends:
+      - ros2
+    pub_topics_options:
+    # ros2数据类型 aimdk_msgs::msg::Bms
+    - topic_name: /aima/hal/bms/state
+      enable_backends: 
+      - ros2
+    # ros2数据类型 aimdk_msgs::msg::RGBState
+    - topic_name: /aima/hal/rgb/state
+      enable_backends: 
+      - ros2
+    # ros2数据类型 aimdk_msgs::msg::JointInfoArray
+    - topic_name: /aima/hal/joint/info
+      enable_backends:
+      - ros2
+    # ros2数据类型 aimdk_msgs::msg::DiagnosticInfoArray
+    - topic_name: /aima/hds/diagnostic_list
+      enable_backends: 
+      - ros2
+    # ros2数据类型 aimdk_msgs::msg::Pmu
+    - topic_name: /aima/hal/pmu/state
+      enable_backends: 
+      - ${TOPIC_ENABLE_BACKENDS}
+    # ros2数据类型 sensor_msgs::msg::Imu
+    - topic_name: /aima/hal/imu/state
+      enable_backends:
+      - ${TOPIC_ENABLE_BACKENDS}
+    # ros2数据类型 aimdk_msgs::msg::JointStateArray
+    - topic_name: /aima/hal/joint/state
+      enable_backends: 
+      - ${TOPIC_ENABLE_BACKENDS}
+    # ros2数据类型 aimdk_msgs::msg::JointCommandArray
+    - topic_name: /aima/hal/joint/mujoco/command
+      enable_backends: 
+      - ${TOPIC_ENABLE_BACKENDS}
+
+  rpc:
+    # rpc相关配置
+    backends:
+    # rpc后端配置
+    - type: ros2 # http rpc后端
+    clients_options:
+    - func_name: "(.*)"
+      enable_backends: [ ros2 ]
+    servers_options:
+    - func_name: (.*)
+      enable_backends: [ ros2 ]
+
+  module:
+    pkgs:
+    - path: ../lib/libdevice_manager_pkg.so
+      enable_modules: [ MotorModule ]
+
+MotorModule:
+  manager:
+    publish_interval_ms: 2
+    upper_node:
+      name: "upper_node"
+      device:
+        name: "/dev/spidev4.0"
+        mode: 0
+        bits: 8
+        bitrate: 15000000
+      config:
+        name: [ "(J1)左臂关节1", "(J2)左臂关节2", "(J3)左臂关节3", "(J4)左臂关节4", "(J1)右臂关节1", "(J2)右臂关节2", "(J3)右臂关节3", "(J4)右臂关节4" ]
+        urdf_name: [ "left_shoulder_pitch_joint", "left_shoulder_roll_joint", "left_shoulder_yaw_joint", "left_elbow_joint", "right_shoulder_pitch_joint", "right_shoulder_roll_joint", "right_shoulder_yaw_joint", "right_elbow_joint" ]
+        module_id: [ 0x34, 0x34, 0x34, 0x34, 0x34, 0x34, 0x34, 0x34 ]
+        submodule_id: [ 0x11, 0x12, 0x13, 0x14, 0x21, 0x22, 0x23, 0x24 ]
+        offset: [ 1.5708, -0.0873, 1.5708, -0.8727, 1.5708, 0.0873, -1.5708, -0.8727 ]
+        direction: [ 1, 1, -1, -1, -1, 1, -1, 1 ]
+        min_limits: [ -3.1416, -0.0873, -1.5708, -0.8727, -3.1416, -2.7925, -1.5708, -0.8727 ]
+        max_limits: [ 1.5708, 2.7925, 1.5708, 1.6581, 1.5708, 0.0873, 1.5708, 1.6581 ]
+        mit_params:
+          [
+            # pMin | pMax | vMin | vMax | tMin | tMax | kpMin | kpMax | kdMin | kdMax
+            [ -10, 10.0, -30, 30.0, -30, 30.0, 0.0, 500.0, 0.0, 10.0 ], # left_shoulder_pitch_joint
+            [ -10, 10.0, -30, 30.0, -30, 30.0, 0.0, 500.0, 0.0, 10.0 ], # left_shoulder_roll_joint
+            [ -10, 10.0, -30, 30.0, -30, 30.0, 0.0, 500.0, 0.0, 10.0 ], # left_shoulder_yaw_joint
+            [ -10, 10.0, -30, 30.0, -30, 30.0, 0.0, 500.0, 0.0, 10.0 ], # left_elbow_joint
+            [ -10, 10.0, -30, 30.0, -30, 30.0, 0.0, 500.0, 0.0, 10.0 ], # right_shoulder_pitch_joint
+            [ -10, 10.0, -30, 30.0, -30, 30.0, 0.0, 500.0, 0.0, 10.0 ], # right_shoulder_roll_joint
+            [ -10, 10.0, -30, 30.0, -30, 30.0, 0.0, 500.0, 0.0, 10.0 ], # right_shoulder_yaw_joint
+            [ -10, 10.0, -30, 30.0, -30, 30.0, 0.0, 500.0, 0.0, 10.0 ] #  right_elbow_joint
+          ]
+    lower_left_node:
+      name: "lower_left_node"
+      device:
+        name: "can0"
+        bitrate: 1000000
+        sample_point: 80
+        data_bitrate: 5000000
+        data_sample_point: 75
+      config:
+        name: [ "(J1)腰部偏摆关节", "(J2)左腿关节1", "(J3)左腿关节2", "(J4)左腿关节3", "(J5)左腿关节4", "(J6)左腿关节5", "(J7)左腿关节6" ]
+        urdf_name: [ "waist_yaw_joint", "left_hip_pitch_joint", "left_hip_roll_joint", "left_hip_yaw_joint", "left_knee_joint", "left_ankle_pitch_joint", "left_ankle_roll_joint" ]
+        module_id: [ 0x34, 0x34, 0x34, 0x34, 0x34, 0x34, 0x34 ]
+        submodule_id: [ 0x61, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46 ]
+        # TODO(caojin): 【默认配置】 当前需要特机特调，当前是基于URDF解算的位置偏差，需要实机标定
+        # offset: [ 1.5708, 0, 0, -1.5375, 0, 0.4363, -0.3491 ]
+        offset: [ 1.5708, 1.5708, 1.5708, -1.5375, 0, 0, 0 ]
+        direction: [ 1, 1, 1, -1, 1, -1, 1 ] # 右腿 + 右腿的配置
+        # direction: [ 1, 1, 1, -1, -1, 1, 1 ] # 左腿 + 左腿的配置
+        min_limits: [ -1.5708, -3.0543, -0.6981, -1.5708, 0, -0.7854, -0.3491 ]
+        max_limits: [ 1.5708, 1.5708, 1.5708, 1.5708, 2.4435, 0.4363, 0.3491 ]
+        mit_params:
+          [
+            # pMin | pMax | vMin | vMax | tMin | tMax | kpMin | kpMax | kd
+            [ -10, 10.0, -30, 30.0, -45, 45.0, 0.0, 500.0, 0.0, 10.0 ], # waist_roll_joint
+            [ -10, 10.0, -30, 30.0, -45, 45.0, 0.0, 500.0, 0.0, 10.0 ], # left_hip_pitch_joint
+            [ -10, 10.0, -30, 30.0, -45, 45.0, 0.0, 500.0, 0.0, 10.0 ], # left_hip_roll_joint
+            [ -10, 10.0, -30, 30.0, -45, 45.0, 0.0, 500.0, 0.0, 10.0 ], # left_hip_yaw_joint
+            [ -10, 10.0, -30, 30.0, -45, 45.0, 0.0, 500.0, 0.0, 10.0 ], # left_knee_joint
+            [ -10, 10.0, -30, 30.0, -30, 30.0, 0.0, 500.0, 0.0, 10.0 ], # left_ankle_pitch_joint
+            [ -10, 10.0, -30, 30.0, -30, 30.0, 0.0, 500.0, 0.0, 10.0 ] #  left_ankle_roll_joint
+          ]
+    lower_right_node:
+      name: "lower_right_node"
+      device:
+        name: "can1"
+        bitrate: 1000000
+        sample_point: 80
+        data_bitrate: 5000000
+        data_sample_point: 75
+      config:
+        name: [ "(J1)腰部翻滚关节", "(J2)右腿关节1", "(J3)右腿关节2", "(J4)右腿关节3", "(J5)右腿关节4", "(J6)右腿关节5", "(J7)右腿关节6" ]
+        urdf_name: [ "waist_roll_joint", "right_hip_pitch_joint", "right_hip_roll_joint", "right_hip_yaw_joint", "right_knee_joint", "right_ankle_pitch_joint", "right_ankle_roll_joint" ]
+        module_id: [ 0x34, 0x34, 0x34, 0x34, 0x34, 0x34, 0x34 ]
+        submodule_id: [ 0x63, 0x51, 0x52, 0x53, 0x54, 0x55, 0x56 ]
+        # TODO(caojin): 【默认配置】 当前需要特机特调，当前是基于URDF解算的位置偏差，需要实机标定
+        # offset: [ -0.2618, 0, 0, 1.5375, 0, 0.4363, 0.3491 ]
+        offset: [ -0.2618, 1.5708, -1.5708, 1.5375, 0, 0, 0 ]
+        direction: [ 1, -1, 1, -1, 1, -1, 1 ] # 右腿 + 右腿的配置
+        # direction: [ 1, -1, 1, -1, -1, 1, 1 ] # 左腿 + 左腿的配置
+        min_limits: [ -0.2618, -3.0543, -1.5708, -1.5708, 0, -0.7854, -0.3491 ]
+        max_limits: [ 0.2618, 1.5708, 0.6981, 1.5708, 2.4435, 0.4363, 0.3491 ]
+        mit_params:
+          [
+            # pMin | pMax | vMin | vMax | tMin | tMax | kpMin | kpMax | kdMin | kdMax
+            [ -10, 10.0, -30, 30.0, -45, 45.0, 0.0, 500.0, 0.0, 10.0 ], # waist_yaw_joint
+            [ -10, 10.0, -30, 30.0, -45, 45.0, 0.0, 500.0, 0.0, 10.0 ], # right_hip_pitch_joint
+            [ -10, 10.0, -30, 30.0, -45, 45.0, 0.0, 500.0, 0.0, 10.0 ], # right_hip_roll_joint
+            [ -10, 10.0, -30, 30.0, -45, 45.0, 0.0, 500.0, 0.0, 10.0 ], # right_hip_yaw_joint
+            [ -10, 10.0, -30, 30.0, -45, 45.0, 0.0, 500.0, 0.0, 10.0 ], # right_knee_joint
+            [ -10, 10.0, -30, 30.0, -30, 30.0, 0.0, 500.0, 0.0, 10.0 ], # right_ankle_pitch_joint
+            [ -10, 10.0, -30, 30.0, -30, 30.0, 0.0, 500.0, 0.0, 10.0 ] #  right_ankle_roll_joint
+          ]
+
+  # Standard Topic Manager
+  st_topic_manager:
+    enable: true
+    executor: st_topic_pub
+    basic_interval_ms: 2
+    pmu_node:
+      enable: true
+      topic: "/aima/hal/pmu/state"
+      tick_interval: 500
+    bms_node:
+      enable: true
+      topic: "/aima/hal/bms/state"
+      tick_interval: 500
+    rgb_node:
+      enable: true
+      topic: "/aima/hal/rgb/state"
+      tick_interval: 500
+    joint_info_node:
+      enable: false
+      topic: "/aima/hal/joint/info"
+      tick_interval: 1000
+    joint_mujoco_node:
+      enable: false
+      topic: "/aima/hal/joint/mujoco/command"
+      tick_interval: 500
+    hds_diagnostic_node:
+      enable: true
+      topic: "/aima/hds/diagnostic_list"
+      tick_interval: 500
+
+  # Real-Time Topic Manager
+  rt_imu_topic_manager:
+    enable: true
+    executor: rt_topic_pub
+    topic: "/aima/hal/imu/state"
+    publish_interval_ms: 2
+
+  rt_joint_topic_manager:
+    enable: true
+    executor: rt_topic_pub
+    topic: "/aima/hal/joint/state"
+    publish_interval_ms: 1
+
+  sub_topic_manager:
+    joint_command_node:
+      enable: true
+      topic: "/aima/hal/joint/command"
+    system_state_node:
+      enable: false
+      topic: "/aima/sm/system_state"

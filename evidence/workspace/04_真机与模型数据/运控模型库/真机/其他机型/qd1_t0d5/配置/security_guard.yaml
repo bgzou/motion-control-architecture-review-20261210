@@ -1,0 +1,2 @@
+CommandGuard:
+  expiration_time_ms: 200 # unit: ms

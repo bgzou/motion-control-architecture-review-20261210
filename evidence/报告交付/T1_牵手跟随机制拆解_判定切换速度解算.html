@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T1 牵手跟随机制拆解：判定 · 切换 · 速度解算</title>
+<style>
+:root{
+  --ink:#172334;--muted:#586779;--line:#d9e1e9;--paper:#fff;--wash:#f4f7fa;
+  --blue:#245b91;--blue2:#eaf2fa;--green:#19734b;--greenbg:#eaf6ef;
+  --amber:#96610c;--amberbg:#fff5df;--red:#a43d3d;--redbg:#fff0ef;
+  --purple:#6850a0;--purplebg:#f1edfa;--dark:#102033;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#edf1f5;color:var(--ink);font:15px/1.68 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",Arial,sans-serif}
+main{max-width:1240px;margin:24px auto;padding:0 22px 50px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:34px 42px;margin:0 0 22px;box-shadow:0 8px 28px rgba(20,40,60,.055)}
+.cover{background:linear-gradient(135deg,#10263d,#183e62 65%,#245b91);color:#fff;border:0}
+.cover .muted,.cover .sub{color:#d8e4ef}
+.kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9bb8d3;font-weight:700}
+h1{font-size:32px;line-height:1.25;margin:10px 0 12px}
+h2{font-size:24px;line-height:1.35;margin:0 0 18px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+h3{font-size:18px;margin:26px 0 10px;color:#1d3c5c}
+h4{font-size:15px;margin:18px 0 8px;color:#254e76}
+p{margin:8px 0 12px}
+.lead{font-size:17px;line-height:1.7;max-width:950px}
+.sub{font-size:14px;color:var(--muted)}
+.muted{color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;border:1px solid #c7d6e4;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700;letter-spacing:.02em;color:#315a80;background:#f3f8fc;white-space:nowrap}
+.tag.s{color:var(--green);border-color:#b9ddc8;background:var(--greenbg)}
+.tag.m{color:var(--amber);border-color:#ead6a6;background:var(--amberbg)}
+.tag.w{color:var(--red);border-color:#efc2bd;background:var(--redbg)}
+.tag.gray{color:#596779;background:#f1f4f7;border-color:#d8e0e8}
+.grid{display:grid;gap:14px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
+.card.soft{background:var(--wash)}
+.card.green{background:var(--greenbg);border-color:#c9e4d3}
+.card.amber{background:var(--amberbg);border-color:#eedeb9}
+.card.red{background:var(--redbg);border-color:#efcfcb}
+.card h3,.card h4{margin-top:0}
+.big{font-size:21px;font-weight:800;line-height:1.3}
+.answer{font-size:16px;font-weight:700;line-height:1.55}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:13px;line-height:1.55}
+th{background:#eaf0f6;color:#203b58;text-align:left;font-weight:700}
+th,td{border:1px solid var(--line);padding:9px 10px;vertical-align:top}
+tr:nth-child(even) td{background:#fafbfd}
+td code, p code, li code{background:#edf2f6;border-radius:4px;padding:1px 4px;font:12px/1.4 Consolas,monospace;color:#243e58}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101d2b;color:#e7eef5;border-radius:10px;padding:15px 18px;font:12px/1.6 Consolas,"Microsoft YaHei",monospace;overflow:auto}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+.callout{border-left:4px solid var(--blue);background:var(--blue2);padding:12px 15px;margin:14px 0;border-radius:0 8px 8px 0}
+.callout.warn{border-color:var(--amber);background:var(--amberbg)}
+.callout.danger{border-color:var(--red);background:var(--redbg)}
+.callout.good{border-color:var(--green);background:var(--greenbg)}
+.svgbox{border:1px solid var(--line);border-radius:12px;background:#fbfcfe;padding:10px;margin:14px 0 18px;overflow:hidden}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.toc a{color:#dbe9f5;border:1px solid #52708d;border-radius:99px;padding:5px 10px;text-decoration:none;font-size:12px}
+.toc a:hover{background:#294e70}
+.section-no{font-size:12px;color:var(--blue);font-weight:800;letter-spacing:.08em}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.note{font-size:12px;color:var(--muted)}
+.mono{font-family:Consolas,monospace}
+.score{font-size:28px;font-weight:800;color:var(--blue)}
+.footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:26px}
+.pillrow{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.source{font-size:12px;color:#536579;background:#f3f6f9;border-radius:6px;padding:6px 8px;margin:7px 0}
+svg .box{fill:#fff;stroke:#9fb2c5;stroke-width:1.5}
+svg .bblue{fill:#eaf2fa;stroke:#6f9bc3;stroke-width:1.5}
+svg .bgreen{fill:#eaf6ef;stroke:#71b18c;stroke-width:1.5}
+svg .bamber{fill:#fff5df;stroke:#d4ad5d;stroke-width:1.5}
+svg .bred{fill:#fff0ef;stroke:#d28a83;stroke-width:1.5}
+svg .arrow{stroke:#58728d;stroke-width:1.8;fill:none;marker-end:url(#arr)}
+svg .dash{stroke-dasharray:5 4}
+@media(max-width:800px){
+ main{padding:0 10px}.sheet{padding:22px 18px;border-radius:12px}
+ h1{font-size:26px}h2{font-size:21px}
+ .grid.two,.grid.three,.two-col{grid-template-columns:1fr}
+ table{font-size:12px}th,td{padding:7px}
+}
+@media print{
+ body{background:#fff}.sheet{box-shadow:none;border:0;border-radius:0;margin:0;padding:20mm 15mm;break-after:page}
+ main{max-width:none;margin:0;padding:0}.cover{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<main>
+
+<section class="sheet cover" id="top">
+  <div class="kicker">T1 · Reverse Mechanism Analysis · 2026-11-27</div>
+  <h1>T1 牵手跟随机制拆解</h1>
+  <div class="lead">判定 · 切换 · 速度解算</div>
+  <p class="sub">仅使用 handheld 子目录中的配置、接口、模型 IO、任务规则和 UC3 日志摘录。所有实现层结论均按证据强度标注。</p>
+  <div class="toc">
+    <a href="#reading">阅读声明</a><a href="#answers">答案卡</a><a href="#q1">Q1 判定</a>
+    <a href="#q2">Q2 切换</a><a href="#q3">Q3 解算</a><a href="#evidence">证据与未知</a>
+    <a href="#collie">Collie 映射</a><a href="#experiments">E1–E10</a><a href="#appendix">附录</a>
+  </div>
+  <div class="grid three">
+    <div class="card" style="background:#193a59;border-color:#55718b;color:#fff">
+      <div class="small" style="color:#c4d6e6">Q1 · 判定</div>
+      <div class="big">Runner 能力</div>
+      <p class="sub">不是独立 Action；仅 kp/kd 不够。</p>
+    </div>
+    <div class="card" style="background:#193a59;border-color:#55718b;color:#fff">
+      <div class="small" style="color:#c4d6e6">Q2 · 切换</div>
+      <div class="big">动作内自动变化</div>
+      <p class="sub">300 内 held 多次 on/off，action 不变。</p>
+    </div>
+    <div class="card" style="background:#193a59;border-color:#55718b;color:#fff">
+      <div class="small" style="color:#c4d6e6">Q3 · 解算</div>
+      <div class="big">形变到速度</div>
+      <p class="sub">字段支持链路推断，精确公式仍未知。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="reading">
+  <div class="section-no">阅读声明</div>
+  <h2>实际读取范围与对结论的影响</h2>
+  <div class="grid two">
+    <div class="card green">
+      <h3>已读取</h3>
+      <ul>
+        <li><code>handheld/00_READ_ME_FIRST.md</code></li>
+        <li><code>handheld/02_CONTEXT_BRIEF.md</code></li>
+        <li><code>handheld/03_THREE_QUESTIONS.md</code></li>
+        <li><code>handheld/07_DELIVERABLE_SPEC.md</code></li>
+        <li><code>handheld/packs/01_HANDHELD_CONFIGS.md</code>：WBC、Gimbal、T1D5、animation_player、bi_walk、quad_walk 相关配置</li>
+        <li><code>handheld/packs/02_ACTION_SAFETY_AND_GATING.md</code>：action_ruler、action_setting、action_state、security_guard</li>
+        <li><code>handheld/packs/03_INTERFACES_AND_RULES.md</code>：McAction、held_state、JointState、速度输入接口、AmRequest、任务规则</li>
+        <li><code>handheld/packs/04_ANALYSIS_HYPOTHESIS.md</code>：先独立判断，再对照假设稿及其中的二手摘录</li>
+        <li><code>handheld/packs/05_MODEL_IO_AND_LIMITS.md</code>：ONNX IO、obs_layout、robot_model、URDF 相关部分</li>
+        <li><code>handheld/packs/06_TRANSITIONS_DEVICE_AND_LISTS.md</code>：Q2B runner、重力守护、device_manager、动作清单</li>
+        <li><code>handheld/packs/07_REAL_MACHINE_LOG.md</code>：UC3 CSV 和四个日志窗口</li>
+      </ul>
+      <p class="small">另外直接核对了仓库内的原始 WBC/Gimbal YAML、action_ruler、action_setting、security_guard、JointState.idl、AmRequest.srv 和 uc3_state_timeline.csv。</p>
+    </div>
+    <div class="card red">
+      <h3>未读取 / 不在本次证据范围</h3>
+      <ul>
+        <li>仓库根目录 2026-11-25 旧输入包：按要求未读取。</li>
+        <li>完整 10.8 MB 原始 <code>c2_events.log</code>：仓库未打包，只读取已提供摘录。</li>
+        <li><code>raw/docs_full/</code> 的完整内部文档：未逐份通读；只读取 pack04 嵌入的相关摘录，均按二手资料处理。</li>
+        <li><code>raw/analysis/</code> 假设稿：已读作待裁决材料，不作为机制证据。</li>
+        <li>仓库没有运控源码；没有读取到 <code>ArmDragLocomotion</code> 的实现。</li>
+        <li>未逐项读取与牵手无关的动画 CSV、所有模型和所有设备配置。</li>
+      </ul>
+      <p class="small">影响：可以确认字段、数值、动作关系和日志状态；不能确认函数调用、真实计算顺序、线程写入仲裁、隐藏默认值或中间速度数值。</p>
+    </div>
+  </div>
+  <div class="callout warn">
+    <b>证据等级：</b>
+    <span class="tag s">S · 一手证据</span> 原始 YAML、IDL/msg/srv、ONNX shape、CSV/日志；
+    <span class="tag m">M · 机制推断</span> 字段组合、注释、数值关系和几何关系；
+    <span class="tag w">W · 弱证据</span> 二手架构文档、假设稿或缺少原始数据的描述。
+  </div>
+  <p><b>总边界：</b>本报告不把“配置有这个字段”写成“源码一定按某个公式执行”。字段含义不清时保留 UNKNOWN，并给出判别实验。</p>
+</section>
+
+<section class="sheet" id="answers">
+  <div class="section-no">0 · 答案卡</div>
+  <h2>三问结论与三层归属</h2>
+  <div class="grid three">
+    <div class="card">
+      <div class="tag s">Q1 · 结论</div>
+      <p class="answer">牵手不是新 Action，而是 WBC/Gimbal Runner 内的 arm_drag 能力。</p>
+      <p class="small">证据：WBC/Gimbal 配置有 arm_drag；bi_walk/quad_walk 没有。McAction 没有双足牵手枚举。</p>
+    </div>
+    <div class="card">
+      <div class="tag s">Q2 · 结论</div>
+      <p class="answer">不需要单独切牵手 Action；在支持它的 Runner 内，held 状态会自动变化。</p>
+      <p class="small">证据：UC3 多次 held on/off，action_desc 始终为 300。</p>
+    </div>
+    <div class="card">
+      <div class="tag m">Q3 · 结论</div>
+      <p class="answer">关节形变、手端位移和轮端量被转成速度指令；准确公式尚不能唯一确定。</p>
+      <p class="small">证据：arm_drag 参数、command[46..48]、ONNX IO；中间量没有真机日志。</p>
+    </div>
+  </div>
+  <div class="svgbox">
+    <svg viewBox="0 0 900 260" role="img" aria-label="Action Runner Command 三层归属图">
+      <defs><marker id="arr0" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#58728d" stroke-width="1.4"/></marker></defs>
+      <rect x="30" y="24" width="840" height="60" rx="10" class="bblue"/>
+      <text x="55" y="49" font-size="15" font-weight="700" fill="#1b4165">L1 · Action</text>
+      <text x="55" y="69" font-size="13" fill="#355b7c">300 BIPED_LOCOMOTION_WBC / 303 BIPED_GIMBAL；无独立双足牵手 Action</text>
+      <path d="M450 85 V111" class="arrow" marker-end="url(#arr0)"/>
+      <rect x="30" y="116" width="840" height="65" rx="10" class="bgreen"/>
+      <text x="55" y="142" font-size="15" font-weight="700" fill="#145b3c">L2 · Runner 内部</text>
+      <text x="55" y="164" font-size="13" fill="#286d4d">arm_drag：柔顺 / 检测 / 计数 / 手端位移 / 推背 / 轮端回馈 / held 状态</text>
+      <path d="M450 182 V207" class="arrow" marker-end="url(#arr0)"/>
+      <rect x="30" y="212" width="840" height="38" rx="9" class="bamber"/>
+      <text x="55" y="236" font-size="14" font-weight="700" fill="#80570f">L3 · Command：速度指令 → obs[46..48] → 49 维策略输入（不含力输入）</text>
+    </svg>
+  </div>
+  <div class="callout">
+    <b>最关键的边界：</b>“牵手状态”与“拖拽速度是否正在输出”不能先验地视为同一个布尔量。T1D5 WBC 有 <code>drag_count_threshold</code>，注释说计数超过门槛才上报；T2D0 WBC 和 Gimbal 没有这个字段。UC3 日志没有 drag_active、vx 或 yaw 中间量。
+  </div>
+</section>
+
+<div class="sheet" id="q1">
+  <div class="section-no">PART 1 / 3 · Q1</div>
+  <h2>Q1｜怎么判定进入牵手？是不是通用四足行走加一个换 kp/kd 的 Runner？</h2>
+  <p class="answer">一句话结论：牵手能力挂在特定双足 Runner 配置中；柔顺只是让手臂能产生可测形变，不能替代检测和速度解算。</p>
+  <p class="source">核心证据：<code>handheld/raw/t1/qd1_t2d0/rl/bi_wbc_run.yaml · arm_drag</code>；<code>bi_gimbal.yaml · arm_drag/arm_compliance</code>；<code>bi_walk.yaml</code>、<code>quad_walk.yaml</code>；<code>McAction.idl</code>。</p>
+
+  <h3>1.1 牵手到底在哪一层</h3>
+  <table>
+    <thead><tr><th>层级</th><th>仓库证据</th><th>结论</th></tr></thead>
+    <tbody>
+      <tr><td><b>L1 Action</b></td><td><code>McAction.idl</code> 有 300 WBC、303 Gimbal；没有双足“牵手”Action。另有 107 <code>QUADRUPED_LOCOMOTION_HANDSHAKE</code>，注释为“四足握手”，不是双足牵手跟随。</td><td><span class="tag s">S</span> 不是独立 Action。<code>SetMcAction.srv</code> 是动作入口，不存在 SetMcAction(牵手)。</td></tr>
+      <tr><td><b>L2 Runner</b></td><td><code>bi_wbc_run.yaml</code> 与 <code>bi_gimbal.yaml</code> 内有 <code>arm_drag.enable</code>；Gimbal 注释写“复用 WBC 的 ArmDragLocomotion”。</td><td><span class="tag s">S</span> 配置上是 Runner 内部能力。是否对应单独的内部子状态、具体类如何调度，源码缺失。</td></tr>
+      <tr><td><b>L3 Command</b></td><td><code>obs_index.command: 46</code>，49 维 obs；ONNX 输出 14 维动作。没有独立的“handheld”策略输入。</td><td><span class="tag s">S</span> 对策略可见的是 command 三维输入，不是手部力。</td></tr>
+    </tbody>
+  </table>
+  <p><b>真正承载“牵手模式”的位置：</b>按现有证据，L2 是能力和子状态最可能存在的位置；L3 是结果出口。不要把 L2 的交互状态与 L1 的动作切换混为一谈。</p>
+
+  <h3>1.2 判定矩阵：哪些物理量参与什么功能</h3>
+  <table>
+    <thead><tr><th>量 / 字段</th><th>配置值与单位</th><th>帧数 / 时间</th><th>触发功能</th><th>证据边界</th></tr></thead>
+    <tbody>
+      <tr><td>双臂 roll 偏差</td><td><code>deadzone_roll_threshold=0.17</code> rad（约 9.7°）；WBC T2D0 <code>roll_threshold=0.2</code> rad；Gimbal <code>0.3</code> rad</td><td>普通越死区响应的确认帧数未给出；持续转圈有 5 帧</td><td>转向方向与持续转圈触发</td><td><span class="tag s">S</span> 注释写“双臂 roll 触发转向”；具体合并公式未知。</td></tr>
+      <tr><td><code>w_deadzone_roll_threshold</code></td><td>0.17；字段注释标 rad</td><td>UNKNOWN</td><td>可能是 roll 角速度/另一 roll 判据的死区</td><td><span class="tag w">W</span> 字段名不能唯一确定 w 的含义。</td></tr>
+      <tr><td>持续转圈确认</td><td><code>yaw_spin_accel=0.8</code> rad/s²（WBC）；Gimbal 为 2.0</td><td><code>yaw_spin_confirm_frames=5</code>，100 Hz 下 50 ms</td><td>进入持续加速转圈分支</td><td><span class="tag s">S</span> 参数存在；加速度是否叠加在 PD 输出上未知。</td></tr>
+      <tr><td>手臂 pitch 偏离 default</td><td><code>arm_above_default_pitch_threshold=0.15</code> rad；<code>arm_below_default_pitch_threshold=1.50</code> rad</td><td>未配置专用确认帧数</td><td>WBC 注释称“死区补充：偏离 default 超过阈值仍判为牵手”</td><td><span class="tag s">S</span> 支持 pitch 参与牵手判定；精确符号与组合逻辑未知。</td></tr>
+      <tr><td>手端前向位移</td><td><code>forward_pos_threshold=0.24 m</code>（T2D0 WBC）；0.30 m（T1D5 WBC / Gimbal）</td><td><code>forward_confirm_frames=100</code>，100 Hz 下 1 s</td><td>允许前进 / 后退速度指令</td><td><span class="tag s">S</span> WBC 注释明确为双手末端前向位移，BASELINK z。</td></tr>
+      <tr><td>牵手上报计数</td><td><code>drag_count_threshold=10</code>，仅 T1D5 WBC 明确配置</td><td>注释为“计数大于该值”；若每拍 +1、初值为 0，则首次超过 10 是第 11 拍，约 110 ms。计数初始化未知。</td><td>某只手连续满足触发条件后才上报</td><td><span class="tag s">S</span> 仅该版本字段存在；不能套用到 T2D0 UC3。</td></tr>
+      <tr><td>轮端位置</td><td><code>wheel_default_x=0</code>；<code>wheel_pos_threshold=0.02</code>（按轮角 rad 理解）</td><td>无显式帧数</td><td>轮端状态 / 速度结算相关</td><td><span class="tag m">M</span> 字段名支持位置解释；回路方向未知。</td></tr>
+      <tr><td>推背轮端阈值</td><td>WBC T2D0 0.5；Gimbal T2D0 5.0；Gimbal T1D5 0.03</td><td><code>push_confirm_frames=50</code>，约 0.5 s</td><td>推背加速触发</td><td><span class="tag w">W</span> 单位 UNKNOWN，不能把 0.5/5/0.03 当成同量纲参数。</td></tr>
+      <tr><td>关节 effort</td><td><code>JointState.effort</code> 存在；IDL 未标单位</td><td>未发现对应阈值 / 确认帧配置</td><td>可能用于 held 状态估计或推背判定</td><td><span class="tag m">M</span> HAL 有数据字段；二手文档声称电流/力矩参与 held 估计，但没有一手算法证据。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <b>必须拆成两条判定链：</b>第一条是“牵手状态上报”，输出 <code>McHandHeldState</code>；第二条是“物理输入转速度”，包含 roll→yaw、Δz→vx、push→vx。现有资料没有证明二者使用同一计数器、同一阈值或同一内部布尔量。
+  </div>
+
+  <h3>1.3 判定时序：已知窗口与未知窗口</h3>
+  <div class="svgbox">
+    <svg viewBox="0 0 960 330" role="img" aria-label="牵手检测时序">
+      <defs><marker id="arr1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#58728d" stroke-width="1.4"/></marker></defs>
+      <text x="20" y="24" font-size="14" font-weight="700" fill="#213d5a">t = 人手接触（物理接触时刻没有日志）</text>
+      <line x1="40" y1="62" x2="920" y2="62" stroke="#9aaabd" stroke-width="2"/>
+      <g fill="#58728d"><circle cx="70" cy="62" r="5"/><circle cx="260" cy="62" r="5"/><circle cx="450" cy="62" r="5"/><circle cx="640" cy="62" r="5"/><circle cx="830" cy="62" r="5"/></g>
+      <rect x="25" y="85" width="170" height="68" rx="8" class="bblue"/>
+      <text x="110" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="#21496d">手臂柔顺</text>
+      <text x="110" y="130" text-anchor="middle" font-size="11" fill="#385d7e">kp/kd 档位</text>
+      <text x="110" y="145" text-anchor="middle" font-size="10" fill="#385d7e">进入时刻 UNKNOWN</text>
+      <path d="M195 119 H215" class="arrow" marker-end="url(#arr1)"/>
+      <rect x="220" y="85" width="170" height="68" rx="8" class="bgreen"/>
+      <text x="305" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="#145b3c">形变 / 候选</text>
+      <text x="305" y="130" text-anchor="middle" font-size="11" fill="#286d4d">roll / pitch / Δz</text>
+      <text x="305" y="145" text-anchor="middle" font-size="10" fill="#286d4d">具体 OR/AND 未知</text>
+      <path d="M390 119 H410" class="arrow" marker-end="url(#arr1)"/>
+      <rect x="415" y="85" width="170" height="68" rx="8" class="bamber"/>
+      <text x="500" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="#80570f">通道确认</text>
+      <text x="500" y="130" text-anchor="middle" font-size="11" fill="#80570f">yaw 5 帧 / vx 100 帧</text>
+      <text x="500" y="145" text-anchor="middle" font-size="10" fill="#80570f">50 ms / 1 s</text>
+      <path d="M585 119 H605" class="arrow" marker-end="url(#arr1)"/>
+      <rect x="610" y="85" width="150" height="68" rx="8" class="bgreen"/>
+      <text x="685" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="#145b3c">速度命令</text>
+      <text x="685" y="130" text-anchor="middle" font-size="11" fill="#286d4d">限幅 / 斜坡</text>
+      <text x="685" y="145" text-anchor="middle" font-size="10" fill="#286d4d">顺序未证实</text>
+      <path d="M760 119 H780" class="arrow" marker-end="url(#arr1)"/>
+      <rect x="785" y="85" width="150" height="68" rx="8" class="bblue"/>
+      <text x="860" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="#21496d">策略观测</text>
+      <text x="860" y="130" text-anchor="middle" font-size="11" fill="#385d7e">command[46..48]</text>
+      <text x="860" y="145" text-anchor="middle" font-size="10" fill="#385d7e">10 帧历史</text>
+      <rect x="220" y="190" width="170" height="52" rx="8" class="bamber"/>
+      <text x="305" y="211" text-anchor="middle" font-size="12" font-weight="700" fill="#80570f">held 上报计数</text>
+      <text x="305" y="230" text-anchor="middle" font-size="11" fill="#80570f">仅 T1D5 WBC：&gt;10</text>
+      <path d="M305 153 V185" class="arrow" marker-end="url(#arr1)"/>
+      <rect x="415" y="190" width="170" height="52" rx="8" class="bred"/>
+      <text x="500" y="211" text-anchor="middle" font-size="12" font-weight="700" fill="#963b38">held_state</text>
+      <text x="500" y="230" text-anchor="middle" font-size="11" fill="#963b38">是否与 drag_active 同源未知</text>
+      <path d="M390 216 H410" class="arrow" marker-end="url(#arr1)"/>
+      <text x="25" y="284" font-size="12" fill="#526477">时间折算基于 dt=0.01 s（100 Hz）；接触到形变、状态上报周期、速度写入顺序没有源码或完整日志验证。</text>
+      <text x="25" y="307" font-size="12" font-weight="700" fill="#9a5f10">不要把 5 / 50 / 100 帧混成同一个“牵手确认计数”。它们属于不同通道。</text>
+    </svg>
+  </div>
+
+  <h3>1.4 对“通用四足行走 + 新 Runner + 换 kp/kd”的逐项裁决</h3>
+  <table>
+    <thead><tr><th>假设项</th><th>证据</th><th>裁决</th><th>缺件 / 修正</th></tr></thead>
+    <tbody>
+      <tr><td>四足行走 102 可直接牵</td><td><code>quad_walk.yaml</code> 无 <code>arm_drag</code>；四足前腿仍作为腿使用；102 动作图也不直接到 300。</td><td><span class="tag s">不成立</span></td><td>只能说配置没有牵手能力；不能说物理上绝对拉不动关节。</td></tr>
+      <tr><td>普通双足 202 可牵</td><td><code>bi_walk.yaml</code> 无 <code>arm_drag</code>，前 6 关节 kp=30、kd=1。</td><td><span class="tag s">不成立</span></td><td>没有拖拽检测和速度解算；高刚度也不利于用形变表达意图。</td></tr>
+      <tr><td>另建一个独立 Runner</td><td>动作执行清单没有单独的 <code>arm_drag</code> Runner；它嵌在 WBC/Gimbal YAML。</td><td><span class="tag s">不成立</span></td><td>更准确是 Runner 内部能力 / 子模块。Gimbal 注释明确写复用 WBC 的 ArmDragLocomotion。</td></tr>
+      <tr><td>只换 kp/kd 即可</td><td>除柔顺参数外，还有 roll、pitch、手端 z、轮端、确认帧、限幅、push、状态输出。</td><td><span class="tag s">不成立</span></td><td>至少缺检测、FK/几何映射、计数、速度映射、加速度整形、输入仲裁、状态接口、安全门控。</td></tr>
+      <tr><td>arm_drag 是 300 专属</td><td>WBC 与 Gimbal 都有；Gimbal 注释称复用。</td><td><span class="tag s">部分成立</span></td><td>它不是所有 Runner 的全局能力，而是可复用、需逐 Runner 配置的能力。</td></tr>
+      <tr><td>动画组一定覆盖 WBC 上肢</td><td>300 有 10 ms WBC 组和 4 ms animation_player 组；同优先级 80。action_setting 还有“非动画模式下不使用动画播放器”的注释。</td><td><span class="tag m">证据不足</span></td><td>二手 dual-group 文档称动画组覆盖六个上肢关节；但原始 YAML 不能证明始终运行、写入顺序或最终所有权。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>1.5 五档柔顺与实际生效的不确定性</h3>
+  <table>
+    <thead><tr><th>animation_player 档位</th><th>kp（roll/pitch/knee）</th><th>kd</th><th>gravity_scale</th><th>重力补偿</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>idle</code></td><td>4 / 2 / 4</td><td>0.2</td><td>0.6 / 0.75 / 0.6</td><td>开</td><td>静止下垂；常态是否在 300 内持续生效，配置注释有歧义。</td></tr>
+      <tr><td><code>animation</code></td><td>4 / 2 / 4</td><td>0.5</td><td>0.9 / 0.9 / 0.7</td><td>开</td><td>柔性动画播放。</td></tr>
+      <tr><td><code>planner</code></td><td>4 / 2 / 4</td><td>0.2</td><td>0.6</td><td>开</td><td>enter / exit / putdown 等归位规划。</td></tr>
+      <tr><td><code>hold</code></td><td>30</td><td>1.0</td><td>1.0</td><td>关</td><td>保持动画末帧，偏刚性。</td></tr>
+      <tr><td><code>rigid</code></td><td>15</td><td>1.0</td><td>1.0</td><td>关</td><td>刚性动画。</td></tr>
+    </tbody>
+  </table>
+  <p class="source">证据：<code>handheld/raw/t1/qd1_t2d0/classic/animation_player.yaml · planner/animation/rigid/idle/hold/gravity_comp</code>；<code>action_setting.yaml · BIPED_LOCOMOTION_WBC</code>。</p>
+  <p><b>WBC 自身：</b><code>bi_wbc_run.yaml</code> 的机器人增益前六关节为 1.0/0.5/0.5，arm_drag 另有 kp=[4,2,4]、kd=0.2、t=[1,0.5,1]×2。<code>t</code> 的确切物理语义未由注释定义，不能直接写成已证实的前馈力矩。Gimbal 的 <code>arm_compliance</code> 注释则明确写：拖拽生效时牵引手重力补偿浮动，相机手保持刚性；kp=[4,2,4]、kd=0.2、gravity_scale=0.6、clip_tau=1.0 N·m、rest_return_rate=0.5 rad/s。</p>
+
+  <h3>1.6 只复刻判定的最小实现集</h3>
+  <ol>
+    <li><b>输入信号：</b>左右臂 6 个关节的 q/dq；左右手端在 BASELINK 下的位姿（若无直接末端测量，则由关节 q 做 FK）；后轮关节 position/velocity；可读取的 joint effort（是否用于 held 需实验）。</li>
+    <li><b>逐手状态：</b>left/right 各自的 candidate、confirmed、masked；合并输出 UNKNOWN / BOTH_NOT_HELD / LEFT_HELD_ONLY / RIGHT_HELD_ONLY / BOTH_HELD。</li>
+    <li><b>柔顺配置：</b>每只手可独立设 kp/kd、重力补偿、力矩限幅、回位速度；相机手可屏蔽检测并保持刚性。</li>
+    <li><b>检测参数：</b>roll deadzone、pitch 上下偏差、手端 z 阈值、wheel/push 阈值、逐通道确认帧数和释放滞回。</li>
+    <li><b>速度解算：</b>roll→yaw、Δz→vx、push→vx、轮端回馈；各通道独立限幅。</li>
+    <li><b>状态与接口：</b>held_state 对外发布；和 drag_control_active 分开记录；任务准入规则可消费 held_state。</li>
+    <li><b>安全：</b>唯一上肢写者、速度源仲裁、command TTL、限速/加速度、跌倒/急停抢占和退出归位。</li>
+  </ol>
+</div>
+
+<div class="sheet" id="q2">
+  <div class="section-no">PART 2 / 3 · Q2</div>
+  <h2>Q2｜具体切换流程？要单独进入牵手模式吗？准入准出怎么定？</h2>
+  <p class="answer">一句话结论：动作层先进入支持 arm_drag 的双足动作；牵手检测在动作内部变化，不需要再切一个“牵手 Action”。</p>
+  <p class="source">核心证据：<code>handheld/raw/t1/qd1_t2d0/action_ruler.yaml</code>；<code>action_setting.yaml</code>；<code>McAction.idl</code>；<code>raw/logs/uc3_state_timeline.csv</code>。</p>
+
+  <h3>2.1 准入：哪些动作真正支持</h3>
+  <table>
+    <thead><tr><th>当前状态 / 动作</th><th>arm_drag</th><th>能否作为牵手入口</th><th>原因</th></tr></thead>
+    <tbody>
+      <tr><td>102 QUADRUPED_LOCOMOTION_DEFAULT</td><td>无</td><td><span class="tag w">不支持</span></td><td>quad_walk 无 arm_drag；动作图不允许 102 直接到 300。</td></tr>
+      <tr><td>10 / 11 Q→B</td><td>变形 Runner</td><td><span class="tag gray">过渡态</span></td><td>它们的 next_actions 指向 300；不是牵手控制态。</td></tr>
+      <tr><td>300 BIPED_LOCOMOTION_WBC</td><td>enable=true</td><td><span class="tag s">支持</span></td><td>配置含 arm_drag；模型 command 三维。</td></tr>
+      <tr><td>303 BIPED_GIMBAL</td><td>enable=true</td><td><span class="tag s">支持</span></td><td>复用 WBC ArmDragLocomotion；相机手可屏蔽，另一手牵引。</td></tr>
+      <tr><td>202 BIPED_LOCOMOTION_DEFAULT</td><td>无</td><td><span class="tag w">未配置</span></td><td>bi_walk 无 arm_drag，前六关节 kp=30。</td></tr>
+      <tr><td>201 BIPED_STAND_DEFAULT</td><td>无</td><td><span class="tag w">未证实</span></td><td>动作图允许它进入 300，但没有 arm_drag 配置本身。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 动作图与 Runner 子状态：两套状态机</h3>
+  <div class="svgbox">
+    <svg viewBox="0 0 960 360" role="img" aria-label="动作层与Runner内部状态双层图">
+      <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#58728d" stroke-width="1.4"/></marker></defs>
+      <text x="22" y="24" font-size="14" font-weight="700" fill="#1d3c5c">A · Action 层（动作图）</text>
+      <rect x="20" y="40" width="180" height="58" rx="9" class="bblue"/>
+      <text x="110" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#21496d">102 四足行走</text>
+      <text x="110" y="83" text-anchor="middle" font-size="11" fill="#385d7e">无 arm_drag</text>
+      <path d="M200 69 H275" class="arrow" marker-end="url(#arr2)"/>
+      <rect x="280" y="40" width="190" height="58" rx="9" class="bamber"/>
+      <text x="375" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#80570f">10 / 11 变形</text>
+      <text x="375" y="83" text-anchor="middle" font-size="11" fill="#80570f">Q→B runner</text>
+      <path d="M470 69 H545" class="arrow" marker-end="url(#arr2)"/>
+      <rect x="550" y="40" width="190" height="58" rx="9" class="bgreen"/>
+      <text x="645" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#145b3c">300 WBC</text>
+      <text x="645" y="83" text-anchor="middle" font-size="11" fill="#286d4d">arm_drag enabled</text>
+      <path d="M740 69 H815" class="arrow" marker-end="url(#arr2)"/>
+      <rect x="820" y="40" width="120" height="58" rx="9" class="bblue"/>
+      <text x="880" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#21496d">303 Gimbal</text>
+      <text x="880" y="83" text-anchor="middle" font-size="10" fill="#385d7e">另一支持动作</text>
+      <text x="22" y="145" font-size="14" font-weight="700" fill="#1d3c5c">B · 300 / 303 Runner 内部（重构，不是源码）</text>
+      <rect x="20" y="165" width="160" height="70" rx="9" class="box"/>
+      <text x="100" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#273e56">IDLE</text>
+      <text x="100" y="211" text-anchor="middle" font-size="11" fill="#526477">Runner 已使能</text>
+      <path d="M180 200 H215" class="arrow" marker-end="url(#arr2)"/>
+      <rect x="220" y="165" width="160" height="70" rx="9" class="bamber"/>
+      <text x="300" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#80570f">CANDIDATE</text>
+      <text x="300" y="211" text-anchor="middle" font-size="11" fill="#80570f">信号越阈 / 计数</text>
+      <path d="M380 200 H415" class="arrow" marker-end="url(#arr2)"/>
+      <rect x="420" y="165" width="160" height="70" rx="9" class="bgreen"/>
+      <text x="500" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#145b3c">ACTIVE</text>
+      <text x="500" y="211" text-anchor="middle" font-size="11" fill="#286d4d">速度通道输出</text>
+      <path d="M580 200 H615" class="arrow" marker-end="url(#arr2)"/>
+      <rect x="620" y="165" width="160" height="70" rx="9" class="bamber"/>
+      <text x="700" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#80570f">DECAY</text>
+      <text x="700" y="211" text-anchor="middle" font-size="11" fill="#80570f">速度衰减 / 回位</text>
+      <path d="M780 200 H815" class="arrow" marker-end="url(#arr2)"/>
+      <rect x="820" y="165" width="120" height="70" rx="9" class="box"/>
+      <text x="880" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#273e56">IDLE</text>
+      <text x="880" y="211" text-anchor="middle" font-size="11" fill="#526477">待下一次牵引</text>
+      <path d="M500 235 V270 H100 V240" class="arrow dash" marker-end="url(#arr2)"/>
+      <text x="300" y="289" text-anchor="middle" font-size="11" fill="#526477">松手 / 条件消失后的回退路径，精确阈值 UNKNOWN</text>
+      <path d="M500 165 V125 H880 V105" class="arrow dash" marker-end="url(#arr2)"/>
+      <text x="690" y="119" text-anchor="middle" font-size="11" fill="#a43d3d">任意时刻换动作 / 变形 / 安全接管 → EXIT</text>
+      <text x="22" y="333" font-size="11" fill="#526477">Action 维持 300 时，Runner 内部状态可以变化；held on/off 不要求 Action 发生切换。</text>
+    </svg>
+  </div>
+  <p><b>动作图证据：</b>102 的 next_actions 包含 10、11，不含 300；10/11 的 next_actions 包含 300；300 的 next_actions 中 <code>BIPED_STAND_DEFAULT</code> 被注释。300 可切换到双足其它动作、Gimbal 或 B2Q。<code>DAMPING_DEFAULT</code> 只能回 <code>PASSIVE_DEFAULT</code>。</p>
+  <div class="callout">
+    <b>变形 Runner 的独立安全条件：</b><code>quad_to_bi_rotate_run.yaml</code> 配置 <code>dt=0.01 s</code>、<code>gravity_guard.threshold_deg=30</code>、<code>count_threshold=2</code>、<code>max_cycle_time=0.9</code>、<code>exit_timeout=0.5</code>。这些是 Q→B 变形过程的守护 / 周期配置，不是牵手检测阈值。UC3 中 11→300 实际耗时 4.840 s；不能把 max_cycle_time=0.9 误读为整个变形只允许 0.9 s，其具体语义未由配置解释。
+  </div>
+
+  <h3>2.3 是否有显式“进入牵手”接口</h3>
+  <ul>
+    <li><b>没有牵手 Action：</b><code>McAction.idl</code> 无双足 handheld/arm_drag 枚举；107 是四足握手动作。</li>
+    <li><b>有动作入口：</b><code>SetMcAction.srv</code> 接受 McActionCommand，可以请求进入 300 或 303；它不是牵手专用入口。</li>
+    <li><b>自动变化：</b>UC3 在 300 内多次置位 / 清零 held_state，action_desc 没变。可确认对外 held 状态会自动变化；不能仅凭此证明速度解算一定已经输出。</li>
+    <li><b>待机牵 vs 行走中牵：</b>如果“待机”仍指 300 Runner 正在运行但速度为零，检测可能仍工作；但日志没有 <code>is_moving</code>、步态相位和速度字段，无法证明待机与行走等价。若当前动作是 201 或 202，则没有对应 arm_drag 配置证据。</li>
+  </ul>
+
+  <h3>2.4 UC3 真机时间线（2026-10-28）</h3>
+  <div class="svgbox">
+    <svg viewBox="0 0 1000 390" role="img" aria-label="UC3 held 状态时间线">
+      <text x="20" y="24" font-size="14" font-weight="700" fill="#1d3c5c">14:35–14:41 · action / held / follow_state</text>
+      <line x1="120" y1="70" x2="940" y2="70" stroke="#b4c1ce" stroke-width="2"/>
+      <g font-size="11" fill="#526477">
+        <text x="120" y="54" text-anchor="middle">14:35</text><text x="257" y="54" text-anchor="middle">14:36</text>
+        <text x="393" y="54" text-anchor="middle">14:37</text><text x="530" y="54" text-anchor="middle">14:38</text>
+        <text x="667" y="54" text-anchor="middle">14:39</text><text x="803" y="54" text-anchor="middle">14:40</text>
+        <text x="940" y="54" text-anchor="middle">14:41</text>
+      </g>
+      <g stroke="#d5dde5" stroke-width="1">
+        <line x1="120" y1="65" x2="120" y2="330"/><line x1="257" y1="65" x2="257" y2="330"/>
+        <line x1="393" y1="65" x2="393" y2="330"/><line x1="530" y1="65" x2="530" y2="330"/>
+        <line x1="667" y1="65" x2="667" y2="330"/><line x1="803" y1="65" x2="803" y2="330"/>
+        <line x1="940" y1="65" x2="940" y2="330"/>
+      </g>
+      <text x="20" y="112" font-size="12" font-weight="700" fill="#1d3c5c">Action</text>
+      <rect x="152" y="91" width="11" height="28" rx="3" fill="#d49a37"/>
+      <text x="169" y="110" font-size="11" fill="#80570f">11</text>
+      <rect x="163" y="91" width="751" height="28" rx="4" fill="#dce9f5" stroke="#7b9dbd"/>
+      <text x="540" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#21496d">300 · BIPED_LOCOMOTION_WBC（action_desc 持续不变）</text>
+      <text x="20" y="166" font-size="12" font-weight="700" fill="#1d3c5c">follow_state</text>
+      <line x1="120" y1="153" x2="940" y2="153" stroke="#b4c1ce" stroke-width="2"/>
+      <line x1="283" y1="137" x2="283" y2="173" stroke="#a43d3d" stroke-width="2"/>
+      <circle cx="283" cy="153" r="6" fill="#a43d3d"/>
+      <text x="294" y="146" font-size="11" fill="#a43d3d">14:36:11.389 · 0→1</text>
+      <text x="294" y="165" font-size="10" fill="#8d4b47">比首次 held 早 72.816 s</text>
+      <text x="20" y="220" font-size="12" font-weight="700" fill="#1d3c5c">held</text>
+      <line x1="120" y1="210" x2="940" y2="210" stroke="#b4c1ce" stroke-width="2"/>
+      <rect x="450" y="194" width="55" height="31" rx="5" fill="#3c9b69"/>
+      <rect x="738" y="194" width="35" height="31" rx="5" fill="#3c9b69"/>
+      <rect x="780" y="194" width="87" height="31" rx="5" fill="#3c9b69"/>
+      <rect x="908" y="194" width="4" height="31" rx="2" fill="#3c9b69"/>
+      <g font-size="10" fill="#145b3c">
+        <text x="477" y="188" text-anchor="middle">24.429 s</text>
+        <text x="755" y="188" text-anchor="middle">15.234 s</text>
+        <text x="823" y="188" text-anchor="middle">38.539 s</text>
+        <text x="896" y="188" text-anchor="middle">开放</text>
+      </g>
+      <g font-size="10" fill="#fff" font-weight="700">
+        <text x="477" y="214" text-anchor="middle">R</text><text x="755" y="214" text-anchor="middle">R</text>
+        <text x="823" y="214" text-anchor="middle">R</text><text x="896" y="214" text-anchor="middle">R</text>
+      </g>
+      <text x="20" y="270" font-size="12" font-weight="700" fill="#1d3c5c">form</text>
+      <rect x="165" y="251" width="749" height="25" rx="4" fill="#eaf6ef" stroke="#71b18c"/>
+      <text x="540" y="268" text-anchor="middle" font-size="11" fill="#286d4d">form=2（双足）</text>
+      <g font-size="11" fill="#526477">
+        <text x="120" y="315">11→300：4.840 s</text>
+        <text x="390" y="315">300→首次 held：125.383 s</text>
+        <text x="700" y="315">hand_held=3：RIGHT_HELD_ONLY</text>
+      </g>
+      <text x="20" y="350" font-size="11" fill="#526477">R = hand_held 3（右手单牵）。第四段在日志结束前只观察到开始，README 记载约 1.7 s，不能视为完整区间。</text>
+      <text x="20" y="371" font-size="11" font-weight="700" fill="#a43d3d">注意：00_READ_ME_FIRST 的“FLW 与首次 held 同时变化”与 CSV 冲突；本图采用原始 CSV 时间。</text>
+    </svg>
+  </div>
+  <table>
+    <thead><tr><th>事件</th><th>时刻</th><th>可证明的内容</th></tr></thead>
+    <tbody>
+      <tr><td>进入变形动作 11</td><td>14:35:13.982</td><td>当前动作由四足行走切到 Q→B Rotate。</td></tr>
+      <tr><td>落位 WBC 300</td><td>14:35:18.822</td><td>进入支持 arm_drag 的动作；11→300 用时 4.840 s。</td></tr>
+      <tr><td>form=2</td><td>14:35:19.966</td><td>日志报告双足形态。</td></tr>
+      <tr><td>hand_held=1</td><td>14:35:24.716</td><td>BOTH_NOT_HELD；表示两手确认未牵，不是 UNKNOWN。</td></tr>
+      <tr><td>follow_state 0→1</td><td>14:36:11.389</td><td>CSV 的变化早于首次 held 72.816 s。状态 1=未发现目标来自二手文档说明。</td></tr>
+      <tr><td>首次 held</td><td>14:37:24.205</td><td><code>is_held=true</code>；6 ms 后记录 <code>hand_held=3</code>。日志字段逐行 dump，不代表真实中间态。</td></tr>
+      <tr><td>首次松开</td><td>14:37:48.634</td><td><code>is_held=false</code>；之后 hand_held 从 3 回到 1。</td></tr>
+      <tr><td>后续 on/off</td><td>14:39:30.427 / 14:39:45.661；14:40:02.221 / 14:40:40.760</td><td>动作仍为 300，held 反复变化。</td></tr>
+      <tr><td>最后一次 on</td><td>14:40:46.385</td><td>日志结束前仍为 held；没有完整松开事件。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout danger">
+    <b>UC3 时间冲突：</b>CSV 中 follow_state 0→1 是 14:36:11.389，首次 held 是 14:37:24.205；差 72.816 s。README 声称 <code>uc3_follow_window.log</code> 含 [FLW] 状态变化，但实际摘录没有 [FLW] 行。应以 CSV 的时间戳为准，不能写成“牵手遮挡相机导致目标丢失”。
+  </div>
+
+  <h3>2.5 held_state 与 drag_active 是否相同</h3>
+  <p><b>结论：[未知]</b>。T1D5 WBC 的 <code>drag_count_threshold:10</code> 注释称“某只手连续满足触发条件且计数大于该值才上报”，这说明“内部满足条件”和“对外上报”至少在概念上可能分开。它没有证明速度命令也等这个计数。</p>
+  <ul>
+    <li>可能 A：同一 per-hand 检测器产生 drag_active；held_state 经过额外计数后发布。</li>
+    <li>可能 B：held_state 由独立 effort/current 检测器产生；速度解算由关节姿态与手端位移产生。</li>
+    <li>UC3 只有 held_state，没有 drag_active、vx、yaw，因此不能判定哪种正确。</li>
+  </ul>
+
+  <h3>2.6 保持、释放与异常退出</h3>
+  <table>
+    <thead><tr><th>事件</th><th>可见配置</th><th>能下的结论</th><th>未知点</th></tr></thead>
+    <tbody>
+      <tr><td>松手 / 释放</td><td><code>push_release_decel=0.6</code>、<code>push_stop_threshold=0.05</code></td><td>推背通道有释放减速和停止阈值。</td><td>不能把它们直接当作所有手牵释放的判据；arm_drag 的通用 release debounce 未见。</td></tr>
+      <tr><td>手臂回位</td><td>Gimbal <code>arm_compliance.rest_return_rate=0.5 rad/s</code></td><td>Gimbal 柔顺手臂有回 default 目标的限速配置。</td><td>仅 Gimbal 明确配置；WBC 是否同样回位未知。</td></tr>
+      <tr><td>user_arm 释放</td><td>Gimbal <code>user_arm.release_confirm_frames=40</code></td><td>这是 user_arm 手臂控制的释放确认。</td><td>它不在 arm_drag 段，不能当作牵手释放的 40 帧滞回。</td></tr>
+      <tr><td>换 Action</td><td>300 的 next_actions 不含独立牵手退出边。</td><td>离开支持动作，arm_drag 运行条件随之消失。</td><td>内部清零顺序、退出平滑未知。</td></tr>
+      <tr><td>变形</td><td>300 可去 BIPED_TO_QUADRUPED / ROTATE。</td><td>动作层退出到 B2Q 变形。</td><td>手臂所有权交接和 held_state 清零时刻未知。</td></tr>
+      <tr><td>跌倒</td><td>300 在 monitored_actions_biped；biped_fall_count=3、fall_delta=60°；gyro 通道阈值 6 rad/s、软阈值 48°、计数 3；foot_relative_guard 连续 20 次。</td><td>牵手不解除跌倒保护；action_state 的 secure_action 是 DAMPING_DEFAULT。</td><td>具体优先级和关节命令清空时序需要真机测量。</td></tr>
+      <tr><td>急停</td><td>action_ruler common_rules 允许所有 Action 切到 PASSIVE / DAMPING；AmRequest 有 REASON_EMERGENCY_STOP=52。</td><td>有全局安全出口；DAMPING 不是牵手模式。</td><td>急停触发源和硬件链路细节不在本次资料中。</td></tr>
+      <tr><td>指令超时</td><td><code>cmd_guard.expiration_time_ms=200</code></td><td>存在 200 ms 指令过期保护。</td><td>arm_drag 内部 command 是否经过同一 guard 未证实。</td></tr>
+      <tr><td>300 回站立</td><td>300 的 next_actions 中 <code>BIPED_STAND_DEFAULT</code> 被注释。</td><td>不存在 300→201 的直接边。</td><td>为什么注释、是否经其它 Action 间接回站立，不能由此断定。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.7 任务门控与视觉 / 摇杆仲裁</h3>
+  <div class="two-col">
+    <div>
+      <h4>held_state 的对外接口</h4>
+      <ul>
+        <li><code>UNKNOWN=0</code></li><li><code>BOTH_NOT_HELD=1</code></li>
+        <li><code>LEFT_HELD_ONLY=2</code></li><li><code>RIGHT_HELD_ONLY=3</code></li><li><code>BOTH_HELD=4</code></li>
+      </ul>
+      <p><code>is_held</code>：至少一只手确认被牵为 true；两手均未牵或组合状态 UNKNOWN 时为 false。UNKNOWN 不等于 BOTH_NOT_HELD。</p>
+      <p>该消息出现在 <code>McCommonState</code> 和 <code>InteractionState</code>。02_CONTEXT_BRIEF 声称 50 Hz，但本次读取的 IDL 只定义字段，没有发布频率；需要用 topic 时间戳实测。</p>
+    </div>
+    <div>
+      <h4>任务规则</h4>
+      <p>9 份规则写有 <code>allow_held_state:false</code>：</p>
+      <p>posture、whole_body、upper_body、rc_gyro、rc_joystick、motion_teach、motion_record、motion_playback、factory_reset。</p>
+      <p><code>AmRequest.srv</code> 定义 <code>REASON_HELD=41</code>。这是拒绝原因枚举；不能据此证明每条规则的所有拒绝路径都返回 41。</p>
+      <p><code>follow.yaml</code> 没有 <code>allow_held_state:false</code>，所以它没有在准入条件中主动禁止 held。</p>
+    </div>
+  </div>
+  <p><b>注意：</b>这些字段位于任务 precondition，首先说明任务进入时如何检查 held；没有证据证明 held 变化会自动取消一个已经运行的任务。</p>
+  <h4>输入源仲裁</h4>
+  <table>
+    <thead><tr><th>通道</th><th>接口 / 配置</th><th>结论</th></tr></thead>
+    <tbody>
+      <tr><td>视觉跟随</td><td><code>SetMcInputSource</code> 可 ADD/MODIFY/DELETE/DISABLE/ENABLE 输入源；<code>McInputSource</code> 有 name、priority、timeout；<code>McLocomotionVelocity</code> 有 source、forward/lateral/angular_velocity。</td><td>外部速度源有输入源管理机制；它与 arm_drag 内部命令是覆盖、叠加还是互斥，UNKNOWN。</td></tr>
+      <tr><td>摇杆</td><td><code>joystick_cooldown_frames=250</code>，注释明确“摇杆活动后禁止推背”。</td><td>约 2.5 s 冷却针对推背；不能扩大解释成所有 arm_drag 通道都被摇杆屏蔽。</td></tr>
+      <tr><td>TTL</td><td><code>cmd_guard.expiration_time_ms=200</code>。</td><td>存在 200 ms 过期保护；内部 drag 是否走同一命令路径需要实验。</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="sheet" id="q3">
+  <div class="section-no">PART 3 / 3 · Q3</div>
+  <h2>Q3｜具体怎么解算速度？逐项拆开</h2>
+  <p class="answer">一句话结论：最可能是上肢关节形变映射为 yaw / vx，推背和轮端状态补充速度，再经限幅与加速度整形写入策略 command；精确公式无法从 YAML 唯一确定。</p>
+  <p class="source">核心证据：<code>handheld/raw/t1/qd1_t2d0/rl/bi_wbc_run.yaml · arm_drag/command_scales/WalkConfig</code>；<code>bi_gimbal.yaml</code>；<code>model_io.txt</code>；<code>obs_layout.csv</code>；<code>JointState.idl</code>。</p>
+
+  <h3>3.1 信号流</h3>
+  <div class="svgbox">
+    <svg viewBox="0 0 980 410" role="img" aria-label="牵手速度解算信号流">
+      <defs><marker id="arr3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#58728d" stroke-width="1.4"/></marker></defs>
+      <rect x="20" y="28" width="210" height="75" rx="9" class="bblue"/>
+      <text x="125" y="51" text-anchor="middle" font-size="14" font-weight="700" fill="#21496d">HAL 关节状态</text>
+      <text x="125" y="73" text-anchor="middle" font-size="11" fill="#385d7e">arm q / dq / effort</text>
+      <text x="125" y="90" text-anchor="middle" font-size="10" fill="#385d7e">wheel position / velocity / effort</text>
+      <path d="M230 65 H265" class="arrow" marker-end="url(#arr3)"/>
+      <rect x="270" y="28" width="205" height="75" rx="9" class="bgreen"/>
+      <text x="372" y="51" text-anchor="middle" font-size="14" font-weight="700" fill="#145b3c">几何与偏差</text>
+      <text x="372" y="73" text-anchor="middle" font-size="11" fill="#286d4d">roll / pitch / FK(hand).z</text>
+      <text x="372" y="90" text-anchor="middle" font-size="10" fill="#286d4d">BASELINK：x 上，z 前后</text>
+      <path d="M475 65 H510" class="arrow" marker-end="url(#arr3)"/>
+      <rect x="515" y="28" width="195" height="75" rx="9" class="bamber"/>
+      <text x="612" y="51" text-anchor="middle" font-size="14" font-weight="700" fill="#80570f">死区 / 确认</text>
+      <text x="612" y="73" text-anchor="middle" font-size="11" fill="#80570f">roll 0.17 · Δz 0.24/0.30</text>
+      <text x="612" y="90" text-anchor="middle" font-size="10" fill="#80570f">5 / 50 / 100 帧分属不同通道</text>
+      <path d="M710 65 H745" class="arrow" marker-end="url(#arr3)"/>
+      <rect x="750" y="28" width="210" height="75" rx="9" class="bblue"/>
+      <text x="855" y="51" text-anchor="middle" font-size="14" font-weight="700" fill="#21496d">速度候选</text>
+      <text x="855" y="73" text-anchor="middle" font-size="11" fill="#385d7e">yaw / vx / push</text>
+      <text x="855" y="90" text-anchor="middle" font-size="10" fill="#385d7e">ka/kb、wheel 回路 UNKNOWN</text>
+      <path d="M855 103 V145" class="arrow" marker-end="url(#arr3)"/>
+      <rect x="630" y="150" width="330" height="78" rx="9" class="bamber"/>
+      <text x="795" y="174" text-anchor="middle" font-size="14" font-weight="700" fill="#80570f">速度整形</text>
+      <text x="795" y="196" text-anchor="middle" font-size="11" fill="#80570f">drag clamp · acc_x / acc_yaw · xlim_with_yaw</text>
+      <text x="795" y="214" text-anchor="middle" font-size="10" fill="#80570f">bias · cmd_guard；顺序未证实</text>
+      <path d="M630 189 H475" class="arrow" marker-end="url(#arr3)"/>
+      <rect x="270" y="150" width="200" height="78" rx="9" class="bgreen"/>
+      <text x="370" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#145b3c">Command 编码</text>
+      <text x="370" y="197" text-anchor="middle" font-size="11" fill="#286d4d">command[46..48]</text>
+      <text x="370" y="214" text-anchor="middle" font-size="10" fill="#286d4d">精确通道顺序 UNKNOWN</text>
+      <path d="M270 189 H230" class="arrow" marker-end="url(#arr3)"/>
+      <rect x="20" y="150" width="205" height="78" rx="9" class="bblue"/>
+      <text x="122" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#21496d">策略输入</text>
+      <text x="122" y="197" text-anchor="middle" font-size="11" fill="#385d7e">obs[1,49] + history[1,490]</text>
+      <text x="122" y="214" text-anchor="middle" font-size="10" fill="#385d7e">ONNX 输出 action[1,14]</text>
+      <rect x="20" y="280" width="940" height="88" rx="9" fill="#f4f7fa" stroke="#cbd6e0"/>
+      <text x="42" y="306" font-size="13" font-weight="700" fill="#334d68">证据边界</text>
+      <text x="42" y="330" font-size="12" fill="#526477">策略没有 force / torque / held 输入；HAL JointState 有 effort 字段，但 arm_drag 是否使用它没有一手算法证据。</text>
+      <text x="42" y="351" font-size="12" fill="#526477">FK 是从“末端位移阈值以米表示”推得的可能实现；也可能使用简化运动学映射，源码未知。</text>
+    </svg>
+  </div>
+
+  <h3>3.2 坐标系和观测量</h3>
+  <ul>
+    <li>双足形态下 FL/FR 的六个关节是两条手臂：HIP_ROLL、HIP_PITCH、KNEE；RL/RR 为腿和轮。</li>
+    <li><code>BASELINK</code>：x 向上，z 为前后；手往前伸对应 +z。这个轴向由 security_guard 的 foot_relative_guard 注释直接支持。</li>
+    <li><code>forward_pos_threshold</code> 的注释明确为“手端前向位移阈值（BASELINK z, m）”。若输入只有关节 q，则需要 FK 或等价的运动学映射得到手端 z；没有证据证明内部一定调用完整 URDF FK。</li>
+    <li><code>McAction</code> 策略观测中 pos 12 维、vel 14 维；策略输入不含独立手端位置字段。arm_drag 可能在策略前处理层另算末端位移。</li>
+    <li>JointState 有 position、velocity、effort；effort 的单位没有在 IDL 中说明。它不是独立六维 F/T 传感器。</li>
+  </ul>
+
+  <h3>3.3 转向：roll → yaw</h3>
+  <table>
+    <thead><tr><th>字段</th><th>WBC T2D0</th><th>Gimbal T2D0</th><th>含义 / 证据</th></tr></thead>
+    <tbody>
+      <tr><td><code>deadzone_roll_threshold</code></td><td>0.17 rad</td><td>0.17 rad</td><td>死区；Gimbal 注释明确低于此不转。</td></tr>
+      <tr><td><code>roll_threshold</code></td><td>0.2 rad</td><td>0.3 rad</td><td>持续贴近该角后进入持续加速转圈。</td></tr>
+      <tr><td><code>yaw_spin_confirm_frames</code></td><td>5</td><td>5</td><td>100 Hz 下 50 ms。</td></tr>
+      <tr><td><code>yaw_spin_accel</code></td><td>0.8 rad/s²</td><td>2.0 rad/s²</td><td>持续转圈加速度。</td></tr>
+      <tr><td><code>yaw_vel_scale_kp</code></td><td>20.0</td><td>10.0</td><td>比例增益；按背景字段解释为 1/s，仍是参数语义推断。</td></tr>
+      <tr><td><code>yaw_vel_scale_kd</code></td><td>0.4</td><td>0.8</td><td>微分增益；确切微分量和单位未给出。</td></tr>
+      <tr><td><code>yaw_vel</code></td><td>1.2</td><td>未配置</td><td>字段名像角速度基准；公式位置未知。</td></tr>
+      <tr><td><code>drag_yaw_min/max</code></td><td>±3.0</td><td>±1.5</td><td>拖拽专用角速度限幅。</td></tr>
+    </tbody>
+  </table>
+  <p><b>可支持的结构：</b>死区外按 roll 的方向和幅度产生 yaw 候选，kp/kd 表示可能的 PD 型映射；持续超过 roll_threshold 一段时间后进入 spin 加速分支。WBC 注释还写“右负左正”。</p>
+  <pre>e_roll = q_roll - q_roll_default
+
+if abs(e_roll) &lt;= 0.17:
+    yaw_candidate = 0
+else:
+    # [推断] PD-like：确切微分量、符号和 yaw_vel 的作用未知
+    yaw_candidate = sign(e_roll) * Kp * (abs(e_roll) - 0.17) + Kd * e_roll_dot
+
+# [证据] roll_threshold + yaw_spin_confirm_frames + yaw_spin_accel
+# [未知] spin 加速度是叠加、替代还是单独积分
+yaw_candidate = clamp(yaw_candidate, -yaw_limit, yaw_limit)</pre>
+
+  <h3>3.4 前后：手端 Δz → vx</h3>
+  <table>
+    <thead><tr><th>版本 / Runner</th><th>增益写法</th><th>前向阈值</th><th>确认帧</th><th>速度限幅</th></tr></thead>
+    <tbody>
+      <tr><td>T2D0 WBC</td><td><code>bx_qz_cmd_ka=0.1</code>；<code>kb=0.01</code></td><td>0.24 m</td><td>100</td><td>drag_x ±1.4 m/s</td></tr>
+      <tr><td>T1D5 WBC</td><td><code>bx_qz_cmd_kp=3.14</code>；注释掉 3.56，旁注 1.5 m/s</td><td>0.30 m</td><td>100</td><td>未单独配置 drag_x</td></tr>
+      <tr><td>T2D0 Gimbal</td><td><code>ka=3.14</code>；<code>kb=17.5</code></td><td>0.30 m</td><td>100</td><td>drag_x ±1.0 m/s</td></tr>
+      <tr><td>T1D5 Gimbal</td><td><code>ka=3.14</code>；<code>kb=17.5</code></td><td>0.30 m</td><td>100</td><td>drag_x ±1.0 m/s</td></tr>
+    </tbody>
+  </table>
+  <p><b>能确定：</b>位移阈值以下不触发前进/后退；连续 100 帧满足后才下发 x_cmd。T2D0 WBC 的 YAML 数值为 100 帧，但注释写“300 帧约 3 s”，存在算术冲突；按字段值和 dt=0.01 s，应为 1 s。</p>
+  <p><b>不能确定：</b><code>ka/kb</code> 是位置/速度 PD、滤波系数、积分项还是其它组合。T2D0 WBC 的 0.1/0.01 与 Gimbal 的 3.14/17.5 相差很大，不能用同一公式硬套。</p>
+
+  <h3>3.5 推背与轮端回馈</h3>
+  <table>
+    <thead><tr><th>参数</th><th>WBC T2D0</th><th>Gimbal T2D0</th><th>单位 / 解释</th></tr></thead>
+    <tbody>
+      <tr><td><code>push_wheel_threshold</code></td><td>0.5</td><td>5.0</td><td>UNKNOWN；可能是轮角/速度，也可能是 effort/力矩门槛。</td></tr>
+      <tr><td><code>push_accel_kp</code> / <code>push_decel_kp</code></td><td>3.0 / 3.0</td><td>3.0 / 3.0</td><td>加速 / 减速增益，单位未知。</td></tr>
+      <tr><td><code>push_vel_max</code></td><td>1.4</td><td>1.4</td><td>按速度字段理解为 m/s。</td></tr>
+      <tr><td><code>push_release_decel</code></td><td>0.6</td><td>0.6</td><td>释放减速；按命名推测为 m/s²，原配置未标单位。</td></tr>
+      <tr><td><code>push_stop_threshold</code></td><td>0.05</td><td>0.05</td><td>按命名推测为 m/s。</td></tr>
+      <tr><td><code>push_confirm_frames</code></td><td>50</td><td>50</td><td>100 Hz 下 0.5 s。</td></tr>
+      <tr><td><code>wheel_pos_threshold</code></td><td>0.02</td><td>0.02</td><td>按轮关节 position 推测为 rad；0.02 rad × 0.07 m 轮半径约 1.4 mm。</td></tr>
+      <tr><td><code>wheel_cmd_reduce_kp</code> / <code>wheel_cmd_rise_kp</code></td><td>3.0 / 3.0</td><td>18.0 / 10.0</td><td>“收 / 加”命令增益；实际误差定义和作用方向未知。</td></tr>
+      <tr><td><code>wheel_decel_reset_threshold</code></td><td>0.1</td><td>0.2</td><td>复位门槛；单位未知。</td></tr>
+    </tbody>
+  </table>
+  <p><b>轮端回路判断：</b>字段组合更像一个以轮端状态为输入的反馈/修正环，而不是单纯的手端位移前馈；但仅凭字段名无法判断它反馈的是轮角积分、轮速、effort 还是某种混合量，也无法确定 rise/reduce 的正负方向。</p>
+
+  <h3>3.6 速度整形与 Command 编码</h3>
+  <table>
+    <thead><tr><th>字段</th><th>WBC T2D0</th><th>Gimbal T2D0</th><th>可确认的作用</th></tr></thead>
+    <tbody>
+      <tr><td><code>acc_x</code> / <code>acc_x_accel</code></td><td>1.0 / 1.0</td><td>1.0 / 1.0</td><td>配置注释明确为 x 减速 / 加速加速度，m/s²。</td></tr>
+      <tr><td><code>acc_yaw</code></td><td>3.0</td><td>3.0</td><td>角速度加速度限制，rad/s²。</td></tr>
+      <tr><td><code>xlim_with_yaw</code></td><td>0.3</td><td>0.0</td><td>名称表示转向时限制前进；函数形式未知。</td></tr>
+      <tr><td><code>x_acc_clip_scale</code></td><td>0.5</td><td>未设</td><td>加速度裁剪比例；应用顺序未知。</td></tr>
+      <tr><td><code>bias_vx</code> / <code>bias_dyaw</code></td><td>-0.02 / -0.018</td><td>0 / 0</td><td>速度偏置；按字段名分别理解为 m/s、rad/s，仍需实测确认。</td></tr>
+      <tr><td><code>drag_x_min/max</code></td><td>±1.4</td><td>±1.0</td><td>拖拽前后速度限幅。</td></tr>
+      <tr><td><code>drag_yaw_min/max</code></td><td>±3.0</td><td>±1.5</td><td>拖拽角速度限幅。</td></tr>
+      <tr><td><code>cmd_guard.expiration_time_ms</code></td><td>200</td><td>200</td><td>指令过期保护；arm_drag 是否经过它未知。</td></tr>
+      <tr><td><code>dyaw</code></td><td>1.2</td><td>1.2</td><td>command scale 配置，不等于 yaw 最大值。</td></tr>
+      <tr><td><code>height</code></td><td>0.0</td><td>0.0</td><td>高度命令缩放为 0。</td></tr>
+      <tr><td><code>obs_scales.lin_vel</code></td><td>2.0</td><td>2.0</td><td>线速度观测缩放。</td></tr>
+      <tr><td><code>obs_clip</code> / history</td><td>20 / 10 帧</td><td>20 / 10 帧</td><td>观测裁剪和历史堆叠；49×10=490。</td></tr>
+    </tbody>
+  </table>
+  <p><b>顺序：</b>字段支持“解算→限幅→加速度整形→偏置→编码→策略”的可能链路，但 YAML 没有完整执行顺序。<code>xlim_with_yaw</code> 的函数形式、bias 是在 ramp 前还是后、drag clamp 在 accel 前还是后、cmd_guard 是否包住内部 drag 输出，全部标为 UNKNOWN。</p>
+
+  <h3>3.7 obs[46..48] 的语义</h3>
+  <ul>
+    <li>ONNX：<code>observations[1,49]</code>、<code>observation_history[1,490]</code>、<code>action[1,14]</code>。</li>
+    <li>WBC <code>obs_index.command=46</code>，因此 command 占 46、47、48 三个维度；<code>obs_layout.csv</code> 将其记为 command(3)。</li>
+    <li>配置含 cmd_x 上下限、dyaw scale 和 height scale；因此它很可能是前进、转向和高度相关的三通道，但具体顺序没有在本次读取的 YAML/IDL 中逐维定义。</li>
+    <li>策略没有 force / torque / hand-held 输入。JointState.effort 可能供 Runner 侧使用，但不会因此自动进入 ONNX。</li>
+  </ul>
+
+  <h3>3.8 数值例子：手前伸 0.3 m、roll 偏 0.2 rad</h3>
+  <div class="grid two">
+    <div class="card soft">
+      <h4>转向量级（WBC T2D0）</h4>
+      <p>假设 PD-like 公式成立，且只计算比例项：</p>
+      <pre>e = 0.20 - 0.17 = 0.03 rad
+yaw_P = 20.0 × 0.03
+      = 0.60 rad/s</pre>
+      <p>微分项 <code>0.4 × e_dot</code> 未知；若 Gimbal 的 kp=10，则比例项为 0.30 rad/s。roll_threshold=0.2，输入恰在阈值边界，是否触发持续转圈取决于比较符号和计数逻辑。</p>
+      <p>5 帧=50 ms；若 0.8 rad/s² 从零开始单独积分，50 ms 内速度增量约 0.04 rad/s。是否与 PD 项相加未知。</p>
+    </div>
+    <div class="card soft">
+      <h4>前进量级（不同版本不能混用）</h4>
+      <p>0.30 m 超过 T2D0 WBC 的 0.24 m 阈值；对 T1D5/Gimbal 的 0.30 m 阈值则正好在边界，严格比较条件未知。</p>
+      <pre>若使用 T1D5 kp=3.14 1/s：
+vx ≈ 3.14 × 0.30 = 0.942 m/s
+
+若使用注释值 3.56：
+vx ≈ 1.068 m/s
+
+若把 T2D0 WBC ka=0.1
+视为直接 P 增益：
+vx_P ≈ 0.1 × 0.30 = 0.030 m/s</pre>
+      <p>以上均为条件计算，不是实测值。T2D0 WBC 的 ka/kb 公式未知，不能给出唯一 vx。</p>
+    </div>
+  </div>
+  <p>若按 WBC <code>acc_x_accel=1.0 m/s²</code> 从 0 加速到 0.942 m/s，理想斜坡时间约 0.942 s；再加 100 帧前进确认约 1 s，合计约 1.94 s。此估算只适用于采用 3.14 增益的假设分支，不适用于 T2D0 WBC 未知的 ka/kb 分支。</p>
+
+  <h3>3.9 等效导纳：F → v 的数量级估算</h3>
+  <div class="callout warn">
+    T1 不是已证实的“力传感器直接测 F，再按 F→v 控制”。更合理的等效解释是：人力通过软臂产生形变 Δx，控制器再将 Δx 映射成速度。下面只是把这条链折算成 F→v 的等效增益。
+  </div>
+  <p>用单关节、单力臂近似：假设 pitch 关节刚度 <code>Kθ=2 N·m/rad</code>，手端有效力臂 <code>L=0.35–0.40 m</code>（这是估算假设，不是仓库参数）。</p>
+  <pre>Δx ≈ L · Δθ
+τ ≈ Kθ · Δθ
+F ≈ τ / L ≈ Kθ · Δx / L²
+
+等效手端刚度 Kx ≈ Kθ / L²
+L=0.35 m → Kx≈16.3 N/m
+L=0.40 m → Kx≈12.5 N/m
+
+Δx=0.30 m 时：
+F≈Kx·Δx≈3.75–4.90 N</pre>
+  <p>若再假设速度映射是 <code>v=Kv·Δx</code>，则等效导纳为：</p>
+  <pre>Yeq = v/F ≈ Kv / Kx
+
+若 Kv=3.14 s⁻¹：
+Yeq≈0.19–0.25 m/(N·s)
+
+若 Kv=0.1 s⁻¹：
+Yeq≈0.0061–0.0080 m/(N·s)</pre>
+  <p><b>结论：</b>可能落在约 10⁻³–10⁻¹ m/(N·s) 的宽范围，但 T2D0 WBC 的 ka/kb 语义未明，且真实 Jacobian、重力欠补、多个关节共同作用、摩擦和姿态变化都未计入。不能把这个范围当作 T1 的实测导纳。</p>
+
+  <h3>3.10 重构伪代码（不是源码）</h3>
+  <pre># 每个 arm_drag 所属 Runner 周期执行；重构模型，不是 T1 源码
+read q_arm, dq_arm, wheel_state, joint_effort
+
+for hand in [left, right]:
+    if hand.masked:
+        skip hand for drag detection
+
+    roll_delta  = q_roll[hand]  - roll_default[hand]
+    pitch_delta = q_pitch[hand] - pitch_default[hand]
+
+    # 末端位置：FK 或等价运动学映射；实现方式 UNKNOWN
+    hand_z = forward_kinematics(q_arm[hand]).z
+    dz = hand_z - hand_z_default
+
+    # 通道一：roll -> yaw
+    yaw_candidate[hand] = roll_to_yaw_candidate(roll_delta, dq_roll[hand])
+    # deadzone=0.17 rad；spin threshold=0.2/0.3；
+    # spin confirm=5；accel=0.8/2.0
+
+    # 通道二：hand z -> vx
+    if abs(dz) > forward_pos_threshold:
+        forward_counter[hand] += 1
+    else:
+        forward_counter[hand] = 0
+
+    if forward_counter[hand] >= 100:
+        vx_candidate[hand] = unknown_ka_kb_mapping(dz, dz_dot)
+
+    # 通道三：push / wheel
+    push_candidate = unknown_wheel_push_detector(wheel_state, joint_effort)
+    if push_candidate:
+        push_counter += 1
+    else:
+        push_counter = 0
+
+# held 输出与速度输出分开维护，避免先验假设二者相同
+held_state = combine_per_hand_confirmation(...)
+drag_command = combine_yaw_vx_push_wheel(...)
+drag_command = clamp_and_shape(drag_command)
+# 是否经 200 ms cmd_guard：待实验确认
+obs[46:49] = encode_command(drag_command)
+# ONNX 输入 49 维；history 490 维</pre>
+</div>
+
+<section class="sheet" id="evidence">
+  <div class="section-no">证据、反证与未知</div>
+  <h2>4｜证据强度、假设稿裁决与判别实验</h2>
+  <h3>4.1 S / M / W 证据表</h3>
+  <table>
+    <thead><tr><th>等级</th><th>证据项</th><th>能支持的结论</th><th>不能支持的结论</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag s">S</span></td><td>WBC / Gimbal YAML 中 arm_drag.enable=true；bi_walk / quad_walk 无该字段</td><td>能力配置有明确 Runner 选择性。</td><td>不能证明类实现、所有运行时分支和真实输出。</td></tr>
+      <tr><td><span class="tag s">S</span></td><td>McAction.idl、SetMcAction.srv</td><td>没有双足牵手 Action；107 是四足握手动作。</td><td>不能证明内部完全没有子状态。</td></tr>
+      <tr><td><span class="tag s">S</span></td><td>action_ruler.yaml</td><td>102→10/11→300；300 没有直接回 201；DAMPING→PASSIVE。</td><td>不能推断注释 201 的原因。</td></tr>
+      <tr><td><span class="tag s">S</span></td><td>model_io.txt / obs_layout.csv</td><td>49 obs + 490 history，14 action；command 从 46 开始；策略没有力输入。</td><td>不能说明 Runner 是否另读 JointState.effort。</td></tr>
+      <tr><td><span class="tag s">S</span></td><td>JointState.idl</td><td>HAL 消息提供 position、velocity、effort。</td><td>effort 单位、采样率、是否被 arm_drag 消费未知。</td></tr>
+      <tr><td><span class="tag s">S</span></td><td>McHandHeldState.msg / McCommonState.msg</td><td>五态及 is_held 语义；状态对外可见。</td><td>发布频率和生成算法未定义。</td></tr>
+      <tr><td><span class="tag s">S</span></td><td>UC3 CSV</td><td>held 多次变化时 action_desc 保持 300；hand_held=3。</td><td>没有速度、关节和 drag_active 中间量。</td></tr>
+      <tr><td><span class="tag s">S</span></td><td>任务规则 YAML</td><td>9 份 allow_held_state=false；follow.yaml 无该字段。</td><td>不证明运行中任务会因 held 自动中止。</td></tr>
+      <tr><td><span class="tag m">M</span></td><td>末端 z 以 m 为阈值，输入有 arm q</td><td>需要 FK 或等价运动学映射的可能性很高。</td><td>不能证明内部调用 URDF FK。</td></tr>
+      <tr><td><span class="tag m">M</span></td><td>yaw_vel_scale_kp/kd 与 roll 阈值组合</td><td>支持 PD-like roll→yaw 模型。</td><td>不能确认公式、微分信号、符号和分支合并。</td></tr>
+      <tr><td><span class="tag w">W</span></td><td>raw/docs/t1_uc3_observation.md</td><td>二手文档声称 held 估计用关节电流/力矩，视觉未发现目标。</td><td>不能替代 YAML / 源码；与 CSV 时间有冲突。</td></tr>
+      <tr><td><span class="tag w">W</span></td><td>raw/docs/t1_arch_dual_group.md</td><td>二手文档称 animation_player 以 4 ms 写六个上肢关节并覆盖。</td><td>原始 action_setting 注释有歧义，实际所有权仍需运行日志验证。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 对内部假设稿的独立裁决</h3>
+  <table>
+    <thead><tr><th>假设稿说法</th><th>裁决</th><th>修正后的表述</th></tr></thead>
+    <tbody>
+      <tr><td>牵手不是 DAMPING_DEFAULT</td><td><span class="tag s">同意</span></td><td>DAMPING 是 kp=0 的全身安全态，且只回 PASSIVE；与手臂柔顺不是一回事。</td></tr>
+      <tr><td>策略没有力输入，交互结果进 command</td><td><span class="tag s">同意</span></td><td>ONNX IO 证实无力输入；但 Runner / MC 仍可能使用 HAL effort。</td></tr>
+      <tr><td>300 的 idle 档必然是牵手常态</td><td><span class="tag m">修正</span></td><td>idle profile 存在；300 组配置 animation_player，但 action_setting 有“非动画模式下不使用动画播放器”注释。实际激活状态需测。</td></tr>
+      <tr><td>动画播放器必然覆盖 WBC 上肢</td><td><span class="tag w">证据不足</span></td><td>二手文档这样描述；原始 YAML 只证明组配置和周期，不证明运行时写入优先级。</td></tr>
+      <tr><td>held 与 drag_active 是同一检测</td><td><span class="tag w">证据不足</span></td><td>drag_count_threshold 注释说明上报门槛；没有 drag_active 日志和源码。</td></tr>
+      <tr><td>held 检测一定只用关节角</td><td><span class="tag w">反驳过强</span></td><td>JointState 有 effort；二手文档声称电流/力矩参与 held 估计。应保留 kinematic 与 effort 两种路径。</td></tr>
+      <tr><td>roll→yaw 的具体 PD 公式已确定</td><td><span class="tag m">修正</span></td><td>只支持 PD-like 假设；公式、微分项和 spin 分支组合未知。</td></tr>
+      <tr><td>轮端是前馈方向 + 反馈幅度</td><td><span class="tag w">证据不足</span></td><td>可能有轮端反馈，但误差定义和加减方向未知。</td></tr>
+      <tr><td>cmd_guard 一定保护 drag</td><td><span class="tag w">证据不足</span></td><td>200 ms guard 存在，内部 drag 命令是否经过它未知。</td></tr>
+      <tr><td>FLW 在首次 held 同时从 0 变 1</td><td><span class="tag s">反驳</span></td><td>CSV 显示 follow_state 在 14:36:11.389 变化，首次 held 是 14:37:24.205。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.3 每个关键未知的两种解释与判别实验</h3>
+  <table>
+    <thead><tr><th>未知项</th><th>解释 A</th><th>解释 B</th><th>判别实验与观测</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>ka / kb</b></td>
+        <td>PD-like：<code>vx=ka·Δz+kb·Δż</code>；ka 是位置增益，kb 是速度项增益。</td>
+        <td>离散滤波：ka/kb 是前值与目标值的混合系数，或一阶滤波 / 积分参数。</td>
+        <td>对手端 z 做阶跃、斜坡、保持、回零；同步记录 z、dz、vx_raw。阶跃时出现明显微分尖峰支持 A；平滑指数收敛且无微分尖峰支持 B。</td>
+      </tr>
+      <tr>
+        <td><b>push_wheel_threshold</b></td>
+        <td>轮角 / 轮速阈值（rad 或 rad/s）。</td>
+        <td>轮电机 effort / torque / current 阈值。</td>
+        <td>对机器人施加可控背推，分别固定轮和允许轮转；记录 wheel position、velocity、effort、motor current。阈值只随角度 / 速度跨越支持 A；主要随 effort 跨越支持 B。</td>
+      </tr>
+      <tr>
+        <td><b>wheel_* 回路</b></td>
+        <td>轮角相对 wheel_default_x 的位置反馈 / 位移积分，用 rise/reduce 修正 vx。</td>
+        <td>轮速或轮 effort 反馈，wheel_pos_threshold 只是使能门槛。</td>
+        <td>手臂保持中性，外部独立驱动轮转动；记录 wheel angle、speed、effort 和 vx_cmd。仅角位移能解释命令变化支持 A；负载 / effort 主导支持 B。</td>
+      </tr>
+      <tr>
+        <td><b>左右手合并</b></td>
+        <td>左右手各自检测，held_state 做 OR；速度取当前有效手或优先级更高的手。</td>
+        <td>先对左右手 roll / Δz 求和或平均，再做整体检测和解算。</td>
+        <td>分别牵左、牵右、双手同向、双手反向；记录每手 q、held_state、yaw_raw、vx_raw。单手输出独立且双手冲突时选一侧支持 A；双手信号互相抵消或相加支持 B。</td>
+      </tr>
+      <tr>
+        <td><b>drag vs 外部 velocity</b></td>
+        <td>输入源仲裁：外部源和 drag 互相覆盖，某一源优先。</td>
+        <td>内部 drag 与外部 velocity 在同一命令向量上叠加 / 加权融合。</td>
+        <td>同时发 follow velocity 与物理牵引，方向相同和相反各做一次；记录 input_source、外部速度、drag_raw、最终 command[46..48]。输出只跟随一个源支持 A；两源按比例叠加支持 B。</td>
+      </tr>
+      <tr>
+        <td><b>held_state vs drag_active</b></td>
+        <td>同一检测器，held 只比 drag_active 多一段上报计数。</td>
+        <td>独立估计器：held 用 effort/current，drag 用 q/FK/位移。</td>
+        <td>只改变 arm q 不增加 effort、只增加 effort 不明显改变 q；同步记录两种内部标志和 held_state。两个方向同时响应同一条件支持 A；只对各自信号响应支持 B。</td>
+      </tr>
+      <tr>
+        <td><b>cmd_guard 是否覆盖 drag</b></td>
+        <td>drag 写入共享 command buffer，200 ms 无刷新后归零。</td>
+        <td>drag 在 Runner 内部每拍生成，绕过外部输入源 TTL。</td>
+        <td>保持 arm 姿态不变，暂停 drag 更新超过 200 ms；记录最终 command 和策略 obs。到期归零支持 A；继续保持旧命令支持 B。</td>
+      </tr>
+      <tr>
+        <td><b>held_state 发布频率</b></td>
+        <td>按背景资料 50 Hz（20 ms）。</td>
+        <td>接口字段由其它周期发布，实际频率不同或随状态变化。</td>
+        <td>记录 McCommonState / InteractionState header 时间戳，统计稳定运行、held 切换附近的周期分布。以实测分布确定，不以 IDL 推断。</td>
+      </tr>
+      <tr>
+        <td><b>FLW 时间冲突</b></td>
+        <td>CSV 时间为真实状态变化；二手文档把“视觉未发现”描述成 UC3 全程状态，非首次变化时间。</td>
+        <td>CSV 的 follow_state 列来自不同事件或解析对齐有偏差。</td>
+        <td>补取原始 c2_events.log 在 14:36:00–14:36:30 和 14:37:15–14:37:35 的 [FLW] 行，核对同一时钟下的状态与消息时间戳。</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sheet" id="collie">
+  <div class="section-no">5 · Collie 可复用设计（建议，不是 T1 既有实现）</div>
+  <h2>最小能力块与硬契约</h2>
+  <p>目标不是复制 T1 的未知公式，而是把物理交互作为 Runner 可选能力接入，并把“手被确认牵住”和“速度通道正在输出”分开表达。</p>
+  <h3>5.1 YAML 草案</h3>
+  <pre>interaction:
+  hand_held:
+    enabled: false
+    supported_actions: [BIPED_LOCOMOTION_WBC, BIPED_GIMBAL]
+
+    arms:
+      left:
+        enabled: true
+        role: pull
+        masked: false
+      right:
+        enabled: true
+        role: pull
+        masked: false
+
+    compliance:
+      kp_nm_per_rad: [4.0, 2.0, 4.0]  # T1 参考值，不作为 Collie 默认值
+      kd_nm_s_per_rad: 0.2
+      gravity_scale: 0.6
+      clip_tau_nm: 1.0
+      rest_return_rate_rad_s: 0.5
+
+    detect:
+      source: joint_kinematics
+      effort_assist: optional
+      roll_deadzone_rad: 0.17
+      pitch_up_rad: 0.15
+      pitch_down_rad: 1.50
+      forward_disp_m: 0.24
+      held_confirm_frames: null       # 必须实机标定
+      forward_confirm_frames: 100
+      push_confirm_frames: 50
+
+    resolve:
+      yaw:
+        model: calibrated_pd
+        kp: null
+        kd: null
+        spin_confirm_frames: 5
+        spin_accel_rad_s2: null
+      forward:
+        model: calibrated_mapping
+        gain_form: UNKNOWN
+        ka: null
+        kb: null
+      push:
+        threshold: null
+        threshold_unit: UNKNOWN
+        velocity_max_m_s: 1.4
+        release_decel_m_s2: 0.6
+
+    command:
+      target: locomotion_command
+      mux_policy: explicit_priority
+      accel_x_m_s2: 1.0
+      accel_yaw_rad_s2: 3.0
+      timeout_ms: 200
+      clamp_x_m_s: [-1.4, 1.4]
+      clamp_yaw_rad_s: [-3.0, 3.0]
+
+    state:
+      publish_hand_held: true
+      unknown_is_not_held: false
+      expose_drag_active_separately: true</pre>
+  <p class="small">上述是 Collie 的建议字段，不是声称 T1 存在这些字段。所有 null / UNKNOWN 项必须通过实验标定，不应照搬 T1 的版本差异值。</p>
+
+  <h3>5.2 三条硬契约</h3>
+  <ol>
+    <li><b>上肢唯一写者：</b>同一时刻每个上肢关节只有一个控制所有者。动画、手臂柔顺、拖拽和安全回位必须通过明确的 ownership / lease 交接；不能依赖 4 ms 与 10 ms 的频率差猜谁覆盖谁。</li>
+    <li><b>held 由感知事实产生：</b>held_state 不从速度是否非零、Action 是否为 300 或任务是否成功反推。UNKNOWN 与 BOTH_NOT_HELD 分开；drag_active 另行暴露。</li>
+    <li><b>拖拽走统一命令后处理：</b>视觉、摇杆、导航、手牵都经过同一 Mux、限幅、加速度限制、TTL 和 OutputGuard；不允许手牵通道绕开安全链。</li>
+  </ol>
+
+  <h3>5.3 五条验收用例</h3>
+  <table>
+    <thead><tr><th>用例</th><th>操作</th><th>验收判据</th></tr></thead>
+    <tbody>
+      <tr><td>H1 静态握手</td><td>在支持动作中轻握手但不拉动。</td><td>不得仅因静态接触输出 vx/yaw；held 状态与 drag_active 分开记录。</td></tr>
+      <tr><td>H2 前向牵引</td><td>对手端施加 0.3 / 0.5 / 0.8 m/s 等效运动输入。</td><td>确认窗口后速度方向正确；稳态误差、超调和延迟按 Collie 需求设定并记录。</td></tr>
+      <tr><td>H3 转向牵引</td><td>左右手 roll 做 ±5° / ±10° / ±20° 阶跃。</td><td>死区内不输出；死区外方向正确；无持续转圈误触发。</td></tr>
+      <tr><td>H4 松手与重抓</td><td>持续牵引、松手、短间隔重抓，左右手交替。</td><td>速度平滑归零；无来回抖动；held_state 正确经历单手 / 双手 / 未牵状态。</td></tr>
+      <tr><td>H5 安全抢占</td><td>拖拽过程中切动作、触发急停、注入数据超时。</td><td>交互命令立即失效；上肢 ownership 原子交接；安全路径优先。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sheet" id="experiments">
+  <div class="section-no">6 · 验证实验</div>
+  <h2>E1–E10：把未知变成可测结论</h2>
+  <table>
+    <thead><tr><th>实验</th><th>问题</th><th>操作</th><th>观测字段</th><th>判据 / 结论写回</th></tr></thead>
+    <tbody>
+      <tr><td><b>E1 柔顺与写者</b></td><td>300 内哪个 Runner 真正在写上肢？idle 档是否持续运行？</td><td>300 静止、动画播放、拖拽三种状态分别采集；对比 4 ms / 10 ms 周期。</td><td>各 Runner 周期、joint command 的 position/effort/stiffness/damping、关节 q/dq。</td><td>每拍只允许一个有效上肢输出；用命令时间戳和 writer ID 判定最终所有权。更新 arm ownership 结论。</td></tr>
+      <tr><td><b>E2 held 检测信号</b></td><td>held 使用 q、FK、effort，还是组合？</td><td>单手分别做 roll、pitch、z 位移；再做 effort 增大但尽量保持 q 不变的试验。</td><td>每手 q/dq、FK z、JointState.effort、held_state、drag_active。</td><td>独立改变一个量，观察 held 首次置位条件；给每手判据和计数器定量。</td></tr>
+      <tr><td><b>E3 roll→yaw</b></td><td>PD 公式、死区、spin 分支是否按字段执行？</td><td>roll 做 ±0.1 / ±0.17 / ±0.2 / ±0.3 rad 阶跃和缓慢斜坡。</td><td>roll、roll rate、yaw_raw、yaw_shaped、spin counter、最终 command。</td><td>拟合 kp/kd；确认 deadzone 边界比较符号、spin 触发帧数及加速度是否叠加。</td></tr>
+      <tr><td><b>E4 Δz→vx</b></td><td>ka/kb 是 PD 还是滤波？100 帧确认是否生效？</td><td>手端 z 做阶跃、斜坡、保持、回零；覆盖阈值两侧。</td><td>FK hand z、dz、forward counter、vx_raw、vx_after_ramp。</td><td>阶跃微分尖峰支持 PD；指数收敛支持滤波。实测 100 帧确认时间和增益单位。</td></tr>
+      <tr><td><b>E5 推背阈值</b></td><td>push_wheel_threshold 的量纲和输入信号是什么？</td><td>固定轮 / 自由轮两种情况下施加已知推力，逐步增加。</td><td>wheel position/velocity/effort/current、push counter、vx_raw。</td><td>与哪一个测量量的跨阈值时间一致，就支持对应解释；明确单位后才定参数。</td></tr>
+      <tr><td><b>E6 轮端反馈</b></td><td>rise/reduce 是位置反馈还是 effort / 速度反馈？</td><td>手臂保持中性，独立驱动轮角 / 轮速 / 负载。</td><td>wheel_default_x、wheel position、velocity、effort、vx command、reset state。</td><td>分别拟合输入到 vx 的增益，确认 rise/reduce 正负方向与 reset 门槛。</td></tr>
+      <tr><td><b>E7 左右手合并</b></td><td>两手是独立检测后合并，还是先求和？</td><td>左手、右手、双手同向、双手反向；Gimbal 切换相机手。</td><td>每手 q/dq/effort、mask、hand_held、yaw_raw、vx_raw。</td><td>明确 LEFT/RIGHT/BOTH 的生成条件、双手冲突策略、相机手屏蔽是否生效。</td></tr>
+      <tr><td><b>E8 输入源仲裁</b></td><td>拖拽与 follow / joystick 是覆盖、叠加还是互斥？</td><td>同时发送正向 / 反向外部 velocity，并做相反方向手牵。</td><td>input_source、source priority、external velocity、drag_raw、command[46..48]。</td><td>比较最终命令是否单源、求和或按权重融合；写明仲裁优先级。</td></tr>
+      <tr><td><b>E9 TTL 与安全退出</b></td><td>200 ms cmd_guard 是否覆盖内部 drag？跌倒 / 急停如何抢占？</td><td>冻结 drag 更新超过 200 ms；再分别触发数据超时、姿态跌倒、急停。</td><td>cmd timestamp、command、held_state、Action、security_guard、DAMPING / PASSIVE。</td><td>确认超时后归零时间；确认安全路径优先级和上肢输出交接。</td></tr>
+      <tr><td><b>E10 动作与任务门控</b></td><td>静止 300 是否可牵？9 条规则何时拒绝？follow 是否共存？</td><td>300 静止 / 行走分别牵手；请求 posture、whole_body、upper_body、joystick、follow 等任务；尝试 102 直达 300。</td><td>Action、form、held_state、task result、AmRequest arbitration_code、follow_state。</td><td>确认支持动作准入、静止/行走差异、9 条规则拒绝时机、REASON_HELD 使用路径及 follow 共存条件。</td></tr>
+    </tbody>
+  </table>
+  <div class="callout good">
+    <b>实验记录要求：</b>每次实验同时保存原始时间戳、配置版本、机器人形态、Action、每手 q/dq/effort、轮端状态、held_state、drag_active、各阶段 command 和最终策略输入。没有这些同步字段，就无法分清检测、解算、整形和状态上报的先后关系。
+  </div>
+</section>
+
+<section class="sheet" id="appendix">
+  <div class="section-no">附录</div>
+  <h2>参数总表、文件索引与自评分</h2>
+  <h3>A. 参数总表（按检测→解算→整形）</h3>
+  <table>
+    <thead><tr><th>阶段</th><th>参数</th><th>值</th><th>单位</th><th>范围 / 备注</th></tr></thead>
+    <tbody>
+      <tr><td>检测</td><td>deadzone_roll_threshold</td><td>0.17</td><td>rad</td><td>WBC / Gimbal；约 9.7°。</td></tr>
+      <tr><td>检测</td><td>roll_threshold</td><td>0.2 / 0.3</td><td>rad</td><td>WBC / Gimbal；持续转圈阈值。</td></tr>
+      <tr><td>检测</td><td>arm_above_default_pitch_threshold</td><td>0.15</td><td>rad</td><td>WBC；pitch 上偏补充判据。</td></tr>
+      <tr><td>检测</td><td>arm_below_default_pitch_threshold</td><td>1.50</td><td>rad</td><td>WBC；pitch 下偏补充判据。</td></tr>
+      <tr><td>检测</td><td>forward_pos_threshold</td><td>0.24 / 0.30</td><td>m</td><td>T2D0 WBC / T1D5 WBC 与 Gimbal。</td></tr>
+      <tr><td>检测</td><td>drag_count_threshold</td><td>10</td><td>frame</td><td>仅 T1D5 WBC；计数大于该值才上报。</td></tr>
+      <tr><td>检测</td><td>forward_confirm_frames</td><td>100</td><td>frame</td><td>100 Hz 下 1 s；WBC 注释错误写 300 帧。</td></tr>
+      <tr><td>检测</td><td>yaw_spin_confirm_frames</td><td>5</td><td>frame</td><td>100 Hz 下 50 ms。</td></tr>
+      <tr><td>检测</td><td>push_confirm_frames</td><td>50</td><td>frame</td><td>100 Hz 下 0.5 s。</td></tr>
+      <tr><td>解算</td><td>yaw_vel_scale_kp / kd</td><td>20.0 / 0.4；Gimbal 10.0 / 0.8</td><td>增益</td><td>PD-like 推断，精确单位与公式待测。</td></tr>
+      <tr><td>解算</td><td>yaw_spin_accel</td><td>0.8 / 2.0</td><td>rad/s²</td><td>WBC / Gimbal。</td></tr>
+      <tr><td>解算</td><td>yaw_vel</td><td>1.2</td><td>疑似 rad/s</td><td>WBC / T1D5；公式位置 UNKNOWN。</td></tr>
+      <tr><td>解算</td><td>bx_qz_cmd_kp</td><td>3.14（3.56 注释值）</td><td>疑似 1/s</td><td>T1D5 WBC；不是 T2D0 WBC。</td></tr>
+      <tr><td>解算</td><td>bx_qz_cmd_ka / kb</td><td>0.1 / 0.01；Gimbal 3.14 / 17.5</td><td>UNKNOWN</td><td>不得跨版本直接套用。</td></tr>
+      <tr><td>解算</td><td>push_wheel_threshold</td><td>0.03 / 0.5 / 5.0</td><td>UNKNOWN</td><td>不同版本差异明显。</td></tr>
+      <tr><td>解算</td><td>wheel_pos_threshold</td><td>0.02</td><td>疑似 rad</td><td>轮端反馈门槛。</td></tr>
+      <tr><td>解算</td><td>wheel_cmd_reduce / rise_kp</td><td>3 / 3；Gimbal 18 / 10</td><td>UNKNOWN</td><td>方向和误差定义待测。</td></tr>
+      <tr><td>解算</td><td>push_accel / decel_kp</td><td>3.0 / 3.0</td><td>UNKNOWN</td><td>推背通道增益。</td></tr>
+      <tr><td>整形</td><td>push_vel_max</td><td>1.4</td><td>m/s</td><td>推背速度上限。</td></tr>
+      <tr><td>整形</td><td>push_release_decel</td><td>0.6</td><td>疑似 m/s²</td><td>推背释放减速。</td></tr>
+      <tr><td>整形</td><td>push_stop_threshold</td><td>0.05</td><td>疑似 m/s</td><td>推背停止门槛。</td></tr>
+      <tr><td>整形</td><td>acc_x / acc_x_accel</td><td>1.0 / 1.0</td><td>m/s²</td><td>减速 / 加速。</td></tr>
+      <tr><td>整形</td><td>acc_yaw</td><td>3.0</td><td>rad/s²</td><td>角速度加速度限制。</td></tr>
+      <tr><td>整形</td><td>xlim_with_yaw</td><td>0.3 / 0.0</td><td>UNKNOWN</td><td>WBC / Gimbal。</td></tr>
+      <tr><td>整形</td><td>bias_vx / bias_dyaw</td><td>-0.02 / -0.018</td><td>疑似 m/s、rad/s</td><td>仅 WBC T2D0。</td></tr>
+      <tr><td>整形</td><td>drag_x limit</td><td>±1.4 / ±1.0</td><td>m/s</td><td>WBC / Gimbal。</td></tr>
+      <tr><td>整形</td><td>drag_yaw limit</td><td>±3.0 / ±1.5</td><td>rad/s</td><td>WBC / Gimbal。</td></tr>
+      <tr><td>整形</td><td>joystick_cooldown_frames</td><td>250</td><td>frame</td><td>2.5 s；注释只针对推背。</td></tr>
+      <tr><td>整形</td><td>cmd_guard.expiration_time_ms</td><td>200</td><td>ms</td><td>是否覆盖内部 drag 未知。</td></tr>
+      <tr><td>柔顺</td><td>arm_compliance kp/kd</td><td>[4,2,4] / 0.2</td><td>N·m/rad；阻尼增益</td><td>Gimbal；注释明确牵引手浮动。</td></tr>
+      <tr><td>柔顺</td><td>gravity_scale / clip_tau</td><td>0.6 / 1.0</td><td>比例 / N·m</td><td>Gimbal。</td></tr>
+      <tr><td>柔顺</td><td>rest_return_rate</td><td>0.5</td><td>rad/s</td><td>Gimbal；不是所有 Runner 的已知释放速度。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>B. 文件索引</h3>
+  <table>
+    <thead><tr><th>仓库路径</th><th>本报告用途</th></tr></thead>
+    <tbody>
+      <tr><td><code>handheld/00_READ_ME_FIRST.md</code></td><td>证据规则、三层框架、未知项。</td></tr>
+      <tr><td><code>handheld/02_CONTEXT_BRIEF.md</code></td><td>T1 构型、配置地图、参数压缩表。</td></tr>
+      <tr><td><code>handheld/03_THREE_QUESTIONS.md</code></td><td>问题与验收要求。</td></tr>
+      <tr><td><code>handheld/07_DELIVERABLE_SPEC.md</code></td><td>HTML 章节、评分标准。</td></tr>
+      <tr><td><code>handheld/raw/t1/qd1_t2d0/rl/bi_wbc_run.yaml</code></td><td>WBC arm_drag、command_scales、WalkConfig。</td></tr>
+      <tr><td><code>handheld/raw/t1/qd1_t2d0/rl/bi_gimbal.yaml</code></td><td>Gimbal arm_drag、arm_compliance、相机手屏蔽注释。</td></tr>
+      <tr><td><code>handheld/raw/t1/qd1_t1d5/rl/bi_wbc_run.yaml</code></td><td>旧机型 kp 写法、drag_count_threshold、重复 roll_threshold。</td></tr>
+      <tr><td><code>handheld/raw/t1/qd1_t1d5/rl/bi_gimbal.yaml</code></td><td>push_wheel_threshold 0.03 的版本差异。</td></tr>
+      <tr><td><code>handheld/raw/t1/qd1_t2d0/rl/bi_walk.yaml</code> / <code>quad_walk.yaml</code></td><td>普通双足 / 四足无 arm_drag 对照。</td></tr>
+      <tr><td><code>handheld/raw/t1/qd1_t2d0/classic/animation_player.yaml</code></td><td>五档手臂 profile 和重力补偿。</td></tr>
+      <tr><td><code>handheld/raw/t1/qd1_t2d0/action_ruler.yaml</code></td><td>102→10/11→300、300 出口、DAMPING 出口。</td></tr>
+      <tr><td><code>handheld/raw/t1/qd1_t2d0/action_setting.yaml</code></td><td>300 的两个执行组、周期和注释。</td></tr>
+      <tr><td><code>handheld/raw/t1/qd1_t2d0/action_state.yaml</code></td><td>secure_action=DAMPING_DEFAULT。</td></tr>
+      <tr><td><code>handheld/raw/t1/qd1_t2d0/security_guard.yaml</code></td><td>cmd_guard、跌倒和数据超时保护。</td></tr>
+      <tr><td><code>handheld/raw/t1/interfaces/McAction.idl</code> / <code>SetMcAction.srv</code></td><td>Action 枚举与动作服务。</td></tr>
+      <tr><td><code>handheld/raw/t1/interfaces/McHandHeldState.msg</code> / <code>McCommonState.msg</code></td><td>五态和对外状态字段。</td></tr>
+      <tr><td><code>handheld/raw/t1/interfaces/JointState.idl</code></td><td>position / velocity / effort 字段。</td></tr>
+      <tr><td><code>handheld/raw/t1/interfaces/SetMcInputSource.srv</code> / <code>McLocomotionVelocity.idl</code></td><td>外部速度源接口。</td></tr>
+      <tr><td><code>handheld/raw/t1/interfaces/AmRequest.srv</code></td><td>REASON_HELD=41、急停原因 52。</td></tr>
+      <tr><td><code>handheld/raw/t1/task_engine/rule/*.yaml</code></td><td>9 条 held gate 与 follow 不拦截。</td></tr>
+      <tr><td><code>handheld/raw/model_io.txt</code> / <code>raw/model_list/obs_layout.csv</code></td><td>策略 IO 和观测布局。</td></tr>
+      <tr><td><code>handheld/raw/logs/uc3_state_timeline.csv</code></td><td>UC3 action / held / form / follow_state 时间线。</td></tr>
+      <tr><td><code>handheld/raw/logs/uc3_held_on.log</code> / <code>uc3_held_off.log</code></td><td>held 状态字段逐行输出及时间差说明。</td></tr>
+      <tr><td><code>handheld/raw/docs/t1_uc3_observation.md</code>（二手）</td><td>UC3 视觉失败描述；与 CSV 时间需区分。</td></tr>
+      <tr><td><code>handheld/raw/docs/t1_arch_dual_group.md</code>（二手）</td><td>双执行组写入行为描述，不作一手证明。</td></tr>
+      <tr><td><code>handheld/raw/analysis/hypothesis_handheld.md</code>（假设稿）</td><td>只用于逐条裁决，不作为证据。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>C. 自评分（按 07_DELIVERABLE_SPEC）</h3>
+  <div class="grid three">
+    <div class="card"><div class="small">证据纪律 · 30</div><div class="score">28 / 30</div><p class="small">关键结论均给路径；未把未知公式写成事实。原始 c2_events.log 未提供，部分运行时行为无法核对。</p></div>
+    <div class="card"><div class="small">机制正确性 · 30</div><div class="score">25 / 30</div><p class="small">Action / Runner / Command 分层清楚；held 与 drag_active、轮端回路仍缺源码和中间日志。</p></div>
+    <div class="card"><div class="small">切换完整性 · 20</div><div class="score">18 / 20</div><p class="small">覆盖准入、保持、释放、变形、跌倒、急停和任务门控；静止牵引行为仍待测。</p></div>
+    <div class="card"><div class="small">设计可复用性 · 10</div><div class="score">9 / 10</div><p class="small">Collie YAML 草案、硬契约和验收用例可直接进入设计评审；参数仍需实机标定。</p></div>
+    <div class="card"><div class="small">表达 · 10</div><div class="score">9 / 10</div><p class="small">包含 inline SVG、参数表和实验表；为保持证据边界，部分机制只能给出候选解释。</p></div>
+    <div class="card soft"><div class="small">总分 · 100</div><div class="score">89 / 100</div><p class="small">自评，不代表外部评审结果。</p></div>
+  </div>
+
+  <h3>D. 最不确定的三点</h3>
+  <ol>
+    <li><b>held_state 的真实检测量：</b>是关节几何、effort/current，还是二者融合；它和速度通道的 drag_active 是否同源。</li>
+    <li><b>速度解算公式：</b><code>ka/kb</code>、push_wheel_threshold 和 wheel_* 的量纲、回路方向与组合方式。</li>
+    <li><b>命令路径与运行时所有权：</b>drag 与 follow / joystick 是如何仲裁的；200 ms cmd_guard 是否覆盖内部 drag；300 的 animation_player 是否始终写上肢。</li>
+  </ol>
+  <div class="footer">
+    报告范围：仅 handheld 子目录。无运控源码；所有伪代码均为重构模型，不代表 T1 实现。所有未证实的数值与算法均保留 UNKNOWN。
+  </div>
+</section>
+
+</main>
+</body>
+</html>

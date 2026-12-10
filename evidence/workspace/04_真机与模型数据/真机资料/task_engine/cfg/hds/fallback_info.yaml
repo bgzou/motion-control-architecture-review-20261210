@@ -1,0 +1,140 @@
+0:
+  id: 0
+  plan_name: 值无效
+  level: 5
+  alert_level: H5-不在告警中心提示
+  enable_report: false
+  available_products: X2
+  description: 表示HDS无效（HDS未完成自检，或HDS自身有问题）
+1:
+  id: 1
+  plan_name: 方案A
+  level: 1
+  alert_level: H1-Fatal
+  enable_report: true
+  available_products: X2
+  description: 倒计时30秒（可标定）关机；并进行声音、灯光提示。
+31:
+  id: 31
+  plan_name: 人型方案F
+  level: 1
+  alert_level: H1-Fatal
+  enable_report: true
+  available_products: X2
+  description: '1. 充电过程中，检测到故障，停止充电，并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    2. 激活前，检测到故障，禁止激活自动运行；禁止激活遥控操作；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    3. 自动运行过程中， 检测到故障，安全停止，力控站立，任务暂停；若无法力控站立，则允许摔倒（有阻尼倒最好）；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    4. 遥控操作过程中，检测到故障，安全停止，力控站立，任务暂停（如果有遥控模式下有任务）；若无法力控站立，则允许摔倒（有阻尼倒最好）；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。'
+32:
+  id: 32
+  plan_name: 人型方案G
+  level: 1
+  alert_level: H1-Fatal
+  enable_report: true
+  available_products: X2
+  description: '1. 激活前，检测到故障，禁止激活自动运行；禁止激活遥控操作；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    2. 自动运行过程中， 检测到故障，安全停止，力控站立，任务暂停；若无法力控站立，则允许摔倒（有阻尼倒最好）；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    3. 遥控操作过程中，检测到故障，安全停止，力控站立，任务暂停（如果有遥控模式下有任务）；若无法力控站立，则允许摔倒（有阻尼倒最好）；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。'
+34:
+  id: 34
+  plan_name: 人型方案D
+  level: 1
+  alert_level: H1-Fatal
+  enable_report: true
+  available_products: X2
+  description: '1. 激活前，检测到故障，禁止激活自动运行；禁止激活遥控操作；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    2. 自动运行过程中，检测到故障，安全停止，力控站立，任务结束；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    3. 遥控操作过程中，检测到故障，安全停止，力控站立，任务结束（如果有遥控模式下有任务）；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。'
+37:
+  id: 37
+  plan_name: 人型方案C
+  level: 2
+  alert_level: H2-Critical
+  enable_report: true
+  available_products: X2
+  description: '1. 激活前，检测到故障，禁止激活自动运行；允许激活遥控操作；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    2. 自动运行过程中，检测到故障，安全停止，力控站立，任务暂停；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    3. 遥控操作过程中，检测到故障，操作任务无影响（如果有遥控模式下有任务）；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。'
+40:
+  id: 40
+  plan_name: 人型方案E
+  level: 2
+  alert_level: H2-Critical
+  enable_report: true
+  available_products: X2
+  description: '1. 激活前，检测到故障，禁止激活自动运行；允许激活遥控操作；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    2. 自动运行过程中，检测到故障，完成本次任务后；跛行回工作站并待机；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    3. 遥控操作过程中，检测到故障，操作任务无影响（如果有遥控模式下有任务）；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。'
+43:
+  id: 43
+  plan_name: 人型方案B
+  level: 2
+  alert_level: H2-Critical
+  enable_report: true
+  available_products: X2
+  description: '1. 激活前，检测到故障，禁止激活双臂运行；允许激活遥控操作；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    2. 自动运行过程中，检测到故障，双臂安全停止，任务暂停；跛行回工作站并待机；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    3. 遥控操作过程中，检测到故障，双臂安全停止，任务暂停（如果有遥控模式下有任务）；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。'
+44:
+  id: 44
+  plan_name: 人型方案H
+  level: 2
+  alert_level: H2-Critical
+  enable_report: true
+  available_products: X2
+  description: '低电量状态专用：
+    1. 若当前不处于手动/自动/数采/标定状态，检测到故障，禁止激活自动回充以外的自动任务；允许进入手动（含遥操作）/数采/自动状态；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    2. 若当前处于自动/标定状态，检测到故障，完成当前动作后任务结束，任务切换为自动回充（如无法执行则忽略这一步骤）；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    3. 当前处于手动（含遥操作）/数采状态，检测到故障，无影响；但进行Aim Master弹窗提示自动回充（如无法执行则忽略这一步骤）。'
+45:
+  id: 45
+  plan_name: 人型方案J
+  level: 2
+  alert_level: H2-Critical
+  enable_report: true
+  available_products: X2
+  description: '禁用标定状态：
+    1. 若当前不处于标定状态，检测到故障，禁止进入标定状态；并进行Aim Master弹窗提示。
+    2. 标定过程中，检测到故障，任务暂停（产线标定被挂起时则下肢维持伸直状态）；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。'
+47:
+  id: 47
+  plan_name: 人型方案A
+  level: 3
+  alert_level: H3-Error
+  enable_report: true
+  available_products: X2
+  description: '1. 激活前，检测到故障，禁止激活自动运行；允许激活遥控操作；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    2. 自动运行过程中，检测到故障，限速运行（限制到最大运行速度的50%，可标定）；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。
+    3. 遥控操作过程中，检测到故障，操作任务无影响（如果有遥控模式下有任务）；并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）。'
+94:
+  id: 94
+  plan_name: 方案V
+  level: 4
+  alert_level: H4-Warning
+  enable_report: true
+  available_products: X2
+  description: 记录告警信息或回传Log，并进行语音、灯光、面部表情提示（具体声光告警见告警的设计文档）；当前上电工作循环，允许用户关闭提示。
+96:
+  id: 96
+  plan_name: 方案X
+  level: 5
+  alert_level: H5-不在告警中心提示
+  enable_report: true
+  available_products: X2
+  description: Aim Master弹toast，记log，不记入告警信息
+98:
+  id: 98
+  plan_name: 方案Z
+  level: 5
+  alert_level: H5-不在告警中心提示
+  enable_report: true
+  available_products: X2
+  description: 忽略该故障，不做任何处理
+99:
+  id: 99
+  plan_name: 无故障
+  level: 5
+  alert_level: H5-不在告警中心提示
+  enable_report: false
+  available_products: X2
+  description: 表示整机无任何故障。

@@ -1,0 +1,170 @@
+BaseConfig:
+  model_type: "Walk"
+
+  use_debug: true
+  dt: 0.02  # 100Hz
+
+  policy:
+    type: "onnx"
+    device: "cpu"
+    path: "./rl_models/q1_walkRun_v2.5.0_20260525.onnx"
+    
+  # obs-action nums will be obtained by urdf
+  obs_nums: 76
+  q_nums: 22
+  action_nums: 22  # 模型输出action数量
+
+  #define the obs sequence
+  seq:
+    [
+      'left_hip_pitch_joint',
+      'left_hip_roll_joint',
+      'left_hip_yaw_joint',
+      'left_knee_joint',
+      'left_ankle_pitch_joint',
+      'left_ankle_roll_joint',
+
+      'right_hip_pitch_joint',
+      'right_hip_roll_joint',
+      'right_hip_yaw_joint',
+      'right_knee_joint',
+      'right_ankle_pitch_joint',
+      'right_ankle_roll_joint',
+
+      'waist_roll_joint',
+      'waist_yaw_joint',
+
+      'left_shoulder_pitch_joint',
+      'left_shoulder_roll_joint',
+      'left_shoulder_yaw_joint',
+      'left_elbow_joint',
+
+      'right_shoulder_pitch_joint',
+      'right_shoulder_roll_joint',
+      'right_shoulder_yaw_joint',
+      'right_elbow_joint',
+    ]
+
+  # define the action sequence
+  action_seq:
+    [
+      'left_hip_pitch_joint',
+      'left_hip_roll_joint',
+      'left_hip_yaw_joint',
+      'left_knee_joint',
+      'left_ankle_pitch_joint',
+      'left_ankle_roll_joint',
+
+      'right_hip_pitch_joint',
+      'right_hip_roll_joint',
+      'right_hip_yaw_joint',
+      'right_knee_joint',
+      'right_ankle_pitch_joint',
+      'right_ankle_roll_joint',
+
+      'waist_roll_joint',
+      'waist_yaw_joint',
+
+      'left_shoulder_pitch_joint',
+      'left_shoulder_roll_joint', # 15
+      'left_shoulder_yaw_joint', # 16
+      'left_elbow_joint',
+
+      'right_shoulder_pitch_joint',
+      'right_shoulder_roll_joint', # 19
+      'right_shoulder_yaw_joint', # 20
+      'right_elbow_joint',
+    ]
+
+  action_scale: [ 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
+                  0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
+                  0.5, 0.5,
+                  0.5, 0.5, 0.5, 0.5,
+                  0.5, 0.5, 0.5, 0.5]
+  
+  imu_roll_offset: 0.0
+  imu_pitch_offset: 0.0
+
+
+ACConfig:
+  infer:
+    frame_stack: 5
+
+  clips:
+    obs_clip: 18
+    action_clip: 18.0
+
+  reduction:   
+    wheel_reduction: 0.25
+    hip_reduction: 0.5
+
+  # planner:
+  #   enable: false
+  #   velocity: 10
+  #   acceleration: 10
+  #   dt: 1   # ms
+
+  robot:
+    # seq same as action_seq
+    # real params
+    kps: [ 
+      40., 40., 40., 40.,  20.,  10.,
+      40., 40., 40., 40.,  20.,  10.,
+      80., 80.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20., ]
+    kds: [ 
+      1.,   1.,   1.,   1.,  1.,  1.,
+      1.,   1.,   1.,   1.,  1.,  1.,
+      2.,  2.,
+      2.,  2.,  2.,  2.,
+      2.,  2.,  2.,  2.,]
+    default_dof_pos: [ 
+      -0.34, -0.1005, -0.1143, 0.6982, -0.3582, 0.0820,
+      -0.34,  0.1005,  0.1143, 0.6982, -0.3582, -0.0820,
+      0.0, 0.0,
+      0.1, 0.25,  0.0, 0.8,
+      0.1, -0.25, 0.0, 0.8]
+    default_kp: 30
+    default_kd: 1.0
+
+
+StandUpConfig:
+  mimic_config: "./rl/mimic_config.yaml"
+  mimic_opensource_config: "./rl/mimic_opensource_v2_config.yaml"
+
+  # 第一阶段位控，将手臂的roll先撑开
+  first_phase_joint_pos:
+    - name: left_shoulder_roll_joint
+      position: 0.8
+    - name: right_shoulder_roll_joint
+      position: -0.8
+  
+  first_phase_duration: 2.0
+
+  # 位控到站立姿势
+  default_pos: [
+    -0.09, -0.02, -0.02, 0.22, -0.13, 0.0, 
+    -0.09, 0.02, 0.02, 0.22, -0.13, 0.0, 
+    0.0, 0.0,
+    0.0, 0.18, 0.0, 1.4, 
+    0.0, -0.18, 0.0, 1.4,
+  ]
+
+  kps: [
+    80.0, 80.0, 80.0, 80.0, 90.0, 80.0, 
+    80.0, 80.0, 80.0, 80.0, 90.0, 80.0, 
+    100.0, 50.0, 
+    20.0, 20.0, 20.0, 20.0, 
+    20.0, 20.0, 20.0, 20.0,
+  ]
+
+  kds: [
+    3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 
+    3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 
+    3.0, 3.0, 
+    3.0, 3.0, 3.0, 3.0, 
+    3.0, 3.0, 3.0, 3.0,
+  ]
+  
+  duration_to_default_pos: 3  # 位控移动到默认位置的时长

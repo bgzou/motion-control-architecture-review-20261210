@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Collie 运控训练模型复用、Isaac Sim 统一仿真平台、ROS 2 导航联调、本体模型、传感器和场景建设方案。">
+<title>Collie 统一仿真平台方案｜运控模型 × 导航 × Isaac Sim</title>
+<style>
+:root{
+  --bg:#f4f6f8;--paper:#fff;--ink:#182230;--muted:#627083;--line:#dfe5ec;
+  --blue:#2463a6;--blue2:#eaf2fb;--green:#16734b;--green2:#eaf6ef;
+  --orange:#9a5b12;--orange2:#fff4e5;--red:#a33b36;--red2:#fff0ee;
+  --nav:#101c2b;--shadow:0 10px 28px rgba(22,34,50,.07);--radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",Arial,sans-serif;line-height:1.72}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.page{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1600px;margin:0 auto;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:var(--nav);color:#dce6f2;padding:28px 20px}
+.brand{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#91a7c1;margin-bottom:10px}
+.sidebar h2{font-size:18px;line-height:1.4;color:white;margin:0 0 20px}
+.side-note{font-size:12px;color:#9fb0c4;border-top:1px solid #2b3a4d;padding-top:16px;margin-top:22px}
+nav a{display:block;color:#c3d0df;font-size:13px;padding:7px 10px;border-radius:8px;margin:2px 0}
+nav a:hover,nav a.active{background:#26384d;color:#fff;text-decoration:none}
+main{padding:36px clamp(20px,4vw,64px) 80px;min-width:0}
+.hero{background:linear-gradient(120deg,#12283f 0%,#1d4770 60%,#2b6593 100%);color:#fff;border-radius:22px;padding:38px clamp(24px,4vw,52px);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:340px;height:340px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:-70px;top:-150px;box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 75px rgba(255,255,255,.025)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#bfd5ea}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.2;margin:12px 0 16px;max-width:850px}
+.hero p{font-size:16px;color:#e0eaf4;max-width:900px;margin:0}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.pill{font-size:12px;padding:5px 10px;border:1px solid rgba(255,255,255,.28);border-radius:999px;color:#e8f1f8}
+.decision{margin-top:22px;background:#fff;border:1px solid #d7e2ed;border-left:5px solid var(--green);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow)}
+.decision strong{color:var(--green)}
+.decision-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.decision-item{background:#f5f8fb;border:1px solid var(--line);border-radius:12px;padding:13px}
+.decision-item b{display:block;font-size:14px;margin-bottom:3px}
+.decision-item span{font-size:12px;color:var(--muted)}
+section{margin-top:44px;scroll-margin-top:22px}
+.section-kicker{font-size:11px;color:var(--blue);font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+h2{font-size:25px;line-height:1.35;margin:5px 0 14px}
+h3{font-size:18px;line-height:1.4;margin:24px 0 10px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0 12px}
+.lead{font-size:16px;color:#334155;max-width:1050px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card h3:first-child,.card h4:first-child{margin-top:0}
+.muted{color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;background:var(--blue2);color:var(--blue);font-weight:700}
+.tag.green{background:var(--green2);color:var(--green)}
+.tag.orange{background:var(--orange2);color:var(--orange)}
+.tag.red{background:var(--red2);color:var(--red)}
+.callout{padding:15px 17px;border-radius:12px;background:var(--blue2);border:1px solid #d5e4f5;margin:14px 0}
+.callout.green{background:var(--green2);border-color:#cce8d7}
+.callout.orange{background:var(--orange2);border-color:#f1dfc4}
+.callout.red{background:var(--red2);border-color:#f0d1cd}
+.callout b{display:block;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f3f6f9;color:#334155;font-weight:700}
+tr:last-child td{border-bottom:0}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:white}
+.diagram{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;overflow-x:auto;box-shadow:var(--shadow)}
+.diagram svg{display:block;width:100%;min-width:720px;height:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+ul,ol{padding-left:22px;margin:8px 0 14px}
+li{margin:5px 0}
+code,pre{font-family:Consolas,"SFMono-Regular",monospace}
+code{font-size:.92em;background:#eef2f6;padding:2px 5px;border-radius:5px;color:#26384c}
+pre{background:#101c2b;color:#dce8f5;padding:16px;border-radius:12px;overflow:auto;font-size:12px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+.steps{counter-reset:step;display:grid;gap:12px}
+.step{display:grid;grid-template-columns:38px minmax(0,1fr);gap:13px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px}
+.step:before{counter-increment:step;content:counter(step);display:grid;place-items:center;width:34px;height:34px;background:var(--blue2);color:var(--blue);font-weight:800;border-radius:10px}
+.step h4{margin:0 0 4px}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.phase{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px;position:relative}
+.phase .num{font-size:11px;color:var(--blue);font-weight:800;letter-spacing:.1em}
+.phase h3{font-size:16px;margin:5px 0}
+.phase p{font-size:12px;color:var(--muted);margin:0}
+.phase .gate{font-size:11px;color:var(--green);font-weight:700;margin-top:12px}
+details{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 15px;margin:10px 0}
+summary{cursor:pointer;font-weight:700}
+details p,details ul{font-size:13px}
+.checklist{list-style:none;padding:0}
+.checklist li{padding-left:26px;position:relative}
+.checklist li:before{content:"□";position:absolute;left:0;top:0;color:var(--blue);font-size:18px;line-height:1.3}
+.source-list li{font-size:12px;margin:8px 0;overflow-wrap:anywhere}
+footer{margin-top:54px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.toplink{position:fixed;right:20px;bottom:20px;background:#152b43;color:#fff;padding:10px 14px;border-radius:999px;font-size:12px;box-shadow:var(--shadow)}
+@media(max-width:1050px){.page{grid-template-columns:220px minmax(0,1fr)}.decision-grid,.grid-4{grid-template-columns:repeat(2,1fr)}.timeline{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.page{display:block}.sidebar{position:relative;height:auto;padding:18px}.sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side-note{display:none}main{padding:20px 14px 60px}.grid-2,.grid-3,.decision-grid,.timeline{grid-template-columns:1fr}.hero{padding:26px 22px}.hero:after{display:none}h2{font-size:22px}}
+@media print{body{background:#fff}.page{display:block}.sidebar,.toplink{display:none}main{padding:0 8mm}.hero,.card,.diagram,.decision{box-shadow:none;break-inside:avoid}section{break-inside:auto}a{color:inherit;text-decoration:none}.table-wrap{overflow:visible}pre{white-space:pre-wrap}}
+</style>
+</head>
+<body>
+<div class="page" id="top">
+<aside class="sidebar">
+  <div class="brand">COLLIE · ENGINEERING DESIGN</div>
+  <h2>统一仿真平台方案</h2>
+  <nav>
+    <a href="#decision">01 平台决策</a>
+    <a href="#scope">02 平台边界</a>
+    <a href="#architecture">03 总体架构</a>
+    <a href="#policy">04 运控模型复用</a>
+    <a href="#interface">05 ROS 2 接口</a>
+    <a href="#robot">06 本体模型</a>
+    <a href="#sensors">07 传感器仿真</a>
+    <a href="#world">08 World 场景</a>
+    <a href="#gazebo">09 Gazebo 的定位</a>
+    <a href="#workflow">10 实施步骤</a>
+    <a href="#ownership">11 团队分工</a>
+    <a href="#acceptance">12 验收标准</a>
+    <a href="#risks">13 风险与待决项</a>
+    <a href="#references">14 参考资料</a>
+  </nav>
+  <div class="side-note">
+    方案版本：2026-12-02<br>
+    决策对象：Collie 运控训练、导航联调、传感器仿真与场景测试<br>
+    定位：单一主仿真平台，不要求所有工具都由同一个软件承担
+  </div>
+</aside>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">Simulation Platform Architecture · Decision Proposal</div>
+  <h1>Collie 统一仿真平台方案</h1>
+  <p>让运控训练模型可以直接进入仿真运行，让导航软件复用同一套 ROS 2 接口，并用同一份机器人资产和场景配置完成运控、导航、感知的联合验证。</p>
+  <div class="hero-meta">
+    <span class="pill">主平台：NVIDIA Isaac Sim</span>
+    <span class="pill">训练框架：Isaac Lab</span>
+    <span class="pill">通信标准：ROS 2</span>
+    <span class="pill">运控核心：Collie MC Runner</span>
+  </div>
+</header>
+
+<div class="decision" id="decision">
+  <div class="section-kicker">Decision</div>
+  <h2 style="margin-top:4px">统一平台结论：选择 Isaac Sim，不再把 Gazebo 作为新联合仿真的主平台</h2>
+  <p><strong>正式建议：</strong>以 NVIDIA Isaac Sim 作为唯一主仿真器，以 Isaac Lab 作为 RL 训练框架，以 ROS 2 作为模块间通信标准；Collie MC Runner 作为仿真和真机共用的运控运行时。Gazebo 保留现有项目、旧场景和必要的回归测试，但新建的运控—导航联合仿真、传感器和复杂 World 优先落在 Isaac Sim。</p>
+  <div class="decision-grid">
+    <div class="decision-item"><b>Isaac Lab</b><span>RL 训练、训练场景、策略评估</span></div>
+    <div class="decision-item"><b>Isaac Sim</b><span>物理仿真、传感器、World、导航闭环</span></div>
+    <div class="decision-item"><b>ROS 2</b><span>Topic、Service、Action、TF、Clock</span></div>
+    <div class="decision-item"><b>Collie MC Runner</b><span>模型推理、控制逻辑、保护和关节出口</span></div>
+  </div>
+  <div class="callout green">
+    <b>为什么选它</b>
+    你们已经在 Isaac Lab 上训练运控模型；Isaac Sim 又能通过 ROS 2 Bridge 对接外部 ROS 2 软件，并支持 URDF 导入、相机、深度、RTX LiDAR、IMU、接触传感器和 USD 场景。选择它可以减少训练环境、策略部署环境和导航联合仿真环境之间的重复适配。
+  </div>
+  <div class="callout orange">
+    <b>版本提醒：平台选型与版本锁定是两件事</b>
+    当前项目已有 Ubuntu 22.04.5、Isaac Sim 5.1.0.0、Isaac Lab 2.3.2.post1 的使用基础。建议先用这套已验证环境完成第一条端到端链路；但 NVIDIA 现行文档已将 Isaac Sim 5.1.0 标记为不再支持。不能把 5.1.0 当作长期不升级的最终版本。应单独安排新版 Isaac Sim / Isaac Lab / Ubuntu / ROS 2 的兼容性验证，再统一升级，不能在同一交付基线上混用不同版本。
+  </div>
+</div>
+
+<section id="scope">
+  <div class="section-kicker">01 · Platform boundary</div>
+  <h2>统一的是平台和接口，不是把所有功能塞进一个进程</h2>
+  <p class="lead">“统一平台”不等于只运行一个软件，也不等于运控、导航和仿真都写在 Isaac Sim 内部。正确做法是固定一个主仿真器和一套数据合同，各模块仍然独立运行。</p>
+  <div class="grid-3">
+    <div class="card">
+      <span class="tag">训练层</span>
+      <h3>Isaac Lab</h3>
+      <p>负责 RL 环境、并行训练、随机化、训练评估和模型导出。训练时使用的 Observation、Action、执行器和机器人参数必须能追溯到部署包。</p>
+    </div>
+    <div class="card">
+      <span class="tag green">仿真层</span>
+      <h3>Isaac Sim</h3>
+      <p>负责物理世界、机器人 Articulation、传感器生成、World、碰撞和接触，以及 ROS 2 数据交换。它不负责替运控团队重新实现一套 Runner。</p>
+    </div>
+    <div class="card">
+      <span class="tag">通信与业务层</span>
+      <h3>ROS 2 + Collie 软件</h3>
+      <p>导航、状态估计、运控、测试工具继续作为独立 ROS 2 节点运行。ROS 2 负责传输，消息语义和控制权规则由 Collie 接口合同定义。</p>
+    </div>
+  </div>
+  <div class="callout">
+    <b>边界原则</b>
+    Isaac Sim 负责“机器人在物理世界里如何响应”；MC Runner 负责“给定状态和命令，下一拍应该输出什么”；导航负责“机器人应该往哪里走”；ROS 2 负责“这些模块如何交换数据”。
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="section-kicker">02 · Target architecture</div>
+  <h2>目标架构：导航和运控都不依赖仿真器内部 API</h2>
+  <p>推荐把 Isaac Sim 当作仿真硬件，把 MC Runner 当作统一运控软件。仿真器通过 ROS 2 Bridge 提供传感器和关节状态，并接收关节命令；真机则通过真实驱动和 HAL 提供同一套上层合同。</p>
+  <div class="diagram">
+    <svg viewBox="0 0 1120 690" role="img" aria-label="Collie 统一仿真平台总体架构">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#60758c"/></marker>
+        <marker id="arrg" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#168052"/></marker>
+      </defs>
+      <rect x="350" y="20" width="420" height="76" rx="14" fill="#eaf2fb" stroke="#6d9bc9" stroke-width="2"/>
+      <text x="560" y="50" text-anchor="middle" font-size="19" font-weight="700" fill="#1b4e80">导航系统 Navigation</text>
+      <text x="560" y="75" text-anchor="middle" font-size="13" fill="#45627f">定位 / 感知 / 规划 / 避障 · 输出速度或任务命令</text>
+
+      <rect x="350" y="125" width="420" height="54" rx="12" fill="#f2f5f8" stroke="#9aaaba"/>
+      <text x="560" y="158" text-anchor="middle" font-size="16" font-weight="700" fill="#334155">ROS 2 接口合同：Topic / Service / Action / TF / Clock</text>
+      <path d="M560 96 V125" stroke="#60758c" stroke-width="2" marker-end="url(#arr)"/>
+      <path d="M560 125 V96" stroke="#60758c" stroke-width="2" marker-end="url(#arr)"/>
+
+      <rect x="220" y="210" width="680" height="240" rx="18" fill="#f5faf7" stroke="#168052" stroke-width="2"/>
+      <text x="560" y="240" text-anchor="middle" font-size="19" font-weight="700" fill="#14633f">Collie MC Runner（仿真和真机共用）</text>
+      <rect x="250" y="265" width="185" height="66" rx="10" fill="#fff" stroke="#8abda1"/>
+      <text x="342" y="292" text-anchor="middle" font-size="15" font-weight="700" fill="#1f5138">Command Adapter</text>
+      <text x="342" y="313" text-anchor="middle" font-size="12" fill="#5d7568">cmd_vel / 动作 / 模式</text>
+      <rect x="467" y="265" width="185" height="66" rx="10" fill="#fff" stroke="#8abda1"/>
+      <text x="559" y="292" text-anchor="middle" font-size="15" font-weight="700" fill="#1f5138">Runner / FSM</text>
+      <text x="559" y="313" text-anchor="middle" font-size="12" fill="#5d7568">调度 / 生命周期 / 控制权</text>
+      <rect x="684" y="265" width="185" height="66" rx="10" fill="#fff" stroke="#8abda1"/>
+      <text x="776" y="292" text-anchor="middle" font-size="15" font-weight="700" fill="#1f5138">Policy Runtime</text>
+      <text x="776" y="313" text-anchor="middle" font-size="12" fill="#5d7568">Obs / Inference / Action</text>
+      <path d="M435 298 H467 M652 298 H684" stroke="#168052" stroke-width="2" marker-end="url(#arrg)"/>
+      <rect x="250" y="355" width="285" height="62" rx="10" fill="#fff" stroke="#8abda1"/>
+      <text x="392" y="381" text-anchor="middle" font-size="15" font-weight="700" fill="#1f5138">OutputGuard</text>
+      <text x="392" y="402" text-anchor="middle" font-size="12" fill="#5d7568">限幅 / 超时 / 故障 / 安全输出</text>
+      <rect x="585" y="355" width="285" height="62" rx="10" fill="#fff" stroke="#8abda1"/>
+      <text x="727" y="381" text-anchor="middle" font-size="15" font-weight="700" fill="#1f5138">统一 HAL 接口</text>
+      <text x="727" y="402" text-anchor="middle" font-size="12" fill="#5d7568">关节状态输入 / 关节命令输出</text>
+      <path d="M776 331 V340 H392 V355" stroke="#168052" stroke-width="2" fill="none" marker-end="url(#arrg)"/>
+      <path d="M535 386 H585" stroke="#168052" stroke-width="2" marker-end="url(#arrg)"/>
+
+      <path d="M560 179 V210" stroke="#60758c" stroke-width="2" marker-end="url(#arr)"/>
+      <path d="M560 210 V179" stroke="#60758c" stroke-width="2" marker-end="url(#arr)"/>
+
+      <rect x="65" y="510" width="450" height="135" rx="15" fill="#eef4fb" stroke="#6d9bc9" stroke-width="2"/>
+      <text x="290" y="540" text-anchor="middle" font-size="18" font-weight="700" fill="#1b4e80">Isaac Sim（主仿真器）</text>
+      <text x="290" y="566" text-anchor="middle" font-size="13" fill="#45627f">PhysX / USD / Articulation / Collision</text>
+      <text x="290" y="590" text-anchor="middle" font-size="13" fill="#45627f">Camera / Depth / RTX LiDAR / IMU / Contact</text>
+      <text x="290" y="615" text-anchor="middle" font-size="12" fill="#45627f">ROS 2 Bridge：传感器与关节状态 ↔ 关节命令</text>
+
+      <rect x="605" y="510" width="450" height="135" rx="15" fill="#f5f6f8" stroke="#8b9aaa" stroke-width="2"/>
+      <text x="830" y="540" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">真实机器人 HAL（部署目标）</text>
+      <text x="830" y="566" text-anchor="middle" font-size="13" fill="#526273">电机驱动 / EtherCAT / IMU / 相机 / LiDAR</text>
+      <text x="830" y="590" text-anchor="middle" font-size="13" fill="#526273">硬件反馈 / 执行器接口 / 看门狗</text>
+      <text x="830" y="615" text-anchor="middle" font-size="12" fill="#526273">同一 MC Runner，不同 HAL 后端</text>
+
+      <path d="M727 417 V470 H290 V510" stroke="#168052" stroke-width="2" fill="none" marker-end="url(#arrg)"/>
+      <path d="M727 417 V470 H830 V510" stroke="#168052" stroke-width="2" fill="none" marker-end="url(#arrg)"/>
+      <text x="560" y="486" text-anchor="middle" font-size="12" fill="#168052">HAL 后端可替换</text>
+
+      <rect x="65" y="665" width="990" height="1" fill="#d9e1e9"/>
+    </svg>
+    <div class="legend">
+      <span><i style="background:#eaf2fb"></i>仿真与 ROS 2 通信</span>
+      <span><i style="background:#eaf6ef"></i>运控核心逻辑</span>
+      <span><i style="background:#f2f5f8"></i>统一接口合同</span>
+    </div>
+  </div>
+  <h3>关键数据流</h3>
+  <ol>
+    <li>Isaac Sim 根据机器人状态和场景，生成 IMU、相机、LiDAR、关节状态等数据。</li>
+    <li>ROS 2 Bridge 发布传感器 Topic；导航和状态估计节点按真实系统的方式订阅。</li>
+    <li>导航输出期望速度或任务命令；Command Adapter 检查来源、时间戳、坐标系和有效期。</li>
+    <li>MC Runner 读取当前状态，构建 Observation，执行策略或传统控制逻辑。</li>
+    <li>Action Decoder 和 OutputGuard 完成关节映射、限幅、超时保护，再交给 Isaac HAL。</li>
+    <li>Isaac Sim 在下一个物理步更新关节和机器人状态，形成闭环。</li>
+  </ol>
+  <div class="callout red">
+    <b>必须避免的做法</b>
+    不要让仿真团队在 Isaac 内单独写一套“简化版 RL 控制器”，也不要让导航直接发布关节目标。否则仿真和真机将出现两套运控实现，模型复用的目标就没有达到。
+  </div>
+</section>
+
+<section id="policy">
+  <div class="section-kicker">03 · Policy deployment</div>
+  <h2>运控训练模型如何交付，导航如何使用</h2>
+  <p class="lead">训练完成的 checkpoint 不是完整的部署产物。要让模型能在 Isaac Sim、Gazebo 或真机复用，必须把权重、Observation、Action、机器人映射、执行器参数和运行时约束一起版本化。</p>
+  <h3>3.1 交付物：Policy Bundle</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h4>模型与数据合同</h4>
+      <ul>
+        <li><code>policy.onnx</code> 或 <code>policy.pt</code>：模型计算图与权重。</li>
+        <li><code>obs_config.yaml</code>：观测字段、顺序、单位、归一化、历史帧。</li>
+        <li><code>action_config.yaml</code>：动作维度、顺序、缩放、默认姿态、解码方式。</li>
+        <li><code>command_config.yaml</code>：策略接受的 vx、vy、wz 范围和命令语义。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>机器人与运行合同</h4>
+      <ul>
+        <li><code>joint_map.yaml</code>：模型关节顺序到机器人关节名称的显式映射。</li>
+        <li><code>actuator_config.yaml</code>：Kp、Kd、力矩/速度限制、执行器模型。</li>
+        <li><code>runtime.yaml</code>：策略频率、超时、推理后端、版本和运行约束。</li>
+        <li><code>manifest.yaml</code>：模型版本、训练代码提交、机器人资产版本、校验和。</li>
+      </ul>
+    </div>
+  </div>
+  <h3>3.2 推荐部署链路</h3>
+  <div class="diagram">
+    <svg viewBox="0 0 1040 300" role="img" aria-label="Policy Bundle 部署流程">
+      <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#627083"/></marker></defs>
+      <g font-family="Microsoft YaHei,Arial">
+        <rect x="20" y="90" width="145" height="90" rx="12" fill="#eaf2fb" stroke="#6d9bc9"/>
+        <text x="92" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#1b4e80">Isaac Lab</text><text x="92" y="147" text-anchor="middle" font-size="12" fill="#45627f">训练 Checkpoint</text>
+        <rect x="205" y="90" width="145" height="90" rx="12" fill="#f3f6f9" stroke="#a5b2bf"/>
+        <text x="277" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">Export</text><text x="277" y="147" text-anchor="middle" font-size="12" fill="#627083">ONNX / TorchScript</text>
+        <rect x="390" y="65" width="190" height="140" rx="12" fill="#eaf6ef" stroke="#64a780" stroke-width="2"/>
+        <text x="485" y="98" text-anchor="middle" font-size="16" font-weight="700" fill="#14633f">Policy Bundle</text>
+        <text x="485" y="124" text-anchor="middle" font-size="12" fill="#456b57">权重 + Obs / Action</text>
+        <text x="485" y="145" text-anchor="middle" font-size="12" fill="#456b57">Joint Map + PD + Runtime</text>
+        <text x="485" y="166" text-anchor="middle" font-size="12" fill="#456b57">版本 / 校验 / 测试记录</text>
+        <rect x="620" y="90" width="165" height="90" rx="12" fill="#f3f6f9" stroke="#a5b2bf"/>
+        <text x="702" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">MC Runner</text><text x="702" y="147" text-anchor="middle" font-size="12" fill="#627083">统一策略运行时</text>
+        <rect x="825" y="35" width="190" height="75" rx="12" fill="#eef4fb" stroke="#6d9bc9"/>
+        <text x="920" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#1b4e80">Isaac HAL</text><text x="920" y="87" text-anchor="middle" font-size="12" fill="#45627f">仿真关节接口</text>
+        <rect x="825" y="130" width="190" height="75" rx="12" fill="#f5f6f8" stroke="#8b9aaa"/>
+        <text x="920" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">Robot HAL</text><text x="920" y="182" text-anchor="middle" font-size="12" fill="#526273">真机关节接口</text>
+        <path d="M165 135 H205 M350 135 H390 M580 135 H620 M785 135 H805 V72 H825 M805 135 V167 H825" stroke="#627083" stroke-width="2" fill="none" marker-end="url(#arr2)"/>
+        <text x="520" y="255" text-anchor="middle" font-size="13" fill="#627083">同一 Bundle + 同一 Runner；只替换 HAL 后端</text>
+      </g>
+    </svg>
+  </div>
+  <h3>3.3 Observation 和 Action 必须逐项对齐</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>项目</th><th>训练时定义</th><th>部署时必须保持一致</th><th>常见错误</th></tr></thead>
+      <tbody>
+        <tr><td>Observation 字段</td><td>角速度、重力投影、关节位置/速度、上一拍动作、速度命令等</td><td>字段集合和排列顺序</td><td>少一维、顺序变化、拿 Ground Truth 替代估计值</td></tr>
+        <tr><td>单位和坐标系</td><td>rad、rad/s、m/s、body frame 等</td><td>单位、正方向、frame、四元数约定</td><td>角度和弧度混用；world/body frame 混用</td></tr>
+        <tr><td>归一化</td><td>均值、标准差、clip 范围</td><td>同一套归一化参数和裁剪逻辑</td><td>重复归一化或漏归一化</td></tr>
+        <tr><td>历史状态</td><td>上一拍动作、堆叠帧、滤波器状态</td><td>相同更新顺序、初始化和复位规则</td><td>仿真启动时历史缓存未清零</td></tr>
+        <tr><td>Action</td><td>关节位置增量、绝对目标或力矩</td><td>输出语义、顺序、缩放、默认姿态</td><td>位置动作按力矩解释；关节顺序错位</td></tr>
+        <tr><td>执行器</td><td>训练时的 PD、力矩限制、延迟和饱和</td><td>仿真中复现相同控制方式和限制</td><td>只换 Kd 或控制模式，却不重新评估策略</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>3.4 导航如何给模型提供目标速度</h3>
+  <p>对于速度跟踪策略，导航输出的 vx、vy、wz 应作为策略的 Command Observation，而不是直接作为关节命令。策略根据当前本体状态和目标速度生成关节动作。模型是否支持横移、原地转向、倒退、速度范围和加速度限制，必须在 Bundle 的能力声明中明确。</p>
+  <div class="callout">
+    <b>速度策略可复用的最低条件</b>
+    策略训练时已把目标速度作为条件输入；策略输出和真实执行器接口一致；模型在目标速度范围内经过验证；速度命令 frame、单位、限幅和超时行为已有明确合同。固定动作或单一速度策略不能仅靠接上 <code>/cmd_vel</code> 就变成通用导航底盘。
+  </div>
+  <h3>3.5 频率和时序</h3>
+  <p>不要把策略频率、物理仿真频率和电机控制频率当成同一个频率。策略推理应沿用训练时频率；Isaac 物理步和执行器更新应足够快，以复现训练中的控制保持、PD 和接触动力学；ROS 2 传输频率按数据需求设定。比如策略 50 Hz、关节状态/低层控制更高频是一种可行分层，但最终数值要以当前模型训练合同和 Collie HAL 设计为准。</p>
+  <div class="callout orange">
+    <b>高频控制的工程边界</b>
+    如果某条控制链路要求 1 kHz，不要默认普通 ROS 2 Topic 往返就能提供硬实时保证。仿真中应明确由谁执行高频 PD/插值、消息丢失时如何保持或安全退出，并测量端到端时延和抖动。ROS 2 更适合承载模块接口；硬实时约束仍应留在 HAL / 低层控制路径。
+  </div>
+</section>
+
+<section id="interface">
+  <div class="section-kicker">04 · ROS 2 contract</div>
+  <h2>统一 ROS 2 接口：导航发速度，运控出关节命令</h2>
+  <p class="lead">导航软件已经不依赖具体仿真器，这是当前最值得保留的设计。下一步不是重写导航，而是把 Topic 名称背后的消息类型、坐标系、时间戳、频率、QoS 和失败行为补成合同。</p>
+  <h3>4.1 推荐的接口表</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Topic / 接口</th><th>方向</th><th>建议消息</th><th>职责和约束</th></tr></thead>
+      <tbody>
+        <tr><td><code>/cmd_vel</code></td><td>导航 → 运控适配层</td><td><code>geometry_msgs/Twist</code> 或 <code>TwistStamped</code></td><td>期望机身速度；明确 frame、单位、限幅和零速度语义。</td></tr>
+        <tr><td><code>/motion/command</code></td><td>适配层 → MC Runner</td><td>Collie 自定义消息</td><td>补充 source、seq、stamp、frame、TTL、command type；适合作为 MC 内部统一命令合同。</td></tr>
+        <tr><td><code>/joint_states</code></td><td>仿真 HAL → MC</td><td><code>sensor_msgs/JointState</code></td><td>关节位置、速度、力矩/力（若有）；名称必须与映射表一致。</td></tr>
+        <tr><td><code>/imu/data</code></td><td>仿真 → MC / 状态估计</td><td><code>sensor_msgs/Imu</code></td><td>明确安装 frame、重力处理、噪声和时间戳。</td></tr>
+        <tr><td><code>/tf</code>、<code>/tf_static</code></td><td>描述与状态发布</td><td><code>tf2_msgs/TFMessage</code></td><td>统一 map、odom、base_link、imu、camera、lidar 的变换关系。</td></tr>
+        <tr><td><code>/odom</code></td><td>状态估计 → 导航</td><td><code>nav_msgs/Odometry</code></td><td>尽量运行与真机相同的状态估计链路；不要把仿真真值直接当成导航输入。</td></tr>
+        <tr><td><code>/ground_truth/odom</code></td><td>Isaac → 测试评估</td><td><code>nav_msgs/Odometry</code></td><td>只用于评估定位和速度误差，不应被导航算法偷偷订阅。</td></tr>
+        <tr><td><code>/motion/state</code></td><td>MC → 导航 / 测试</td><td>Collie 自定义消息</td><td>当前模式、Runner 状态、是否接管、是否允许新命令。</td></tr>
+        <tr><td><code>/motion/health</code></td><td>MC → 全系统</td><td>Collie 自定义消息</td><td>策略健康、输入超时、执行器状态、保护触发原因。</td></tr>
+        <tr><td>关节输出接口</td><td>MC → Isaac HAL</td><td>自定义接口或 ros2_control 适配</td><td>只允许 MC 通过统一 HAL 输出；导航不直接访问关节命令。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>4.2 需要冻结的接口细节</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h4>消息语义</h4>
+      <ul>
+        <li>vx、vy、wz 的单位和正方向。</li>
+        <li>速度命令的 frame 是 <code>base_link</code> 还是其他坐标系。</li>
+        <li>停止、保持、急停、动作请求是否分开定义。</li>
+        <li>是否允许多个命令源，控制权如何仲裁。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>时间与通信</h4>
+      <ul>
+        <li>统一使用仿真时间还是墙上时间；导航节点设置 <code>use_sim_time</code>。</li>
+        <li>每条命令包含时间戳、序号和有效期；过期命令不能继续执行。</li>
+        <li>定义 QoS 的 Reliability、Durability、History、Depth。</li>
+        <li>跨主机时统一 DDS 实现、Domain ID、网络和防火墙设置。</li>
+      </ul>
+    </div>
+  </div>
+  <h3>4.3 推荐命令链路</h3>
+  <pre><code>Navigation
+  └── /cmd_vel  (Twist / TwistStamped)
+        ↓
+  cmd_vel_adapter
+        ↓
+  /motion/command
+  {source, seq, stamp, frame_id, ttl_ms, vx, vy, wz, mode}
+        ↓
+  Collie MC Runner
+  ├── command arbitration / lease
+  ├── command limit and timeout
+  ├── observation builder
+  ├── policy or traditional controller
+  ├── action decoder
+  └── output guard
+        ↓
+  Isaac HAL Adapter
+        ↓
+  Isaac Sim Articulation</code></pre>
+  <div class="callout green">
+    <b>减少导航改造的办法</b>
+    如果导航当前只发布标准 Twist，不要要求导航团队立即重写成 Collie 自定义消息。先加一个轻量 cmd_vel_adapter，由它补充时间、来源、序号和 TTL，再把内部统一命令交给 MC Runner。
+  </div>
+</section>
+
+<section id="robot">
+  <div class="section-kicker">05 · Robot asset pipeline</div>
+  <h2>本体模型：URDF 是结构基准，USD 是 Isaac 仿真资产</h2>
+  <p class="lead">不要要求一份 URDF 无损覆盖所有仿真器的全部物理配置。建议维护一份结构基准，再由工具链生成 Isaac USD；执行器、接触、传感器和仿真器专属参数通过独立配置管理。</p>
+  <div class="diagram">
+    <svg viewBox="0 0 1040 330" role="img" aria-label="机器人模型资产生成流程">
+      <defs><marker id="arr3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#627083"/></marker></defs>
+      <rect x="28" y="90" width="205" height="140" rx="14" fill="#eaf2fb" stroke="#6d9bc9" stroke-width="2"/>
+      <text x="130" y="120" text-anchor="middle" font-size="17" font-weight="700" fill="#1b4e80">Robot Description</text>
+      <text x="130" y="148" text-anchor="middle" font-size="13" fill="#45627f">URDF / Xacro</text>
+      <text x="130" y="173" text-anchor="middle" font-size="12" fill="#45627f">Link / Joint / Inertial</text>
+      <text x="130" y="194" text-anchor="middle" font-size="12" fill="#45627f">Frame / Limits / Mesh</text>
+      <rect x="285" y="30" width="210" height="95" rx="12" fill="#f3f6f9" stroke="#9aaaba"/>
+      <text x="390" y="60" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">MC Robot Config</text>
+      <text x="390" y="84" text-anchor="middle" font-size="12" fill="#627083">Joint Map / PD / Limits</text>
+      <text x="390" y="103" text-anchor="middle" font-size="12" fill="#627083">Default Pose / Actuator</text>
+      <rect x="285" y="190" width="210" height="95" rx="12" fill="#fff4e5" stroke="#d6ad72"/>
+      <text x="390" y="220" text-anchor="middle" font-size="15" font-weight="700" fill="#8a5518">Isaac Sim Config</text>
+      <text x="390" y="244" text-anchor="middle" font-size="12" fill="#8a6b45">Drive / Contact / Friction</text>
+      <text x="390" y="263" text-anchor="middle" font-size="12" fill="#8a6b45">Physics Material / Sensor</text>
+      <rect x="560" y="90" width="190" height="140" rx="14" fill="#eaf6ef" stroke="#64a780" stroke-width="2"/>
+      <text x="655" y="122" text-anchor="middle" font-size="17" font-weight="700" fill="#14633f">Asset Build</text>
+      <text x="655" y="151" text-anchor="middle" font-size="13" fill="#456b57">URDF Importer</text>
+      <text x="655" y="176" text-anchor="middle" font-size="12" fill="#456b57">Post-import Script</text>
+      <text x="655" y="198" text-anchor="middle" font-size="12" fill="#456b57">Validation + Version</text>
+      <rect x="815" y="90" width="195" height="140" rx="14" fill="#eef4fb" stroke="#6d9bc9" stroke-width="2"/>
+      <text x="912" y="122" text-anchor="middle" font-size="17" font-weight="700" fill="#1b4e80">Isaac USD</text>
+      <text x="912" y="151" text-anchor="middle" font-size="13" fill="#45627f">Articulation / Collision</text>
+      <text x="912" y="176" text-anchor="middle" font-size="12" fill="#45627f">Drives / Sensors</text>
+      <text x="912" y="198" text-anchor="middle" font-size="12" fill="#45627f">Sim-ready robot</text>
+      <path d="M233 160 H560 M495 77 H525 V120 H560 M495 237 H525 V200 H560 M750 160 H815" stroke="#627083" stroke-width="2" fill="none" marker-end="url(#arr3)"/>
+      <text x="520" y="315" text-anchor="middle" font-size="13" fill="#627083">结构基准 + 运控参数 + 仿真器参数 → 可重复生成的 USD</text>
+    </svg>
+  </div>
+  <h3>5.1 URDF 中必须准确的内容</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>项目</th><th>必须核对</th><th>责任建议</th></tr></thead>
+      <tbody>
+        <tr><td>拓扑和命名</td><td>Link / Joint 父子关系、关节名称唯一、模型为合法树结构</td><td>结构团队主责，运控验收</td></tr>
+        <tr><td>坐标和零位</td><td>Joint origin、axis、正方向、零位定义、base_link 原点</td><td>结构 + 运控共同确认</td></tr>
+        <tr><td>质量属性</td><td>每个 Link 的质量、质心、惯量矩阵和单位</td><td>结构团队提供，运控核验</td></tr>
+        <tr><td>关节限制</td><td>位置、速度、力矩限制；连续关节和有限关节类型</td><td>结构 + 电气 + 运控</td></tr>
+        <tr><td>碰撞几何</td><td>足端、轮胎、机身和腿部的 Collision Mesh / primitive</td><td>仿真团队主责，结构确认</td></tr>
+        <tr><td>传感器外参</td><td>IMU、相机、LiDAR 相对 base_link 的位置和 Quaternion</td><td>结构 / 传感器团队提供，仿真复核</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>5.2 Isaac USD 中需要补充的内容</h3>
+  <ul>
+    <li>Articulation Root、关节 Drive 类型和参数。</li>
+    <li>位置、速度、力矩控制模式与训练模型一致。</li>
+    <li>执行器刚度、阻尼、力矩上限、速度上限和必要的延迟模型。</li>
+    <li>轮胎和足端的碰撞几何、摩擦材质、接触参数。</li>
+    <li>传感器 Prim、安装外参、采样频率和 ROS 2 发布设置。</li>
+  </ul>
+  <div class="callout red">
+    <b>高风险项：关节顺序和执行器模型</b>
+    模型输出的第 i 维必须明确对应哪个 Joint。不能依赖 URDF 文件顺序或仿真器内部索引。所有输入和输出都要通过具名 Joint Map 转换。对轮足本体，还要单独检查轮半径、转动惯量、轮轴方向、轮胎接触和轮电机驱动模式。
+  </div>
+  <h3>5.3 资产目录建议</h3>
+  <pre><code>robot_assets/
+├── robot_description/
+│   ├── urdf/
+│   ├── xacro/
+│   ├── meshes/
+│   └── frames.yaml
+├── motion_config/
+│   ├── joint_map.yaml
+│   ├── actuator.yaml
+│   ├── default_pose.yaml
+│   └── limits.yaml
+├── isaac/
+│   ├── usd/
+│   ├── import_config.yaml
+│   ├── post_import.py
+│   └── physics_materials/
+└── validation/
+    ├── joint_axis_report.json
+    ├── inertial_check.json
+    └── asset_version.yaml</code></pre>
+</section>
+
+<section id="sensors">
+  <div class="section-kicker">06 · Sensor simulation</div>
+  <h2>Isaac Sim 可以自定义传感器，但要按真实硬件参数建模</h2>
+  <p class="lead">Isaac Sim 支持相机、深度、RTX LiDAR、Radar、IMU、Contact Sensor 等类型，也支持 ROS 2 发布。能生成数据不等于数据已经接近真实传感器；要把硬件参数、噪声、同步和坐标系作为配置合同。</p>
+  <div class="grid-2">
+    <div class="card">
+      <h3>双目 RGB / RGB-D</h3>
+      <ul>
+        <li>左右相机内参、畸变、分辨率、FOV。</li>
+        <li>Baseline、左右相机外参和同步误差。</li>
+        <li>帧率、曝光时间、滚动/全局快门差异。</li>
+        <li>运动模糊、噪声、曝光和光照变化。</li>
+        <li>Depth 的量程、无效值、边缘误差和纹理影响。</li>
+      </ul>
+      <span class="tag">楼梯 / 近距离障碍 / 视觉导航</span>
+    </div>
+    <div class="card">
+      <h3>3D LiDAR</h3>
+      <ul>
+        <li>线数、水平/垂直视场角和角分辨率。</li>
+        <li>扫描频率、旋转方向、每帧点数。</li>
+        <li>量程、噪声、盲区和反射率影响。</li>
+        <li>扫描期间运动畸变和时间戳。</li>
+        <li>点云 frame 与传感器外参。</li>
+      </ul>
+      <span class="tag">LIO / 建图 / 定位 / 避障</span>
+    </div>
+    <div class="card">
+      <h3>IMU</h3>
+      <ul>
+        <li>采样频率和输出 frame。</li>
+        <li>陀螺仪、加速度计噪声和 Bias。</li>
+        <li>Bias 随时间变化、饱和和量程。</li>
+        <li>重力方向、安装误差和时间同步。</li>
+      </ul>
+      <span class="tag">姿态估计 / 运控 Observation</span>
+    </div>
+    <div class="card">
+      <h3>接触与关节传感</h3>
+      <ul>
+        <li>足端接触状态、接触力或冲量。</li>
+        <li>关节位置、速度和力矩反馈。</li>
+        <li>传感器采样与物理步的关系。</li>
+        <li>接触噪声、阈值和滤波延迟。</li>
+      </ul>
+      <span class="tag">步态 / 轮足接触 / 状态估计</span>
+    </div>
+  </div>
+  <h3>6.1 传感器配置应独立于 World</h3>
+  <pre><code>sensors/
+├── stereo_camera.yaml
+├── depth_camera.yaml
+├── lidar.yaml
+├── imu.yaml
+└── contact_sensor.yaml
+
+每份配置至少包含：
+  parent_frame
+  xyz
+  quaternion_xyzw
+  topic_name
+  message_type
+  update_rate
+  noise_model
+  timestamp_policy
+  qos_profile</code></pre>
+  <h3>6.2 真值和感知结果必须分开</h3>
+  <div class="grid-2">
+    <div class="card">
+      <span class="tag green">导航实际输入</span>
+      <h4>估计数据</h4>
+      <p>导航订阅相机、LiDAR、IMU 和真实系统同款状态估计输出。比如 LIO 或 VIO 产生的 <code>/odom</code>，其误差、延迟和失效行为都应保留。</p>
+    </div>
+    <div class="card">
+      <span class="tag orange">仅测试评估</span>
+      <h4>仿真 Ground Truth</h4>
+      <p>Isaac 可输出精确位姿、速度和接触状态，用于计算定位误差、速度误差和接触误差。不要让导航算法直接依赖这些理想数据。</p>
+    </div>
+  </div>
+  <div class="callout orange">
+    <b>相机和 LiDAR 的仿真边界</b>
+    对高速双目、反光地面、玻璃、雨雾、透明物体、强阳光和动态遮挡等情况，不能仅凭“仿真中有图像/点云”就认定已覆盖真实传感器。应先建立硬件参数和噪声模型，再用真实采集数据做统计对照；仿真无法可信表达的效应要列为验证限制。
+  </div>
+</section>
+
+<section id="world">
+  <div class="section-kicker">07 · World assets</div>
+  <h2>World 建设：室外、展会、复杂地形和室内共用一套资产规范</h2>
+  <p class="lead">World 不能只做视觉展示。导航需要场景几何、纹理、动态人员和障碍物；运控需要碰撞几何、摩擦、坡度和接触属性。每个场景都应同时维护视觉、碰撞和物理材质。</p>
+  <div class="grid-2">
+    <div class="card">
+      <h3>A · 室外道路</h3>
+      <ul>
+        <li>道路、人行道、路沿石、斜坡和减速带。</li>
+        <li>树木、路灯、车辆、行人和临时障碍物。</li>
+        <li>沥青、水泥、砖石、草地等地面材质。</li>
+        <li>晴天、阴影、逆光和不同光照时段。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>B · 展会场景</h3>
+      <ul>
+        <li>展台、展柜、围栏、桌椅和窄通道。</li>
+        <li>人群穿行、驻足、横穿和突然靠近。</li>
+        <li>玻璃、金属、反光地面和高密度视觉纹理。</li>
+        <li>临时摆放的线缆、箱子和低矮障碍物。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>C · 复杂地形</h3>
+      <ul>
+        <li>楼梯、坡道、路沿、台阶和高低落差。</li>
+        <li>草地、碎石、泥土、地毯和低摩擦地面。</li>
+        <li>不同坡度、台阶高度、踏面深度和边缘形状。</li>
+        <li>足端和轮胎的接触、打滑与碰撞。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>D · 室内通行</h3>
+      <ul>
+        <li>走廊、办公室、门、电梯入口和房间。</li>
+        <li>桌椅、墙角、玻璃门和狭窄转弯。</li>
+        <li>行人、推车和移动障碍物。</li>
+        <li>不同地面材质和光照。</li>
+      </ul>
+    </div>
+  </div>
+  <h3>7.1 一个地面必须有三种表达</h3>
+  <div class="grid-3">
+    <div class="card"><span class="tag">Visual</span><h4>视觉 Mesh</h4><p>相机看到的纹理、颜色、材质、光照和几何外观。</p></div>
+    <div class="card"><span class="tag">Collision</span><h4>碰撞几何</h4><p>机器人实际碰到的形状。需要控制网格复杂度，避免视觉模型直接作为高复杂度碰撞体。</p></div>
+    <div class="card"><span class="tag">Physics</span><h4>物理材质</h4><p>摩擦、恢复系数、接触参数和地面物理属性，决定轮胎/足端如何运动。</p></div>
+  </div>
+  <h3>7.2 场景资产组织</h3>
+  <pre><code>worlds/
+├── outdoor/
+│   ├── road.usd
+│   ├── sidewalk.usd
+│   └── park.usd
+├── exhibition/
+│   ├── hall_base.usd
+│   ├── booth_assets.usd
+│   └── crowd_setup.usd
+├── terrain/
+│   ├── stairs.usd
+│   ├── slope.usd
+│   ├── gravel.usd
+│   └── grass.usd
+└── indoor/
+    ├── corridor.usd
+    └── office.usd
+
+scenarios/
+├── outdoor_nav.yaml
+├── exhibition_follow.yaml
+├── stairs_locomotion.yaml
+└── indoor_avoidance.yaml</code></pre>
+  <p>场景配置负责组合 World、机器人初始位姿、传感器配置、动态障碍物、光照、地面参数、导航地图和测试目标。不要把每个测试任务都复制一份完整 USD。</p>
+</section>
+
+<section id="gazebo">
+  <div class="section-kicker">08 · Gazebo role</div>
+  <h2>Gazebo 不立即删除，但退出主平台位置</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>能力 / 工作</th><th>Isaac Sim（主平台）</th><th>Gazebo（保留用途）</th></tr></thead>
+      <tbody>
+        <tr><td>RL 训练模型部署</td><td><strong>主路径</strong>：与 Isaac Lab 同属一套技术链</td><td>仅在需要跨仿真器检查时做补充</td></tr>
+        <tr><td>运控—导航闭环</td><td><strong>主路径</strong>：新联调统一在这里完成</td><td>保留已有导航回归用例</td></tr>
+        <tr><td>高质量相机和复杂场景</td><td><strong>主路径</strong>：传感器和 USD 场景统一建设</td><td>不再投入平行的复杂场景资产</td></tr>
+        <tr><td>轻量 ROS 2 功能测试</td><td>可运行，但资源成本相对高</td><td>已有场景可继续使用</td></tr>
+        <tr><td>新机器人模型和新场景</td><td><strong>统一新增</strong></td><td>原则上不再新建重复资产</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>为什么不选 Gazebo 做唯一平台？</h3>
+  <ul>
+    <li>当前运控训练主要基于 Isaac Lab，选择 Gazebo 作为主部署仿真器会增加模型和执行器跨仿真器适配。</li>
+    <li>你们后续需要双目 RGB、Depth、LiDAR、复杂材质、室外和展会场景，Isaac Sim 的传感器和 USD 工作流更符合这一方向。</li>
+    <li>导航已经通过 ROS 2 Topic 与具体平台解耦，可以把导航节点接到 Isaac ROS 2 Bridge，而不是要求导航迁移到 Isaac 专用 API。</li>
+    <li>同时维护两套主仿真环境会重复维护 URDF 派生模型、物理参数、传感器、World 和回归用例。</li>
+  </ul>
+  <div class="callout">
+    <b>Gazebo 的退出条件</b>
+    不是马上删仓库或停用旧环境。只有当 Isaac Sim 完成运控策略运行、导航闭环、核心传感器和回归用例验收后，才把新需求的默认入口切换到 Isaac。旧 Gazebo 测试根据使用价值保留或逐步归档。
+  </div>
+</section>
+
+<section id="workflow">
+  <div class="section-kicker">09 · Delivery plan</div>
+  <h2>实施路线：先打通模型，再接导航，最后扩展场景</h2>
+  <p class="lead">第一轮不要同时开发全部传感器、室外 World 和导航功能。先做最小闭环，确认模型在 Isaac 中能被正确运行，再逐层增加系统复杂度。</p>
+  <div class="timeline">
+    <div class="phase"><div class="num">PHASE 0</div><h3>冻结合同和基线</h3><p>锁定 Isaac 版本、ROS 2 版本、机器人资产版本；定义 Policy Bundle、Joint Map、Topic 和时钟合同。</p><div class="gate">出口：接口和版本基线通过评审</div></div>
+    <div class="phase"><div class="num">PHASE 1</div><h3>模型进入 Isaac</h3><p>导入 URDF、生成 USD；加载 Policy Bundle；打通 IMU、关节状态、Action 和 HAL。</p><div class="gate">出口：策略独立控制机器人运动</div></div>
+    <div class="phase"><div class="num">PHASE 2</div><h3>接入导航闭环</h3><p>启用 ROS 2 Bridge；导航订阅传感器和估计里程计；输出速度命令；完成 A 到 B 闭环。</p><div class="gate">出口：导航代码无需仿真器专用改写</div></div>
+    <div class="phase"><div class="num">PHASE 3</div><h3>传感器与 World</h3><p>加入双目、LiDAR、IMU 噪声、动态行人、室外、展会和复杂地形。</p><div class="gate">出口：核心场景可复用和配置化</div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="num" style="color:var(--blue);font-size:11px;font-weight:800">PHASE 4 · AUTOMATED REGRESSION</div>
+    <h3 style="margin-top:5px">自动化测试和版本回归</h3>
+    <p>每次策略、URDF、传感器、World 或导航版本变化，都通过固定测试场景跑回归。保存模型版本、场景版本、仿真器版本、ROS 2 参数和日志，支持复现同一问题。</p>
+    <span class="tag green">最终出口：可复现的联合仿真测试平台</span>
+  </div>
+  <h3>第一条端到端链路的最小范围</h3>
+  <ol>
+    <li>只使用一个 Collie 机器人 USD、一个平地 World、一个速度跟踪策略。</li>
+    <li>先不启用相机和 LiDAR；只接 IMU、关节状态和必要 TF。</li>
+    <li>MC Runner 以真实部署方式加载模型，不在 Isaac 内复制一份策略逻辑。</li>
+    <li>先用测试节点发布 vx、vy、wz，验证速度跟踪、停止、超时和安全输出。</li>
+    <li>上述稳定后，再接入导航团队当前使用的 ROS 2 Launch 和状态估计节点。</li>
+  </ol>
+</section>
+
+<section id="ownership">
+  <div class="section-kicker">10 · Team ownership</div>
+  <h2>团队分工与交付边界</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>团队</th><th>必须提供 / 完成</th><th>不应由其单独决定的事项</th></tr></thead>
+      <tbody>
+        <tr><td><strong>运控团队</strong></td><td>Policy Bundle；Obs/Action 合同；MC Runner；Runner 生命周期；控制权；安全保护；Joint Map；仿真 HAL 适配；策略验收。</td><td>不单独修改本体质量惯量和传感器硬件外参。</td></tr>
+        <tr><td><strong>导航团队</strong></td><td>Topic / Message / QoS / TF / Clock 清单；速度命令语义；导航 Launch；状态估计输入输出；Nav2 或自研导航在仿真中的启动方式。</td><td>不直接控制关节；不依赖 Isaac 内部 API；不把 Ground Truth 当实际定位输入。</td></tr>
+        <tr><td><strong>结构团队</strong></td><td>URDF/Xacro；Link/Joint；质量、质心、惯量；关节零位、轴向和限制；传感器安装结构。</td><td>不负责在 Isaac 中手工调一套与结构模型脱节的机器人。</td></tr>
+        <tr><td><strong>传感器团队</strong></td><td>相机、LiDAR、IMU 型号和参数；内外参；同步、曝光、采样和噪声数据。</td><td>不只给“分辨率和帧率”，还要给同步和误差参数。</td></tr>
+        <tr><td><strong>仿真平台团队</strong></td><td>Isaac Sim 环境；URDF→USD 构建；PhysX 配置；传感器发布；World 资产；仿真启动和自动化。</td><td>不另写一套策略推理和动作解码来绕开 MC Runner。</td></tr>
+        <tr><td><strong>测试团队</strong></td><td>场景、测试脚本、指标、数据记录、回归结果和缺陷复现包。</td><td>不只以“能动起来”作为策略和导航通过标准。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>建议设置一个平台接口负责人</h3>
+  <p>负责版本基线、ROS 2 接口合同、Policy Bundle 规范、机器人资产版本和联合仿真验收。各团队可以独立开发，但不能自行改变共同接口和资产版本而不更新合同。</p>
+</section>
+
+<section id="acceptance">
+  <div class="section-kicker">11 · Acceptance</div>
+  <h2>验收标准：不是“能启动”，而是“同一模型能被重复使用”</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>运控模型复用</h3>
+      <ul class="checklist">
+        <li>同一 Policy Bundle 能在 Isaac Runtime 中加载。</li>
+        <li>Observation 字段、顺序、单位和归一化与训练一致。</li>
+        <li>Action 语义、Joint Map、默认姿态和执行器参数一致。</li>
+        <li>策略频率、物理频率、低层更新和延迟有记录。</li>
+        <li>策略异常、输入超时和急停进入预定安全路径。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>导航闭环</h3>
+      <ul class="checklist">
+        <li>导航可通过标准 ROS 2 接口连接 Isaac。</li>
+        <li>Topic、Message、QoS、TF、Clock 已冻结。</li>
+        <li>导航输入来自传感器和状态估计链路。</li>
+        <li>导航输出速度能被策略正确跟踪。</li>
+        <li>停止、丢包、过期命令和模式冲突均有测试。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>本体与动力学</h3>
+      <ul class="checklist">
+        <li>URDF 拓扑、Joint Axis、零位和坐标系通过检查。</li>
+        <li>质量、质心、惯量有来源和校验记录。</li>
+        <li>关节名称和模型输出维度一一映射。</li>
+        <li>执行器、轮胎/足端接触和摩擦参数有记录。</li>
+        <li>USD 可由固定流程重复生成，不依赖手工改动。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>传感器与场景</h3>
+      <ul class="checklist">
+        <li>传感器外参、频率、时间戳和噪声配置可追溯。</li>
+        <li>Ground Truth 与导航估计结果分开发布。</li>
+        <li>室外、展会、室内和地形场景可独立组合。</li>
+        <li>动态行人和障碍物能够重复生成。</li>
+        <li>场景资产有版本号和测试记录。</li>
+      </ul>
+    </div>
+  </div>
+  <h3>建议每次回归记录的指标</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>类别</th><th>指标</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>运控</td><td>vx/vy/wz 跟踪误差、姿态误差、关节跟踪误差、动作饱和率</td><td>判断模型和执行器是否正常</td></tr>
+        <tr><td>稳定性</td><td>跌倒次数、打滑率、接触异常、保护触发次数</td><td>判断策略是否安全和稳健</td></tr>
+        <tr><td>导航</td><td>路径偏差、到达率、碰撞率、重规划次数、恢复次数</td><td>判断导航和运控的闭环效果</td></tr>
+        <tr><td>时序</td><td>Topic 频率、端到端延迟、抖动、丢帧、时间戳偏差</td><td>判断数据链路是否满足实时要求</td></tr>
+        <tr><td>仿真</td><td>Real-Time Factor、物理步耗时、传感器生成耗时</td><td>判断场景是否能稳定运行</td></tr>
+        <tr><td>复现性</td><td>随机种子、模型版本、USD/World 版本、配置和日志</td><td>确保问题可以复现和比较</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">具体数值门槛应由产品指标、真机基线和训练评估结果确定。本方案不虚构统一通过阈值。</p>
+</section>
+
+<section id="risks">
+  <div class="section-kicker">12 · Risks & open decisions</div>
+  <h2>实施前必须处理的风险和待决问题</h2>
+  <details open>
+    <summary>风险 1：Isaac Sim 版本与现有 Isaac Lab 版本不匹配</summary>
+    <p>当前已有 Isaac Sim 5.1.0.0 和 Isaac Lab 2.3.2.post1 的使用基础。官方 Isaac Lab 2.3.2 安装页推荐 Isaac Sim 5.1.0；但 Isaac Sim 5.1 文档目前显示该版本已不再受支持。建议先固定当前已验证组合完成 PoC，同时单独建立升级分支，验证新 Isaac Sim、兼容的 Isaac Lab、Ubuntu 和 ROS 2 版本。升级通过后统一切换，不要让开发机版本漂移。</p>
+  </details>
+  <details>
+    <summary>风险 2：ROS 2 Bridge 的 Python 版本和自定义消息构建</summary>
+    <p>Isaac Sim 5.1 使用 Python 3.11；Ubuntu 22.04 默认 ROS 2 Humble 使用 Python 3.10。常见标准消息可以通过 DDS 与外部 ROS 2 节点通信，但若 Isaac 进程内部要直接使用 rclpy、自定义接口或自定义 ROS 包，需要按 NVIDIA 文档处理 Python 3.11 工作区和外部标准工作区。不要把两个 Python 环境的包路径直接混在一起。</p>
+  </details>
+  <details>
+    <summary>风险 3：模型在训练环境和 Isaac Sim 中的动力学差异</summary>
+    <p>同属 Isaac 技术链也不代表训练环境和部署环境自动完全一致。需要核对 PhysX 版本、物理步长、接触求解、执行器、摩擦、关节 Drive、动作保持方式和传感器更新时序。模型导入后必须跑固定动作和速度跟踪基准。</p>
+  </details>
+  <details>
+    <summary>风险 4：导航用到了仿真真值</summary>
+    <p>如果导航直接订阅 Isaac Ground Truth 位姿，导航闭环会显得比真机容易很多。Ground Truth 必须单独命名和隔离，导航只使用与真实系统相同的状态估计输出。</p>
+  </details>
+  <details>
+    <summary>风险 5：ROS 2 Topic 名称相同但语义不同</summary>
+    <p>必须冻结 message type、frame、单位、时间戳、QoS、频率、超时和复位行为。特别是 Twist 的坐标系、cmd_vel 的有效期、零速度和急停语义，不应只靠 Topic 名称约定。</p>
+  </details>
+  <details>
+    <summary>风险 6：仿真视觉效果好，但传感器误差模型不真实</summary>
+    <p>相机和 LiDAR 的模拟需要结合真实硬件参数、采集数据和统计误差进行校准。对于快门、曝光、同步、运动模糊、透明/反光表面和天气效应，必须标注覆盖范围和仿真限制。</p>
+  </details>
+  <h3>第一次技术评审建议当场确定的事项</h3>
+  <ol>
+    <li>是否同意 Isaac Sim 成为唯一主仿真器，Gazebo 仅保留存量用途。</li>
+    <li>第一阶段采用哪一组 Isaac Sim / Isaac Lab / Ubuntu / ROS 2 版本。</li>
+    <li>谁负责 Policy Bundle 规范和 MC Runner 的仿真 HAL。</li>
+    <li>导航当前真实使用的 Topic、Message、QoS、TF、Clock 和 Launch 清单。</li>
+    <li>哪一份 URDF/Xacro 是唯一结构基准，USD 是否由脚本生成。</li>
+    <li>第一条端到端链路选哪一个机器人、哪一个速度策略和哪一个平地场景。</li>
+    <li>谁负责传感器配置、World 资产和自动化回归。</li>
+  </ol>
+</section>
+
+<section id="references">
+  <div class="section-kicker">13 · Official references</div>
+  <h2>官方资料与版本依据</h2>
+  <p>以下链接用于实施时核对具体功能和版本细节。5.1.0 文档可以用于当前环境 PoC，但其页面已显示该版本不再受支持；长期版本应重新核对当前 Isaac Sim 与 Isaac Lab 的兼容关系。</p>
+  <ol class="source-list">
+    <li><a href="https://isaac-sim.github.io/IsaacLab/v2.3.2/source/setup/installation/index.html" target="_blank" rel="noopener">Isaac Lab 2.3.2 — Local Installation</a>：Isaac Lab 建立在 Isaac Sim 之上；该版本安装说明建议 Isaac Sim 5.1.0，并列出 Ubuntu、Python 和硬件要求。</li>
+    <li><a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/ros2_tutorials/ros2_landing_page.html" target="_blank" rel="noopener">Isaac Sim 5.1 — ROS 2 Overview</a>：ROS 2 Bridge、导航、策略运行、URDF 导入和传感器教程入口。</li>
+    <li><a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_ros.html" target="_blank" rel="noopener">Isaac Sim 5.1 — ROS 2 Installation</a>：Humble / Jazzy 支持、Python 3.11、Ubuntu 22.04 的配置说明。</li>
+    <li><a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/ros2_tutorials/tutorial_ros2_navigation.html" target="_blank" rel="noopener">Isaac Sim 5.1 — ROS 2 Navigation</a>：Isaac Sim 与 ROS 2 Nav2 的联合运行示例。</li>
+    <li><a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/ros2_tutorials/ros2_reference_architecture.html" target="_blank" rel="noopener">Isaac Sim 5.1 — ROS 2 Reference Architecture</a>：机器人导入、传感器添加和 ROS 2 Bridge 架构。</li>
+    <li><a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/importer_exporter/ext_isaacsim_asset_importer_urdf.html" target="_blank" rel="noopener">Isaac Sim 5.1 — URDF Importer</a>：URDF 导入和关节 Drive 参数。</li>
+    <li><a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/sensors/index.html" target="_blank" rel="noopener">Isaac Sim 5.1 — Sensors</a>：相机、深度、RTX 传感器、IMU、接触和关节传感器。</li>
+    <li><a href="https://docs.isaacsim.omniverse.nvidia.com/latest/overview/release_notes.html" target="_blank" rel="noopener">Isaac Sim — Latest Release Notes</a>：当前版本发布说明。需留意新版本对 Ubuntu 22.04 的支持变化。</li>
+    <li><a href="https://gazebosim.org/docs/garden/ros2_integration/" target="_blank" rel="noopener">Gazebo — ROS 2 Integration</a>：Gazebo 与 ROS 2 通过 ros_gz_bridge 交换消息的方式。</li>
+  </ol>
+</section>
+
+<footer>
+  <strong>最终建议</strong><br>
+  Collie 新建的运控—导航联合仿真统一落在 Isaac Sim；RL 训练使用 Isaac Lab；ROS 2 作为模块接口；MC Runner 保持仿真和真机共用。先用现有 Isaac Sim 5.1.0.0 + Isaac Lab 2.3.2.post1 完成第一条可运行链路，再进行有计划的版本升级。Gazebo 保留存量和轻量回归用途，不再扩展为第二套主平台。<br><br>
+  文档版本：v1.0 · 2026-12-02 · Collie 统一仿真平台技术方案
+</footer>
+</main>
+</div>
+<a class="toplink" href="#top">返回顶部 ↑</a>
+<script>
+(function(){
+  const links=[...document.querySelectorAll('nav a')];
+  const sections=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const setActive=()=>{
+    let current=sections[0];
+    for(const s of sections){if(s.getBoundingClientRect().top<160) current=s;}
+    links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+current.id));
+  };
+  window.addEventListener('scroll',setActive,{passive:true});
+  setActive();
+})();
+</script>
+</body>
+</html>

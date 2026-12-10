@@ -1,0 +1,25 @@
+﻿enum_group,source_value_zh,runtime_token,policy
+kind,正常,normal,one_to_one; unknown values reject; ID values never silently renamed
+kind,中断,interrupt,one_to_one; unknown values reject; ID values never silently renamed
+kind,异常,exception,one_to_one; unknown values reject; ID values never silently renamed
+kind,恢复,recovery,one_to_one; unknown values reject; ID values never silently renamed
+kind,复位,reset,one_to_one; unknown values reject; ID values never silently renamed
+review_status,待评审,under_review,one_to_one; unknown values reject; ID values never silently renamed
+review_status,已评审,reviewed,one_to_one; unknown values reject; ID values never silently renamed
+review_status,已实现,implemented,one_to_one; unknown values reject; ID values never silently renamed
+review_status,已验证,verified,one_to_one; unknown values reject; ID values never silently renamed
+review_status,禁用,disabled,one_to_one; unknown values reject; ID values never silently renamed
+initiator,大脑,brain,one_to_one; unknown values reject; ID values never silently renamed
+initiator,运控内部,mc_internal,one_to_one; unknown values reject; ID values never silently renamed
+initiator,安全管理器,safety_manager,one_to_one; unknown values reject; ID values never silently renamed
+form,四轮足,quad,one_to_one; unknown values reject; ID values never silently renamed
+form,双轮足,biped,one_to_one; unknown values reject; ID values never silently renamed
+form,四轮足→双轮足,transition_quad_to_biped,one_to_one; unknown values reject; ID values never silently renamed
+form,双轮足→四轮足,transition_biped_to_quad,one_to_one; unknown values reject; ID values never silently renamed
+profile,直接交接,DIRECT,one_to_one; unknown values reject; ID values never silently renamed
+profile,条件后交接,GATED,one_to_one; unknown values reject; ID values never silently renamed
+profile,命令渐变交接,RAMP_CMD,one_to_one; unknown values reject; ID values never silently renamed
+profile,局部控制权交接,OVERLAY,one_to_one; unknown values reject; ID values never silently renamed
+profile,动作序列调度,SEQUENCE,one_to_one; unknown values reject; ID values never silently renamed
+profile,异常接管,RECOVERY,one_to_one; unknown values reject; ID values never silently renamed
+profile,硬件安全响应,HARDWARE,one_to_one; unknown values reject; ID values never silently renamed

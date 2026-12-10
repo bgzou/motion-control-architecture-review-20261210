@@ -1,0 +1,239 @@
+# 与 Q1 Robot Network 训练流水线一致：观测 116 维顺序须与 ONNX 完全一致：
+# [0:44) motion_input 参考位(22)+参考速(22) → [44:47) gvec → [47:50) base_ω
+# → [50:72) joint_pos_err → [72:94) joint_vel → [94:116) prev_action。
+# 关节顺序见文档 JOINT_XML。以下为训练侧 joint_stiffness / joint_damping / action_scale。
+BaseConfig:
+  model_type: "MIMIC_OPENSOURCE_V2"
+  use_debug: true
+  dt: 0.02  # 50Hz（与训练 CONTROL_DECIMATION×SIM_DT 等对齐时请自行核对）
+  
+  policy:
+    type: "onnx"
+    device: "cpu"
+    # 注意：模型路径由 motion_list.yaml 动态提供
+    # path 字段在运行时被覆盖
+    path: ""
+  
+  # 模型维度（与 ONNX 输入 obs 维一致；脚本 sim2sim_mjlab.py 中 NUM_OBS=119 时前 116 维有效、尾部补零，可设 obs_nums: 119）
+  obs_nums: 119
+  q_nums: 22
+  action_nums: 22
+  
+  # 关节序列（使用q1的22个关节名称）
+  seq: &joints_seq [
+    'left_hip_pitch_joint', 'left_hip_roll_joint', 'left_hip_yaw_joint',
+    'left_knee_joint', 'left_ankle_pitch_joint', 'left_ankle_roll_joint',
+    'right_hip_pitch_joint', 'right_hip_roll_joint', 'right_hip_yaw_joint',
+    'right_knee_joint', 'right_ankle_pitch_joint', 'right_ankle_roll_joint',
+    'waist_roll_joint', 'waist_yaw_joint',
+    'left_shoulder_pitch_joint', 'left_shoulder_roll_joint', 
+    'left_shoulder_yaw_joint', 'left_elbow_joint',
+    'right_shoulder_pitch_joint', 'right_shoulder_roll_joint',
+    'right_shoulder_yaw_joint', 'right_elbow_joint'
+  ]
+  
+  action_seq: *joints_seq
+  
+  # action_scale（训练流水线，22 维，与 seq 顺序一致）
+  action_scale: [ 
+    0.25, 0.25, 0.25,
+    0.25, 0.25, 0.25,
+    0.25, 0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25, 0.25,
+    0.25
+    ]
+  
+  imu_roll_offset: 0.0  
+  imu_pitch_offset: 0.0
+
+MimicOpensourceConfig:
+  # 注意：轨迹路径由 motion_list.yaml 动态提供
+  # trajectory_path 字段在运行时被覆盖
+  trajectory_path: ""
+  # 首段输出渐进：duration/dt；ratio=min(1,step/windows)，step 在 WriteActions 之后递增（首周期 ratio=0）
+  transition_window_duration: 0.4
+  
+  # joint_stiffness / joint_damping（训练流水线 PD，与下发关节指令一致）
+  robot:
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+    default_dof_pos: [
+      -0.09, -0.02, -0.02, 0.22, -0.13, 0.0,
+      -0.09, 0.02, 0.02, 0.22, -0.13, 0.0,
+      0.0, 0.0,
+      0.0, 0.18, 0.0, 1.4,
+      0.0, -0.18, 0.0, 1.4
+    ]
+  
+  # 观测缩放（与 sim2sim / 训练对齐时：sim2sim 用 d.qvel[3:6] 无额外缩放，故 ang_vel 应为 1.0）
+  obs_scales:
+    ang_vel: 1.0
+    dof_pos: 1.0
+    dof_vel: 0.05
+    actions: 1.0
+  
+  # 裁剪限制
+  clips:
+    obs_clip: 100.0
+    action_clip: 100.0
+
+  # 自动切换到默认动作
+  auto_next_actions: true
+  default_next_action: "BIPED_WALK_RUN"
+  specific_next_actions: 
+    BIPED_STAND_DEFAULT: [
+      BIPED_LIE_FACE_UP,
+      BIPED_SIT_DOWN,
+      BIPED_LIE_TO_FOLD,
+      BIPED_CRAWL_TO_FOLD
+    ]
+
+  gravity_record:
+    enable: false
+    output_dir: ""
+
+CustomConfigs:
+  - motion_name: "BIPED_SIT_DOWN"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/BIPED_SIT_DOWN.csv"
+      threshold_deg: 30.0
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_sit_v1.1_20260714.detector.onnx"
+      obs_start_index: 44
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24], [533, 557]]  # [start, end]
+
+  - motion_name: "BIPED_LIE_TO_FOLD"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/BIPED_LIE_TO_FOLD.csv"
+      threshold_deg: 30
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_lying_to_fold.detector.onnx"
+      obs_start_index: 44
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24], [183, 207]]  # [start, end]
+
+  - motion_name: "BIPED_CRAWL_TO_FOLD"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/BIPED_CRAWL_TO_FOLD.csv"
+      threshold_deg: 30
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_crawl2fold_v1.1_20260722.detector.onnx"
+      obs_start_index: 44
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24], [390, 414]]  # [start, end]
+
+  - motion_name: "LYING_FACE_UP_GET_UP_OS"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/LYING_FACE_UP_GET_UP_OS.csv"
+      threshold_deg: 30
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_getUp_v4.0_20260708.detector.onnx"
+      obs_start_index: 44
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24], [325, 349]]  # [start, end]
+
+  - motion_name: "BIPED_LIE_FACE_UP"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/BIPED_LIE_FACE_UP.csv"
+      threshold_deg: 30
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_lie_v1.1_20260709.detector.onnx"
+      obs_start_index: 44
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6   # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24], [295, 319]]  # [start, end]
+
+  - motion_name: "FLY"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/FLY.csv"
+      threshold_deg: 30
+      count_threshold: 1
+
+    lift_detector:
+      enabled: true
+      detector_policy_path: "./rl_models/detectors/q1_fly_0604.detector.onnx"
+      obs_start_index: 44
+      obs_nums: 75
+      history_len: 10
+      logit_ema_alpha: 0.35   # logit EMA 平滑系数, 越大响应越快
+      lift_threshold: 0.6    # 概率阈值
+      lift_debounce: 1      # 连续超阈值帧数
+      joint_velocity_threshold: 8.0
+      dead_zone: [[0, 24], [375, 399]]  # [start, end]
+
+  - motion_name: "BIPED_SITTING_TO_STANCE"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/q1_t2d0_BIPED_SITTING_TO_STANCE_20260818_102548.csv"
+      threshold_deg: 30
+      count_threshold: 1
+
+  - motion_name: "BIPED_STANCE_TO_SITTING"
+    gravity_guard:
+      enable: true
+      path: "./res/mimic_gravity_guard/q1_t2d0_BIPED_STANCE_TO_SITTING_20260821_134634.csv"
+      threshold_deg: 45
+      count_threshold: 1

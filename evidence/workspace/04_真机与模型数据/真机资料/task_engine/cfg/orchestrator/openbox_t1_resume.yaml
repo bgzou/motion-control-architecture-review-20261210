@@ -1,0 +1,869 @@
+# T1 开箱断电恢复规则（子场景：由 openbox_t1.yaml 的 S_ResumeGate 调用）
+# 依据 openbox_t1_state.json 里的 resume_step_boot(本次启动快照的断电点 stepname),
+# 把姿态收敛到该阶段已知状态,然后用 state_set 把 resume_target_step 置为目标 step,
+# return 交回主流程。主流程 S_ResumeGate 读 resume_target_step 同文件 goto 续跑。
+#
+# 收敛策略:每个分支最前面 wait 15s,等系统自检完成、MC 上电 ready 之后再下动作。
+# 原因:开箱入口 S_ResumeGate 在自检期间就被调度,若不等就下 mc_action,MC 还没
+# ready 会被空拒(code:0 state:0),且关节未上电就运动有安全风险。15s 与自检时长
+# 匹配。之后先 passive(1) 回基线,变形/两足段在切 Biped 前先回四足站立(101),
+# 否则两足态直接变形会被拒(state:-1001)。收敛动作一律 critical=false,失败不阻断
+# ——真正决定续跑点的是 state_set+return,必须无条件执行(已由 ExecuteCaseSwitch
+# 命中后继续执行剩余动作保证)。
+#
+# 每个分支末尾在 return 前调用 biological.start(trigger:true):断电重启后 biological
+# 也回到默认态,续跑绕过主流程 S00_NotifyOpenboxStart,若不重新通知,biological 的
+# 常规语音交互会与开箱流程冲突。此处重新进入 openbox 阶段以压制常规交互。
+#
+# 阶段划分(按 openbox_t1.yaml 的 step 声明):
+#   起立前段 S00~S02_5/S03X:尚在箱内,收敛四足站立 → 目标 S03(重新站立+出箱)
+#   出箱站立段 S03:已出箱,收敛四足站立 → 目标 S04(不再重走出箱)
+#   四足交互段 S04~S06:收敛四足站立 → 目标自身(重跑交互)
+#   变形段 S07:先四足站立,再重做变形(motor+Biped+音效+变形动作) → 目标 S08
+#   两足段 S08/S09:先四足站立,再重做变形保底 → 目标自身
+#   空/S10+:已属 openbox_done 之后,不恢复 → 目标空(主流程走正常开箱)
+#
+# resume_target_step 取值 = openbox_t1.yaml 里真实存在的 step 名,主流程 case_switch
+# 的 case_value 与之一致,实现闭环。
+# resume_step_boot 由引擎在 ExecuteScene 开头快照(见 scene_engine.cpp),这里只读不写。
+
+name: T1_OpenBox_Resume
+description: T1开箱断电恢复规则
+robot_type: T1
+speech_mode: nlg
+default_retry_count: 1
+constants:
+  default_volume: 70
+  system_wait_seconds: 0
+  passive_default_action_id: 1
+  quadruped_stand_action_id: 101
+  quadruped_to_biped_rotate_action_id: 11
+  biped_locomotion_animation_action_id: 301
+paths:
+  audio_resource_path: ${audio_resource_path}
+  state_file: ${state_dir}/openbox_t1_state.json
+
+steps:
+  # 唯一一步:按 resume_step_boot 分支收敛姿态 + 设续跑目标 + return
+  - name: S00_RecoverPostureByPhase
+    timeout: 90
+    critical: false
+    sequential_actions:
+      - type: case_switch
+        name: CheckResumePhase
+        case_variable: resume_step_boot
+        case_branches:
+          # —— 起立前段:等自检 → passive → 四足站立 → 续跑 S03(重新站立+出箱)
+          - case_value: S00_NotifyOpenboxStart
+            actions:
+              - type: emoticon
+                name: DefaultEmoticon_S00
+                emoticon_id: 10
+                critical: false
+                retry_count: 1
+              - type: wait
+                name: WaitForSelfCheck_S00
+                wait_duration: 5000
+                critical: false
+              # - type: mc_action
+                # name: RecoverPassive_S00
+                # action_id: 1
+                # action_check_set: false
+                # action_must_connect: false
+                # critical: false
+              - type: nlg
+                name: StandUpBeforeZeroTorque
+                nlg:
+                  key: stand_up_before_zero_torque
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我要站起来了，请与我保持安全距离。
+
+              - type: mc_action
+                name: RecoverQuadrupedStand_S00
+                action_id: 101
+                action_check_set: true
+                action_must_connect: false
+                critical: false
+
+
+              # [摔倒恢复] 起身后等站稳再续跑
+
+
+              - type: wait
+
+
+
+                name: WaitStandUpSettled_S00
+                wait_duration: 5000
+                critical: false
+              - type: state_set
+                name: SetResumeTarget_S00
+                state_key: resume_target_step
+                state_value: S03_StandUpAndInteraction
+              - type: call
+                name: NotifyOpenboxStart_S00
+                service: biological.start
+                params:
+                  stage: openbox
+                  trigger: true
+                retry_count: 1
+              - type: return
+                name: ReturnToMain_S00
+          - case_value: S01_InitialEmoticonAndAudio
+            actions:
+              - type: emoticon
+                name: DefaultEmoticon_S01
+                emoticon_id: 10
+                critical: false
+                retry_count: 1
+              - type: wait
+                name: WaitForSelfCheck_S01
+                wait_duration: 5000
+                critical: false
+              # - type: mc_action
+                # name: RecoverPassive_S01
+                # action_id: 1
+                # action_check_set: false
+                # action_must_connect: false
+                # critical: false
+              - type: nlg
+                name: StandUpBeforeZeroTorque
+                nlg:
+                  key: stand_up_before_zero_torque
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我要站起来了，请与我保持安全距离。
+
+              - type: mc_action
+                name: RecoverQuadrupedStand_S01
+                action_id: 101
+                action_check_set: true
+                action_must_connect: false
+                critical: false
+              # [摔倒恢复] 起身后等站稳再续跑
+              - type: wait
+                name: WaitStandUpSettled_S01
+                wait_duration: 5000
+                critical: false
+              - type: state_set
+                name: SetResumeTarget_S01
+                state_key: resume_target_step
+                state_value: S03_StandUpAndInteraction
+              - type: call
+                name: NotifyOpenboxStart_S01
+                service: biological.start
+                params:
+                  stage: openbox
+                  trigger: true
+                retry_count: 1
+              - type: return
+                name: ReturnToMain_S01
+          - case_value: S02_LightBreathingAndAudio
+            actions:
+              - type: emoticon
+                name: DefaultEmoticon_S02
+                emoticon_id: 10
+                critical: false
+                retry_count: 1
+              - type: wait
+                name: WaitForSelfCheck_S02
+                wait_duration: 5000
+                critical: false
+              # - type: mc_action
+                # name: RecoverPassive_S02
+                # action_id: 1
+                # action_check_set: false
+                # action_must_connect: false
+                # critical: false
+              - type: nlg
+                name: StandUpBeforeZeroTorque
+                nlg:
+                  key: stand_up_before_zero_torque
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我要站起来了，请与我保持安全距离。
+
+              - type: mc_action
+                name: RecoverQuadrupedStand_S02
+                action_id: 101
+                action_check_set: true
+                action_must_connect: false
+                critical: false
+              # [摔倒恢复] 起身后等站稳再续跑
+              - type: wait
+                name: WaitStandUpSettled_S02
+                wait_duration: 5000
+                critical: false
+              - type: state_set
+                name: SetResumeTarget_S02
+                state_key: resume_target_step
+                state_value: S03_StandUpAndInteraction
+              - type: call
+                name: NotifyOpenboxStart_S02
+                service: biological.start
+                params:
+                  stage: openbox
+                  trigger: true
+                retry_count: 1
+              - type: return
+                name: ReturnToMain_S02
+          - case_value: S02_5_IMUPostureCheck
+            actions:
+              - type: emoticon
+                name: DefaultEmoticon_S02_5
+                emoticon_id: 10
+                critical: false
+                retry_count: 1
+              - type: wait
+                name: WaitForSelfCheck_S02_5
+                wait_duration: 5000
+                critical: false
+              # - type: mc_action
+                # name: RecoverPassive_S02_5
+                # action_id: 1
+                # action_check_set: false
+                # action_must_connect: false
+                # critical: false
+              - type: nlg
+                name: StandUpBeforeZeroTorque
+                nlg:
+                  key: stand_up_before_zero_torque
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我要站起来了，请与我保持安全距离。
+
+              - type: mc_action
+                name: RecoverQuadrupedStand_S02_5
+                action_id: 101
+                action_check_set: true
+                action_must_connect: false
+                critical: false
+              # [摔倒恢复] 起身后等站稳再续跑
+              - type: wait
+                name: WaitStandUpSettled_S02_5
+                wait_duration: 5000
+                critical: false
+              - type: state_set
+                name: SetResumeTarget_S02_5
+                state_key: resume_target_step
+                state_value: S03_StandUpAndInteraction
+              - type: call
+                name: NotifyOpenboxStart_S02_5
+                service: biological.start
+                params:
+                  stage: openbox
+                  trigger: true
+                retry_count: 1
+              - type: return
+                name: ReturnToMain_S02_5
+          - case_value: S03X_EnvironmentAbnormal
+            actions:
+              - type: emoticon
+                name: DefaultEmoticon_S03X
+                emoticon_id: 10
+                critical: false
+                retry_count: 1
+              - type: wait
+                name: WaitForSelfCheck_S03X
+                wait_duration: 5000
+                critical: false
+              # - type: mc_action
+                # name: RecoverPassive_S03X
+                # action_id: 1
+                # action_check_set: false
+                # action_must_connect: false
+                # critical: false
+              - type: nlg
+                name: StandUpBeforeZeroTorque
+                nlg:
+                  key: stand_up_before_zero_torque
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我要站起来了，请与我保持安全距离。
+
+              - type: mc_action
+                name: RecoverQuadrupedStand_S03X
+                action_id: 101
+                action_check_set: true
+                action_must_connect: false
+                critical: false
+
+
+              # [摔倒恢复] 起身后等站稳再续跑
+              - type: wait
+                name: WaitStandUpSettled_S03X
+                wait_duration: 5000
+                critical: false
+              - type: state_set
+                name: SetResumeTarget_S03X
+                state_key: resume_target_step
+                state_value: S03_StandUpAndInteraction
+              - type: call
+                name: NotifyOpenboxStart_S03X
+                service: biological.start
+                params:
+                  stage: openbox
+                  trigger: true
+                retry_count: 1
+              - type: return
+                name: ReturnToMain_S03X
+
+          # —— 出箱站立段:等自检 → passive → 四足站立 → 续跑 S04(已出箱,不再重走出箱)
+          - case_value: S03_StandUpAndInteraction
+            actions:
+              - type: emoticon
+                name: DefaultEmoticon_S03
+                emoticon_id: 10
+                critical: false
+                retry_count: 1
+              - type: wait
+                name: WaitForSelfCheck_S03
+                wait_duration: 5000
+                critical: false
+              # - type: mc_action
+                # name: RecoverPassive_S03
+                # action_id: 1
+                # action_check_set: false
+                # action_must_connect: false
+                # critical: false
+              - type: nlg
+                name: StandUpBeforeZeroTorque
+                nlg:
+                  key: stand_up_before_zero_torque
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我要站起来了，请与我保持安全距离。
+
+              - type: mc_action
+                name: RecoverQuadrupedStand_S03
+                action_id: 101
+                action_check_set: true
+                action_must_connect: false
+                critical: false
+
+
+              # [摔倒恢复] 起身后等站稳再续跑
+              - type: wait
+                name: WaitStandUpSettled_S03
+                wait_duration: 5000
+                critical: false
+              - type: state_set
+                name: SetResumeTarget_S03
+                state_key: resume_target_step
+                state_value: S04_ContinueInteraction
+              - type: call
+                name: NotifyOpenboxStart_S03
+                service: biological.start
+                params:
+                  stage: openbox
+                  trigger: true
+                retry_count: 1
+              - type: return
+                name: ReturnToMain_S03
+
+          # —— 四足交互段:等自检 → passive → 四足站立 → 续跑自身(重跑本步交互)
+          - case_value: S04_ContinueInteraction
+            actions:
+              - type: emoticon
+                name: DefaultEmoticon_S04
+                emoticon_id: 10
+                critical: false
+                retry_count: 1
+              - type: wait
+                name: WaitForSelfCheck_S04
+                wait_duration: 5000
+                critical: false
+              # - type: mc_action
+                # name: RecoverPassive_S04
+                # action_id: 1
+                # action_check_set: false
+                # action_must_connect: false
+                # critical: false
+              - type: nlg
+                name: StandUpBeforeZeroTorque
+                nlg:
+                  key: stand_up_before_zero_torque
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我要站起来了，请与我保持安全距离。
+
+              - type: mc_action
+                name: RecoverQuadrupedStand_S04
+                action_id: 101
+                action_check_set: true
+                action_must_connect: false
+                critical: false
+
+
+              # [摔倒恢复] 起身后等站稳再续跑
+              - type: wait
+                name: WaitStandUpSettled_S04
+                wait_duration: 5000
+                critical: false
+              - type: state_set
+                name: SetResumeTarget_S04
+                state_key: resume_target_step
+                state_value: S04_ContinueInteraction
+              - type: call
+                name: NotifyOpenboxStart_S04
+                service: biological.start
+                params:
+                  stage: openbox
+                  trigger: true
+                retry_count: 1
+              - type: return
+                name: ReturnToMain_S04
+          - case_value: S05_TouchEventDetection
+            actions:
+              - type: emoticon
+                name: DefaultEmoticon_S05
+                emoticon_id: 10
+                critical: false
+                retry_count: 1
+              - type: wait
+                name: WaitForSelfCheck_S05
+                wait_duration: 5000
+                critical: false
+              # - type: mc_action
+                # name: RecoverPassive_S05
+                # action_id: 1
+                # action_check_set: false
+                # action_must_connect: false
+                # critical: false
+              - type: nlg
+                name: StandUpBeforeZeroTorque
+                nlg:
+                  key: stand_up_before_zero_torque
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我要站起来了，请与我保持安全距离。
+
+              - type: mc_action
+                name: RecoverQuadrupedStand_S05
+                action_id: 101
+                action_check_set: true
+                action_must_connect: false
+                critical: false
+
+
+              # [摔倒恢复] 起身后等站稳再续跑
+              - type: wait
+                name: WaitStandUpSettled_S05
+                wait_duration: 5000
+                critical: false
+              - type: state_set
+                name: SetResumeTarget_S05
+                state_key: resume_target_step
+                state_value: S05_TouchEventDetection
+              - type: call
+                name: NotifyOpenboxStart_S05
+                service: biological.start
+                params:
+                  stage: openbox
+                  trigger: true
+                retry_count: 1
+              - type: return
+                name: ReturnToMain_S05
+          - case_value: S05A_TouchResponse
+            actions:
+              - type: emoticon
+                name: DefaultEmoticon_S05A
+                emoticon_id: 10
+                critical: false
+                retry_count: 1
+              - type: wait
+                name: WaitForSelfCheck_S05A
+                wait_duration: 5000
+                critical: false
+              # - type: mc_action
+                # name: RecoverPassive_S05A
+                # action_id: 1
+                # action_check_set: false
+                # action_must_connect: false
+                # critical: false
+              - type: nlg
+                name: StandUpBeforeZeroTorque
+                nlg:
+                  key: stand_up_before_zero_torque
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我要站起来了，请与我保持安全距离。
+
+              - type: mc_action
+                name: RecoverQuadrupedStand_S05A
+                action_id: 101
+                action_check_set: true
+                action_must_connect: false
+                critical: false
+
+
+              # [摔倒恢复] 起身后等站稳再续跑
+
+              - type: wait
+                name: WaitStandUpSettled_S05A
+                wait_duration: 5000
+                critical: false
+              - type: state_set
+                name: SetResumeTarget_S05A
+                state_key: resume_target_step
+                state_value: S05A_TouchResponse
+              - type: call
+                name: NotifyOpenboxStart_S05A
+                service: biological.start
+                params:
+                  stage: openbox
+                  trigger: true
+                retry_count: 1
+              - type: return
+                name: ReturnToMain_S05A
+          - case_value: S05B_NoTouchResponse
+            actions:
+              - type: emoticon
+                name: DefaultEmoticon_S05B
+                emoticon_id: 10
+                critical: false
+                retry_count: 1
+              - type: wait
+                name: WaitForSelfCheck_S05B
+                wait_duration: 5000
+                critical: false
+              # - type: mc_action
+                # name: RecoverPassive_S05B
+                # action_id: 1
+                # action_check_set: false
+                # action_must_connect: false
+                # critical: false
+              - type: nlg
+                name: StandUpBeforeZeroTorque
+                nlg:
+                  key: stand_up_before_zero_torque
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我要站起来了，请与我保持安全距离。
+
+              - type: mc_action
+                name: RecoverQuadrupedStand_S05B
+                action_id: 101
+                action_check_set: true
+                action_must_connect: false
+                critical: false
+
+
+              # [摔倒恢复] 起身后等站稳再续跑
+              - type: wait
+                name: WaitStandUpSettled_S05B
+                wait_duration: 5000
+                critical: false
+              - type: state_set
+                name: SetResumeTarget_S05B
+                state_key: resume_target_step
+                state_value: S05B_NoTouchResponse
+              - type: call
+                name: NotifyOpenboxStart_S05B
+                service: biological.start
+                params:
+                  stage: openbox
+                  trigger: true
+                retry_count: 1
+              - type: return
+                name: ReturnToMain_S05B
+          - case_value: S06_ContinueTalking
+            actions:
+              - type: emoticon
+                name: DefaultEmoticon_S06
+                emoticon_id: 10
+                critical: false
+                retry_count: 1
+              - type: wait
+                name: WaitForSelfCheck_S06
+                wait_duration: 5000
+                critical: false
+              # - type: mc_action
+                # name: RecoverPassive_S06
+                # action_id: 1
+                # action_check_set: false
+                # action_must_connect: false
+                # critical: false
+              - type: nlg
+                name: StandUpBeforeZeroTorque
+                nlg:
+                  key: stand_up_before_zero_torque
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我要站起来了，请与我保持安全距离。
+
+              - type: mc_action
+                name: RecoverQuadrupedStand_S06
+                action_id: 101
+                action_check_set: true
+                action_must_connect: false
+                critical: false
+
+
+              # [摔倒恢复] 起身后等站稳再续跑
+              - type: wait
+                name: WaitStandUpSettled_S06
+                wait_duration: 5000
+                critical: false
+              - type: state_set
+                name: SetResumeTarget_S06
+                state_key: resume_target_step
+                state_value: S06_ContinueTalking
+              - type: call
+                name: NotifyOpenboxStart_S06
+                service: biological.start
+                params:
+                  stage: openbox
+                  trigger: true
+                retry_count: 1
+              - type: return
+                name: ReturnToMain_S06
+
+          # —— 变形段:等自检 → passive → 四足站立(先回四足基线) → 再重做变形 → 续跑 S08
+          - case_value: S07_TransformToBiped
+            actions:
+              - type: emoticon
+                name: DefaultEmoticon_S07
+                emoticon_id: 10
+                critical: false
+                retry_count: 1
+              - type: wait
+                name: WaitForSelfCheck_S07
+                wait_duration: 5000
+                critical: false
+              # - type: mc_action
+                # name: RecoverPassive_S07
+                # action_id: 1
+                # action_check_set: false
+                # action_must_connect: false
+                # critical: false
+              - type: nlg
+                name: StandUpBeforeZeroTorque
+                nlg:
+                  key: stand_up_before_zero_torque
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我要站起来了，请与我保持安全距离。              # [摔倒恢复] 起身后等站稳再续跑
+
+              - type: wait
+                name: WaitStandUpSettled_S07
+                wait_duration: 5000
+                critical: false
+              # [变形前置] 先切 102（四足走默认，11 变形的前置状态），对齐主流程 S07
+              - type: mc_action
+                name: RecoverQuadrupedLocomotion_S07
+                action_id: 102
+                action_check_set: true
+                action_must_connect: true
+                critical: false
+              # [摔倒恢复] 对齐主流程 S07：伸舵机前等 500ms（TransformAudioDelay）
+              - type: wait
+                name: RecoverTransformAudioDelay
+                wait_duration: 500
+                critical: false
+              - type: motor
+                name: RecoverSetBipedMotor
+                motor_type: Biped
+                critical: false
+              - type: audio_file
+                name: RecoverTransformSound
+                audio_file: T1_TRANSFORM.wav
+                critical: false
+              - type: mc_action
+                name: RecoverQuadrupedToBipedRotate
+                action_id: 11
+                action_check_set: true
+                action_must_connect: true
+                critical: false
+              - type: state_set
+                name: SetResumeTarget_S07
+                state_key: resume_target_step
+                state_value: S08_FinalInteraction
+              - type: call
+                name: NotifyOpenboxStart_S07
+                service: biological.start
+                params:
+                  stage: openbox
+                  trigger: true
+                retry_count: 1
+              - type: return
+                name: ReturnToMain_S07
+
+          # —— 两足段:等自检 → passive → 四足站立(先回四足基线) → 再重做变形保底 → 续跑自身
+          - case_value: S08_FinalInteraction
+            actions:
+              - type: emoticon
+                name: DefaultEmoticon_S08
+                emoticon_id: 10
+                critical: false
+                retry_count: 1
+              - type: wait
+                name: WaitForSelfCheck_S08
+                wait_duration: 5000
+                critical: false
+              # - type: mc_action
+                # name: RecoverPassive_S08
+                # action_id: 1
+                # action_check_set: false
+                # action_must_connect: false
+                # critical: false
+              - type: nlg
+                name: StandUpBeforeZeroTorque
+                nlg:
+                  key: stand_up_before_zero_torque
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我要站起来了，请与我保持安全距离。              # [摔倒恢复] 起身后等站稳再续跑
+              - type: wait
+                name: WaitStandUpSettled_S08
+                wait_duration: 5000
+                critical: false
+              # [变形前置] 先切 102（四足走默认，11 变形的前置状态），对齐主流程 S07
+              - type: mc_action
+                name: RecoverQuadrupedLocomotion_S08
+                action_id: 102
+                action_check_set: true
+                action_must_connect: true
+                critical: false
+              # [摔倒恢复] 对齐主流程 S07：伸舵机前等 500ms（TransformAudioDelay）
+              - type: wait
+                name: RecoverTransformAudioDelay
+                wait_duration: 500
+                critical: false
+
+
+                critical: false
+              - type: motor
+                name: RecoverSetBipedMotor_S08
+                motor_type: Biped
+                critical: false
+              - type: audio_file
+                name: RecoverTransformSound_S08
+                audio_file: T1_TRANSFORM.wav
+                critical: false
+              - type: mc_action
+                name: RecoverQuadrupedToBipedRotate_S08
+                action_id: 11
+                action_check_set: true
+                action_must_connect: true
+                critical: false
+              - type: state_set
+                name: SetResumeTarget_S08
+                state_key: resume_target_step
+                state_value: S08_FinalInteraction
+              - type: call
+                name: NotifyOpenboxStart_S08
+                service: biological.start
+                params:
+                  stage: openbox
+                  trigger: true
+                retry_count: 1
+              - type: return
+                name: ReturnToMain_S08
+          - case_value: S09_GuideAppDownload
+            actions:
+              - type: emoticon
+                name: DefaultEmoticon_S09
+                emoticon_id: 10
+                critical: false
+                retry_count: 1
+              - type: wait
+                name: WaitForSelfCheck_S09
+                wait_duration: 5000
+                critical: false
+              # - type: mc_action
+                # name: RecoverPassive_S09
+                # action_id: 1
+                # action_check_set: false
+                # action_must_connect: false
+                # critical: false
+              - type: nlg
+                name: StandUpBeforeZeroTorque
+                nlg:
+                  key: stand_up_before_zero_torque
+                playback_policy: wait
+                wait_for_completion: true
+                playback_timeout_ms: 30000
+                tts:
+                  text: 我要站起来了，请与我保持安全距离。              # [摔倒恢复] 起身后等站稳再续跑
+              - type: wait
+                name: WaitStandUpSettled_S09
+                wait_duration: 5000
+                critical: false
+              # [变形前置] 先切 102（四足走默认，11 变形的前置状态），对齐主流程 S07
+              - type: mc_action
+                name: RecoverQuadrupedLocomotion_S09
+                action_id: 102
+                action_check_set: true
+                action_must_connect: true
+                critical: false
+              # [摔倒恢复] 对齐主流程 S07：伸舵机前等 500ms（TransformAudioDelay）
+              - type: wait
+                name: RecoverTransformAudioDelay
+                wait_duration: 500
+                critical: false
+              - type: motor
+                name: RecoverSetBipedMotor_S09
+                motor_type: Biped
+                critical: false
+              - type: audio_file
+                name: RecoverTransformSound_S09
+                audio_file: T1_TRANSFORM.wav
+                critical: false
+              - type: mc_action
+                name: RecoverQuadrupedToBipedRotate_S09
+                action_id: 11
+                action_check_set: true
+                action_must_connect: true
+                critical: false
+              - type: state_set
+                name: SetResumeTarget_S09
+                state_key: resume_target_step
+                state_value: S09_GuideAppDownload
+              - type: call
+                name: NotifyOpenboxStart_S09
+                service: biological.start
+                params:
+                  stage: openbox
+                  trigger: true
+                retry_count: 1
+              - type: return
+                name: ReturnToMain_S09
+
+        case_default_actions:
+          # resume_step_boot 为空(正常开箱,无中途断电)或落到 S10 之后的等待/收尾段:
+          # 这些已属 openbox_done 之后,不进恢复。置空 resume_target_step,
+          # 主流程 S_ResumeGate 读到空走 default,正常开箱(由主流程 S00 自行处理时序)。
+          - type: state_set
+            name: ClearResumeTarget
+            state_key: resume_target_step
+            state_value: ""
+          - type: return
+            name: ReturnToMain_Default

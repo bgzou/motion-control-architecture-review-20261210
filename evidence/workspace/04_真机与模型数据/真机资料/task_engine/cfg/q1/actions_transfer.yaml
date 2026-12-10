@@ -1,0 +1,343 @@
+# Q1 McAction 转换图（有向图）
+# 描述从当前 McAction 状态跳转到目标状态时所需的直接转换关系。
+#
+# 字段说明：
+#   from:     当前所处的 McAction 名称（"*" 表示任意状态）
+#   to:       需要切换到的目标 McAction 名称
+#   delay_ms: 切换完成后需等待的毫秒数（0 = 不等待）
+#   context:  触发该转换的动画场景
+#   note:     说明
+#
+# 来源：src/task_description/q1_animation_task_description.cpp
+
+transfers:
+
+  # ─────────────────────────────────────────────
+  # 全身动作（motion_name）前提：确保在 BIPED_WALK_RUN
+  # ─────────────────────────────────────────────
+
+  - from: "BIPED_WHOLE_BODY_CTRL"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 500
+    context: "whole_body_motion"
+    note: "播放全身 motion_name 前，若在 WBC 模式需先切换到 WALK_RUN"
+
+  - from: "MIMIC"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 500
+    context: "whole_body_motion"
+    note: "播放全身 motion_name 前，若在 MIMIC 模式需先切换到 WALK_RUN"
+
+  - from: "MIMIC_LINKCRAFT"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 500
+    context: "whole_body_motion"
+    note: "播放全身 motion_name 前，若在 MIMIC_LINKCRAFT 模式需先切换到 WALK_RUN"
+
+  - from: "BIPED_MIMIC"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 500
+    context: "whole_body_motion"
+    note: "播放全身 motion_name 前，若在 BIPED_MIMIC 模式需先切换到 WALK_RUN"
+
+  - from: "BIPED_BLIND_TERRAIN"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 500
+    context: "whole_body_motion"
+    note: "播放全身 motion_name 前，若在户外地形模式需先切换到 WALK_RUN"
+
+  - from: "BIPED_RUN"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 500
+    context: "whole_body_motion"
+    note: "播放全身 motion_name 前，若在跑步模式需先切换到 WALK_RUN"
+
+  # ─────────────────────────────────────────────
+  # 上肢动作（motion_id）前提：确保在 BIPED_WHOLE_BODY_CTRL
+  # ─────────────────────────────────────────────
+
+  - from: "BIPED_WALK_RUN"
+    to: "BIPED_WHOLE_BODY_CTRL"
+    delay_ms: 100
+    context: "upper_body_motion"
+    note: "播放上肢 motion_id 前，若在 WALK_RUN 模式需先停步切换到 WBC"
+
+  - from: "MIMIC"
+    to: "BIPED_WHOLE_BODY_CTRL"
+    delay_ms: 100
+    context: "upper_body_motion"
+    note: "播放上肢 motion_id 前，若在 MIMIC 模式需先切换到 WBC"
+
+  - from: "MIMIC_LINKCRAFT"
+    to: "BIPED_WHOLE_BODY_CTRL"
+    delay_ms: 100
+    context: "upper_body_motion"
+    note: "播放上肢 motion_id 前，若在 MIMIC_LINKCRAFT 模式需先切换到 WBC"
+
+  - from: "BIPED_MIMIC"
+    to: "BIPED_WHOLE_BODY_CTRL"
+    delay_ms: 100
+    context: "upper_body_motion"
+    note: "播放上肢 motion_id 前，若在 BIPED_MIMIC 模式需先切换到 WBC"
+
+  - from: "BIPED_BLIND_TERRAIN"
+    to: "BIPED_WHOLE_BODY_CTRL"
+    delay_ms: 100
+    context: "upper_body_motion"
+    note: "播放上肢 motion_id 前，若在户外地形模式需先切换到 WBC"
+
+  - from: "BIPED_RUN"
+    to: "BIPED_WHOLE_BODY_CTRL"
+    delay_ms: 500
+    context: "upper_body_motion"
+    note: "播放上肢 motion_name 前，若在跑步模式需先切换到 WALK_RUN"
+
+  - from: "BIPED_RECORD_UPPER"
+    to: "BIPED_WHOLE_BODY_CTRL"
+    delay_ms: 100
+    context: "upper_body_motion"
+    note: "录制模式结束后，播放上肢动作，需先切换到 WBC"
+
+  # ─────────────────────────────────────────────
+  # kLieDown（躺下）：WBC/MIMIC/MIMIC_LINKCRAFT → WALK_RUN → LIE_FACE_UP，BLIND_TERRAIN → LIE_FACE_UP
+  # ─────────────────────────────────────────────
+
+  - from: "BIPED_WHOLE_BODY_CTRL"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 100
+    context: "kLieDown"
+    note: "躺下前若在 WBC，先发送 motion_id=0 复位（100ms），再切换到 WALK_RUN"
+
+  - from: "MIMIC"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 100
+    context: "kLieDown"
+    note: "躺下前若在 MIMIC，需先切换到 WALK_RUN"
+
+  - from: "MIMIC_LINKCRAFT"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 100
+    context: "kLieDown"
+    note: "躺下前若在 MIMIC_LINKCRAFT，需先切换到 WALK_RUN"
+
+  - from: "BIPED_BLIND_TERRAIN"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 100
+    context: "kLieDown"
+    note: "躺下前若在户外地形模式，可直接切换到 WALK_RUN"
+
+  - from: "BIPED_WALK_RUN"
+    to: "LIE_FACE_UP"
+    delay_ms: 0
+    context: "kLieDown"
+    note: "确保在 WALK_RUN 后执行躺下动作"
+
+  - from: "STORE_DEFAULT"
+    to: "LIE_FACE_UP"
+    delay_ms: 0
+    context: "kLieDown"
+    note: "折叠态直连躺下：MC 允许 STORE_DEFAULT -> LIE_FACE_UP，无需经 WALK_RUN"
+
+  - from: "PASSIVE_DEFAULT"
+    to: "LIE_FACE_UP"
+    delay_ms: 0
+    context: "kLieDown"
+    note: "折叠/躺卧收尾稳态直连躺下：MC 允许 PASSIVE_DEFAULT -> LIE_FACE_UP"
+
+  # ─────────────────────────────────────────────
+  # kLieFaceDown（趴下）：WBC/MIMIC/MIMIC_LINKCRAFT/BLIND_TERRAIN → WALK_RUN → LIE_FACE_DOWN
+  # ─────────────────────────────────────────────
+
+  - from: "BIPED_WHOLE_BODY_CTRL"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 100
+    context: "kLieFaceDown"
+    note: "趴下前若在 WBC，先切换到 WALK_RUN"
+
+  - from: "MIMIC"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 100
+    context: "kLieFaceDown"
+    note: "趴下前若在 MIMIC，需先切换到 WALK_RUN"
+
+  - from: "MIMIC_LINKCRAFT"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 100
+    context: "kLieFaceDown"
+    note: "趴下前若在 MIMIC_LINKCRAFT，需先切换到 WALK_RUN"
+
+  - from: "BIPED_BLIND_TERRAIN"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 100
+    context: "kLieFaceDown"
+    note: "趴下前若在户外地形模式，先切换到 WALK_RUN"
+
+  - from: "BIPED_WALK_RUN"
+    to: "LIE_FACE_DOWN"
+    delay_ms: 0
+    context: "kLieFaceDown"
+    note: "确保在 WALK_RUN 后执行趴下动作"
+
+  - from: "STORE_DEFAULT"
+    to: "LIE_FACE_DOWN"
+    delay_ms: 0
+    context: "kLieFaceDown"
+    note: "折叠态直连趴下：MC 允许 STORE_DEFAULT -> LIE_FACE_DOWN，无需经 WALK_RUN"
+
+  - from: "PASSIVE_DEFAULT"
+    to: "LIE_FACE_DOWN"
+    delay_ms: 0
+    context: "kLieFaceDown"
+    note: "折叠/躺卧收尾稳态直连趴下：MC 允许 PASSIVE_DEFAULT -> LIE_FACE_DOWN"
+
+  # ─────────────────────────────────────────────
+  # kStandUp（站起）：STORE_DEFAULT → PASSIVE_DEFAULT → STAND_UP
+  # ─────────────────────────────────────────────
+
+  - from: "STORE_DEFAULT"
+    to: "PASSIVE_DEFAULT"
+    delay_ms: 100
+    context: "kStandUp"
+    note: "兼容站起前置检查，不作为折叠态实际执行链"
+
+  - from: "STORE_DEFAULT"
+    to: "STAND_UP"
+    delay_ms: 0
+    context: "kStandUp"
+    note: "折叠态直接执行站起，不经过 PASSIVE_DEFAULT"
+
+  - from: "DAMPING_DEFAULT"
+    to: "PASSIVE_DEFAULT"
+    delay_ms: 100
+    context: "kStandUp"
+    note: "阻尼姿态时执行站起，需先切换到 PASSIVE_DEFAULT"
+
+  - from: "PASSIVE_DEFAULT"
+    to: "STAND_UP"
+    delay_ms: 0
+    context: "kStandUp"
+    note: "PASSIVE_DEFAULT 状态下执行站起"
+
+  # ─────────────────────────────────────────────
+  # kFoldPose（折叠/收纳）：对齐 MC action_ruler，站立态直连 STORE_DEFAULT
+  # ─────────────────────────────────────────────
+
+  - from: "BIPED_WHOLE_BODY_CTRL"
+    to: "STORE_DEFAULT"
+    delay_ms: 0
+    context: "kFoldPose"
+    note: "折叠：WBC 直连 STORE_DEFAULT（MC FoldUp 站立姿态走 BIPED_SIT_DOWN）"
+
+  - from: "BIPED_WALK_RUN"
+    to: "STORE_DEFAULT"
+    delay_ms: 0
+    context: "kFoldPose"
+    note: "折叠：走跑态直连 STORE_DEFAULT"
+
+  - from: "BIPED_BLIND_TERRAIN"
+    to: "STORE_DEFAULT"
+    delay_ms: 0
+    context: "kFoldPose"
+    note: "折叠：户外地形态直连 STORE_DEFAULT"
+
+  - from: "BIPED_STAND_DEFAULT"
+    to: "STORE_DEFAULT"
+    delay_ms: 0
+    context: "kFoldPose"
+    note: "折叠：站立默认态直连 STORE_DEFAULT"
+
+  - from: "PASSIVE_DEFAULT"
+    to: "STORE_DEFAULT"
+    delay_ms: 0
+    context: "kFoldPose"
+    note: "折叠：躺卧/折叠收尾稳态直连 STORE_DEFAULT（MC 允许 PASSIVE_DEFAULT -> STORE_DEFAULT）"
+
+  - from: "MIMIC"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 100
+    context: "kFoldPose"
+    note: "折叠：MIMIC 不允许直连 STORE_DEFAULT，需先切换到 WALK_RUN"
+
+  - from: "MIMIC_LINKCRAFT"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 100
+    context: "kFoldPose"
+    note: "折叠：MIMIC_LINKCRAFT 需先切换到 WALK_RUN"
+
+  - from: "LIE_FACE_DOWN"
+    to: "STORE_DEFAULT"
+    delay_ms: 0
+    context: "kFoldPose"
+    note: "折叠：趴下态直连 STORE_DEFAULT"
+
+  - from: "LIE_FACE_UP"
+    to: "STORE_DEFAULT"
+    delay_ms: 0
+    context: "kFoldPose"
+    note: "折叠：躺下态直连 STORE_DEFAULT"
+
+  # ─────────────────────────────────────────────
+  # MODE_CARRY（搬运）：STORE_DEFAULT → BIPED_SIT_DOWN
+  # ─────────────────────────────────────────────
+
+  - from: "BIPED_WHOLE_BODY_CTRL"
+    to: "BIPED_SIT_DOWN"
+    delay_ms: 10000
+    context: "MODE_CARRY"
+    note: "搬运模式：经过 STORE_DEFAULT 后，等待 10s 进入 BIPED_SIT_DOWN"
+
+  - from: "MIMIC"
+    to: "BIPED_SIT_DOWN"
+    delay_ms: 10000
+    context: "MODE_CARRY"
+    note: "搬运模式：经过 STORE_DEFAULT 后，等待 10s 进入 BIPED_SIT_DOWN"
+
+  - from: "MIMIC_LINKCRAFT"
+    to: "BIPED_SIT_DOWN"
+    delay_ms: 10000
+    context: "MODE_CARRY"
+    note: "搬运模式：经过 STORE_DEFAULT 后，等待 10s 进入 BIPED_SIT_DOWN"
+
+  - from: "BIPED_WALK_RUN"
+    to: "BIPED_SIT_DOWN"
+    delay_ms: 10000
+    context: "MODE_CARRY"
+    note: "搬运模式：经过 STORE_DEFAULT 后，等待 10s 进入 BIPED_SIT_DOWN"
+
+  # ─────────────────────────────────────────────
+  # MODE_INDOORS / MODE_OUTDOORS（模式切换）
+  # ─────────────────────────────────────────────
+
+  - from: "*"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 0
+    context: "MODE_INDOORS"
+    note: "室内模式：切换到 BIPED_WALK_RUN（正常行走）"
+
+  - from: "*"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 0
+    context: "MODE_OUTDOORS"
+    note: "户外模式：先统一到 BIPED_WALK_RUN，满足前置检查所需 action 路径"
+
+  - from: "*"
+    to: "BIPED_BLIND_TERRAIN"
+    delay_ms: 0
+    context: "MODE_OUTDOORS"
+    note: "户外模式：切换到 BIPED_BLIND_TERRAIN（地形自适应行走）"
+
+  # ─────────────────────────────────────────────
+  # MODE_SUPERPOWER（超能力/越障模式）
+  # ─────────────────────────────────────────────
+
+  - from: "*"
+    to: "BIPED_WALK_RUN"
+    delay_ms: 0
+    context: "MODE_SUPERPOWER"
+    note: "超能力模式：先统一到 BIPED_WALK_RUN，满足前置检查所需 action 路径"
+
+  - from: "*"
+    to: "BIPED_RUN"
+    delay_ms: 0
+    context: "MODE_SUPERPOWER"
+    note: "超能力模式：切换到 BIPED_RUN（跑步模式）"

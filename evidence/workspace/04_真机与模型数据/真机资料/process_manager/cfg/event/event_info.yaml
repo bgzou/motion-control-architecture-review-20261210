@@ -1,0 +1,507 @@
+5836946592048873473:
+  name: TestEvent
+  module_id: 81
+  event_id: 1
+  report_module: 健康管理HDS
+  event_code: '0x5101000000000001'
+  event_type: Event
+  description: HDS事件1
+  event_attr:
+  - TestAttribute1@i
+  - TestAttribute2@s
+  event_detect_frequency: 1.0
+  event_report_frequency: 0.1
+  event_attr_desc: ''
+6413688819329007619:
+  name: TestCounter1
+  module_id: 89
+  event_id: 3
+  report_module: 嵌入式驱动模块
+  event_code: '0x5902000000000003'
+  event_type: Counter
+  description: 嵌入式事件1
+  event_attr:
+  - CounterV1@d
+  - CounterV2@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 0.1
+  event_attr_desc: ''
+6413970294305718273:
+  name: HalEcatPDOProcessTime
+  module_id: 89
+  event_id: 1
+  report_module: 嵌入式驱动模块
+  event_code: '0x5903000000000001'
+  event_type: Gauge
+  description: ECAT PDO过程时间
+  event_attr:
+  - ecat_cmd_trans_time_cur@d
+  - ecat_cmd_trans_time_max@d
+  - ecat_cmd_trans_time_avg@d
+  - ecat_pdo_trans_time_cur@d
+  - ecat_pdo_trans_time_max@d
+  - ecat_pdo_trans_time_avg@d
+  - ecat_pdo_period_time_cur@d
+  - ecat_pdo_period_time_max@d
+  - ecat_pdo_period_time_avg@d
+  - index@i
+  - send_seq@i
+  - recv_seq@i
+  - seq_loss_rate@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: ''
+6413970294305718274:
+  name: HeadTopicCmdProcessTime
+  module_id: 89
+  event_id: 2
+  report_module: 嵌入式驱动模块
+  event_code: '0x5903000000000002'
+  event_type: Gauge
+  description: Ecat 命令过程时间（头部）
+  event_attr:
+  - cmd_period_time_cur@d
+  - cmd_period_time_max@d
+  - cmd_period_time_avg@d
+  - cmd_trans_time_cur@d
+  - cmd_trans_time_max@d
+  - cmd_trans_time_avg@d
+  - cmd_exec_time_cur@d
+  - cmd_exec_time_max@d
+  - cmd_exec_time_avg@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: ''
+6413970294305718275:
+  name: ArmTopicCmdProcessTime
+  module_id: 89
+  event_id: 3
+  report_module: 嵌入式驱动模块
+  event_code: '0x5903000000000003'
+  event_type: Gauge
+  description: Ecat 命令过程时间（上肢部）
+  event_attr:
+  - cmd_period_time_cur@d
+  - cmd_period_time_max@d
+  - cmd_period_time_avg@d
+  - cmd_trans_time_cur@d
+  - cmd_trans_time_max@d
+  - cmd_trans_time_avg@d
+  - cmd_exec_time_cur@d
+  - cmd_exec_time_max@d
+  - cmd_exec_time_avg@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: ''
+6413970294305718276:
+  name: HandTopicCmdProcessTime
+  module_id: 89
+  event_id: 4
+  report_module: 嵌入式驱动模块
+  event_code: '0x5903000000000004'
+  event_type: Gauge
+  description: Ecat 命令过程时间（手部）
+  event_attr:
+  - cmd_period_time_cur@d
+  - cmd_period_time_max@d
+  - cmd_period_time_avg@d
+  - cmd_trans_time_cur@d
+  - cmd_trans_time_max@d
+  - cmd_trans_time_avg@d
+  - cmd_exec_time_cur@d
+  - cmd_exec_time_max@d
+  - cmd_exec_time_avg@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: ''
+6413970294305718277:
+  name: WaistTopicCmdProcessTime
+  module_id: 89
+  event_id: 5
+  report_module: 嵌入式驱动模块
+  event_code: '0x5903000000000005'
+  event_type: Gauge
+  description: Ecat 命令过程时间（腰部）
+  event_attr:
+  - cmd_period_time_cur@d
+  - cmd_period_time_max@d
+  - cmd_period_time_avg@d
+  - cmd_trans_time_cur@d
+  - cmd_trans_time_max@d
+  - cmd_trans_time_avg@d
+  - cmd_exec_time_cur@d
+  - cmd_exec_time_max@d
+  - cmd_exec_time_avg@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: ''
+6413970294305718278:
+  name: LegTopicCmdProcessTime
+  module_id: 89
+  event_id: 6
+  report_module: 嵌入式驱动模块
+  event_code: '0x5903000000000006'
+  event_type: Gauge
+  description: Ecat 命令过程时间（腿部）
+  event_attr:
+  - cmd_period_time_cur@d
+  - cmd_period_time_max@d
+  - cmd_period_time_avg@d
+  - cmd_trans_time_cur@d
+  - cmd_trans_time_max@d
+  - cmd_trans_time_avg@d
+  - cmd_exec_time_cur@d
+  - cmd_exec_time_max@d
+  - cmd_exec_time_avg@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: ''
+6413970294305718279:
+  name: HeadTopicStateProcessTime
+  module_id: 89
+  event_id: 7
+  report_module: 嵌入式驱动模块
+  event_code: '0x5903000000000007'
+  event_type: Gauge
+  description: Ecat 状态过程时间（头部）
+  event_attr:
+  - state_period_time_cur@d
+  - state_period_time_max@d
+  - state_period_time_avg@d
+  - state_trans_time_cur@d
+  - state_trans_time_max@d
+  - state_trans_time_avg@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: ''
+6413970294305718280:
+  name: ArmTopicStateProcessTime
+  module_id: 89
+  event_id: 8
+  report_module: 嵌入式驱动模块
+  event_code: '0x5903000000000008'
+  event_type: Gauge
+  description: Ecat 状态过程时间（上肢部）
+  event_attr:
+  - state_period_time_cur@d
+  - state_period_time_max@d
+  - state_period_time_avg@d
+  - state_trans_time_cur@d
+  - state_trans_time_max@d
+  - state_trans_time_avg@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: ''
+6413970294305718281:
+  name: HandTopicStateProcessTime
+  module_id: 89
+  event_id: 9
+  report_module: 嵌入式驱动模块
+  event_code: '0x5903000000000009'
+  event_type: Gauge
+  description: Ecat 状态过程时间（手部）
+  event_attr:
+  - state_period_time_cur@d
+  - state_period_time_max@d
+  - state_period_time_avg@d
+  - state_trans_time_cur@d
+  - state_trans_time_max@d
+  - state_trans_time_avg@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: ''
+6413970294305718282:
+  name: WaistTopicStateProcessTime
+  module_id: 89
+  event_id: 10
+  report_module: 嵌入式驱动模块
+  event_code: '0x590300000000000A'
+  event_type: Gauge
+  description: Ecat 状态过程时间（腰部）
+  event_attr:
+  - state_period_time_cur@d
+  - state_period_time_max@d
+  - state_period_time_avg@d
+  - state_trans_time_cur@d
+  - state_trans_time_max@d
+  - state_trans_time_avg@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: ''
+6413970294305718283:
+  name: LegTopicStateProcessTime
+  module_id: 89
+  event_id: 11
+  report_module: 嵌入式驱动模块
+  event_code: '0x590300000000000B'
+  event_type: Gauge
+  description: Ecat 状态过程时间（腿部）
+  event_attr:
+  - state_period_time_cur@d
+  - state_period_time_max@d
+  - state_period_time_avg@d
+  - state_trans_time_cur@d
+  - state_trans_time_max@d
+  - state_trans_time_avg@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: ''
+6413970294305718284:
+  name: ImuChestEvent
+  module_id: 89
+  event_id: 12
+  report_module: 嵌入式驱动模块
+  event_code: '0x590300000000000C'
+  event_type: Gauge
+  description: Imu过程数据记录(胸腔)
+  event_attr:
+  - average_frame_interval_persecond@d
+  - max_frame_interval_persecond@d
+  - max_frame_interval_history@d
+  - except_frame_interval_cnts_history@i
+  - except_frame_interval_cnts_persecond@i
+  - bad_frame_cnts_persecond@i
+  - bad_frame_cnts_history@i
+  - FRAME_INTERVAL_THRESHOD@d
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: average_frame_interval_persecond@d：每1秒内帧间平均间隔max_frame_interval_persecond@d：每1秒内帧间最大间隔max_frame_interval_history@d：历史帧间最大间隔except_frame_interval_cnts_history@i：历史异常帧间间隔抖动计数except_frame_interval_cnts_persecond@i：每一秒内异常帧间间隔抖动计数bad_frame_cnts_persecond@i：每秒内错数据误帧计数bad_frame_cnts_history@i：历史数据错误帧计数FRAME_INTERVAL_THRESHOD@d：帧间抖动阈值
+6413970294305718285:
+  name: ImuTorsoEvent
+  module_id: 89
+  event_id: 13
+  report_module: 嵌入式驱动模块
+  event_code: '0x590300000000000D'
+  event_type: Gauge
+  description: Imu过程数据记录(髋部)
+  event_attr:
+  - average_frame_interval_persecond@d
+  - max_frame_interval_persecond@d
+  - max_frame_interval_history@d
+  - except_frame_interval_cnts_history@i
+  - except_frame_interval_cnts_persecond@i
+  - bad_frame_cnts_persecond@i
+  - bad_frame_cnts_history@i
+  - FRAME_INTERVAL_THRESHOD@d
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: average_frame_interval_persecond@d：每1秒内帧间平均间隔max_frame_interval_persecond@d：每1秒内帧间最大间隔max_frame_interval_history@d：历史帧间最大间隔except_frame_interval_cnts_history@i：历史异常帧间间隔抖动计数except_frame_interval_cnts_persecond@i：每一秒内异常帧间间隔抖动计数bad_frame_cnts_persecond@i：每秒内错数据误帧计数bad_frame_cnts_history@i：历史数据错误帧计数FRAME_INTERVAL_THRESHOD@d：帧间抖动阈值
+6413970294305718286:
+  name: ImuHeadEvent
+  module_id: 89
+  event_id: 14
+  report_module: 嵌入式驱动模块
+  event_code: '0x590300000000000E'
+  event_type: Gauge
+  description: Imu过程数据过程时间(头部)
+  event_attr:
+  - average_frame_interval_persecond@d
+  - max_frame_interval_persecond@d
+  - max_frame_interval_history@d
+  - except_frame_interval_cnts_history@i
+  - except_frame_interval_cnts_persecond@i
+  - bad_frame_cnts_persecond@i
+  - bad_frame_cnts_history@i
+  - FRAME_INTERVAL_THRESHOD@d
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: average_frame_interval_persecond@d：每1秒内帧间平均间隔max_frame_interval_persecond@d：每1秒内帧间最大间隔max_frame_interval_history@d：历史帧间最大间隔except_frame_interval_cnts_history@i：历史异常帧间间隔抖动计数except_frame_interval_cnts_persecond@i：每一秒内异常帧间间隔抖动计数bad_frame_cnts_persecond@i：每秒内错数据误帧计数bad_frame_cnts_history@i：历史数据错误帧计数FRAME_INTERVAL_THRESHOD@d：帧间抖动阈值
+6918373452571213826:
+  name: TestGauge
+  module_id: 96
+  event_id: 2
+  report_module: 感知模块
+  event_code: '0x6003000000000002'
+  event_type: Gauge
+  description: 感知事件1
+  event_attr:
+  - TestGaugeV1@b
+  - TestGaugeV2@d
+  event_detect_frequency: 1.0
+  event_report_frequency: 0.1
+  event_attr_desc: ''
+7134546234684997732:
+  name: McArmLink
+  module_id: 99
+  event_id: 100
+  report_module: 运控
+  event_code: '0x6303000000000064'
+  event_type: Gauge
+  description: 手臂链路通信状况
+  event_attr:
+  - link_avg@d
+  - link_max@d
+  - mw_avg@d
+  - mw_max@d
+  - cmd_period_avg@d
+  - cmd_period_min@d
+  - cmd_period_max@d
+  - state_period_avg@d
+  - state_period_min@d
+  - state_period_max@d
+  - drop_cnt@i
+  - drop_rate@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: link_avg@d;link_max@d;通信链路延迟平均值、最小值，单位：msmw_avg@d;mw_max@d;通信中间件延迟平均值、最小值，单位：mscmd_period_avg@d;cmd_period_min@d;cmd_period_max@d;mc发布的cmd周期，单位：msstate_period_avg@d;state_period_min@d;state_period_max@d;hal发布的state周期，单位：msdrop_cnt@i;drop_rate@d丢包数量、丢包率
+7134546234684997733:
+  name: McLegLink
+  module_id: 99
+  event_id: 101
+  report_module: 运控
+  event_code: '0x6303000000000065'
+  event_type: Gauge
+  description: 腿部链路通信状况
+  event_attr:
+  - link_avg@d
+  - link_max@d
+  - mw_avg@d
+  - mw_max@d
+  - cmd_period_avg@d
+  - cmd_period_min@d
+  - cmd_period_max@d
+  - state_period_avg@d
+  - state_period_min@d
+  - state_period_max@d
+  - drop_cnt@i
+  - drop_rate@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: link_avg@d;link_max@d;通信链路延迟平均值、最小值，单位：msmw_avg@d;mw_max@d;通信中间件延迟平均值、最小值，单位：mscmd_period_avg@d;cmd_period_min@d;cmd_period_max@d;mc发布的cmd周期，单位：msstate_period_avg@d;state_period_min@d;state_period_max@d;hal发布的state周期，单位：msdrop_cnt@i;drop_rate@d丢包数量、丢包率
+7134546234684997734:
+  name: McWaistLink
+  module_id: 99
+  event_id: 102
+  report_module: 运控
+  event_code: '0x6303000000000066'
+  event_type: Gauge
+  description: 腰部链路通信状况
+  event_attr:
+  - link_avg@d
+  - link_max@d
+  - mw_avg@d
+  - mw_max@d
+  - cmd_period_avg@d
+  - cmd_period_min@d
+  - cmd_period_max@d
+  - state_period_avg@d
+  - state_period_min@d
+  - state_period_max@d
+  - drop_cnt@i
+  - drop_rate@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: link_avg@d;link_max@d;通信链路延迟平均值、最小值，单位：msmw_avg@d;mw_max@d;通信中间件延迟平均值、最小值，单位：mscmd_period_avg@d;cmd_period_min@d;cmd_period_max@d;mc发布的cmd周期，单位：msstate_period_avg@d;state_period_min@d;state_period_max@d;hal发布的state周期，单位：msdrop_cnt@i;drop_rate@d丢包数量、丢包率
+7134546234684997735:
+  name: TorsoImuLink
+  module_id: 99
+  event_id: 103
+  report_module: 运控
+  event_code: '0x6303000000000067'
+  event_type: Gauge
+  description: 胯部IMU链路通信状况
+  event_attr:
+  - mw_avg@d
+  - mw_max@d
+  - state_period_avg@d
+  - state_period_min@d
+  - state_period_max@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: mw_avg@d;mw_max@d;通信中间件延迟平均值、最小值，单位：msstate_period_avg@d;state_period_min@d;state_period_max@d;hal发布的imustate周期，单位：ms
+7134546234684997736:
+  name: ChestImuLink
+  module_id: 99
+  event_id: 104
+  report_module: 运控
+  event_code: '0x6303000000000068'
+  event_type: Gauge
+  description: 胸腔IMU链路通信状况
+  event_attr:
+  - mw_avg@d
+  - mw_max@d
+  - state_period_avg@d
+  - state_period_min@d
+  - state_period_max@d
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: mw_avg@d;mw_max@d;通信中间件延迟平均值、最小值，单位：msstate_period_avg@d;state_period_min@d;state_period_max@d;hal发布的imustate周期，单位：ms
+7134546234684998632:
+  name: VRCtrlProcessTime
+  module_id: 99
+  event_id: 1000
+  report_module: 运控
+  event_code: '0x63030000000003E8'
+  event_type: Gauge
+  description: VR摇操作算法过程时间
+  event_attr:
+  - exe_time_max@d
+  - exe_time_avg@d
+  - exe_timeout_times@i
+  - period_time_max@d
+  - period_time_avg@d
+  - period_timeout_times@i
+  - solver_time_max@d
+  - solver_time_avg@d
+  - solver_timeout_times@i
+  - joint_error_state@i
+  - joint_error_times@i
+  - teleop_error_state@i
+  - teleop_error_times@i
+  - running_state@i
+  - count@i
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: ''
+7134546234684999632:
+  name: RLCtrlProcessTime
+  module_id: 99
+  event_id: 2000
+  report_module: 运控
+  event_code: '0x63030000000007D0'
+  event_type: Gauge
+  description: RL算法过程时间
+  event_attr:
+  - exe_time_max@d
+  - exe_time_avg@d
+  - predict_time_max@d
+  - predict_time_avg@d
+  - period_time_max@d
+  - period_time_avg@d
+  - index@i
+  - ''
+  event_detect_frequency: 1.0
+  event_report_frequency: 1.0
+  event_attr_desc: exe_time_max@d:RL推理执行时间最大值exe_time_avg@d:RL推理执行时间平均值period_time_max@d:RLrunner执行的最大周期period_time_avg@d:RLrunner执行的平均周期
+8071576432154771460:
+  name: TestBoolean
+  module_id: 112
+  event_id: 4
+  report_module: 技能模块
+  event_code: '0x7004000000000004'
+  event_type: Boolean
+  description: 技能事件1
+  event_attr:
+  - abc@b
+  - caf@d
+  event_detect_frequency: 1.0
+  event_report_frequency: 0.1
+  event_attr_desc: ''

@@ -1,0 +1,306 @@
+document_type: profiles
+schema_version: '1.0'
+profiles:
+- profile_id: DIRECT
+  display_name: 直接交接
+  operation: 条件通过、初末态兼容后在控制周期边界原子移交；目标初始化并通过首拍检查。
+  parameter_schema:
+  - name: continuity_guard_set_id
+    type: GuardSetRef
+    required: true
+    safety_critical: true
+  - name: target_first_tick_timeout
+    type: PendingValue
+    unit: ms
+    required: true
+    safety_critical: true
+  - name: atomic_commit_required
+    type: boolean
+    required: true
+    fixed: true
+  - name: stabilize_guard_set_id
+    type: GuardSetRef
+    required: true
+    safety_critical: true
+  admission: 源 exit、目标 entry、edge guard、资源与首拍检查通过。
+  exit: 原子提交 writer map/epoch。
+  completion: 目标 stable_guard 在声明窗口内通过。
+  failure: 交接前保持源；交接后按当前状态选择恢复规则，不盲目回源。
+  applicable:
+  - 初末态兼容且输出连续性已验证
+  not_applicable:
+  - 需要中间动作、支撑重建或命令渐变
+  guarantees:
+  - 单一提交边界
+  - 不允许双写
+  does_not_guarantee:
+  - 不自动修正姿态不兼容
+  safety_critical_fields:
+  - continuity_guard_set_id
+  - target_first_tick_timeout
+  - atomic_commit_required
+  precondition_guard_set_id: G_PROFILE_DIRECT
+  status: under_review
+  runtime_enabled: false
+- profile_id: GATED
+  display_name: 条件后交接
+  operation: 源 Action 持续输出，等待源退出、目标入口与资源准备条件满足后再交接。
+  parameter_schema:
+  - name: wait_timeout
+    type: PendingValue
+    unit: ms
+    required: true
+    safety_critical: true
+  - name: target_first_tick_timeout
+    type: PendingValue
+    unit: ms
+    required: true
+    safety_critical: true
+  - name: source_hold_policy
+    type: enum
+    values:
+    - keep_source_writer
+    required: true
+    fixed: keep_source_writer
+  - name: stabilize_guard_set_id
+    type: GuardSetRef
+    required: true
+    safety_critical: true
+  admission: 源可持续控制；等待期间保留源 writer。
+  exit: 门控通过后原子移交。
+  completion: 目标稳定窗口通过。
+  failure: 等待超时拒绝/升级；不撤销必要支撑或平衡输出。
+  applicable:
+  - 停车、变形、目标接管需要等待
+  not_applicable:
+  - 硬件保护旁路
+  guarantees:
+  - 等待期间源控制保持
+  does_not_guarantee:
+  - 不保证等待条件最终满足
+  safety_critical_fields:
+  - wait_timeout
+  - source_hold_policy
+  - target_first_tick_timeout
+  precondition_guard_set_id: G_PROFILE_GATED
+  status: under_review
+  runtime_enabled: false
+- profile_id: RAMP_CMD
+  display_name: 命令渐变交接
+  operation: 只对速度/加速度/jerk 等命令参考做变化率限制；不是两个 RL Actor 原始输出混合。
+  parameter_schema:
+  - name: command_rate_limit
+    type: PendingValue
+    unit: m/s^2
+    required: true
+    safety_critical: true
+  - name: command_acceleration_limit
+    type: PendingValue
+    unit: m/s^2
+    required: true
+    safety_critical: true
+  - name: command_jerk_limit
+    type: PendingValue
+    unit: m/s^3
+    required: true
+    safety_critical: true
+  - name: ramp_domain
+    type: enum
+    values:
+    - command_reference_only
+    required: true
+    fixed: command_reference_only
+  - name: target_first_tick_timeout
+    type: PendingValue
+    unit: ms
+    required: true
+    safety_critical: true
+  admission: 目标策略已准备，命令初值和参考量定义明确。
+  exit: Ramp 完成后满足目标策略入口域，再完成控制交接。
+  completion: 目标命令进入允许范围且目标 stable_guard 通过。
+  failure: 参数 pending 或资源未就绪时不开放；执行失败按源/目标可信度分流。
+  applicable:
+  - 站立进入滑行等速度命令渐变
+  not_applicable:
+  - Actor 原始动作输出线性混合
+  guarantees:
+  - 统一命令 Ramp 数据模型
+  does_not_guarantee:
+  - 不保证 RL 输出插值安全
+  safety_critical_fields:
+  - command_rate_limit
+  - command_acceleration_limit
+  - command_jerk_limit
+  precondition_guard_set_id: G_PROFILE_RAMP_CMD
+  status: under_review
+  runtime_enabled: false
+- profile_id: OVERLAY
+  display_name: 局部控制权交接
+  operation: 基座持续控制，只在声明的局部关节/输入资源 scope 上取得或释放控制权。
+  parameter_schema:
+  - name: base_action_id
+    type: ActionRef
+    required: true
+  - name: base_scope_ref
+    type: ScopeRef
+    required: true
+  - name: overlay_scope_ref
+    type: ScopeRef
+    required: true
+  - name: scope_non_overlap_guard_set_id
+    type: GuardSetRef
+    required: true
+    safety_critical: true
+  - name: overlay_first_tick_timeout
+    type: PendingValue
+    unit: ms
+    required: true
+    safety_critical: true
+  - name: release_policy
+    type: enum
+    values:
+    - return_to_anchor
+    - release_overlay_keep_base
+    required: true
+  admission: 基座持续运行；base/overlay scope 不交叠；资源首帧与 epoch 准备完成。
+  exit: 只移交 overlay scope；base scope writer 不变。
+  completion: overlay 末态/回位判据通过，base 继续稳定。
+  failure: 局部失败时停止 overlay 并进入局部安全分支；不能关闭仍需运行的平衡基座。
+  applicable:
+  - CSV 上肢、牵手输入、双足示教、局部柔顺
+  not_applicable:
+  - scope 重叠或基座无完整输出
+  guarantees:
+  - base 持续运行
+  - 逐 scope 单写者
+  does_not_guarantee:
+  - 不保证首帧兼容/外力释放
+  safety_critical_fields:
+  - base_scope_ref
+  - overlay_scope_ref
+  - scope_non_overlap_guard_set_id
+  - release_policy
+  precondition_guard_set_id: G_PROFILE_OVERLAY
+  status: under_review
+  runtime_enabled: false
+- profile_id: SEQUENCE
+  display_name: 动作序列调度
+  operation: 序列接管调度；各步骤声明源保持、交接和完成判据；调度进入不等于第一拍切 PD。
+  parameter_schema:
+  - name: sequence_id
+    type: SequenceRef
+    required: true
+  - name: step_timeout
+    type: PendingValue
+    unit: ms
+    required: true
+    safety_critical: true
+  - name: source_hold_until_step
+    type: string
+    required: true
+  - name: abort_sequence_ref
+    type: SequenceRef
+    required: false
+  admission: 源动作处于可收尾域，序列与各步骤资源已准备。
+  exit: 按步骤判据推进；每次移交使用统一 ownership 合同。
+  completion: 序列末态 guard 通过。
+  failure: 未完成步骤不得释放源 writer；超时转指定恢复，不无限重试。
+  applicable:
+  - Rolling/Stepping 停车、形态阶段序列
+  not_applicable:
+  - 单次兼容直接交接
+  guarantees:
+  - 中间 Action/步骤可审计
+  does_not_guarantee:
+  - 不保证序列物理可行
+  safety_critical_fields:
+  - sequence_id
+  - step_timeout
+  - source_hold_until_step
+  precondition_guard_set_id: G_PROFILE_SEQUENCE
+  status: under_review
+  runtime_enabled: false
+- profile_id: RECOVERY
+  display_name: 异常接管
+  operation: 安全管理器按实时状态分类并选择唯一适用恢复 Action；不能仅凭源 Action 名称回退。
+  parameter_schema:
+  - name: recovery_rule_ref
+    type: RecoveryRuleRef
+    required: true
+  - name: selection_policy_ref
+    type: string
+    required: true
+    fixed: RECOVERY_SELECTION_V1
+  - name: authorization_guard_set_id
+    type: GuardSetRef
+    required: true
+    safety_critical: true
+  - name: max_attempts
+    type: PendingValue
+    unit: count
+    required: true
+    safety_critical: true
+  - name: recovery_timeout
+    type: PendingValue
+    unit: ms
+    required: true
+    safety_critical: true
+  admission: 状态分类、恢复域、支撑能力、授权和目标 Action 一致。
+  exit: 选择后锁定决策；ABORT/COMPLETE 只能二选一。
+  completion: 恢复 Action 稳定后经 kind=recovery 完成边返回稳定状态。
+  failure: 恢复失败不自动切换另一恢复策略；重新分类并升级安全分支。
+  applicable:
+  - 站立恢复、跌倒起身、姿态 abort、变身 ABORT/COMPLETE
+  not_applicable:
+  - 普通任务切换
+  guarantees:
+  - 候选规则可追踪、决策锁定
+  does_not_guarantee:
+  - 不代表恢复策略已经训练/验证
+  safety_critical_fields:
+  - recovery_rule_ref
+  - authorization_guard_set_id
+  - max_attempts
+  - recovery_timeout
+  precondition_guard_set_id: G_PROFILE_RECOVERY
+  status: under_review
+  runtime_enabled: false
+- profile_id: HARDWARE
+  display_name: 硬件安全响应
+  operation: 独立硬件保护链按硬件语义执行 disable/zero/brake 等响应；不等待普通准入/退出。
+  parameter_schema:
+  - name: trigger_signal_id
+    type: SignalRef
+    required: true
+  - name: hardware_response_ref
+    type: string
+    required: true
+  - name: hardware_response_deadline
+    type: PendingValue
+    unit: ms
+    required: true
+    safety_critical: true
+  - name: software_admission_bypass
+    type: boolean
+    required: true
+    fixed: true
+  admission: 仅由硬件/安全旁路触发，不走 G0-G6。
+  exit: 普通软件不得从 PASSIVE_OUTPUT 发起后继。
+  completion: 硬件达到驱动器定义保护状态；逐驱动器语义 pending。
+  failure: 硬件响应失败继续独立硬件升级，不回普通 Action。
+  applicable:
+  - 硬件急停/保护旁路
+  not_applicable:
+  - 普通任务请求
+  guarantees:
+  - 不等待普通准入
+  does_not_guarantee:
+  - 不定义具体驱动器 disable/brake 行为
+  safety_critical_fields:
+  - trigger_signal_id
+  - hardware_response_ref
+  - hardware_response_deadline
+  - software_admission_bypass
+  precondition_guard_set_id: G_PROFILE_HARDWARE
+  status: under_review
+  runtime_enabled: false

@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACTION_SWITCH_CONFIG_DESIGN · Collie</title>
+<style>
+:root{--bg:#f4f6f9;--paper:#fff;--ink:#172334;--muted:#5d6b7c;--line:#d7dee8;--blue:#2459a6;--green:#237a55;--amber:#956200;--red:#a83a36;--soft:#edf2f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.68 "Microsoft YaHei","PingFang SC",Arial,sans-serif}
+header{background:#142238;color:white;padding:38px max(22px,calc((100% - 1200px)/2)) 30px}header .eyebrow{font-size:12px;letter-spacing:.12em;color:#b9c9df}h1{font-size:31px;line-height:1.25;margin:9px 0}header p{max-width:980px;color:#d8e1ed;margin:8px 0}
+main{max-width:1200px;margin:22px auto;padding:0 18px 70px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px}
+nav{position:sticky;top:14px;align-self:start;max-height:calc(100vh - 28px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:15px}
+nav b{display:block;margin-bottom:8px}nav a{display:block;padding:3px 0;font-size:12px;color:#42536a;text-decoration:none}nav a:hover{color:var(--blue)}
+section{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:22px;margin:0 0 16px;box-shadow:0 2px 7px #182b4510}
+h2{font-size:21px;margin:0 0 13px;padding-bottom:9px;border-bottom:1px solid var(--line)}h3{font-size:17px;margin:20px 0 7px}p{margin:8px 0}ul,ol{padding-left:22px}li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:12px 0 18px}th,td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{background:#edf2f8}
+code,pre{font-family:Consolas,"Cascadia Code",monospace}code{background:#eef2f7;padding:1px 4px;border-radius:4px}pre{background:#101a29;color:#e5edf8;border-radius:8px;padding:14px;overflow:auto;font-size:12px;line-height:1.55}
+.callout{background:#eaf1fb;border-left:4px solid var(--blue);padding:11px 14px;border-radius:6px;margin:12px 0}
+.warn{background:#fff6e6;border-left:4px solid #c18a22;padding:11px 14px;border-radius:6px;margin:12px 0}
+.danger{background:#fff0ef;border-left:4px solid var(--red);padding:11px 14px;border-radius:6px;margin:12px 0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{background:var(--soft);padding:12px;border-radius:8px}.metric b{display:block;font-size:25px}
+svg.diagram{display:block;width:100%;height:auto;background:#fbfcfe;border:1px solid var(--line);border-radius:8px;margin:12px 0}
+.small{font-size:12px;color:var(--muted)}.badge{display:inline-block;border-radius:99px;padding:2px 8px;font-size:11px;background:#fff1d5;color:#805500}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:900px){main{display:block}nav{position:static;max-height:none;margin-bottom:16px}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:#fff}header{background:#fff;color:#111;border-bottom:2px solid #333;padding:18px 0}header p,header .eyebrow{color:#333}main{display:block;margin:0;padding:0}nav{display:none}section{box-shadow:none;break-inside:avoid}pre{white-space:pre-wrap;background:#f4f4f4;color:#111}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">COLLIE MC · CONFIGURATION CONTRACT · DESIGN INPUT SPECIFICATION</div>
+<h1>Action 切换、准入准出配置体系</h1>
+<p>面向 Roboparty <code>roboparty_deploy</code> 的运控框架输入规格。定义 Action 节点、Action→Action 边、Profile、Guard、Signal、Recovery、Ownership、状态/事件、校验和生成合同；不设计框架内部模块、线程、进程、类结构、Runner 或 PolicyManager。</p>
+</header>
+<main>
+<nav><b>文档目录</b>
+<a href="#p0">0 阅读清单与证据边界</a><a href="#p1">1 一页结论</a><a href="#p2">2 当前数据与缺口</a><a href="#p3">3 概念模型与文件拆分</a>
+<a href="#p4">4 ActionSpec</a><a href="#p5">5 TransitionSpec</a><a href="#p6">6 ProfileSpec</a><a href="#p7">7 Guard 与 Signal</a>
+<a href="#p8">8 准入状态机与原子交接</a><a href="#p9">9 Recovery 与安全</a><a href="#p10">10 Excel 生成与校验</a>
+<a href="#p11">11 示例与坏配置</a><a href="#p12">12 测试与回放</a><a href="#p13">13 待决清单</a><a href="#p14">14 实施清单</a></nav>
+<article>
+<section id="p0">
+<h2>0. 阅读清单与证据边界</h2>
+<p><b>已打开并核对的 8 份元文档：</b><code>00_READ_ME_FIRST.md</code>、<code>02_CONTEXT_BRIEF.md</code>、<code>03_CONFIG_DESIGN_REQUIREMENTS.md</code>、<code>04_ADMISSION_EXIT_REQUIREMENTS.md</code>、<code>05_EVIDENCE_MAP.md</code>、<code>06_OPEN_QUESTIONS.md</code>、<code>07_GLOSSARY.md</code>、<code>08_DELIVERABLE_SPEC.md</code>。</p>
+<p><b>已核对的数据：</b><code>data/Actions.csv</code>（36 行/21 列）、<code>data/Routes.csv</code>（88 行）、<code>data/Profiles.csv</code>（7 行）、<code>data/RecoveryRules.csv</code>（5 行）、<code>data/Dependencies.csv</code>（7 行）、<code>data/Scenarios.csv</code>（8 行）、<code>data/OpenIssues.csv</code>（13 行）、<code>data/action_graph.yaml</code>、<code>data/action_graph.json</code>、<code>data/sheet_summary.json</code>、<code>data/Validation_Report.md</code>。源统计为 186 条候选边：55 normal、6 interrupt、109 exception、12 recovery、4 reset；全部待评审，0 条已验证。</p>
+<p><b>已核对的设计说明与工具链：</b><code>docs/Collie_Action_Graph_Design.md</code>、<code>docs/Collie_Action_Switching_Design.md</code>、<code>docs/AGENTS.md</code>、<code>docs/PROJECT_README.md</code>、根目录 <code>build.py</code>。</p>
+<p><b>已核对的 T1 参考：</b><code>reference/03_YAML_DESIGN_REQUIREMENTS.md</code>、<code>reference/04_SWITCHING_DESIGN_REQUIREMENTS.md</code>、<code>reference/T1_CONFIG_MAP.md</code>，以及 <code>reference/t1_configs/</code> 下的 9 份 YAML：<code>action_manager.yaml</code>、<code>action_ruler.yaml</code>、<code>action_setting.yaml</code>、<code>action_state.yaml</code>、<code>actions_transfer.yaml</code>、<code>rule_move.yaml</code>、<code>rule_posture.yaml</code>、<code>security_guard.yaml</code>、<code>t1_cfg.yaml</code>。</p>
+<div class="warn"><b>未读取 / UNKNOWN：</b><code>source/Action_Design.xlsx</code> 仓库二进制原件未直接读取；配置依据为仓库 CSV 导出、action_graph JSON/YAML、sheet_summary 和 build.py。会话挂载的旧本地工作簿有 102 Routes、10 OpenIssues，且保留历史 Action ID <code>BIPED_FULLBODY_TO_BALANCE_PD</code>，与仓库当前 88/13 快照不一致；它不作为 Routes/OpenIssues 的数据源。36 个 Action ID 与仓库当前列表对齐，历史 ID 已在配套机器包中显式记录映射。E003 的 <code>source_mode=R</code> 未定义，保留 raw 并标记 UNKNOWN，不擅自映射。</div>
+<p><b>影响：</b>源 Action/Route/Profile/Recovery 状态仍为待评审；Predicate AST、G0–G7、状态机、恢复优先级、Hook 是本设计建议，不是当前框架已具备能力。T1 仅用于结构对比，不迁移 T1 阈值、拓扑或 delay_ms 完成语义。</p>
+</section>
+
+<section id="p1">
+<h2>1. 一页结论</h2>
+<div class="metrics"><div class="metric"><b>36</b>Action 节点</div><div class="metric"><b>88</b>显式 Route</div><div class="metric"><b>98</b>Recovery 审计展开边</div><div class="metric"><b>0</b>已验证边</div></div>
+<div class="callout"><b>推荐：</b>Excel 仍为唯一人工数据源；按对象生成 Actions、Transitions、Profiles、Guards、Signals、Ownership、RecoveryRules 等文件；框架消费结构化合同，不从自然语言推断物理条件。当前设计包为 <span class="badge">design_only_blocked</span>，不可直接部署。</div>
+<table><tr><th>裁决</th><th>推荐方案</th><th>原因</th></tr>
+<tr><td>文件</td><td>按对象拆分 + index.yaml</td><td>引用方向清楚，diff 易审查</td></tr>
+<tr><td>条件</td><td>命名 GuardSet + 受限 Predicate AST</td><td>可复用、可校验单位/新鲜度/unknown</td></tr>
+<tr><td>Recovery</td><td>运行时规则选择 + 编译期审计展开</td><td>展开边不能被误认为无条件跳转</td></tr>
+<tr><td>状态</td><td>review_status 与 runtime_availability 分开</td><td>已评审/已实现不等于可运行</td></tr>
+<tr><td>硬件保护</td><td>独立 bypass 合同</td><td>不等待普通准入和源退出</td></tr>
+<tr><td>热更</td><td>首版禁止安全字段热更</td><td>避免半更新和配置版本混用</td></tr></table>
+</section>
+
+<section id="p2">
+<h2>2. 当前数据与最大缺口</h2>
+<table><tr><th>对象</th><th>数量</th><th>事实状态</th></tr>
+<tr><td>Action / 显式 Route</td><td>36 / 88</td><td>全部待评审</td></tr>
+<tr><td>RecoveryRules / 展开边</td><td>5 / 98</td><td>规则源重叠</td></tr>
+<tr><td>候选边合计</td><td>186</td><td>55 normal / 6 interrupt / 109 exception / 12 recovery / 4 reset</td></tr>
+<tr><td>Profile / Dependency / Scenario / OpenIssue</td><td>7 / 7 / 8 / 13</td><td>待评审</td></tr>
+<tr><td>结构检查</td><td>0 错误 / 5 提醒</td><td>不证明物理安全</td></tr></table>
+<ul>
+<li>Action.entry/exit、Route.edge_guard 是自然语言，缺少 Signal、单位、阈值、freshness、unknown 策略。</li>
+<li>7 个 Profile 只有描述，没有参数 schema。</li>
+<li>REC-01..05 sources 重叠，例如 QUAD_STAND 同时属于 REC-01/02/04/05，缺少唯一选择规则。</li>
+<li>timeout、阈值、增益、owns_mask、真实 phase 未冻结，没有显式 pending 结构。</li>
+<li>context 是自由文本；没有 accepted/admitted/handoff/stabilized、writer/epoch 状态合同。</li>
+<li>当前 build.py 只做结构检查和图导出，没有 JSON Schema、完整语义校验和 runtime release gate。</li>
+</ul>
+<div class="danger"><b>重要：</b><code>action_graph.yaml</code> 是设计合同，不是 Runner 可加载配置。结构检查通过不代表物理可执行。</div>
+</section>
+
+<section id="p3">
+<h2>3. 概念模型与文件拆分</h2>
+<svg class="diagram" viewBox="0 0 900 300" aria-label="对象关系图">
+<defs><marker id="m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#52719b"/></marker></defs>
+<g font-size="15" text-anchor="middle"><rect x="20" y="24" width="175" height="55" rx="8" fill="#eaf1fb" stroke="#2459a6"/><text x="107" y="48" fill="#17385f" font-weight="bold">ActionSpec</text><text x="107" y="67" fill="#17385f" font-size="11">节点 / entry / exit / ownership</text>
+<rect x="360" y="24" width="175" height="55" rx="8" fill="#eaf1fb" stroke="#2459a6"/><text x="447" y="48" fill="#17385f" font-weight="bold">TransitionSpec</text><text x="447" y="67" fill="#17385f" font-size="11">有向边 / event / context</text>
+<rect x="700" y="24" width="175" height="55" rx="8" fill="#eaf1fb" stroke="#2459a6"/><text x="787" y="48" fill="#17385f" font-weight="bold">ProfileSpec</text><text x="787" y="67" fill="#17385f" font-size="11">交接机制 / 参数 schema</text>
+<path d="M195 51H360M535 51H700" stroke="#52719b" stroke-width="2" marker-end="url(#m1)"/>
+<rect x="20" y="145" width="175" height="55" rx="8" fill="#eef7f1" stroke="#237a55"/><text x="107" y="169" fill="#15583b" font-weight="bold">GuardSet</text><text x="107" y="188" fill="#15583b" font-size="11">Predicate AST</text>
+<rect x="245" y="145" width="175" height="55" rx="8" fill="#eef7f1" stroke="#237a55"/><text x="332" y="169" fill="#15583b" font-weight="bold">SignalSpec</text><text x="332" y="188" fill="#15583b" font-size="11">类型 / 单位 / frame / freshness</text>
+<rect x="470" y="145" width="175" height="55" rx="8" fill="#fff5e4" stroke="#b47b1b"/><text x="557" y="169" fill="#76500e" font-weight="bold">RecoveryRule</text><text x="557" y="188" fill="#76500e" font-size="11">候选 / 优先级 / 互斥</text>
+<rect x="700" y="145" width="175" height="55" rx="8" fill="#f1effa" stroke="#7662a8"/><text x="787" y="169" fill="#4e3b7d" font-weight="bold">OwnershipSpec</text><text x="787" y="188" fill="#4e3b7d" font-size="11">scope / writer / epoch</text>
+<path d="M107 79V145M332 145V112H107V145M447 79V112H332V145M447 79V112H557V145M787 79V145" fill="none" stroke="#52719b" stroke-width="1.5" marker-end="url(#m1)"/>
+<rect x="245" y="245" width="400" height="40" rx="8" fill="#f1f4f8" stroke="#66788f"/><text x="445" y="270" fill="#27394f" font-size="14" font-weight="bold">Context + Event + Status / Evidence</text>
+<path d="M332 200V225H445V245M557 200V225H445" fill="none" stroke="#52719b" marker-end="url(#m1)"/>
+</g></svg>
+<p>Action 是行为单元；Route 是有向调度关系；Profile 是交接机制；Dependency 是控制组合关系，不是 Route；RecoveryRule 是按实时状态选择的异常规则；Scenario 仅是测试/评审边序列。</p>
+<svg class="diagram" viewBox="0 0 900 250" aria-label="配置加载顺序图">
+<defs><marker id="m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#52719b"/></marker></defs>
+<g font-size="13" text-anchor="middle"><rect x="20" y="22" width="160" height="42" rx="7" fill="#eaf1fb" stroke="#2459a6"/><text x="100" y="48">index + schema</text>
+<rect x="215" y="22" width="190" height="42" rx="7" fill="#eef7f1" stroke="#237a55"/><text x="310" y="48">signals / contexts / events</text>
+<rect x="440" y="22" width="170" height="42" rx="7" fill="#eef7f1" stroke="#237a55"/><text x="525" y="48">guards / ownership</text>
+<rect x="645" y="22" width="230" height="42" rx="7" fill="#eaf1fb" stroke="#2459a6"/><text x="760" y="48">actions / profiles</text>
+<rect x="120" y="112" width="190" height="42" rx="7" fill="#fff5e4" stroke="#b47b1b"/><text x="215" y="138">sequences / dependencies</text>
+<rect x="355" y="112" width="190" height="42" rx="7" fill="#eaf1fb" stroke="#2459a6"/><text x="450" y="138">transitions</text>
+<rect x="590" y="112" width="190" height="42" rx="7" fill="#fff5e4" stroke="#b47b1b"/><text x="685" y="138">recovery_rules</text>
+<rect x="245" y="198" width="410" height="40" rx="7" fill="#f1f4f8" stroke="#66788f"/><text x="450" y="223">schema + semantic validation + release gate</text></g>
+<g fill="none" stroke="#52719b" stroke-width="1.7" marker-end="url(#m2)"><path d="M180 43H215M405 43H440M610 43H645M760 64V88H450V112M310 64V88H215V112M525 64V88H685V112M310 133H355M545 133H590M215 154V180H450V198M450 154V198M685 154V180H450"/></g></svg>
+<table><tr><th>文件</th><th>职责</th><th>引用关系</th></tr>
+<tr><td>signals.yaml</td><td>信号类型、单位、frame、频率、新鲜度</td><td>Guard 引用</td></tr>
+<tr><td>guards.yaml</td><td>Predicate AST 和 GuardSet</td><td>引用 Signal；被 Action/Transition/Recovery 引用</td></tr>
+<tr><td>ownership.yaml</td><td>scope、base/overlay、writer、epoch</td><td>被 Action/Profile 引用</td></tr>
+<tr><td>actions.yaml</td><td>节点及入口/退出/稳定条件</td><td>引用 Guard/Ownership</td></tr>
+<tr><td>profiles.yaml</td><td>7 种机制和参数 schema</td><td>Transition 引用</td></tr>
+<tr><td>transitions.yaml</td><td>每条显式边的合同</td><td>引用 Action/Event/Context/Guard/Profile</td></tr>
+<tr><td>recovery_rules.yaml</td><td>公共异常规则及唯一选择语义</td><td>引用 Action/Guard/Profile</td></tr>
+<tr><td>scenarios.yaml</td><td>测试/评审边序列</td><td>不授权运行</td></tr></table>
+</section>
+
+<section id="p4">
+<h2>4. ActionSpec：节点合同</h2>
+<p>ActionSpec 定义上层可见行为及其物理入口/出口边界。不描述策略 tensor、ObsSpec、ActionCodec 或模型内部结构；外部资源只用 ID 引用。</p>
+<table><tr><th>字段</th><th>类型/必填</th><th>规则</th><th>失败语义</th></tr>
+<tr><td>action_id</td><td>稳定 string</td><td>全局唯一，不复用</td><td>重复/悬空拒绝</td></tr>
+<tr><td>category / form_scope / control_mode</td><td>严格枚举</td><td>form: quad/biped/跨形态过渡/any/hardware</td><td>未知枚举拒绝；跨形态普通边拒绝</td></tr>
+<tr><td>control_scope.scope_ref</td><td>OwnershipScopeId</td><td>不把中文描述当 owns_mask</td><td>scope 未冻结不开放</td></tr>
+<tr><td>ownership_spec_id</td><td>OwnershipSpecId</td><td>exclusive/overlay/base/safety/hardware</td><td>writer 冲突拒绝</td></tr>
+<tr><td>entry_guard / exit_guard</td><td>GuardRef</td><td>动作自身物理域</td><td>unknown 不通过</td></tr>
+<tr><td>stable_guard</td><td>GuardRef</td><td>物理稳定窗口；不是 delay</td><td>未通过不置 switch_ready</td></tr>
+<tr><td>interrupt_policy</td><td>object</td><td>allowed + mode + interrupt edge</td><td>用户中断与安全抢占分开</td></tr>
+<tr><td>failure_policy</td><td>object</td><td>RecoveryRule catalog ref</td><td>不允许盲目回源</td></tr>
+<tr><td>caller_policy</td><td>initiator list</td><td>brain/mc_internal/safety_manager/hardware_protection</td><td>越权拒绝</td></tr>
+<tr><td>terminal / latched</td><td>boolean</td><td>分开定义</td><td>PASSIVE 无软件后继；DAMPING 可授权复位</td></tr>
+<tr><td>review_status / runtime_availability</td><td>状态 + 门禁</td><td>under_review...verified / blocked...enabled</td><td>未验证拒绝受理</td></tr>
+<tr><td>evidence_refs</td><td>array</td><td>仿真/HIL/真机/签收证据</td><td>无证据不能 verified</td></tr></table>
+<h3>失败矩阵与 DEGRADED</h3>
+<table><tr><th>阶段</th><th>失败结果</th><th>处理</th></tr>
+<tr><td>请求/权限/context</td><td>reject</td><td>不改变源 writer；记录 reason_code</td></tr>
+<tr><td>G3 源退出</td><td>wait/timeout</td><td>源仍可信时保持源；超时按边 failure 拒绝或安全升级</td></tr>
+<tr><td>G4 目标/资源/首拍</td><td>wait/reject/asset timeout</td><td>目标未准备不得 handoff；源保持</td></tr>
+<tr><td>G5/G6</td><td>reject/unknown</td><td>unknown 默认 fail-closed；Profile 参数缺失拒绝</td></tr>
+<tr><td>handoff 前失败</td><td>failed/aborted</td><td>源可信则保持源；源不可信走安全接管</td></tr>
+<tr><td>handoff 后失败</td><td>failed</td><td>不盲目回源；按 RecoveryRule 当前状态选择</td></tr>
+<tr><td>目标稳定超时</td><td>failed</td><td>不置 switch_ready；重新分类或恢复</td></tr>
+<tr><td>可选非安全资源缺失</td><td>DEGRADED</td><td>仅禁用对应可选能力，发布原因；不得影响安全链与其他已验证 Action</td></tr>
+<tr><td>安全字段/引用/图错误</td><td>load reject</td><td>拒绝整包加载，保留旧版本，不半更新</td></tr>
+<tr><td>硬件保护</td><td>hardware bypass</td><td>不等待普通准入；按驱动器合同响应</td></tr></table>
+<h3>六个指定 Action 示例</h3>
+<table><tr><th>Action</th><th>form / mode</th><th>条件和 ownership</th><th>调用/状态</th></tr>
+<tr><td>QUAD_STAND</td><td>quad / pd_hold</td><td>负载相关姿态包络；稳定判据需姿态、角速度、支撑和执行器余量</td><td>brain + mc_internal；blocked</td></tr>
+<tr><td>Q2B_TRANSITION</td><td>quad_to_biped / dedicated_transition</td><td>四足稳定入口；目标双轮支撑和平衡接管域；phase/锁止/支撑 pending</td><td>brain 发起；安全可抢占；blocked</td></tr>
+<tr><td>BIPED_RL_BALANCE_BASE</td><td>biped / rl_balance</td><td>双轮支撑和策略接管域；持续运行；stable guard 用于 switch_ready</td><td>brain + mc_internal；blocked</td></tr>
+<tr><td>BIPED_BALANCE_CSV_OVERLAY</td><td>biped / trajectory_overlay</td><td>只从 BASE；CSV 首帧兼容；只拿已声明上肢 scope</td><td>brain 发起；仅上肢用户取消；blocked</td></tr>
+<tr><td>DAMPING_SAFE</td><td>any_form / active_damping</td><td>反馈可信且主动阻尼确实降低风险；按故障 scope 接管</td><td>仅 safety_manager；latched；blocked</td></tr>
+<tr><td>PASSIVE_OUTPUT</td><td>hardware_channels / hardware_passive</td><td>硬件定义保护触发；逐驱动器语义 pending；无软件后继</td><td>仅 hardware_protection；terminal+latched</td></tr></table>
+</section>
+
+<section id="p5">
+<h2>5. TransitionSpec：有向边合同</h2>
+<p>一行一条显式边。普通边必须有 from_action_id；硬件旁路使用 source_selector 引用 REC-05，不允许把 ANY 当普通 Action ID。平行边按 event_id + exact context 唯一匹配。</p>
+<table><tr><th>字段</th><th>类型/必填</th><th>语义</th></tr>
+<tr><td>edge_id / from / to</td><td>稳定 ID + Action 引用</td><td>一行一条有向边；引用必须存在</td></tr>
+<tr><td>event</td><td>event_id + source_label</td><td>稳定事件枚举；保留 Excel 原文</td></tr>
+<tr><td>kind / initiator</td><td>严格枚举</td><td>normal/interrupt/exception/recovery/reset；调用者权限</td></tr>
+<tr><td>source_exit</td><td>GuardRef 或结构化 bypass</td><td>安全旁路必须有 reason_code/authorization_ref</td></tr>
+<tr><td>target_entry</td><td>GuardRef 或 hardware_contract</td><td>交接前检查并在 handoff 时复核</td></tr>
+<tr><td>edge_guard</td><td>GuardRef</td><td>只表达这条边额外限制</td></tr>
+<tr><td>profile + parameters</td><td>ProfileSpec 引用</td><td>参数符合 profile schema，单位完整</td></tr>
+<tr><td>timeouts</td><td>wait/handoff/first_tick/stabilize/total</td><td>分阶段计时；统一 ms；pending 阻塞</td></tr>
+<tr><td>rejection / failure</td><td>结构化对象</td><td>拒绝/等待保持源；handoff 后失败走恢复规则</td></tr>
+<tr><td>context</td><td>ContextSpec</td><td>form/source_mode/return_anchor/phase/resource/skill</td></tr>
+<tr><td>review_status / runtime_enabled</td><td>状态/门禁</td><td>未验证拒绝受理</td></tr></table>
+<h3>13 条代表性 Transition</h3>
+<table><tr><th>Edge</th><th>From → To</th><th>kind / Profile</th><th>核心约束</th></tr>
+<tr><td>E001</td><td>QUAD_STAND → QUAD_ROLLING</td><td>normal / RAMP_CMD</td><td>仅命令参考渐变，不混 Actor 输出</td></tr>
+<tr><td>E003</td><td>QUAD_ROLLING → Q_MOVING_TO_STAND_PD</td><td>normal / SEQUENCE</td><td>源仍可控即可请求；不要求请求时已站定</td></tr>
+<tr><td>E005</td><td>Q_MOVING_TO_STAND_PD → QUAD_STAND</td><td>normal / DIRECT</td><td>站立包络/稳定窗口通过，目标首拍就绪</td></tr>
+<tr><td>E036</td><td>QUAD_STAND → Q2B_TRANSITION</td><td>normal / GATED</td><td>四足源构型与支撑稳定；等待时保持站立 writer</td></tr>
+<tr><td>E037</td><td>Q2B_TRANSITION → BIPED_RL_BALANCE_BASE</td><td>normal / GATED</td><td>双轮支撑、目标平衡入口和完整输出首拍就绪</td></tr>
+<tr><td>E041</td><td>Q2B_TRANSITION → Q2B_ABORT_TO_QUAD_STAND</td><td>exception / RECOVERY</td><td>源侧支撑可恢复；选择后锁定</td></tr>
+<tr><td>E042</td><td>Q2B_TRANSITION → Q2B_COMPLETE_TO_BIPED_BALANCE</td><td>exception / RECOVERY</td><td>目标侧可安全完成；选择理由需安全管理器给出并锁定</td></tr>
+<tr><td>E056</td><td>BIPED_RL_BALANCE_BASE → CSV_OVERLAY</td><td>normal / OVERLAY</td><td>form=biped, source_mode=BASE；上肢 scope 局部交接</td></tr>
+<tr><td>E060</td><td>CSV_OVERLAY → COMPLIANT_HOLD</td><td>exception / RECOVERY</td><td>持续外力阻挡；暂停 CSV；BASE 持续平衡</td></tr>
+<tr><td>E059</td><td>CSV_OVERLAY → UPPER_BODY_RETURN_HOME_PD</td><td>interrupt / OVERLAY</td><td>用户取消；无阻挡并捕获实测状态后回位</td></tr>
+<tr><td>E052</td><td>BIPED_HAND_GUIDED → BIPED_RL_BALANCE_BASE</td><td>normal / OVERLAY</td><td>牵引映射关闭、速度归零；平衡基座保持运行</td></tr>
+<tr><td>E099</td><td>DAMPING_SAFE → QUAD_STAND</td><td>reset / GATED</td><td>form=quad、return_anchor=ST、故障清除且人工授权</td></tr>
+<tr><td>HW_ANY_ACTIVE_TO_PASSIVE</td><td>REC-05 source set → PASSIVE_OUTPUT</td><td>exception / HARDWARE</td><td>硬件旁路合同，不是普通 wildcard Route</td></tr></table>
+<div class="warn">以上 Transition 均 under_review/runtime_enabled=false。E041/E042 是同一变身实例的互斥候选，不允许依次执行。</div>
+</section>
+
+<section id="p6">
+<h2>6. ProfileSpec：七种通用交接机制</h2>
+<table><tr><th>Profile</th><th>参数 schema 核心项</th><th>准入/交接/完成</th><th>失败与不保证</th></tr>
+<tr><td>DIRECT</td><td>handoff_boundary、output_compatibility_guard、target_first_tick、stable_guard、epoch</td><td>目标首拍就绪，控制周期边界原子换 writer，稳定窗口后 running</td><td>交接前保持源；不证明控制律物理等价</td></tr>
+<tr><td>GATED</td><td>wait_timeout、source_hold_policy、revalidate_at_handoff</td><td>源继续控制，等待源退出/目标入口/边条件满足</td><td>超时拒绝或升级；不保证条件一定满足</td></tr>
+<tr><td>RAMP_CMD</td><td>channels、curve、max_velocity/acceleration/jerk、sample/apply rate、ZOH</td><td>只渐变声明的命令或参考量</td><td>不混 Actor 原始输出；不保证策略跟踪成功</td></tr>
+<tr><td>OVERLAY</td><td>base_action、base_scope、overlay_scope、owns_mask、release_policy</td><td>基座持续；局部 scope 原子交接；scope 级 epoch</td><td>不自动推断 mask；base 失稳走独立安全链</td></tr>
+<tr><td>SEQUENCE</td><td>sequence_ref、step_timeout_policy、source_hold_policy、no_implicit_steps</td><td>每步有 operation、Guard、完成条件、timeout 和 failure</td><td>不保证物理可达；禁止隐式插步和无限重试</td></tr>
+<tr><td>RECOVERY</td><td>rule_selection_ref、authorization、exclusive_group、decision_lock、max_attempts</td><td>状态分类后唯一选择恢复 Action</td><td>恢复失败重新分类或升级；ABORT 失败不能切 COMPLETE</td></tr>
+<tr><td>HARDWARE</td><td>trigger_ref、hardware_response_ref、bypass_regular_admission</td><td>独立触发，不等普通 source_exit/first tick</td><td>不保证机器人站立；PASSIVE 无软件后继</td></tr></table>
+<p>Profile 只定义交接机制。具体物理阈值、时间、曲线、增益必须是 typed 参数，并带 owner、验证方法、status。安全关键参数无默认值。</p>
+<h3>RAMP_CMD 曲线枚举（仅命令/参考量）</h3>
+<table><tr><th>curve</th><th>归一化进度</th><th>使用约束</th></tr>
+<tr><td>linear</td><td><code>s(u)=u</code></td><td>端点速度不连续；仅在命令通道和上游限速已允许时使用</td></tr>
+<tr><td>cubic_smoothstep</td><td><code>s(u)=3u²−2u³</code></td><td>端点一阶导数为零；仍需独立 max_velocity/max_acceleration 检查</td></tr>
+<tr><td>quintic_smoothstep</td><td><code>s(u)=6u⁵−15u⁴+10u³</code></td><td>端点一、二阶导数为零；不代表实际机器人 jerk 自动满足约束</td></tr>
+<tr><td>s_curve_rate_limited</td><td>由 max_velocity/acceleration/jerk 限制积分得到</td><td>必须定义饱和、采样与应用域；所有参数 pending 时禁止开放</td></tr></table>
+<p>以上是通用数学候选，不是 T1 算法证据，也不是 Collie 已冻结的实现选择。Profile 不对 RL Actor 原始输出做线性混合。</p>
+<h3>Profile × Scenario 适用矩阵</h3>
+<table><tr><th>Scenario</th><th>DIRECT</th><th>GATED</th><th>RAMP_CMD</th><th>OVERLAY</th><th>SEQUENCE</th><th>RECOVERY</th><th>HARDWARE</th></tr>
+<tr><td>S01 Rolling→Biped CSV</td><td>站立末态/双足稳定后</td><td>Q2B 两阶段等待</td><td>仅速度命令</td><td>CSV 上肢 scope</td><td>Rolling 站定序列</td><td>异常时</td><td>仅硬件触发</td></tr>
+<tr><td>S02 Stepping→Sit</td><td>末态兼容时</td><td>步态退出门</td><td>非主机制</td><td>不适用</td><td>落脚/站定后坐下</td><td>失败时</td><td>仅硬件触发</td></tr>
+<tr><td>S03 Q2B 源侧 Abort</td><td>不适用</td><td>阶段门控</td><td>不适用</td><td>不适用</td><td>phase 恢复序列</td><td>主机制</td><td>最终升级</td></tr>
+<tr><td>S04 B2Q 目标侧 Complete</td><td>不适用</td><td>阶段门控</td><td>不适用</td><td>不适用</td><td>目标支撑建立</td><td>主机制</td><td>最终升级</td></tr>
+<tr><td>S05 CSV 受阻→柔顺→回位</td><td>不适用</td><td>目标就绪等待</td><td>不适用</td><td>上肢 scope 转移</td><td>不作为默认</td><td>外力接管</td><td>仅硬件触发</td></tr>
+<tr><td>S06 全身 RL 正常退出</td><td>初末态兼容时</td><td>目标未就绪时</td><td>非主机制</td><td>不适用</td><td>技能专用退出</td><td>失败时</td><td>仅硬件触发</td></tr>
+<tr><td>S07 楼梯→平地站定</td><td>平地锚点兼容后</td><td>停驻/退出门</td><td>速度命令</td><td>不适用</td><td>楼梯退出序列</td><td>失败时</td><td>仅硬件触发</td></tr>
+<tr><td>S08 牵绳→停车</td><td>站定完成后</td><td>退出条件等待</td><td>牵引命令渐变</td><td>输入 scope 释放</td><td>移动→站定序列</td><td>失败时</td><td>仅硬件触发</td></tr></table>
+<p>矩阵用于说明 Profile 是可组合机制，不是每个场景独占一种 Profile。Scenario 仍是测试夹具，不授权运行。</p>
+</section>
+
+<section id="p7">
+<h2>7. Guard / Signal：自然语言转成可执行条件</h2>
+<table><tr><th>SignalSpec 字段</th><th>要求</th><th>例子</th></tr>
+<tr><td>signal_id / data_type</td><td>稳定 ID；boolean/enum/scalar/vector/quaternion 等</td><td>imu.angular_velocity / vector</td></tr>
+<tr><td>unit / frame</td><td>物理量必须有单位和坐标系</td><td>rad/s / base_link</td></tr>
+<tr><td>source_ref</td><td>映射到框架状态快照字段</td><td>IMU / estimator / HAL</td></tr>
+<tr><td>nominal_rate_hz</td><td>实际采样/发布频率</td><td>null + pending</td></tr>
+<tr><td>freshness_ms</td><td>最大允许数据年龄</td><td>null + pending</td></tr>
+<tr><td>validity/confidence</td><td>有效性与估计置信度</td><td>按信号声明</td></tr>
+<tr><td>missing_policy</td><td>unknown/reject/wait</td><td>默认 unknown，安全关键 fail-closed</td></tr></table>
+<table><tr><th>Predicate op</th><th>用途</th><th>必需参数</th></tr>
+<tr><td>all / any / not</td><td>逻辑组合</td><td>子谓词</td></tr><tr><td>compare / between / in / within</td><td>比较、区间、枚举集合、容差</td><td>signal、operator、threshold</td></tr>
+<tr><td>rate</td><td>变化率限制</td><td>signal、单位、变化率上限</td></tr><tr><td>dwell / debounce</td><td>持续满足/去抖</td><td>predicate、duration_ms</td></tr>
+<tr><td>confidence / fresh</td><td>置信度/新鲜度</td><td>signal、minimum/max_age</td></tr><tr><td>ref</td><td>复用 GuardSet</td><td>guard_set_id</td></tr></table>
+<svg class="diagram" viewBox="0 0 900 220" aria-label="条件分层图">
+<g font-size="14" text-anchor="middle"><rect x="20" y="20" width="195" height="55" rx="8" fill="#eaf1fb" stroke="#2459a6"/><text x="117" y="44" fill="#17385f" font-weight="bold">Action entry / exit</text><text x="117" y="62" fill="#17385f" font-size="11">动作自身物理域</text>
+<rect x="245" y="20" width="195" height="55" rx="8" fill="#eaf1fb" stroke="#2459a6"/><text x="342" y="44" fill="#17385f" font-weight="bold">Edge Guard</text><text x="342" y="62" fill="#17385f" font-size="11">路径附加限制</text>
+<rect x="470" y="20" width="195" height="55" rx="8" fill="#eaf1fb" stroke="#2459a6"/><text x="567" y="44" fill="#17385f" font-weight="bold">Profile precondition</text><text x="567" y="62" fill="#17385f" font-size="11">机制自身前提</text>
+<rect x="695" y="20" width="185" height="55" rx="8" fill="#fff5e4" stroke="#b47b1b"/><text x="787" y="44" fill="#76500e" font-weight="bold">Context match</text><text x="787" y="62" fill="#76500e" font-size="11">form/mode/phase/resource</text>
+<path d="M117 75V110H450M342 75V110M567 75V110H450M787 75V110H450" stroke="#52719b" fill="none"/>
+<rect x="250" y="110" width="400" height="42" rx="8" fill="#eef7f1" stroke="#237a55"/><text x="450" y="136" fill="#15583b" font-weight="bold">普通条件 AND 聚合；重复引用同一 GuardSet</text>
+<path d="M450 152V178" stroke="#a83a36" stroke-width="2"/>
+<rect x="250" y="178" width="400" height="32" rx="8" fill="#fff0ef" stroke="#a83a36"/><text x="450" y="199" fill="#8d302d" font-weight="bold">Safety veto 独立并行，可随时抢占</text></g></svg>
+<pre>{
+  "value": null,
+  "unit": "rad/s",
+  "status": "pending",
+  "owner": "运控团队",
+  "validation_method": "仿真 + HIL + 真机稳定窗口验证",
+  "evidence_ref": null
+}</pre>
+<p>自然语言“速度低于阈值”必须拆成 Signal + compare + PendingValue；“持续稳定”必须用 dwell；“反馈可信”必须有 validity/freshness；“保持源输出”属于 rejection/wait 行为，不是 Guard。禁止 eval、脚本和任意表达式。</p>
+</section>
+
+<section id="p8">
+<h2>8. 准入状态机、G0–G7 与原子交接</h2>
+<svg class="diagram" viewBox="0 0 900 270" aria-label="状态机图">
+<defs><marker id="m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#52719b"/></marker></defs>
+<g font-size="12" text-anchor="middle"><rect x="15" y="25" width="95" height="38" rx="7" fill="#edf2f8" stroke="#66788f"/><text x="62" y="49">IDLE</text>
+<rect x="130" y="25" width="105" height="38" rx="7" fill="#eaf1fb" stroke="#2459a6"/><text x="182" y="49">REQUESTED</text>
+<rect x="255" y="25" width="105" height="38" rx="7" fill="#eaf1fb" stroke="#2459a6"/><text x="307" y="49">ACCEPTED</text>
+<rect x="380" y="25" width="105" height="38" rx="7" fill="#eaf1fb" stroke="#2459a6"/><text x="432" y="49">ADMITTED</text>
+<rect x="505" y="25" width="125" height="38" rx="7" fill="#fff5e4" stroke="#b47b1b"/><text x="567" y="49">SOURCE EXIT</text>
+<rect x="650" y="25" width="115" height="38" rx="7" fill="#fff5e4" stroke="#b47b1b"/><text x="707" y="49">HANDOFF</text>
+<rect x="785" y="25" width="100" height="38" rx="7" fill="#eef7f1" stroke="#237a55"/><text x="835" y="49">ENTER</text>
+<rect x="610" y="115" width="155" height="40" rx="7" fill="#eef7f1" stroke="#237a55"/><text x="687" y="140">STABILIZE</text>
+<rect x="785" y="115" width="100" height="40" rx="7" fill="#e3f4eb" stroke="#237a55"/><text x="835" y="140">RUNNING</text>
+<rect x="255" y="200" width="125" height="40" rx="7" fill="#fff0ef" stroke="#a83a36"/><text x="317" y="225">REJECTED</text>
+<rect x="430" y="200" width="125" height="40" rx="7" fill="#fff0ef" stroke="#a83a36"/><text x="492" y="225">FAULT / ABORT</text>
+<rect x="620" y="200" width="265" height="40" rx="7" fill="#f9e1df" stroke="#a83a36"/><text x="752" y="225">SAFE / HARDWARE LATCH</text></g>
+<g stroke="#52719b" stroke-width="1.7" fill="none" marker-end="url(#m3)"><path d="M110 44H130M235 44H255M360 44H380M485 44H505M630 44H650M765 44H785M835 63V115M785 135H765"/></g>
+<g stroke="#a83a36" stroke-width="1.7" fill="none" marker-end="url(#m3)"><path d="M307 63V200M432 63V175H492V200M687 155V180H492V200M835 155V180H752V200"/></g>
+<text x="18" y="260" font-size="11" fill="#5d6b7c">G7 Safety veto 持续并行；硬件保护不等待普通状态机。</text></svg>
+<table><tr><th>门</th><th>检查</th><th>结果/失败</th></tr>
+<tr><td>G0</td><td>边存在、状态、引用有效</td><td>pass/reject</td></tr><tr><td>G1</td><td>initiator 和调用权限</td><td>越权 reject</td></tr>
+<tr><td>G2</td><td>form/source_mode/return_anchor/phase/resource</td><td>缺失/冲突 reject</td></tr><tr><td>G3</td><td>源仍可控、允许开始退出</td><td>pass/wait/reject/unknown</td></tr>
+<tr><td>G4</td><td>目标物理入口、资源加载、首拍准备</td><td>首拍未就绪不得 handoff</td></tr><tr><td>G5</td><td>边特有 Guard</td><td>pass/wait/reject/unknown</td></tr>
+<tr><td>G6</td><td>Profile 前提、scope、base、参数和步骤</td><td>资源/所有权冲突拒绝</td></tr><tr><td>G7</td><td>安全管理器否决、急停、硬件保护</td><td>独立并行；可抢占</td></tr></table>
+<ul><li>G0–G2 hard reject：立即拒绝，源输出不变。</li><li>G3–G6 有 reject：按边拒绝行为保持源输出；有 wait 且无 reject：进入等待并计时。</li><li>unknown 不能当 pass；默认 fail-closed。仅显式 transient 且源可保持时才 wait。</li><li>G7 持续监控，优先于普通等待。</li></ul>
+<h3>四个结果不能合并</h3>
+<p><code>accepted</code> 是路由/权限/context 合法；<code>admitted</code> 是准入门通过；<code>handoff_committed</code> 是 writer/epoch 原子变更；<code>stabilized</code> 是目标稳定窗口通过。<code>switch_ready</code> 还要求 ownership 一致、无未完成 transition、无安全锁存。</p>
+<svg class="diagram" viewBox="0 0 900 200" aria-label="原子交接时序">
+<g font-size="12" fill="#20334c"><text x="18" y="38">Request</text><text x="18" y="78">Admission</text><text x="18" y="118">Source writer</text><text x="18" y="158">Target writer</text></g>
+<g stroke="#aab5c3" stroke-dasharray="4 4"><path d="M150 15V180M330 15V180M510 15V180M690 15V180M870 15V180"/></g>
+<g stroke-width="5" fill="none"><path d="M150 42H510" stroke="#2459a6"/><path d="M150 82H510" stroke="#b47b1b"/><path d="M150 122H690" stroke="#237a55"/><path d="M510 162H870" stroke="#237a55"/></g>
+<g font-size="10" fill="#5d6b7c"><text x="160" y="58">accepted / wait</text><text x="340" y="98">G0–G6; G7 parallel</text><text x="350" y="138">source keeps output until commit</text><text x="525" y="178">target first tick → stable guard</text><text x="695" y="25">atomic owner map + epoch</text></g></svg>
+<svg class="diagram" viewBox="0 0 900 245" aria-label="GATED等待与采样时序图">
+<g font-size="12" fill="#26384d"><text x="18" y="38">请求</text><text x="18" y="78">源输出</text><text x="18" y="118">目标准备</text><text x="18" y="158">门控</text><text x="18" y="198">目标输出</text></g>
+<g stroke="#aab5c3" stroke-dasharray="4 4"><path d="M150 18V220M320 18V220M500 18V220M650 18V220M820 18V220"/></g>
+<g stroke-width="5" fill="none"><path d="M150 42H820" stroke="#2459a6"/><path d="M150 82H650" stroke="#237a55"/><path d="M320 122H650" stroke="#b47b1b"/><path d="M320 162H650" stroke="#b47b1b"/><path d="M650 202H820" stroke="#237a55"/></g>
+<g font-size="10" fill="#526174"><text x="155" y="57">accepted</text><text x="160" y="97">source writer 持续有效</text><text x="330" y="137">asset_timeout：加载/初始化</text><text x="330" y="177">G3–G6；G7 独立监控</text><text x="655" y="217">handoff → first tick → stabilize</text><text x="510" y="22">wait_timeout</text><text x="645" y="22">handoff_timeout</text><text x="830" y="22">stabilize_timeout</text></g>
+<path d="M650 27V215" stroke="#a83a36" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="650" y="235" text-anchor="middle" font-size="10" fill="#a83a36">原子提交边界 / epoch + 1</text></svg>
+<p class="small">[假设示例] 若策略采样 50 Hz、实时应用 200 Hz，则一个策略样本可能被多个 RT 周期保持；ZOH/插值策略必须显式声明。该比例不是 Collie 已确认频率。</p>
+</section>
+
+<section id="p9">
+<h2>9. Recovery 与安全规则</h2>
+<p>RecoveryRules 在运行时按 source set + 当前快照 + Guard + 授权选择唯一规则；编译器展开的 98 条边只用于图/矩阵/测试，不是无条件执行 Route。</p>
+<svg class="diagram" viewBox="0 0 900 260" aria-label="Recovery 规则选择图">
+<g font-size="13" text-anchor="middle"><rect x="330" y="10" width="240" height="38" rx="7" fill="#f1f4f8" stroke="#66788f"/><text x="450" y="34" fill="#27394f">当前 Action + 实时物理快照</text>
+<rect x="330" y="75" width="240" height="38" rx="7" fill="#fff0ef" stroke="#a83a36"/><text x="450" y="99" fill="#8d302d">REC-05：硬件保护？</text>
+<rect x="20" y="150" width="180" height="38" rx="7" fill="#f9e1df" stroke="#a83a36"/><text x="110" y="174" fill="#8d302d">PASSIVE / 硬件流程</text>
+<rect x="245" y="150" width="180" height="38" rx="7" fill="#fff5e4" stroke="#b47b1b"/><text x="335" y="174" fill="#76500e">REC-04：阻尼更安全？</text>
+<rect x="470" y="150" width="180" height="38" rx="7" fill="#eaf1fb" stroke="#2459a6"/><text x="560" y="174" fill="#17385f">REC-02/03：状态恢复？</text>
+<rect x="695" y="150" width="180" height="38" rx="7" fill="#eef7f1" stroke="#237a55"/><text x="785" y="174" fill="#15583b">REC-01：仍直立？</text>
+<path d="M450 48V75M330 94H110V150M450 113V130H335V150M450 130H560V150M570 94H785V150" stroke="#52719b" fill="none" stroke-width="1.6"/></g></svg>
+<table><tr><th>规则</th><th>QUAD_STAND 命中条件</th><th>precedence</th><th>目标</th></tr>
+<tr><td>REC-05</td><td>硬件保护/急停/反馈不可信</td><td>hardware_override</td><td>PASSIVE_OUTPUT</td></tr>
+<tr><td>REC-04</td><td>反馈可信且主动阻尼经风险比较更安全</td><td>controlled_damping</td><td>DAMPING_SAFE</td></tr>
+<tr><td>REC-02</td><td>确认跌倒、落地状态可确认、起身域匹配</td><td>state_specific_recovery</td><td>QUAD_FALL_RECOVERY</td></tr>
+<tr><td>REC-01</td><td>仍直立、有可靠支撑、处于站立恢复域</td><td>upright_recovery</td><td>QUAD_STAND_RECOVERY_PD</td></tr></table>
+<p>REC-03 只覆盖六条四足姿态过渡的源锚点回退。Recovery source overlap 可存在，但必须有 Guard、precedence、exclusive group、tie 和 unknown 行为。高优先级候选 unknown 时不能降级选择；最高优先级多个候选同时 pass 时重新分类/硬件升级。</p>
+<h3>REC-01..05 展开审计边与重叠选择</h3>
+<table><tr><th>审计边 ID</th><th>From → To</th><th>选择条件</th><th>运行时语义</th></tr>
+<tr><td>REC-01::QUAD_STAND</td><td>QUAD_STAND → QUAD_STAND_RECOVERY_PD</td><td>仍直立、可靠支撑、处于站立恢复域</td><td>公共恢复规则候选；不是无条件边</td></tr>
+<tr><td>REC-02::QUAD_STAND</td><td>QUAD_STAND → QUAD_FALL_RECOVERY</td><td>确认跌倒、落地状态可确认、起身域匹配</td><td>状态特定恢复候选</td></tr>
+<tr><td>REC-03::Q_STAND_TO_SIT_PD</td><td>Q_STAND_TO_SIT_PD → QUAD_POSE_ABORT_TO_SUPPORT_PD</td><td>源过渡重规划不可行且源锚点回退可达</td><td>phase/source-action 专用候选</td></tr>
+<tr><td>REC-04::QUAD_STAND</td><td>QUAD_STAND → DAMPING_SAFE</td><td>反馈可信且主动阻尼经风险评估更安全</td><td>安全接管优先于普通恢复</td></tr>
+<tr><td>REC-05::QUAD_STAND</td><td>QUAD_STAND → PASSIVE_OUTPUT</td><td>独立硬件保护触发</td><td>硬件旁路，不等待普通准入</td></tr></table>
+<p>QUAD_STAND 同时属于 REC-01/02/04/05 的 source set；运行时按 hardware_override → safety_takeover → recovery，再按恢复具体性选择。高优先级 unknown 阻止降级；同级多条 pass 不随机选择；显式恢复边优先于同级公共规则。审计展开边只用于追踪/测试。</p>
+<div class="danger"><b>Q2B/B2Q：</b>ABORT 与 COMPLETE 同一变身实例只能二选一并锁定。ABORT 失败不能再切 COMPLETE；COMPLETE 失败也不能回头 ABORT。两者都不可行则安全升级。</div>
+<ul><li>DAMPING_SAFE 是主动控制，要求反馈/驱动可信，且风险评估证明主动阻尼更安全；不自动恢复普通动作。复位必须有 form、return_anchor、故障清除和人工授权。</li><li>PASSIVE_OUTPUT 是驱动器定义的硬件状态，不保证站立；无软件普通后继。disable/zero/brake 逐驱动器确认。</li><li>硬件保护不等待 G0–G6、source_exit、target first tick 或普通 Profile。</li></ul>
+</section>
+
+<section id="p10">
+<h2>10. Excel→配置生成与校验</h2>
+<table><tr><th>位置</th><th>新增结构</th><th>用途</th></tr>
+<tr><td>Actions</td><td>entry/exit/stable Guard、ownership、interrupt、caller、terminal、latched、failure refs</td><td>节点合同</td></tr>
+<tr><td>Routes</td><td>event、三类 Guard、Profile 参数、阶段 timeout、context JSON、bypass、决策组、evidence</td><td>边合同</td></tr>
+<tr><td>Profiles</td><td>参数 schema、admission/source_exit/handoff/completion/failure</td><td>Profile 参数化</td></tr>
+<tr><td>RecoveryRules</td><td>guard、precedence、exclusive、tie/unknown、authorization、decision_lock</td><td>唯一恢复选择</td></tr>
+<tr><td>新增 Sheet</td><td>Signals、Guards、Ownership、ProfileParams、Sequences、EventCatalog、IDRegistry</td><td>信号、谓词、所有权、参数、序列、事件、稳定 ID</td></tr></table>
+<svg class="diagram" viewBox="0 0 900 180" aria-label="生成链">
+<g font-size="13" text-anchor="middle"><rect x="20" y="32" width="160" height="54" rx="8" fill="#eaf1fb" stroke="#2459a6"/><text x="100" y="55" fill="#17385f" font-weight="bold">Excel</text><text x="100" y="73" fill="#17385f" font-size="11">唯一人工数据源</text>
+<rect x="220" y="32" width="160" height="54" rx="8" fill="#eef7f1" stroke="#237a55"/><text x="300" y="55" fill="#15583b" font-weight="bold">Normalize/Compile</text><text x="300" y="73" fill="#15583b" font-size="11">不猜自然语言</text>
+<rect x="420" y="32" width="160" height="54" rx="8" fill="#eef7f1" stroke="#237a55"/><text x="500" y="55" fill="#15583b" font-weight="bold">Schema + Semantic</text><text x="500" y="73" fill="#15583b" font-size="11">引用/单位/图/权限</text>
+<rect x="620" y="32" width="120" height="54" rx="8" fill="#fff5e4" stroke="#b47b1b"/><text x="680" y="55" fill="#76500e" font-weight="bold">Release Gate</text><text x="680" y="73" fill="#76500e" font-size="11">verified + evidence</text>
+<rect x="780" y="32" width="100" height="54" rx="8" fill="#eaf1fb" stroke="#2459a6"/><text x="830" y="55" fill="#17385f" font-weight="bold">Runtime</text><text x="830" y="73" fill="#17385f" font-size="11">仅开放边</text>
+<path d="M180 59H220M380 59H420M580 59H620M740 59H780" stroke="#52719b" stroke-width="2"/></g></svg>
+<ol><li>读取工作簿并保留 sheet/row/column 来源位置。</li><li>中文枚举映射固定 token；自然语言仅保留 source_note，不自动推断物理阈值。</li><li>编译 Action/Transition/Profile/Guard/Signal/Ownership/Recovery/Dependency/Scenario。</li><li>执行 JSON Schema + 语义校验；缺少 validator 依赖时 CI 失败，不得跳过。</li><li>生成 hash/diff/blocked edge report；先写 staging，成功后原子替换。</li></ol>
+<p>Runtime 只开放 status=verified、evidence 完整、Guard/Signal/Ownership/Profile 参数冻结且框架兼容的边。当前所有边 blocked。</p>
+<h3>状态生命周期</h3>
+<table><tr><th>review_status</th><th>含义</th><th>runtime_availability</th><th>升级条件</th></tr>
+<tr><td>under_review</td><td>设计中/待评审</td><td>blocked</td><td>完成运控评审</td></tr>
+<tr><td>reviewed</td><td>设计已评审</td><td>blocked</td><td>框架实现并通过配置/单元测试</td></tr>
+<tr><td>implemented</td><td>框架已实现</td><td>blocked</td><td>SIL/HIL/真机验证与证据签收</td></tr>
+<tr><td>verified</td><td>有明确验证证据</td><td>仍需 release gate</td><td>参数冻结、兼容矩阵匹配、发布审批</td></tr>
+<tr><td>disabled</td><td>禁用但保留 ID</td><td>blocked</td><td>需新版本和明确重新启用审批</td></tr></table>
+<h3>T1 参考保留与去除</h3>
+<table><tr><th>T1 文件/概念</th><th>Collie 处理</th><th>原因</th></tr>
+<tr><td>action_ruler.yaml</td><td>映射到 TransitionSpec</td><td>保留允许关系；Collie 另加 typed Guard/Profile</td></tr>
+<tr><td>action_setting.yaml</td><td>只保留必要外部资源引用</td><td>策略/模型内部配置不在本范围</td></tr>
+<tr><td>action_state.yaml</td><td>映射展示分类与状态事件</td><td>状态标签不能替代物理稳定 Guard</td></tr>
+<tr><td>security_guard.yaml</td><td>拆为 Signal + Guard + RecoveryRule</td><td>阈值不可直接复制，必须重新验证</td></tr>
+<tr><td>actions_transfer.yaml</td><td>映射 Transition + Profile + Sequence</td><td>固定 delay 不能替代物理完成条件</td></tr>
+<tr><td>action_manager.yaml / rule_move.yaml / rule_posture.yaml</td><td>不迁移内部管理和任务层规则；只抽取相关物理条件</td><td>超出本次 Action/Transition 配置范围</td></tr>
+<tr><td>t1_cfg.yaml</td><td>UNKNOWN，未读取</td><td>不据此作迁移结论</td></tr></table>
+</section>
+
+<section id="p11">
+<h2>11. 示例与坏配置</h2>
+<p><code>design_package/examples/full_example.yaml</code> 包含 36 个 Action、13 个 Transition 示例、7 个 Profile、5 个 RecoveryRule、Signals/Guards/Ownership。所有示例均 under_review/runtime_enabled=false。</p>
+<h3>坏配置测试（12 个示例）</h3>
+<table><tr><th>用例</th><th>错误码</th><th>预期</th></tr>
+<tr><td>缺必填字段</td><td>ASW-S001</td><td>ActionSpec/TransitionSpec 不完整</td></tr>
+<tr><td>非法枚举</td><td>ASW-S003</td><td>kind/status/initiator/profile 未知</td></tr>
+<tr><td>悬空 Action/Profile/Guard</td><td>ASW-R001/R002/R003</td><td>引用不存在</td></tr>
+<tr><td>跨形态普通边</td><td>ASW-G001</td><td>绕过 Q2B/B2Q</td></tr>
+<tr><td>PASSIVE 有软件后继</td><td>ASW-G002</td><td>终端硬件状态不允许后继</td></tr>
+<tr><td>恢复边标 normal</td><td>ASW-G003</td><td>kind 语义冲突</td></tr>
+<tr><td>所有权冲突</td><td>ASW-O001</td><td>两个 writer 重叠 scope</td></tr>
+<tr><td>缺单位/frame</td><td>ASW-U001</td><td>物理信号不可解释</td></tr>
+<tr><td>pending 被开放</td><td>ASW-V001/V002</td><td>未冻结值进入 runtime 或被当作默认值</td></tr>
+<tr><td>恢复规则 tie</td><td>ASW-RC001/RC002</td><td>无法唯一选择</td></tr>
+<tr><td>负超时</td><td>ASW-V003</td><td>非法时间值</td></tr>
+<tr><td>DAMPING 复位缺上下文</td><td>ASW-C003</td><td>缺 form/return_anchor/授权/故障清除</td></tr></table>
+<h3>语义校验错误码（46 项）</h3><table><tr><th>错误码</th><th>类别</th><th>错误</th><th>处理</th></tr><tr><td><code>ASW-S001</code></td><td>schema</td><td>缺少必填字段</td><td>reject_load</td></tr><tr><td><code>ASW-S002</code></td><td>schema</td><td>字段类型错误</td><td>reject_load</td></tr><tr><td><code>ASW-S003</code></td><td>schema</td><td>非法枚举值</td><td>reject_load</td></tr><tr><td><code>ASW-S004</code></td><td>schema</td><td>未知字段（strict document）</td><td>reject_load</td></tr><tr><td><code>ASW-R001</code></td><td>reference</td><td>Action ID 引用不存在</td><td>reject_load</td></tr><tr><td><code>ASW-R002</code></td><td>reference</td><td>Transition/Profile 引用不存在</td><td>reject_load</td></tr><tr><td><code>ASW-R003</code></td><td>reference</td><td>GuardSet 引用不存在</td><td>reject_load</td></tr><tr><td><code>ASW-R004</code></td><td>reference</td><td>Signal 引用不存在</td><td>reject_load</td></tr><tr><td><code>ASW-R005</code></td><td>reference</td><td>Scope/Ownership 引用不存在</td><td>reject_load</td></tr><tr><td><code>ASW-R006</code></td><td>reference</td><td>RecoveryRule 引用不存在</td><td>reject_load</td></tr><tr><td><code>ASW-G001</code></td><td>graph</td><td>跨形态普通边未经过 Q2B/B2Q</td><td>reject_load</td></tr><tr><td><code>ASW-G002</code></td><td>graph</td><td>PASSIVE_OUTPUT 存在软件普通后继</td><td>reject_load</td></tr><tr><td><code>ASW-G003</code></td><td>graph</td><td>恢复完成边错误标为 normal</td><td>reject_load</td></tr><tr><td><code>ASW-G004</code></td><td>graph</td><td>Scenario 边端点不连续或引用缺失</td><td>reject_load_or_review</td></tr><tr><td><code>ASW-G005</code></td><td>graph</td><td>存在重复 edge_id / Action ID</td><td>reject_load</td></tr><tr><td><code>ASW-C001</code></td><td>context</td><td>Context 缺少必填键</td><td>reject_request</td></tr><tr><td><code>ASW-C002</code></td><td>context</td><td>Context 枚举未知或 raw 值未映射</td><td>reject_request</td></tr><tr><td><code>ASW-C003</code></td><td>context</td><td>DAMPING_SAFE reset 缺 form/return_anchor</td><td>reject_request</td></tr><tr><td><code>ASW-C004</code></td><td>context</td><td>平行边匹配不唯一</td><td>reject_request</td></tr><tr><td><code>ASW-P001</code></td><td>profile</td><td>Profile 参数缺失</td><td>block_edge</td></tr><tr><td><code>ASW-P002</code></td><td>profile</td><td>Profile 参数单位错误</td><td>reject_load</td></tr><tr><td><code>ASW-P003</code></td><td>profile</td><td>Profile 前提 Guard 不满足/未知</td><td>wait_or_reject</td></tr><tr><td><code>ASW-P004</code></td><td>profile</td><td>不支持的 Profile/参数字段</td><td>reject_load</td></tr><tr><td><code>ASW-U001</code></td><td>unit</td><td>物理量缺 unit/frame</td><td>reject_load</td></tr><tr><td><code>ASW-U002</code></td><td>unit</td><td>时间单位不是 ms</td><td>reject_load</td></tr><tr><td><code>ASW-U003</code></td><td>unit</td><td>向量维度/坐标 frame 不匹配</td><td>reject_load</td></tr><tr><td><code>ASW-O001</code></td><td>ownership</td><td>Overlay 与 base scope 重叠</td><td>reject_load</td></tr><tr><td><code>ASW-O002</code></td><td>ownership</td><td>同一 scope 存在多个 writer</td><td>runtime_fault</td></tr><tr><td><code>ASW-O003</code></td><td>ownership</td><td>handoff 无 epoch 或 epoch 不匹配</td><td>runtime_fault</td></tr><tr><td><code>ASW-O004</code></td><td>ownership</td><td>等待期间源 writer 被撤销（控制空窗）</td><td>runtime_fault</td></tr><tr><td><code>ASW-V001</code></td><td>value</td><td>安全关键字段仍 pending</td><td>block_edge</td></tr><tr><td><code>ASW-V002</code></td><td>value</td><td>pending 被当作 0/默认值</td><td>reject_load</td></tr><tr><td><code>ASW-V003</code></td><td>value</td><td>负 timeout/rate/limit</td><td>reject_load</td></tr><tr><td><code>ASW-V004</code></td><td>value</td><td>未知信号/过期信号未按 unknown 处理</td><td>reject_request</td></tr><tr><td><code>ASW-RC001</code></td><td>recovery</td><td>RecoveryRule 重叠但无优先级/互斥</td><td>reject_load</td></tr><tr><td><code>ASW-RC002</code></td><td>recovery</td><td>同级 RecoveryRule 多命中</td><td>safety_reclassify</td></tr><tr><td><code>ASW-RC003</code></td><td>recovery</td><td>ABORT/COMPLETE 双分支或重复切换</td><td>safety_reclassify</td></tr><tr><td><code>ASW-RC004</code></td><td>recovery</td><td>RecoveryRule 目标 Action 不在验证域</td><td>block_edge</td></tr><tr><td><code>ASW-H001</code></td><td>hardware</td><td>HARDWARE bypass 依赖普通准入</td><td>reject_load</td></tr><tr><td><code>ASW-H002</code></td><td>hardware</td><td>PASSIVE_OUTPUT 被配置软件后继</td><td>reject_load</td></tr><tr><td><code>ASW-L001</code></td><td>lifecycle</td><td>under_review/blocked 对象被请求</td><td>reject_request</td></tr><tr><td><code>ASW-L002</code></td><td>lifecycle</td><td>未提供 evidence_ref 却升级 verified</td><td>reject_load</td></tr><tr><td><code>ASW-M001</code></td><td>migration</td><td>旧 ID 重命名未提供映射</td><td>reject_load</td></tr><tr><td><code>ASW-M002</code></td><td>migration</td><td>T1 数值/拓扑被直接复制到 Collie</td><td>reject_load</td></tr><tr><td><code>ASW-B001</code></td><td>build</td><td>配置 hash/版本与 source workbook 不一致</td><td>reject_publish</td></tr><tr><td><code>ASW-B002</code></td><td>build</td><td>staging 校验失败仍覆盖旧包</td><td>reject_publish</td></tr></table><p>错误对象还应记录 file_path、json_pointer、object_id、expected、actual 和 reason_code。机器可读清单见配套包 validation/error_codes.csv。</p>
+<h3>新增 Action/Edge Checklist</h3>
+<ul><li>新增 Action 前先判断是否可复用；分配稳定 ID；声明 form/category/control mode/scope/caller/terminal/latch。</li><li>为 Action 分配 entry/exit/stable GuardSet；每个 Signal 有 type/unit/frame/freshness/missing policy。</li><li>新增边要有 from/to/event/kind/initiator/context/source_exit/target_entry/edge_guard/Profile/timeout/rejection/failure/source。</li><li>检查形态、权限、ownership、平行边唯一匹配、Recovery overlap、PASSIVE terminal、Scenario 连续性。</li><li>跑 schema + semantic validator，生成 diff；经过实现、SIL/HIL/真机证据后才能升级状态。</li></ul>
+</section>
+
+<section id="p12">
+<h2>12. 测试与回放</h2>
+<table><tr><th>层级</th><th>对象</th><th>通过条件</th><th>证据</th></tr>
+<tr><td>Schema</td><td>字段/类型/枚举/PendingValue</td><td>正向示例通过，坏配置返回指定错误码</td><td>CI report</td></tr>
+<tr><td>Semantic</td><td>引用/形态/权限/Recovery/Ownership</td><td>无悬空引用、歧义、双写、非法跨形态</td><td>validation report</td></tr>
+<tr><td>Profile unit</td><td>7 种 Profile</td><td>参数边界、超时、阶段、失败结果确定</td><td>unit test</td></tr>
+<tr><td>Replay</td><td>signal snapshot + request + event</td><td>gate、rule、owner/epoch、状态事件可重复</td><td>golden trace + hash</td></tr>
+<tr><td>SIL/HIL/真机</td><td>正常、wait、reject、unknown、timeout、外力、跌倒、变身异常</td><td>无空窗/双写，失败路径符合配置</td><td>验证记录</td></tr></table>
+<pre>{
+  "config_version": "…",
+  "content_hash": "…",
+  "request_id": "…",
+  "transition_instance_id": "…",
+  "edge_id": "E056",
+  "from_action_id": "BIPED_RL_BALANCE_BASE",
+  "to_action_id": "BIPED_BALANCE_CSV_OVERLAY",
+  "phase": "waiting | admitted | handoff | stabilize",
+  "gate_results": [{"gate_id":"G6","result":"wait","reason_code":"OWNERSHIP_SCOPE_PENDING"}],
+  "signal_snapshot_ref": "…",
+  "owner_map_before": "…",
+  "owner_map_after": "…",
+  "epoch_before": "…",
+  "epoch_after": "…",
+  "selected_recovery_rule_id": null,
+  "switch_ready": false
+}</pre>
+<h3>OwnershipTransfer：三阶段单写者合同</h3>
+<svg class="diagram" viewBox="0 0 900 260" aria-label="单写者所有权转移图">
+<g font-size="12" fill="#26384d"><text x="18" y="42">Source Action</text><text x="18" y="92">Transition Action</text><text x="18" y="142">Target Action</text><text x="18" y="192">JointMux / OutputGuard</text></g>
+<path d="M170 46H575" stroke="#237a55" stroke-width="7" stroke-linecap="round"/>
+<path d="M170 96H575" stroke="#b47b1b" stroke-width="7" stroke-linecap="round" stroke-dasharray="10 7"/>
+<path d="M575 146H840" stroke="#2459a6" stroke-width="7" stroke-linecap="round"/>
+<path d="M170 205H840" stroke="#526174" stroke-width="2"/>
+<path d="M575 20V220" stroke="#a83a36" stroke-width="2" stroke-dasharray="5 3"/>
+<g font-size="11" fill="#526174"><text x="175" y="32">旧 epoch：继续输出，直到提交边界</text><text x="175" y="82">prepare only：未获得 writer 不得写入</text><text x="585" y="132">新 epoch：目标首拍经 OutputGuard</text><text x="180" y="225">同一控制周期原子更新 writer map + epoch；旧 epoch 写入拒绝</text><text x="575" y="14" text-anchor="middle" fill="#a83a36">commit</text></g></svg>
+<p>对 Overlay，base scope 的 writer 不变，只在 upper-body scope 执行 acquire/transfer/release；每个 scope 单独检查 epoch。Q2B/B2Q 则必须显式声明源形态 scope、form-transition scope 与目标形态 scope 的移交关系。所有成员列表 pending 时禁止开放。</p>
+<p>Golden trace 模板不是实测证据。每条开放边至少需要一份真实 SIL/HIL/真机 trace，并记录 config content_hash。</p>
+</section>
+
+<section id="p13">
+<h2>13. 待决与假设</h2>
+<table><tr><th>项目</th><th>状态</th><th>责任方/解决路径</th></tr>
+<tr><td>原始 Action_Design.xlsx</td><td>未直接读取</td><td>本地 Agent 对照 CSV 的 Sheet/表头/公式/格式</td></tr>
+<tr><td>关节拓扑/顺序/owns_mask</td><td>UNKNOWN / pending</td><td>本体+运控提供正式关节表、驱动映射、控制 scope</td></tr>
+<tr><td>Signal API/topic/rate/frame/freshness</td><td>UNKNOWN / pending</td><td>框架+运控定义状态快照合同并 HIL 测量</td></tr>
+<tr><td>阈值/超时/增益/phase map</td><td>pending</td><td>运控按仿真/HIL/真机逐项冻结</td></tr>
+<tr><td>Q2B/B2Q phase/锁止/支撑顺序</td><td>UNKNOWN / pending</td><td>本体/机构+运控做 phase 映射和故障注入</td></tr>
+<tr><td>CSV 首帧/外力阈值</td><td>pending</td><td>运控定义资源首帧、残差、释放判据</td></tr>
+<tr><td>全身 RL 退出策略</td><td>P2 / 不开放</td><td>策略团队按 skill_id 训练/验证专用退出策略</td></tr>
+<tr><td>Passive/Damping 硬件语义</td><td>UNKNOWN / pending</td><td>驱动/安全逐驱动器确认 disable/zero/brake</td></tr>
+<tr><td>roboparty_deploy hooks</td><td>UNKNOWN</td><td>框架团队给 snapshot/first-tick/ownership/epoch/safety bypass 能力差距表</td></tr></table>
+<h3>Q1–Q16 裁决摘要</h3><table><tr><th>问题</th><th>本版裁决</th><th>主要代价/验证</th></tr><tr><td>Q1 文件怎么拆</td><td>按对象拆分 + index.yaml；不按形态/站点拆主文件。</td><td>多文件引用解析与跨文件校验成本增加。；依赖 DAG 无环；打印加载顺序；跨文件引用全部解析。</td></tr><tr><td>Q2 条件放 Excel 还是 sidecar</td><td>Excel 增加结构化 Sheet（Signals/Guards/Ownership/ProfileParams/Sequences/EventCatalog/IDRegistry）；Routes 只存 ID 引用。</td><td>工作簿结构更复杂，需维护 Sheet/列/校验。；Excel→配置→反向映射报告；字段差异、ID、状态可追踪。</td></tr><tr><td>Q3 条件表示</td><td>命名 GuardSet + 受限 Predicate AST。</td><td>框架需实现固定 AST evaluator。；AST schema、单位检查、Guard 引用环检测、unknown 测试。</td></tr><tr><td>Q4 节点/边/Profile 条件</td><td>Action 定义自身物理入口/退出/稳定域；Edge 定义该路径附加限制；Profile 定义交接机制前提；三者 AND。</td><td>需构建期检查重复引用和逻辑冲突。；引用一致性、同一 signal 相反条件、重复 Guard 冲突检查。</td></tr><tr><td>Q5 枚举语言</td><td>Excel 保留中文设计值；生成配置使用稳定英文 token，一对一映射。</td><td>需要维护 enum_mapping.csv 和版本化 token。；非法枚举负向测试；旧 token 迁移 diff。</td></tr><tr><td>Q6 pending 表达</td><td>PendingValue={value:null,unit,status:pending,owner,validation_method,evidence_ref:null}；关联阻塞对象由引用关系计算。</td><td>pending 会阻塞大量路由，首版可运行能力较少。；加载摘要 pending_count/blocked_edges；尝试启用时 ASW-S013。</td></tr><tr><td>Q7 平行边选择</td><td>event_id + exact Context + source/target + initiator 唯一匹配；默认无 wildcard。</td><td>请求需要带完整 context；context 缺失会 reject。；构造两条匹配边和冲突 context，验证 ASW-S017。</td></tr><tr><td>Q8 七种 Profile</td><td>保留 DIRECT/GATED/RAMP_CMD/OVERLAY/SEQUENCE/RECOVERY/HARDWARE；每种独立参数 schema、precondition、ownership、completion、failure。</td><td>Profile schema 需由框架实现并版本化。；每种 Profile 正/负例；缺参数/错误单位拒绝。</td></tr><tr><td>Q9 owns_mask/scope</td><td>ScopeCatalog 定义命名 scope；OwnershipSpec 按 Action 引用；关节列表/顺序只在正式 Scope 定义一次；Overlay base/overlay scope 必须不交叠。</td><td>需正式 joint_order 与 scope membership。；构建期 scope overlap；运行时 writer map + epoch 故障注入。</td></tr><tr><td>Q10 Recovery 重叠</td><td>硬件 &gt; 安全接管 &gt; 恢复；恢复内部按具体性；同级显式恢复边优先公共规则；unknown 阻止降级；tie 重新分类/硬件升级。</td><td>需要候选列表、优先级、互斥组、决策锁和完整日志。；重叠注入、同级 tie、高优先级 unknown、ABORT/COMPLETE 双命中测试。</td></tr><tr><td>Q11 状态机/switch_ready</td><td>accepted/planned/waiting/phase/admitted/source_exit/handoff/entered/stabilizing/running/completed/failed/aborted/rejected；switch_ready 单独定义。</td><td>需状态事件发布和单调时钟。；重复请求、并发、取消、超时、稳定窗口、switch_ready 测试。</td></tr><tr><td>Q12 框架接口</td><td>只要求 Snapshot/Guard/TargetPrepare+FirstTick/SourceExit/AtomicOwnership+Epoch/OutputGuard/SafetyBypass/Event/ConfigLoad hooks。</td><td>框架需评估最小代码改动。；接口差距表、HIL 单写者/空窗/安全旁路测试。</td></tr><tr><td>Q13 无空窗/无双写/无越权/无隐式中转</td><td>OwnershipTransferSpec + scope + epoch + OutputGuard + source/target first tick + explicit Sequence + golden trace。</td><td>需要框架埋点、仿真/HIL/真机 trace。；旧 epoch 写入拒绝、双 writer 注入、target 首拍失败、sequence 缺步测试。</td></tr><tr><td>Q14 Excel/build.py</td><td>按 mapping CSV 扩展 Sheet/列；build.py normalize→compile→schema→semantic→diff/hash→staging→atomic publish；Validation_Report 回写建议人工审批。</td><td>工作簿 schema 变更、构建器测试和 CI 依赖。；相同输入 hash 一致；round-trip/source mapping report；失败保留旧产物。</td></tr><tr><td>Q15 T1 兼容</td><td>首版做 one-way mapping + adapter/generator；不要求运行时直接加载 T1 旧 YAML。</td><td>需要 T1 字段映射表和迁移 diff。；用 T1 样例迁移后与人工审查结果对照；未读取文件标 UNKNOWN。</td></tr><tr><td>Q16 首版开放范围</td><td>当前全部候选边 under_review/runtime blocked；hardware bypass 只描述独立保护合同，不由普通软件请求开放。</td><td>首版没有普通可执行切换边，需先完成冻结/实现/测试。；负向测试：请求任何 blocked edge 返回 CONFIG_NOT_ENABLED + blocked reasons。</td></tr></table>
+<p>I01–I13 的责任方和证据路径见 <code>design_package/open_questions.md</code>。所有示例阈值、超时、频率、关节 mask、phase map 均为 pending；没有用 0 或空字符串冒充已知值。</p>
+</section>
+
+<section id="p14">
+<h2>14. 本地 Agent 实施清单</h2>
+<table><tr><th>步骤</th><th>实施内容</th><th>验收</th></tr>
+<tr><td>1 Excel</td><td>新增 Signals/Guards/Ownership/ProfileParams/Sequences/EventCatalog/IDRegistry；扩展 Actions/Routes/Profiles/RecoveryRules</td><td>原文不丢；ID 稳定；迁移 diff 可审</td></tr>
+<tr><td>2 build.py</td><td>normalize/compile/schema/semantic/release gate/atomic publish/hash/diff</td><td>重复构建 hash 一致；失败不覆盖旧包</td></tr>
+<tr><td>3 Schema</td><td>Action/Transition/Profile/Guard/Signal/Recovery/Ownership</td><td>正向样例通过；坏配置按码失败</td></tr>
+<tr><td>4 配置生成</td><td>所有 config/*.yaml 由 Excel 生成</td><td>引用、枚举、pending、status 一致</td></tr>
+<tr><td>5 校验</td><td>实现 ASW-* 错误码并覆盖负向测试</td><td>负向测试全覆盖</td></tr>
+<tr><td>6 框架 Hook</td><td>snapshot、guard evaluate、target prepare/first tick、source exit、atomic ownership/epoch、OutputGuard、安全 bypass、event、config load</td><td>框架差距表和接口验收</td></tr>
+<tr><td>7 回放</td><td>开放边记录真实输入、门结果、owner/epoch、输出、稳定事件</td><td>trace 可回放，hash 匹配</td></tr>
+<tr><td>8 发布</td><td>仅 verified + evidence + 参数冻结 + 兼容性匹配</td><td>未验证边默认拒绝；上一版可回滚</td></tr></table>
+<h3>框架需提供的最小 Hook</h3>
+<ul><li><b>Snapshot：</b>signal value/unit/frame/timestamp/sequence/validity/confidence。</li><li><b>Guard evaluator：</b>pass/wait/reject/unknown + reason_code + signal version。</li><li><b>Target prepare/first tick：</b>资源准备、目标初始化、有限首拍；未就绪不 handoff。</li><li><b>Source exit：</b>ready/wait/refuse；等待时源输出保持。</li><li><b>Atomic ownership：</b>控制周期边界提交 writer map + epoch；拒绝旧 epoch 写入；禁止双写/空窗。</li><li><b>OutputGuard：</b>每条输出带 action_id/scope/epoch，执行限幅和有效性检查。</li><li><b>Safety bypass：</b>独立硬件/安全链路可旁路普通准入。</li><li><b>Event/status：</b>发布 request/edge/phase/gate/reason/elapsed/owner/epoch/recovery/switch_ready。</li><li><b>Config load：</b>schema/semantic/compatibility 检查；失败不半加载。</li></ul>
+<div class="callout"><b>边界：</b>本规格定义框架必须消费和发布什么、何时允许 handoff、失败如何分流。框架内部如何拆模块、线程、进程、类、队列和 Runner/PolicyManager，由框架团队决定。</div><h3>机器可读交付包与当前校验结果</h3>
+<p>配套目录 <code>ACTION_SWITCH_CONFIG_PACKAGE/</code> 已生成：包含 JSON Schema、按对象拆分的 YAML、36 个 Action、13 条代表性 Transition（12 条源 Route + 1 条 REC-05 硬件旁路）、7 个 Profile、54 个 Signal、133 个 GuardSet、11 个 Scope、5 条 RecoveryRule、98 条审计展开、Excel 字段映射、T1 迁移矩阵、46 个错误码、12 个坏配置样例和本地 Agent 实施说明。</p>
+<p><b>自动校验：</b><span class="badge">PASS</span> JSON Schema + 当前语义校验通过；所有 Action/Transition/RecoveryRule 仍为 <code>under_review</code> / blocked，运行时启用数为 0。该 PASS 只证明配置结构和设计规则自洽，不代表物理安全、SIL/HIL 或真机验证。</p>
+<p>本包中的 TransitionSpec 是 13 条代表性样例，不是 88 条完整运行时配置；剩余显式边由 Excel→配置映射规则生成。`source_mode=R`、关节 Scope、所有阈值/超时/频率、变身 phase 和硬件保护语义仍需责任人冻结。</p>
+</section>
+<footer>Collie Action Switch Config Design · v1.0 design input · source snapshot 2026-12-08 · commit 607338313fee874b6a39899b97d613a72dd78124 · not a runtime configuration</footer>
+</article></main></body></html>

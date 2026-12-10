@@ -1,0 +1,97 @@
+{
+  "interface": {
+    "obs_dim": 53,
+    "act_dim": 16,
+    "period_s": 0.02
+  },
+  "observation_clip_abs": 100.0,
+  "action_clip_abs": 100.0,
+  "policy_step_s": 0.02,
+  "reference_simulation_pd_step_s": 0.002,
+  "enabled_features": {
+    "front_wheel_action_mask": true,
+    "previous_action_clipped_masked": true,
+    "obs_noise": false,
+    "domain_randomization": false,
+    "glide": true,
+    "motion_publisher_enabled": true,
+    "factorystand_motion_enabled": true,
+    "wheel_encoder_odometry": false,
+    "world_position_hold": false,
+    "leg_position_target_protection": true
+  },
+  "deployment_only_guard": {
+    "posture_guard_delay_s": 1.2,
+    "reared_gravity_x": -0.5,
+    "max_roll_gravity_y": 0.6
+  },
+  "source_contract": "../source_contract.json",
+  "offline_replay_applied_command": {
+    "vx_m_s": [
+      -1,
+      1
+    ],
+    "vy_m_s": [
+      0,
+      0
+    ],
+    "wz_rad_s": [
+      -1,
+      1
+    ]
+  },
+  "glide_command": {
+    "reset_and_rise": [
+      0,
+      0,
+      0
+    ],
+    "glide_gate": {
+      "elapsed_min_s": 1.0,
+      "upright_tilt_max_deg": 10.0,
+      "dwell_s": 0.1
+    },
+    "intent_limits_vx_vy_wz": [
+      0.3,
+      0,
+      0.3
+    ],
+    "straight_heading": {
+      "kp": 1.0,
+      "wz_cap_rad_s": 1.0
+    },
+    "parked_heading": {
+      "kp": 1.0,
+      "wz_cap_rad_s": 0.2
+    },
+    "turn_brake": {
+      "yaw_budget_deg": 1.5,
+      "max_yaw_excursion_deg": 2.0,
+      "min_decel_rad_s2": 3.0,
+      "quiet_rad_s": 0.12,
+      "quiet_s": 0.12,
+      "timeout_s": 1.5
+    },
+    "world_position_hold": false,
+    "longitudinal_park_mode": "zero vx into active balance actor",
+    "training_groups": {
+      "pure_vx": "straight_heading",
+      "explicit_wz": "direct_rate",
+      "neutral": "heading_only_parking"
+    }
+  },
+  "live_glide_implementation": "deploy/robots/as2w/risev914000/glide_command.hpp",
+  "transition_and_safety": {
+    "leg_target_bounds": "frozen URDF interior margin 0.001 rad",
+    "leg_kp_kd": [
+      40,
+      1
+    ],
+    "wheel_kp_kd": [
+      0,
+      1
+    ],
+    "front_wheel_speed_target": 0,
+    "hardware_acceptance": "pending CPRO arm64 build and live verification"
+  }
+}

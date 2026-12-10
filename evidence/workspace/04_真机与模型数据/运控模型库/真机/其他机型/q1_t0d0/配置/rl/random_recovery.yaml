@@ -1,0 +1,139 @@
+BaseConfig:
+  model_type: "RANDOM_RECOVERY"
+
+  use_debug: true
+  dt: 0.02  # 50Hz policy, same as sim2sim decimation 20 * 0.001s.
+
+  policy:
+    type: "onnx"
+    device: "cpu"
+    path: "./rl_models/q1_random_recovery.onnx"
+
+  obs_nums: 120
+  q_nums: 22
+  action_nums: 22
+
+  seq:
+    [
+      'left_hip_pitch_joint',
+      'left_hip_roll_joint',
+      'left_hip_yaw_joint',
+      'left_knee_joint',
+      'left_ankle_pitch_joint',
+      'left_ankle_roll_joint',
+
+      'right_hip_pitch_joint',
+      'right_hip_roll_joint',
+      'right_hip_yaw_joint',
+      'right_knee_joint',
+      'right_ankle_pitch_joint',
+      'right_ankle_roll_joint',
+
+      'waist_roll_joint',
+      'waist_yaw_joint',
+
+      'left_shoulder_pitch_joint',
+      'left_shoulder_roll_joint',
+      'left_shoulder_yaw_joint',
+      'left_elbow_joint',
+
+      'right_shoulder_pitch_joint',
+      'right_shoulder_roll_joint',
+      'right_shoulder_yaw_joint',
+      'right_elbow_joint',
+    ]
+
+  action_seq:
+    [
+      'left_hip_pitch_joint',
+      'left_hip_roll_joint',
+      'left_hip_yaw_joint',
+      'left_knee_joint',
+      'left_ankle_pitch_joint',
+      'left_ankle_roll_joint',
+
+      'right_hip_pitch_joint',
+      'right_hip_roll_joint',
+      'right_hip_yaw_joint',
+      'right_knee_joint',
+      'right_ankle_pitch_joint',
+      'right_ankle_roll_joint',
+
+      'waist_roll_joint',
+      'waist_yaw_joint',
+
+      'left_shoulder_pitch_joint',
+      'left_shoulder_roll_joint',
+      'left_shoulder_yaw_joint',
+      'left_elbow_joint',
+
+      'right_shoulder_pitch_joint',
+      'right_shoulder_roll_joint',
+      'right_shoulder_yaw_joint',
+      'right_elbow_joint',
+    ]
+
+  action_scale: [
+    0.3, 0.3, 0.3, 0.3, 0.275, 0.275,
+    0.3, 0.3, 0.3, 0.3, 0.275, 0.275,
+    0.1125, 0.3,
+    0.275, 0.275, 0.275, 0.275,
+    0.275, 0.275, 0.275, 0.275,
+  ]
+
+  imu_roll_offset: 0.00
+  imu_pitch_offset: 0.00
+
+RandomRecoveryConfig:
+  recovery_duration_s: 4.0
+  transition_window_duration: 0.0
+  auto_switch_after_recovery: false
+  allow_manual_switch_after_recovery: false
+  next_action: "BIPED_WALK_RUN"
+
+  clips:
+    obs_clip: 100.0
+    action_clip: 100.0
+
+  robot:
+    kps: [
+      30., 30., 30., 30., 20., 20.,
+      30., 30., 30., 30., 20., 20.,
+      80., 30.,
+      20., 20., 20., 20.,
+      20., 20., 20., 20.,
+    ]
+
+    kds: [
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5, 1.5, 1.5,
+      3.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+      1.5, 1.5, 1.5, 1.5,
+    ]
+
+    default_dof_pos: [
+      -0.09, -0.02, -0.02, 0.22, -0.13, 0.0,
+      -0.09, 0.02, 0.02, 0.22, -0.13, 0.0,
+      0.0, 0.0,
+      0.0, 0.18, 0.0, 1.4,
+      0.0, -0.18, 0.0, 1.4,
+    ]
+
+    ref_joint_pos: [
+      -0.09, -0.02, -0.02, 0.22, -0.13, 0.0,
+      -0.09, 0.02, 0.02, 0.22, -0.13, 0.0,
+      0.0, 0.0,
+      0.0, 0.18, 0.0, 1.4,
+      0.0, -0.18, 0.0, 1.4,
+    ]
+
+    ref_joint_vel: [
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0,
+    ]
+
+    ref_pelvis_quat_wxyz: [1.0, 0.0, 0.0, 0.0]

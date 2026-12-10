@@ -1,0 +1,59 @@
+document_type: contexts
+schema_version: '1.0'
+keys:
+- key: form
+  type: enum
+  values:
+  - quad
+  - biped
+  - transition_quad_to_biped
+  - transition_biped_to_quad
+  wildcard_allowed: false
+- key: source_mode
+  type: enum
+  values:
+  - rolling
+  - stepping
+  - base
+  - hand_guided
+  wildcard_allowed: false
+- key: return_anchor
+  type: enum
+  values:
+  - hand
+  - base
+  - st
+  wildcard_allowed: false
+- key: phase
+  type: enum
+  values: null
+  status: pending
+  wildcard_allowed: false
+- key: recovery_choice
+  type: enum
+  values:
+  - source_abort
+  - target_complete
+  - recovery_target
+  wildcard_allowed: false
+- key: resource_id
+  type: string
+  wildcard_allowed: false
+- key: skill_id
+  type: string
+  wildcard_allowed: false
+- key: hardware_scope_ref
+  type: ScopeRef
+  wildcard_allowed: false
+matching_policy:
+  default: exact_match
+  wildcards: forbidden_in_v1
+  missing_required_key: reject
+  unknown_enum: reject_and_preserve_raw
+known_source_ambiguity:
+- edge_id: E003
+  key: source_mode
+  source_raw: R
+  normalized_value: null
+  status: UNKNOWN
+  reason: 源 Routes.csv 只写 R，仓库未定义其枚举含义；不得擅自映射成 ROLLING。

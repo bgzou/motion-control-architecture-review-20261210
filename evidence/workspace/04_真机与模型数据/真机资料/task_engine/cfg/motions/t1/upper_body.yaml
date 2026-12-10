@@ -1,0 +1,658 @@
+# T1 上肢动作列表（双足形态）
+# 包含以 BIPED_LOCOMOTION_WBC 执行的双足上肢（upper_body）交互与表情动作。
+# 字段说明参见 cfg/t1/motions.yaml 文件头注释。
+# disable_touch: true  该动作执行中及保持期间屏蔽触摸；未配置或 false 时不屏蔽。
+#                      切换到未配置该字段的动作（如放下）后恢复触摸。
+
+# ─── 本文件使用的黑名单锚点 ─────────────────────────────────────────────────
+
+action_black_lists:
+  t1_biped_upper_body: &t1_biped_upper_body_black_list
+    - PASSIVE_DEFAULT
+    - DAMPING_DEFAULT
+    - STORE_DEFAULT
+    - STAND_UP
+    - LYING_DEFAULT
+    - LIE_FACE_DOWN
+    - LIE_FACE_UP
+    - BIPED_SIT_DOWN
+    - BIPED_RECOVERY
+    - QUADRUPED_TO_BIPED
+    - QUADRUPED_TO_BIPED_ROTATE
+    - QUADRUPED_TO_BIPED_FRONTFLIP
+    - BIPED_TO_QUADRUPED
+    - BIPED_TO_QUADRUPED_ROTATE
+    - BIPED_TO_QUADRUPED_FRONTFLIP
+
+# ─── 上肢动作共有默认值 ─────────────────────────────────────────────────────
+# skill 未显式配置 lowest_battery 时使用 skill_lowest_battery。
+defaults:
+  skill_lowest_battery: 5
+  obstacle_check: false   # 设为 true 且配置了 safety_check_param 时，仲裁阶段会对此类动作执行障碍物检测
+  safety_check_param:
+    height: 1.0      # 单位：米
+    obstacle_range: 0.5  # 障碍物检查距离，单位：米
+    radius: 0.3      # 防跌落检测半径，单位：米
+    quad_directions: [15]
+    quad_servo_angle: [0]
+    biped_direction: 15
+    timeout_ms: 1000
+
+# ─── 上肢动作列表 ───────────────────────────────────────────────────────────
+motions:
+  - animation_id: 6     # kBothHandsMakeHeart  双手比心
+    min_post_process_signal: 100
+    animation_name: "both_hands_make_heart"
+    animation_name_zh: "双手比心"
+    sort_order: 27
+    audio_delay_ms: 1000
+    motion_name_code: 1230
+    motion_type: "app"
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2001
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 20    # kPhotoPose_1  拍照姿势1
+    min_post_process_signal: 100
+    animation_name: "photo_pose_1"
+    animation_name_zh: "拍照姿势1"
+    sort_order: 41
+    audio_delay_ms: 1000
+    motion_name_code: 1233
+    motion_type: "app"
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2011
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 21    # kPhotoPose_2  拍照姿势2
+    min_post_process_signal: 100
+    animation_name: "photo_pose_2"
+    animation_name_zh: "拍照姿势2"
+    sort_order: 42
+    audio_delay_ms: 1000
+    motion_name_code: 1234
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2012
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 22    # kPhotoPose_3  拍照姿势3
+    min_post_process_signal: 100
+    animation_name: "photo_pose_3"
+    animation_name_zh: "拍照姿势3"
+    sort_order: 43
+    audio_delay_ms: 1000
+    motion_name_code: 1235
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2013
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 28    # kRightHandPunch  右手碰拳
+    min_post_process_signal: 100
+    animation_name: "right_hand_punch"
+    animation_name_zh: "右手碰拳"
+    sort_order: 20
+    audio_delay_ms: 1000
+    motion_name_code: 1241
+    motion_type: "app"
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 1004
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 29    # kLeftHandPunch  左手碰拳
+    min_post_process_signal: 100
+    animation_name: "left_hand_punch"
+    animation_name_zh: "左手碰拳"
+    sort_order: 21
+    audio_delay_ms: 1000
+    motion_name_code: 1242
+    motion_type: "app"
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 1014
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 30    # kLeftHandshake  左手握手
+    min_post_process_signal: 100
+    animation_name: "left_handshake"
+    animation_name_zh: "左手握手"
+    sort_order: 10
+    audio_delay_ms: 1000
+    motion_name_code: 1778
+    motion_type: "app"
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 1012
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 31    # kBothHandsCelebrate  加油欢呼
+    min_post_process_signal: 100
+    animation_name: "both_hands_celebrate"
+    animation_name_zh: "加油欢呼"
+    sort_order: 11
+    motion_name_code: 1779
+    motion_type: "app"
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2016
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 32    # kLeftHandUp  左手抬起（持物）
+    min_post_process_signal: 100
+    animation_name: "left_hand_up"
+    animation_name_zh: "左手抬起"
+    sort_order: 44
+    motion_name_code: 1780
+    motion_type: "app"
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    disable_touch: true
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 1016
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 33    # kRightHandUp  右手抬起（持物）
+    min_post_process_signal: 100
+    animation_name: "right_hand_up"
+    animation_name_zh: "右手抬起"
+    sort_order: 45
+    motion_name_code: 1781
+    motion_type: "app"
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    disable_touch: true
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 1006
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 34    # kBothHandsUp  双手抬起
+    min_post_process_signal: 100
+    animation_name: "both_hands_up"
+    animation_name_zh: "双手抬起"
+    sort_order: 46
+    motion_name_code: 1782
+    motion_type: "app"
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    disable_touch: true
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2015
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 35    # kLeftHandDown  左手放下
+    min_post_process_signal: 100
+    animation_name: "left_hand_down"
+    animation_name_zh: "左手放下"
+    motion_name_code: 1783
+    motion_type: "app"
+    motion_list_type: ["bipedal"]
+    action_type: 2
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 100
+        support_app: false
+        lowest_battery: 0
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 36    # kRightHandDown  右手放下
+    min_post_process_signal: 100
+    animation_name: "right_hand_down"
+    animation_name_zh: "右手放下"
+    motion_name_code: 1784
+    motion_type: "app"
+    motion_list_type: ["bipedal"]
+    action_type: 2
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 100
+        support_app: false
+        lowest_battery: 0
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 37    # kBothHandsDown  双手放下
+    min_post_process_signal: 100
+    animation_name: "both_hands_down"
+    animation_name_zh: "双手放下"
+    motion_name_code: 1785
+    motion_type: "app"
+    motion_list_type: ["bipedal"]
+    action_type: 2
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 100
+        support_app: false
+        lowest_battery: 0
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 42    # kCircle  转圈
+    min_post_process_signal: 100
+    animation_name: "circle"
+    animation_name_zh: "转圈"
+    sort_order: 34
+    motion_name_code: 1790
+    motion_type: "app"
+    motion_list_type: ["bipedal"]
+    action_type: 2
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2040
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 58    # 小幅度人形讲话动作1
+    min_post_process_signal: 100
+    animation_name: "biped_talk_small_1"
+    animation_name_zh: "小幅度人形讲话动作1"
+    sort_order: 53
+    motion_name_code: 1871
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2004
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 59    # 小幅度人形讲话动作2
+    min_post_process_signal: 100
+    animation_name: "biped_talk_small_2"
+    animation_name_zh: "小幅度人形讲话动作2"
+    sort_order: 54
+    motion_name_code: 1872
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2004
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 60    # kTalking  说话
+    min_post_process_signal: 100
+    animation_name: "talking"
+    animation_name_zh: "说话"
+    motion_name_code: 1243
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: [2003, 2004, 2005, 2006, 2007, 2008, 2009]
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 61    # 小幅度人形讲话动作3
+    min_post_process_signal: 100
+    animation_name: "biped_talk_small_3"
+    animation_name_zh: "小幅度人形讲话动作3"
+    sort_order: 55
+    motion_name_code: 1873
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2004
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 66    # kHipPose  掐腰（思考动作3，双足）
+    min_post_process_signal: 100
+    animation_name: "hip_pose"
+    animation_name_zh: "掐腰"
+    sort_order: 59
+    motion_name_code: 1807
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2037
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 67    # 小幅度人形讲话动作4
+    min_post_process_signal: 100
+    animation_name: "biped_talk_small_4"
+    animation_name_zh: "小幅度人形讲话动作4"
+    sort_order: 56
+    motion_name_code: 1874
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2004
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 69    # 人形思考动作1
+    min_post_process_signal: 100
+    animation_name: "biped_think_1"
+    animation_name_zh: "人形思考动作1"
+    sort_order: 57
+    motion_name_code: 1876
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2035
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 70    # 人形思考动作2
+    min_post_process_signal: 100
+    animation_name: "biped_think_2"
+    animation_name_zh: "人形思考动作2"
+    sort_order: 58
+    motion_name_code: 1877
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2036
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 71    # 人形思考动作4
+    min_post_process_signal: 100
+    animation_name: "biped_think_4"
+    animation_name_zh: "人形思考动作4"
+    sort_order: 60
+    motion_name_code: 1878
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2038
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 72    # 人形惯性转圈90度  TODO: motion_id 待确认
+    min_post_process_signal: 100
+    animation_name: "biped_rotate_90"
+    animation_name_zh: "人形惯性转圈90度"
+    sort_order: 35
+    motion_name_code: 1879
+    motion_list_type: ["bipedal"]
+
+  - animation_id: 73    # 人形惯性转圈360度  TODO: motion_id 待确认
+    min_post_process_signal: 100
+    animation_name: "biped_rotate_360"
+    animation_name_zh: "人形惯性转圈360度"
+    sort_order: 36
+    motion_name_code: 1880
+    motion_list_type: ["bipedal"]
+
+  - animation_id: 74    # 人形拥抱（开箱）
+    min_post_process_signal: 100
+    animation_name: "biped_hug_openbox"
+    animation_name_zh: "人形拥抱（开箱）"
+    sort_order: 28
+    motion_name_code: 1881
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2026
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 75    # 人形舞蹈（开箱）
+    min_post_process_signal: 100
+    animation_name: "biped_dance_openbox"
+    animation_name_zh: "人形舞蹈（开箱）"
+    sort_order: 6
+    motion_name_code: 1882
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2042
+        support_app: false
+        audio:
+          audio_file: "/robot/software/task_engine/resource/resource_audios/"
+          quadruped: "舞蹈开箱.wav"
+          biped: "舞蹈开箱.wav"
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 76    # 人形展示动作
+    min_post_process_signal: 100
+    animation_name: "biped_showcase"
+    animation_name_zh: "人形展示动作"
+    sort_order: 37
+    motion_name_code: 1883
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2025
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 78    # 把左手举过头顶
+    min_post_process_signal: 100
+    animation_name: "left_hand_up"
+    animation_name_zh: "左手举过头顶"
+    motion_type: "app"
+    motion_name_code: 2042
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2046
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 79    # 把右手举过头顶
+    min_post_process_signal: 100
+    animation_name: "right_hand_up"
+    animation_name_zh: "右手举过头顶"
+    motion_type: "app"
+    motion_name_code: 2043
+    motion_list_type: ["bipedal"]
+    action_type: 4
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 2045
+        support_app: true
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3038  # 单臂击掌（世界杯）
+    min_post_process_signal: 100
+    animation_name: "single_arm_clap"
+    animation_name_zh: "单臂击掌"
+    sort_order: 22
+    audio_delay_ms: 1000
+    motion_name_code: 1894
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 3038
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3040  # 双手欢呼（世界杯）
+    min_post_process_signal: 100
+    animation_name: "both_hands_cheer"
+    animation_name_zh: "双手欢呼"
+    sort_order: 12
+    audio_delay_ms: 1000
+    motion_name_code: 1893
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 3040
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3043  # 双手挥舞（世界杯）
+    min_post_process_signal: 100
+    animation_name: "both_hands_wave"
+    animation_name_zh: "双手挥舞"
+    sort_order: 17
+    audio_delay_ms: 1000
+    motion_name_code: 1890
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 3043
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3045  # 双手挥舞2（世界杯）
+    min_post_process_signal: 100
+    animation_name: "both_hands_wave_2"
+    animation_name_zh: "双手挥舞2"
+    sort_order: 18
+    audio_delay_ms: 1000
+    motion_name_code: 1891
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 3045
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3046  # 双手挥舞3（世界杯）
+    min_post_process_signal: 100
+    animation_name: "both_hands_wave_3"
+    animation_name_zh: "双手挥舞3"
+    sort_order: 19
+    audio_delay_ms: 1000
+    motion_name_code: 1892
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 3046
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3047  # 左右手挥舞（世界杯）
+    min_post_process_signal: 100
+    animation_name: "both_hands_wave_lr"
+    animation_name_zh: "左右手挥舞"
+    sort_order: 16
+    audio_delay_ms: 1000
+    motion_name_code: 1889
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 3047
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3048  # 双手欢呼1（世界杯）
+    min_post_process_signal: 100
+    animation_name: "both_hands_cheer_1"
+    animation_name_zh: "双手欢呼1"
+    sort_order: 13
+    audio_delay_ms: 1000
+    motion_name_code: 1886
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 3048
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3052  # 打招呼新（世界杯）
+    min_post_process_signal: 100
+    animation_name: "greet_new"
+    animation_name_zh: "打招呼新"
+    sort_order: 8
+    audio_delay_ms: 1000
+    motion_name_code: 1885
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 3052
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3054  # 双手欢呼2（世界杯）
+    min_post_process_signal: 100
+    animation_name: "both_hands_cheer_2"
+    animation_name_zh: "双手欢呼2"
+    sort_order: 14
+    audio_delay_ms: 1000
+    motion_name_code: 1887
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 3054
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
+
+  - animation_id: 3055  # 双手欢呼3（世界杯）
+    min_post_process_signal: 100
+    animation_name: "both_hands_cheer_3"
+    animation_name_zh: "双手欢呼3"
+    sort_order: 15
+    audio_delay_ms: 1000
+    motion_name_code: 1888
+    motion_list_type: ["bipedal"]
+    skill_list:
+      - action_name: "BIPED_LOCOMOTION_WBC"
+        motion_part: "upper_body"
+        motion_id: 3055
+        support_app: false
+        action_black_list: *t1_biped_upper_body_black_list
