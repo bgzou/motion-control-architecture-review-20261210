@@ -1,0 +1,20 @@
+{
+  "base_commit": "a00c45c75aa41dfd08f7b46352018ae09f1e7d71",
+  "action_graph_commit": "8cfeb40c56eeaf460417b86cbe0142676122390f",
+  "cldog_reference_commit": "8be3b62f0a4cb353b8a5b64ee9de2b051005a8d7",
+  "action_workbook_sha256": "51058c6642a470da05baa92509378fdc9747c902be89d55376204a9585b93544",
+  "graph_stats": {
+    "actions": 37,
+    "explicit": 93,
+    "expanded": 100,
+    "rules": 5,
+    "profiles": 7,
+    "scenarios": 10,
+    "verified": 0
+  },
+  "runtime_projection_transitions": 94,
+  "compiled_runtime_enabled_count": 0,
+  "redaction_counts": {
+    "private_ipv4": 1
+  }
+}

@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: GPL-3.0
+# Copyright (C) 2025-2026 starr6688
+#
+# rear_hold：起身 10 s 上限后的冻结等待（A 工程 RearHold）。
+# 非 ONNX：冻结最后一帧起身目标（增益不变）。B → 滑行；Y → 落地；A → 下法；
+# 5 s 到点自动下法；后仰丢失（gx > -0.45 或 |gy| > 0.65 持续 0.3 s）→ 急停。
+
+name: rear_hold
+type: transition
+controller: freeze
+obs_size: 0
+action_size: 0
+transition_time: 0.0
+transition_min_time: 0.0
+transition_timeout: 0.5
+retire_time: 0.0
+max_duration: 5.0
+next_on_complete: descend
+allowed_from: [rise]
+on_key:
+  B: glide
+  Y: land
+  A: descend
+auto_chain:
+  # 会话链上限兜底（A 工程 kChainAbsoluteCapSeconds）：下法
+  - condition: chain_timeout
+    delay_seconds: 0.0
+    next_skill: descend
+    forced: true
+# A 工程后轮站姿守卫（PolicyWalk / RearHold 共用）：违规须持续 0.3 s 才急停
+attitude_guard: true
+posture_guard_delay_s: 0.3
+posture_violation_dwell_s: 0.3
+reared_gravity_x: -0.45
+max_roll_gravity_y: 0.65
+limits:
+  leg_dq_warn: 20
+  leg_dq_hard: 25
+  wheel_dq_warn: 40
+  wheel_dq_hard: 48
+  leg_tau_warn: 60
+  leg_tau_hard: 70
+  wheel_tau_warn: 36
+  wheel_tau_hard: 45
+  leg_pd_warn: 60
+  leg_pd_hard: 70
+  wheel_pd_warn: 36
+  wheel_pd_hard: 45
+  leg_step_warn: 1.2
+  leg_step_hard: 1.5
+  wheel_step_warn: 30
+  wheel_step_hard: 40
+  warn_frames: 5
+  hard_frames: 3

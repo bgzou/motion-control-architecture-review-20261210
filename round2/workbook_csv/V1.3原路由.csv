@@ -1,0 +1,29 @@
+excel_row,Excel A,Excel B,…
+1,路由ID,源Action/状态,触发/调用意图,大脑请求或小脑内部调用序列,目标Action/状态,完成/接管判据,异常分支,说明
+2,R-01,QUAD_STAND,开始四足移动,大脑调用 QUAD_ROLLING 或 QUAD_STEPPING,对应移动 Action,策略入口范围满足；小脑内部完成 Runner 初始化和命令渐入。,不满足则拒绝启动，保持 QUAD_STAND。,Ramp/Runner 初始化不是大脑调用的 Action。
+3,R-02,QUAD_ROLLING / QUAD_STEPPING,停止四足移动,大脑统一调用 Q_MOVING_TO_STAND_PD,QUAD_STAND,按 source_mode 进入 rolling/stepping 分支；最终共用站姿 PD 收敛和稳定窗口。,减速/落脚无进展或支撑异常→异常分类，不直接撤销输出。,Rolling 仍可能有腿部步态/支撑调整，yaw 可由轮端差速实现。
+4,R-03,QUAD_ROLLING ↔ QUAD_STEPPING,切换移动方式,大脑请求目标移动 Action；小脑内部执行 Gated handoff 和参考量渐入,目标移动 Action,源状态到达允许交接范围，目标策略能从实测状态接管。,超时则保持源策略或进入安全恢复。,大脑不直接控制策略权重或 Runner。
+5,R-04,QUAD_STAND / QUAD_SIT / QUAD_LIE_DOWN,静态姿态切换,大脑调用对应有向 PD Action,对应稳定姿态,目标姿态、关节误差、机身状态和支撑状态通过稳定窗口。,中途异常→QUAD_POSE_ABORT_TO_SUPPORT_PD；失败→DAMPING_SAFE。,六条有向姿态过渡都在 Action 总表。
+6,R-05,QUAD_STAND,Q2B 正常变形,大脑调用 Q2B_TRANSITION,BIPED_RL_BALANCE_BASE → 默认 BIPED_HAND_GUIDED,双轮构型和支撑建立；平衡基座以实测状态初始化并稳定。,按 phase 选择 Q2B_ABORT_TO_QUAD_STAND 或 Q2B_COMPLETE_TO_BIPED_BALANCE。,完成形态切换后默认进入 hand-guided 交互 Bundle。
+7,R-06,Q2B_TRANSITION,Q2B 失败，源四足支撑可恢复,安全管理器调用 Q2B_ABORT_TO_QUAD_STAND,QUAD_STAND,恢复四足支撑/构型，站立稳定窗口通过。,源侧不可恢复但目标侧可完成→Q2B_COMPLETE_TO_BIPED_BALANCE；否则安全终端。,phase-aware 新轨迹，不倒放原变身轨迹。
+8,R-07,Q2B_TRANSITION,Q2B 失败，源侧不可恢复但目标侧可完成,安全管理器调用 Q2B_COMPLETE_TO_BIPED_BALANCE,BIPED_RL_BALANCE_BASE → BIPED_HAND_GUIDED,双轮支撑和目标构型完成；平衡基座稳定。,目标侧也不可行→DAMPING_SAFE/PASSIVE_OUTPUT。,完成目标侧可能比强行回源更安全。
+9,R-08,BIPED_RL_BALANCE_BASE / BIPED_HAND_GUIDED,B2Q 正常变形,大脑调用 B2Q_TRANSITION,QUAD_STAND,上身动作/外力输入已退出；零速双轮平衡稳定；四足构型和支撑稳定。,按 phase 选择 B2Q_ABORT_TO_BIPED_BALANCE 或 B2Q_COMPLETE_TO_QUAD_STAND。,B2Q 前必须停止 hand-guided 外力到速度映射。
+10,R-09,B2Q_TRANSITION,B2Q 失败，双轮源支撑可恢复,安全管理器调用 B2Q_ABORT_TO_BIPED_BALANCE,BIPED_RL_BALANCE_BASE → BIPED_HAND_GUIDED,恢复双轮构型；平衡基座从实测状态初始化并稳定。,源侧不可恢复但四足目标侧可完成→B2Q_COMPLETE_TO_QUAD_STAND；否则安全终端。,abort Runner 与平衡 Runner 不得同时写相同关节。
+11,R-10,B2Q_TRANSITION,B2Q 失败，源侧不可恢复但目标侧可完成,安全管理器调用 B2Q_COMPLETE_TO_QUAD_STAND,QUAD_STAND,四足支撑建立并通过站立稳定窗口。,目标侧也不可行→DAMPING_SAFE/PASSIVE_OUTPUT。,不要为了回双轮破坏已经建立的四足支撑。
+12,R-11,BIPED_RL_BALANCE_BASE,进入默认双足交互,大脑调用或小脑默认进入 BIPED_HAND_GUIDED,BIPED_HAND_GUIDED,下肢平衡稳定；上肢 home/柔顺控制接管；无 owns_mask 冲突。,home 不匹配先调用 UPPER_BODY_RETURN_HOME_PD。,BIPED_HAND_GUIDED 是 Bundle，平衡基座持续运行。
+13,R-12,BIPED_HAND_GUIDED,启动上半身 CSV,大脑调用 BIPED_BALANCE_CSV_OVERLAY；小脑把上肢 owns_mask 交给 CSV,BIPED_BALANCE_CSV_OVERLAY,CSV 首帧准入满足；下肢平衡基座继续运行。,首帧不匹配则先回位/准备，无法到达则拒绝。,同一上肢关节任何时刻只有一个控制源。
+14,R-13,BIPED_BALANCE_CSV_OVERLAY,CSV 正常结束,末态已在 home 包络则直接交回；否则小脑调用 UPPER_BODY_RETURN_HOME_PD,BIPED_HAND_GUIDED,上肢 home/hand-guided 接管范围通过。,外力仍存在→BIPED_UPPER_BODY_COMPLIANT_HOLD。,统一回位 Action。
+15,R-14,BIPED_BALANCE_CSV_OVERLAY,用户中断/持续外力阻挡,暂停 CSV；持续外力时调用 BIPED_UPPER_BODY_COMPLIANT_HOLD；外力解除后 UPPER_BODY_RETURN_HOME_PD,BIPED_HAND_GUIDED,外力释放窗口通过、上肢回位完成。,上肢驱动异常→局部 DAMPING_SAFE；下肢失稳走独立安全链路。,不反向播放 CSV，不将阻挡自动映射为底座速度。
+16,R-15,BIPED_UPPER_BODY_COMPLIANT_HOLD,外力解除,外力残差低于释放阈值并持续保持；调用 UPPER_BODY_RETURN_HOME_PD,BIPED_HAND_GUIDED,上肢 home 姿态稳定。,外力未释放继续柔顺保持；回位失败→局部 DAMPING_SAFE。,允许续播时也必须从实测状态重规划。
+17,R-16,BIPED_HAND_GUIDED / BIPED_RL_BALANCE_BASE,启动全身 RL,大脑调用 BIPED_FULL_BODY_RL；先释放上肢 hand-guided ownership,BIPED_FULL_BODY_RL,全身技能初态和速度在训练验证包络内。,初态不满足则拒绝或执行技能专用准备序列。,全身 RL 与平衡基座不得双写同一关节。
+18,R-17,BIPED_FULL_BODY_RL,全身 RL 正常完成,下肢/躯干先交回 BIPED_RL_BALANCE_BASE；上肢不在 home 时调用 UPPER_BODY_RETURN_HOME_PD,BIPED_HAND_GUIDED,平衡基座接管范围通过；上肢 home 稳定。,不满足平衡接管范围则调用技能专用退出序列。,统一上肢回位不能替代下肢/躯干退出设计。
+19,R-18,BIPED_FULL_BODY_RL,全身 RL 异常,仅在恢复包络内调用 BIPED_FULLBODY_ABORT_TO_BALANCE,BIPED_RL_BALANCE_BASE → UPPER_BODY_RETURN_HOME_PD → BIPED_HAND_GUIDED,平衡基座接管并稳定。,超出恢复包络/无进展→DAMPING_SAFE/PASSIVE_OUTPUT。,该恢复 Action 未训练验证前不开放。
+20,R-19,TEACH_DRAG,上肢示教中断/取消,停止录制并退出拖动控制；外力释放后调用 UPPER_BODY_RETURN_HOME_PD,原稳定姿态或 BIPED_HAND_GUIDED,上肢 home/目标锚点稳定。,外力仍在则先柔顺保持，不强行回位。,正常完成示教可保留末态；中断/取消才默认回位。
+21,R-20,QUAD_ACTION_PLAYBACK,纯上肢动作结束/中断,末态非 home 时调用 UPPER_BODY_RETURN_HOME_PD,原四足稳定姿态,上肢 home/handback pose 到位。,涉及支撑腿的动作按资源专用退出路径。,统一回位 Action 只适用于上肢 owns_mask。
+22,R-21,任意四足 Action,仍直立且可恢复,安全管理器调用 QUAD_STAND_RECOVERY_PD,QUAD_STAND,负载相关站立允许包络和稳定窗口通过。,失败→DAMPING_SAFE；已跌倒→QUAD_FALL_RECOVERY。,区别于正常移动停止。
+23,R-22,任意四足 Action,已跌倒且起身初态在训练域,安全管理器调用 QUAD_FALL_RECOVERY,QUAD_STAND,起身完成后通过完整站立稳定判据。,无进展/超时/再次跌倒→DAMPING_SAFE/PASSIVE_OUTPUT。,不复用普通 locomotion Actor。
+24,R-23,六条四足姿态过渡 Action,中途异常且在 abort 包络,安全管理器调用 QUAD_POSE_ABORT_TO_SUPPORT_PD,QUAD_STAND / QUAD_SIT / QUAD_LIE_DOWN,到达最近已验证支撑锚点。,失败→DAMPING_SAFE/PASSIVE_OUTPUT。,按 source_action + phase 选 profile。
+25,R-24,任意 Action,主动控制仍可信但普通动作不再安全,安全管理器调用 DAMPING_SAFE,锁存安全模式,按故障范围选择局部或全身阻尼 profile。,阻尼也不可信/风险更高→PASSIVE_OUTPUT。,可局部接管上肢并保持健康的下肢平衡基座。
+26,R-25,任意 Action / DAMPING_SAFE,反馈/驱动不可信或主动输出更危险,安全管理器/硬件保护调用 PASSIVE_OUTPUT,终端硬件安全状态,硬件定义的断能/被动条件满足并锁存故障。,人工检查和重新使能。,Passive 语义按驱动器和机械结构逐通道确认。
+27,R-26,BIPED_RL_BALANCE_BASE / BIPED_HAND_GUIDED,全身 RL 初态不匹配,大脑调用 BIPED_FULL_BODY_RL；小脑内部调用 BIPED_FULLBODY_PREPARE_PD,BIPED_FULL_BODY_RL,技能初始状态范围通过；平衡基座接管边界仍满足。,准备轨迹不可达则拒绝启动并回默认双足模式。,初态准备是可调用 Action，不再作为未定义模板。
+28,R-27,BIPED_FULL_BODY_RL,全身 RL 正常完成但终态不兼容平衡基座,小脑调用 BIPED_FULLBODY_TO_BALANCE_PD,BIPED_RL_BALANCE_BASE → UPPER_BODY_RETURN_HOME_PD（如需要）→ BIPED_HAND_GUIDED,下肢/躯干进入平衡基座接管范围并稳定；上肢随后回 home。,正常退出 profile 不可达则不直接切基座，按安全分支处理。,与异常用的 BIPED_FULLBODY_ABORT_TO_BALANCE 区分。

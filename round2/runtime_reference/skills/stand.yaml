@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: GPL-3.0
+# Copyright (C) 2025-2026 starr6688
+#
+# stand：四足站立保持（A 工程 FixedStand）。
+# 非 ONNX：定姿保持后端，腿 200/4、轮速度模式 kp 0/kd 0.5（factorystand 合同）。
+# 本技能是唯一的分叉点：start 进踏步、B 进后轮起身、Y 趴下；站定超时自动趴下。
+#
+# 坐标系：joint_defaults 是本仓库模型坐标（基线 r152 映射符号全 +1，即 DDS 关节侧数值）。
+# 工厂站姿在 DDS 侧为 FL/RL hip -0.15、FR/RR hip +0.15、thigh +0.60、calf -1.20。
+
+name: stand
+type: persistent
+controller: hold
+obs_size: 0
+action_size: 0
+# 0 = 状态机不做入场混合：从磁带末帧 / 回站混合终点 / 下法终点切进来时姿态已经到位
+transition_time: 0.0
+transition_min_time: 0.0
+transition_timeout: 0.5
+# 按键受理的下一拍就换控制器（A 工程语义），不走退站链
+retire_time: 0.0
+# 站定超时自动趴下（A 工程现场为 300 s；HIL 用 --stand-hold-seconds 覆盖）
+max_duration: 300.0
+next_on_complete: squat
+allowed_from: []
+joint_defaults: [-0.15, 0.15, -0.15, 0.15, 0.60, 0.60, 0.60, 0.60, -1.20, -1.20, -1.20, -1.20, 0, 0, 0, 0]
+# 按键 → 目标技能（目标技能自带的准入门在受理时评估）
+on_key:
+  B: rise
+  START: step
+  Y: squat
+auto_chain:
+  # 会话链上限兜底（A 工程 kChainAbsoluteCapSeconds，从四足站定按 B 起算）：趴下
+  - condition: chain_timeout
+    delay_seconds: 0.0
+    next_skill: squat
+    forced: true
+# 四足站立时投影重力 gravity_x ≈ 0，rise 类的后仰门限会合法越界，站立保持必须关闭
+attitude_guard: false
+safety_profile:
+  # 站立档（stand / stand_up / squat 共用）。A 工程的动态包络只对策略状态启用，起身磁带与
+  # 站立保持明确排除；腿增益 200 下 PD 带无意义。
+  check_pd: false
+  # warn 连续超限直接软阻尼（等同 A 工程 X 键紧急被动）：起身 / 保持途中强制切 stand
+  # 会以 200 增益跳到工厂站姿，比故障本身更危险。
+  warn_to_soft_damp: true
+  # ⚠️ dq/tau 带沿用 rise63 交付合同的放宽档，不是从磁带推导的；实机首次起身若误触发需重标
+  leg_dq_warn: 16
+  leg_dq_hard: 20
+  wheel_dq_warn: 40
+  wheel_dq_hard: 48
+  leg_tau_warn: 55
+  leg_tau_hard: 65
+  wheel_tau_warn: 14
+  wheel_tau_hard: 18
+  # 跳变带由磁带推导：131 帧最大单帧步长 0.0634 rad，warn ≈ 2x、hard ≈ 3x
+  leg_step_warn: 0.13
+  leg_step_hard: 0.19
+  wheel_step_warn: 15
+  wheel_step_hard: 30
+  warn_frames: 5
+  hard_frames: 3

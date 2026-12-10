@@ -1,0 +1,294 @@
+# YAML 1.2 (JSON subset). Generated from Action_Design.xlsx.
+# All 88 explicit edges + REC-05 hardware contract; NOT runtime-loadable.
+{
+  "document_type": "profiles",
+  "schema_version": "1.0",
+  "profiles": [
+    {
+      "profile_id": "DIRECT",
+      "display_name": "直接交接",
+      "operation": "条件通过后原子交接；目标初始化、首拍检查",
+      "parameter_schema": [
+        {
+          "name": "continuity_guard_set_id",
+          "type": "GuardSetRef",
+          "required": true,
+          "safety_critical": true
+        },
+        {
+          "name": "target_first_tick_timeout",
+          "type": "PendingValue",
+          "required": true,
+          "safety_critical": true,
+          "unit": "ms"
+        },
+        {
+          "name": "atomic_commit_required",
+          "type": "boolean",
+          "required": true,
+          "safety_critical": true,
+          "fixed": true
+        },
+        {
+          "name": "stabilize_guard_set_id",
+          "type": "GuardSetRef",
+          "required": true,
+          "safety_critical": true
+        }
+      ],
+      "constraints": "已提交输出与目标首拍需兼容；禁止双写",
+      "precondition_guard_set_id": "G_PROFILE_DIRECT",
+      "status": "under_review",
+      "runtime_enabled": false
+    },
+    {
+      "profile_id": "GATED",
+      "display_name": "条件后交接",
+      "operation": "源持续可控；等待源退出与目标入口",
+      "parameter_schema": [
+        {
+          "name": "wait_timeout",
+          "type": "PendingValue",
+          "required": true,
+          "safety_critical": true,
+          "unit": "ms"
+        },
+        {
+          "name": "target_first_tick_timeout",
+          "type": "PendingValue",
+          "required": true,
+          "safety_critical": true,
+          "unit": "ms"
+        },
+        {
+          "name": "source_hold_policy",
+          "type": "enum",
+          "required": true,
+          "safety_critical": true,
+          "fixed": "keep_source_writer"
+        },
+        {
+          "name": "stabilize_guard_set_id",
+          "type": "GuardSetRef",
+          "required": true,
+          "safety_critical": true
+        }
+      ],
+      "constraints": "等待超时不撤销平衡输出",
+      "precondition_guard_set_id": "G_PROFILE_GATED",
+      "status": "under_review",
+      "runtime_enabled": false
+    },
+    {
+      "profile_id": "RAMP_CMD",
+      "display_name": "命令渐变交接",
+      "operation": "目标初始化；对速度命令做变化率限制",
+      "parameter_schema": [
+        {
+          "name": "command_rate_limit",
+          "type": "PendingValue",
+          "required": true,
+          "safety_critical": true,
+          "unit": "m/s^2"
+        },
+        {
+          "name": "command_acceleration_limit",
+          "type": "PendingValue",
+          "required": true,
+          "safety_critical": true,
+          "unit": "m/s^2"
+        },
+        {
+          "name": "command_jerk_limit",
+          "type": "PendingValue",
+          "required": true,
+          "safety_critical": true,
+          "unit": "m/s^3"
+        },
+        {
+          "name": "ramp_domain",
+          "type": "enum",
+          "required": true,
+          "safety_critical": false,
+          "fixed": "command_reference_only"
+        },
+        {
+          "name": "target_first_tick_timeout",
+          "type": "PendingValue",
+          "required": true,
+          "safety_critical": true,
+          "unit": "ms"
+        }
+      ],
+      "constraints": "不是Actor输出混合",
+      "precondition_guard_set_id": "G_PROFILE_RAMP_CMD",
+      "status": "under_review",
+      "runtime_enabled": false
+    },
+    {
+      "profile_id": "OVERLAY",
+      "display_name": "局部控制权交接",
+      "operation": "底座持续控制，原子交接指定关节或输入资源",
+      "parameter_schema": [
+        {
+          "name": "base_action_id",
+          "type": "ActionRef",
+          "required": true,
+          "safety_critical": false
+        },
+        {
+          "name": "base_scope_ref",
+          "type": "ScopeRef",
+          "required": true,
+          "safety_critical": true
+        },
+        {
+          "name": "overlay_scope_ref",
+          "type": "ScopeRef",
+          "required": true,
+          "safety_critical": true
+        },
+        {
+          "name": "scope_non_overlap_guard_set_id",
+          "type": "GuardSetRef",
+          "required": true,
+          "safety_critical": true
+        },
+        {
+          "name": "overlay_first_tick_timeout",
+          "type": "PendingValue",
+          "required": true,
+          "safety_critical": true,
+          "unit": "ms"
+        },
+        {
+          "name": "release_policy",
+          "type": "enum",
+          "required": true,
+          "safety_critical": true
+        }
+      ],
+      "constraints": "平衡相关关节不得被覆盖",
+      "precondition_guard_set_id": "G_PROFILE_OVERLAY",
+      "status": "under_review",
+      "runtime_enabled": false
+    },
+    {
+      "profile_id": "SEQUENCE",
+      "display_name": "动作序列调度",
+      "operation": "请求序列接管调度；源控制器在安全交接前持续运行",
+      "parameter_schema": [
+        {
+          "name": "sequence_id",
+          "type": "SequenceRef",
+          "required": true,
+          "safety_critical": true
+        },
+        {
+          "name": "step_timeout",
+          "type": "PendingValue",
+          "required": true,
+          "safety_critical": true,
+          "unit": "ms"
+        },
+        {
+          "name": "source_hold_until_step",
+          "type": "string",
+          "required": true,
+          "safety_critical": true
+        },
+        {
+          "name": "abort_sequence_ref",
+          "type": "SequenceRef",
+          "required": false,
+          "safety_critical": false
+        }
+      ],
+      "constraints": "调度进入不等于PD立即接管",
+      "precondition_guard_set_id": "G_PROFILE_SEQUENCE",
+      "status": "under_review",
+      "runtime_enabled": false
+    },
+    {
+      "profile_id": "RECOVERY",
+      "display_name": "异常接管",
+      "operation": "状态分类后选择验证范围内的恢复Action；保持必要支撑控制",
+      "parameter_schema": [
+        {
+          "name": "recovery_rule_ref",
+          "type": "RecoveryRuleRef",
+          "required": true,
+          "safety_critical": true
+        },
+        {
+          "name": "selection_policy_ref",
+          "type": "string",
+          "required": true,
+          "safety_critical": true,
+          "fixed": "RECOVERY_SELECTION_V1"
+        },
+        {
+          "name": "authorization_guard_set_id",
+          "type": "GuardSetRef",
+          "required": true,
+          "safety_critical": true
+        },
+        {
+          "name": "max_attempts",
+          "type": "PendingValue",
+          "required": true,
+          "safety_critical": true,
+          "unit": "count"
+        },
+        {
+          "name": "recovery_timeout",
+          "type": "PendingValue",
+          "required": true,
+          "safety_critical": true,
+          "unit": "ms"
+        }
+      ],
+      "constraints": "不能仅凭源Action名称回退",
+      "precondition_guard_set_id": "G_PROFILE_RECOVERY",
+      "status": "under_review",
+      "runtime_enabled": false
+    },
+    {
+      "profile_id": "HARDWARE",
+      "display_name": "硬件安全响应",
+      "operation": "独立保护链选择已验证硬件响应",
+      "parameter_schema": [
+        {
+          "name": "trigger_signal_id",
+          "type": "SignalRef",
+          "required": true,
+          "safety_critical": true
+        },
+        {
+          "name": "hardware_response_ref",
+          "type": "string",
+          "required": true,
+          "safety_critical": true
+        },
+        {
+          "name": "hardware_response_deadline",
+          "type": "PendingValue",
+          "required": true,
+          "safety_critical": true,
+          "unit": "ms"
+        },
+        {
+          "name": "software_admission_bypass",
+          "type": "boolean",
+          "required": true,
+          "safety_critical": true,
+          "fixed": true
+        }
+      ],
+      "constraints": "不能等待普通Action完成",
+      "precondition_guard_set_id": "G_PROFILE_HARDWARE",
+      "status": "under_review",
+      "runtime_enabled": false
+    }
+  ]
+}

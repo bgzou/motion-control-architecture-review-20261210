@@ -1,0 +1,219 @@
+excel_row,Excel A,Excel B,…
+1,guard_set_id,description,expression_json,unknown_policy,status,owner,validation_method,source_ref
+2,G_QUAD_STAND_ENTRY,由对应姿态过渡 Action 到达。站立目标按允许包络定义，不要求固定单一 q_ref：可按已标定负载档设置参考中心/范围；负载造成的小幅静态姿态偏置，只要机身姿态、角速度、关节余量和支撑稳定满足，就视为正常站立。,"{""op"":""all"",""unknown_policy"":""fail_closed"",""predicates"":[{""op"":""compare"",""signal_id"":""contact.support_valid"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true}]}",fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_STAND:启动要求
+3,G_QUAD_STAND_EXIT,正常进入滑行/踏步、坐/趴或变形时走各自路由。站立期间持续检查姿态与支撑稳定包络；持续超出恢复阈值时进入异常评估，不直接切换到阻尼或 Passive。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_STAND:退出要求
+4,G_QUAD_STAND_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,"{""op"":""all"",""unknown_policy"":""fail_closed"",""predicates"":[{""op"":""compare"",""signal_id"":""stability.window_passed"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true}]}",fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_STAND:稳定判据(派生)
+5,G_QUAD_SIT_ENTRY,由站立到坐下或趴下到坐下的对应 PD 过渡 Action 到达；坐姿关节目标进入保持范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_SIT:启动要求
+6,G_QUAD_SIT_EXIT,转站立或趴下时，当前坐姿和关节位置处于对应 PD 过渡轨迹的初始范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_SIT:退出要求
+7,G_QUAD_SIT_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_SIT:稳定判据(派生)
+8,G_QUAD_LIE_DOWN_ENTRY,由站立到趴下或坐下到趴下的对应 PD 过渡 Action 到达；趴卧姿态进入保持范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_LIE_DOWN:启动要求
+9,G_QUAD_LIE_DOWN_EXIT,转站立或坐下时，当前趴卧姿态处于对应 PD 过渡轨迹的初始范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_LIE_DOWN:退出要求
+10,G_QUAD_LIE_DOWN_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_LIE_DOWN:稳定判据(派生)
+11,G_Q_STAND_TO_SIT_PD_ENTRY,源状态为 QUAD_STAND；当前关节姿态落在该过渡轨迹的起始范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_STAND_TO_SIT_PD:启动要求
+12,G_Q_STAND_TO_SIT_PD_EXIT,坐姿目标关节误差进入阈值，机身姿态和支撑状态连续稳定达到设定保持时间。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_STAND_TO_SIT_PD:退出要求
+13,G_Q_STAND_TO_SIT_PD_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_STAND_TO_SIT_PD:稳定判据(派生)
+14,G_Q_SIT_TO_STAND_PD_ENTRY,源状态为 QUAD_SIT；当前关节姿态落在该过渡轨迹的起始范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_SIT_TO_STAND_PD:启动要求
+15,G_Q_SIT_TO_STAND_PD_EXIT,站立目标关节误差进入阈值，机身姿态和支撑状态连续稳定达到设定保持时间。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_SIT_TO_STAND_PD:退出要求
+16,G_Q_SIT_TO_STAND_PD_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_SIT_TO_STAND_PD:稳定判据(派生)
+17,G_Q_STAND_TO_LIE_PD_ENTRY,源状态为 QUAD_STAND；当前姿态位于趴卧轨迹的起始范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_STAND_TO_LIE_PD:启动要求
+18,G_Q_STAND_TO_LIE_PD_EXIT,趴卧目标姿态到位，机身速度和姿态变化进入趴卧保持范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_STAND_TO_LIE_PD:退出要求
+19,G_Q_STAND_TO_LIE_PD_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_STAND_TO_LIE_PD:稳定判据(派生)
+20,G_Q_LIE_TO_STAND_PD_ENTRY,源状态为 QUAD_LIE_DOWN；当前姿态位于直接起身轨迹的起始范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_LIE_TO_STAND_PD:启动要求
+21,G_Q_LIE_TO_STAND_PD_EXIT,站立目标姿态到位，机身姿态、关节误差和支撑状态连续稳定达到保持时间。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_LIE_TO_STAND_PD:退出要求
+22,G_Q_LIE_TO_STAND_PD_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_LIE_TO_STAND_PD:稳定判据(派生)
+23,G_Q_SIT_TO_LIE_PD_ENTRY,源状态为 QUAD_SIT；当前姿态位于坐下→趴下轨迹的起始范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_SIT_TO_LIE_PD:启动要求
+24,G_Q_SIT_TO_LIE_PD_EXIT,趴卧目标姿态到位，机身姿态和支撑状态稳定。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_SIT_TO_LIE_PD:退出要求
+25,G_Q_SIT_TO_LIE_PD_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_SIT_TO_LIE_PD:稳定判据(派生)
+26,G_Q_LIE_TO_SIT_PD_ENTRY,源状态为 QUAD_LIE_DOWN；当前姿态位于趴下→坐下轨迹的起始范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_LIE_TO_SIT_PD:启动要求
+27,G_Q_LIE_TO_SIT_PD_EXIT,坐姿目标关节误差进入阈值，机身姿态和支撑状态稳定。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_LIE_TO_SIT_PD:退出要求
+28,G_Q_LIE_TO_SIT_PD_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_LIE_TO_SIT_PD:稳定判据(派生)
+29,G_QUAD_ROLLING_ENTRY,从 QUAD_STAND，或从 QUAD_STEPPING 在允许的步态相位/速度范围内接入；当前姿态、轮速和机身速度位于滑行策略可接管范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_ROLLING:启动要求
+30,G_QUAD_ROLLING_EXIT,停止请求先使 vx/vy/wz 参考平滑归零；rolling 策略按自身轮腿协调方式减速，包含 yaw 差速轮速收敛。实测机身速度、角速度和轮速进入站定范围并连续稳定后，调用 Q_MOVING_TO_STAND_PD 完成统一站定。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_ROLLING:退出要求
+31,G_QUAD_ROLLING_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_ROLLING:稳定判据(派生)
+32,G_QUAD_STEPPING_ENTRY,从 QUAD_STAND，或从 QUAD_ROLLING 在速度和状态进入踏步策略初始范围后接入；步态从指定可启动相位开始。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_STEPPING:启动要求
+33,G_QUAD_STEPPING_EXIT,转滑行时在允许步态相位完成当前周期并进入滑行策略初始范围；转站立时调用 Q_MOVING_TO_STAND_PD，由该 Action 完成相位收尾、落脚和最终站定。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_STEPPING:退出要求
+34,G_QUAD_STEPPING_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_STEPPING:稳定判据(派生)
+35,G_Q_MOVING_TO_STAND_PD_ENTRY,源状态为 QUAD_ROLLING 或 QUAD_STEPPING。Rolling 分支允许在当前轮腿支撑状态可控时启动；Stepping 分支需进入允许退出的步态相位。两种源状态都必须处于该 Action 对应入口包络。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_MOVING_TO_STAND_PD:启动要求
+36,G_Q_MOVING_TO_STAND_PD_EXIT,Rolling 分支：将 vx/vy/wz 参考受限归零，收敛轮端差速和轮速，必要时完成当前支撑调整；Stepping 分支：完成当前可退出步态周期并落脚。随后共用末段 PD 轨迹收敛到负载档 QUAD_STAND 参考，并通过姿态/角速度/关节误差/支撑稳定窗口。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_MOVING_TO_STAND_PD:退出要求
+37,G_Q_MOVING_TO_STAND_PD_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q_MOVING_TO_STAND_PD:稳定判据(派生)
+38,G_QUAD_STAIR_CLIMB_ENTRY,从 QUAD_STEPPING 或 QUAD_STAND 的楼梯入口状态进入；机身速度、姿态和首阶落脚状态位于楼梯策略初始范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_STAIR_CLIMB:启动要求
+39,G_QUAD_STAIR_CLIMB_EXIT,到达梯段顶部/底部并进入平地；足端支撑和机身姿态达到平地步态接管范围。中途暂停需到达稳定踏步状态。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_STAIR_CLIMB:退出要求
+40,G_QUAD_STAIR_CLIMB_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_STAIR_CLIMB:稳定判据(派生)
+41,G_Q2B_TRANSITION_ENTRY,从 QUAD_STAND 进入；机身速度/角速度和四足支撑处于变形入口包络；变形相关关节/机构处于已验证初态。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q2B_TRANSITION:启动要求
+42,G_Q2B_TRANSITION_EXIT,达到双轮足目标构型；双轮支撑建立，机身姿态/角速度和关键关节状态进入 BIPED_RL_BALANCE_BASE 接管范围并连续稳定。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q2B_TRANSITION:退出要求
+43,G_Q2B_TRANSITION_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q2B_TRANSITION:稳定判据(派生)
+44,G_BIPED_RL_BALANCE_BASE_ENTRY,Q2B 完成后，双轮构型、机身姿态、角速度和关键关节状态进入策略接管范围；以实测状态初始化策略。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_RL_BALANCE_BASE:启动要求
+45,G_BIPED_RL_BALANCE_BASE_EXIT,作为双足下肢平衡基座持续运行；普通停止转零速平衡保持。进入上身动作或牵手模式时不停止基座，只交接上肢/输入资源。B2Q 前需零速且稳定。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_RL_BALANCE_BASE:退出要求
+46,G_BIPED_RL_BALANCE_BASE_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_RL_BALANCE_BASE:稳定判据(派生)
+47,G_B2Q_TRANSITION_ENTRY,从 BIPED_RL_BALANCE_BASE 或 BIPED_HAND_GUIDED 的零速平衡态进入；上身 CSV/全身技能/牵手输入已退出，机身姿态和角速度稳定。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:B2Q_TRANSITION:启动要求
+48,G_B2Q_TRANSITION_EXIT,四足构型完成，四个支撑端建立，机身姿态和关节位置进入 QUAD_STAND 接管范围并连续稳定。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:B2Q_TRANSITION:退出要求
+49,G_B2Q_TRANSITION_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:B2Q_TRANSITION:稳定判据(派生)
+50,G_BIPED_BALANCE_CSV_OVERLAY_ENTRY,BIPED_RL_BALANCE_BASE 已稳定；优先从 BASE 直接进入；若当前处于 BIPED_HAND_GUIDED，先退出交互至 BASE（E052），不在 HAND 上直接叠加 CSV。上肢当前姿态位于 CSV 首帧准入范围，或先调用 UPPER_BODY_RETURN_HOME_PD/动作资源准备序列。CSV 关节映射与 owns_mask 无冲突；牵手外力→速度映射已停用。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_BALANCE_CSV_OVERLAY:启动要求
+51,G_BIPED_BALANCE_CSV_OVERLAY_EXIT,CSV 到达末帧后，若末态已处于上肢默认 home/hand-guided 接管包络，则直接把上肢控制权交回 BIPED_HAND_GUIDED；否则调用 UPPER_BODY_RETURN_HOME_PD，完成后再交回。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_BALANCE_CSV_OVERLAY:退出要求
+52,G_BIPED_BALANCE_CSV_OVERLAY_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_BALANCE_CSV_OVERLAY:稳定判据(派生)
+53,G_BIPED_FULL_BODY_RL_ENTRY,从 BIPED_RL_BALANCE_BASE 或 BIPED_HAND_GUIDED 进入；当前姿态/速度位于该技能训练验证的初始状态范围。不满足时调用 BIPED_FULLBODY_PREPARE_PD；若不存在该技能对应的准备 profile，则拒绝启动。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_FULL_BODY_RL:启动要求
+54,G_BIPED_FULL_BODY_RL_EXIT,技能到达声明终态。若下肢/躯干已进入 BIPED_RL_BALANCE_BASE 接管范围则直接交接；否则调用 BIPED_FULLBODY_TO_BALANCE（专用全身平衡 RL 退出策略，不是 PD 保持）。平衡基座稳定后，上肢若不在 home 范围则调用 UPPER_BODY_RETURN_HOME_PD，最后进入 BIPED_HAND_GUIDED。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_FULL_BODY_RL:退出要求
+55,G_BIPED_FULL_BODY_RL_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_FULL_BODY_RL:稳定判据(派生)
+56,G_BIPED_HAND_GUIDED_ENTRY,BIPED_RL_BALANCE_BASE 已稳定；上肢处于默认 home 姿态或先调用 UPPER_BODY_RETURN_HOME_PD；无 CSV/全身 RL/TEACH_DRAG 占用上肢控制权。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_HAND_GUIDED:启动要求
+57,G_BIPED_HAND_GUIDED_EXIT,松手/外力归零或收到停止请求；导纳输出平滑归零，实际速度回到零速平衡范围。作为双足默认交互模式可持续保持，不要求自动退出到纯 BIPED_RL_BALANCE_BASE。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_HAND_GUIDED:退出要求
+58,G_BIPED_HAND_GUIDED_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_HAND_GUIDED:稳定判据(派生)
+59,G_QUAD_LEASH_FOLLOW_ENTRY,从 QUAD_ROLLING 或 QUAD_STEPPING 进入；当前运动状态位于牵引随行可接管范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_LEASH_FOLLOW:启动要求
+60,G_QUAD_LEASH_FOLLOW_EXIT,松绳/停止请求后牵引参考归零；实际速度满足当前底层移动 Action 的退出范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_LEASH_FOLLOW:退出要求
+61,G_QUAD_LEASH_FOLLOW_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_LEASH_FOLLOW:稳定判据(派生)
+62,G_QUAD_ACTION_PLAYBACK_ENTRY,从 QUAD_STAND 或该动作声明的四足起始姿态进入；当前关节状态落在动作资源允许的初态范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_ACTION_PLAYBACK:启动要求
+63,G_QUAD_ACTION_PLAYBACK_EXIT,动作完成并到达资源声明的四足末态（四足站立/坐下/趴下，按资源）；需要回安全姿态时执行对应四足 PD 回位轨迹；不得进入双足状态。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_ACTION_PLAYBACK:退出要求
+64,G_QUAD_ACTION_PLAYBACK_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_ACTION_PLAYBACK:稳定判据(派生)
+65,G_TEACH_DRAG_ENTRY,BIPED_RL_BALANCE_BASE 已稳定；从稳定姿态进入；当前姿态和支撑状态适合人工拖动；仅已验证非承载上肢关节开放；四足站立/坐下/趴下不作为示教入口。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:TEACH_DRAG:启动要求
+66,G_TEACH_DRAG_EXIT,结束示教时保存轨迹；中断/取消且要求恢复默认姿态时调用 UPPER_BODY_RETURN_HOME_PD；正常完成是否保留示教末态由示教任务参数决定；保留末态仅允许回 BIPED_HAND_GUIDED 或 BIPED_RL_BALANCE_BASE，不跨形态回四足锚点。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:TEACH_DRAG:退出要求
+67,G_TEACH_DRAG_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:TEACH_DRAG:稳定判据(派生)
+68,G_QUAD_STAND_RECOVERY_PD_ENTRY,安全监测分类为 upright_recoverable：机身仍直立、支撑仍可用、驱动和反馈可控，当前 q/dq 与机身状态落在至少一条已验证恢复轨迹的起点包络内。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_STAND_RECOVERY_PD:启动要求
+69,G_QUAD_STAND_RECOVERY_PD_EXIT,从当前实测 q/dq 出发，收敛到对应负载档 QUAD_STAND 允许包络；姿态、角速度、关节误差、支撑状态和执行器余量连续通过稳定窗口后交给 QUAD_STAND。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_STAND_RECOVERY_PD:退出要求
+70,G_QUAD_STAND_RECOVERY_PD_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_STAND_RECOVERY_PD:稳定判据(派生)
+71,G_QUAD_FALL_RECOVERY_ENTRY,安全监测确认已跌倒；当前躯干姿态、关节状态、接触/支撑状态位于起身策略训练与验证过的初始状态包络；严重结构/驱动故障已由独立安全链路排除。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_FALL_RECOVERY:启动要求
+72,G_QUAD_FALL_RECOVERY_EXIT,策略到达站立候选姿态后，仍需通过 QUAD_STAND 的负载相关姿态、角速度、关节误差、支撑稳定和执行器余量稳定窗口，才交给 QUAD_STAND。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_FALL_RECOVERY:退出要求
+73,G_QUAD_FALL_RECOVERY_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_FALL_RECOVERY:稳定判据(派生)
+74,G_QUAD_POSE_ABORT_TO_SUPPORT_PD_ENTRY,源姿态过渡自身重规划不可行、异常升级或超时；当前 q/dq、机身姿态、支撑/接触和执行器余量位于源锚点回退包络内。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_POSE_ABORT_TO_SUPPORT_PD:启动要求
+75,G_QUAD_POSE_ABORT_TO_SUPPORT_PD_EXIT,回到该过渡的源稳定锚点（ST→SI 回 ST；SI→ST 回 SI；ST→LI 回 ST；LI→ST 回 LI；SI→LI 回 SI；LI→SI 回 LI），满足源锚点稳定窗口后交接。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_POSE_ABORT_TO_SUPPORT_PD:退出要求
+76,G_QUAD_POSE_ABORT_TO_SUPPORT_PD_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:QUAD_POSE_ABORT_TO_SUPPORT_PD:稳定判据(派生)
+77,G_Q2B_ABORT_TO_QUAD_STAND_ENTRY,Q2B 失败；安全管理器确认当前 phase 属于 source-rollback 可行域，四足源支撑能够重新部署，关键机构未卡死且回退路径无碰撞。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q2B_ABORT_TO_QUAD_STAND:启动要求
+78,G_Q2B_ABORT_TO_QUAD_STAND_EXIT,按 phase profile 恢复四足构型→把质心/机身状态移回四足支撑可控范围→重建四足支撑→回到 QUAD_STAND 关节允许包络；稳定窗口通过后交接。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q2B_ABORT_TO_QUAD_STAND:退出要求
+79,G_Q2B_ABORT_TO_QUAD_STAND_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q2B_ABORT_TO_QUAD_STAND:稳定判据(派生)
+80,G_B2Q_ABORT_TO_BIPED_BALANCE_ENTRY,B2Q 失败；当前 phase 位于 biped-source rollback 可行域，双轮支撑/平衡可以重建，关键机构可逆且回退无碰撞。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:B2Q_ABORT_TO_BIPED_BALANCE:启动要求
+81,G_B2Q_ABORT_TO_BIPED_BALANCE_EXIT,按 phase profile 恢复双轮构型→重建双轮支撑→将机身姿态/角速度和关键关节状态送入 BIPED_RL_BALANCE_BASE 接管范围；策略以实测状态重新初始化并稳定后，默认进入 BIPED_HAND_GUIDED。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:B2Q_ABORT_TO_BIPED_BALANCE:退出要求
+82,G_B2Q_ABORT_TO_BIPED_BALANCE_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:B2Q_ABORT_TO_BIPED_BALANCE:稳定判据(派生)
+83,G_DAMPING_SAFE_ENTRY,普通 Action 已被安全链路中止；反馈和驱动输出仍可信，主动阻尼仍可执行。局部上肢异常时优先只接管上肢，保持健康的下肢平衡基座。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:DAMPING_SAFE:启动要求
+84,G_DAMPING_SAFE_EXIT,不自动恢复普通 Action；仅在故障原因清除、状态重新评估并经明确复位/重新使能后退出。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:DAMPING_SAFE:退出要求
+85,G_DAMPING_SAFE_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:DAMPING_SAFE:稳定判据(派生)
+86,G_Q2B_COMPLETE_TO_BIPED_BALANCE_ENTRY,Q2B 失败且四足源支撑无法可靠恢复，但双轮目标构型和目标支撑仍可安全建立；目标侧恢复路径在验证包络内。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q2B_COMPLETE_TO_BIPED_BALANCE:启动要求
+87,G_Q2B_COMPLETE_TO_BIPED_BALANCE_EXIT,完成目标构型和双轮支撑捕获；机身姿态/角速度进入 BIPED_RL_BALANCE_BASE 接管范围，初始化并稳定后进入 BIPED_HAND_GUIDED。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q2B_COMPLETE_TO_BIPED_BALANCE:退出要求
+88,G_Q2B_COMPLETE_TO_BIPED_BALANCE_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:Q2B_COMPLETE_TO_BIPED_BALANCE:稳定判据(派生)
+89,G_B2Q_COMPLETE_TO_QUAD_STAND_ENTRY,B2Q 失败且双轮源支撑无法可靠恢复，但四足目标支撑已经可建立或可在验证范围内安全完成。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:B2Q_COMPLETE_TO_QUAD_STAND:启动要求
+90,G_B2Q_COMPLETE_TO_QUAD_STAND_EXIT,完成四足构型和四点支撑捕获；机身姿态/角速度和关节状态进入 QUAD_STAND 接管范围并稳定。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:B2Q_COMPLETE_TO_QUAD_STAND:退出要求
+91,G_B2Q_COMPLETE_TO_QUAD_STAND_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:B2Q_COMPLETE_TO_QUAD_STAND:稳定判据(派生)
+92,G_UPPER_BODY_RETURN_HOME_PD_ENTRY,仅双轮足上下文；上肢控制权已释放；外力/阻挡残差低于释放阈值并稳定保持；当前上肢状态位于回位轨迹起点包络。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:UPPER_BODY_RETURN_HOME_PD:启动要求
+93,G_UPPER_BODY_RETURN_HOME_PD_EXIT,上肢到达双足 home/hand-guided 默认姿态允许范围，关节误差和速度通过稳定窗口；交还双足默认上肢控制器。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:UPPER_BODY_RETURN_HOME_PD:退出要求
+94,G_UPPER_BODY_RETURN_HOME_PD_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:UPPER_BODY_RETURN_HOME_PD:稳定判据(派生)
+95,G_BIPED_UPPER_BODY_COMPLIANT_HOLD_ENTRY,CSV/上肢动作执行中检测到持续外力阻挡、跟踪误差异常或用户抵住上肢；下肢平衡仍可维持，驱动反馈可用。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_UPPER_BODY_COMPLIANT_HOLD:启动要求
+96,G_BIPED_UPPER_BODY_COMPLIANT_HOLD_EXIT,外力/残差低于释放阈值并连续保持一段时间；随后按策略选择恢复 CSV（需重规划）或调用 UPPER_BODY_RETURN_HOME_PD。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_UPPER_BODY_COMPLIANT_HOLD:退出要求
+97,G_BIPED_UPPER_BODY_COMPLIANT_HOLD_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_UPPER_BODY_COMPLIANT_HOLD:稳定判据(派生)
+98,G_BIPED_FULLBODY_ABORT_TO_BALANCE_ENTRY,全身 RL 出现异常，但当前姿态/速度仍处于专门验证的恢复包络，且可恢复到平衡基座接管状态。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_FULLBODY_ABORT_TO_BALANCE:启动要求
+99,G_BIPED_FULLBODY_ABORT_TO_BALANCE_EXIT,下肢/躯干进入 BIPED_RL_BALANCE_BASE 接管范围并稳定；上肢再按需调用 UPPER_BODY_RETURN_HOME_PD，最终进入 BIPED_HAND_GUIDED。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_FULLBODY_ABORT_TO_BALANCE:退出要求
+100,G_BIPED_FULLBODY_ABORT_TO_BALANCE_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_FULLBODY_ABORT_TO_BALANCE:稳定判据(派生)
+101,G_PASSIVE_OUTPUT_ENTRY,反馈/驱动控制不可信，或继续主动输出风险更高；且机械/硬件侧确认进入该被动状态不会造成更大风险。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:PASSIVE_OUTPUT:启动要求
+102,G_PASSIVE_OUTPUT_EXIT,不自动退出；故障锁存，完成机械检查、驱动自检和人工重新使能后重新建立稳定姿态。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:PASSIVE_OUTPUT:退出要求
+103,G_PASSIVE_OUTPUT_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:PASSIVE_OUTPUT:稳定判据(派生)
+104,G_BIPED_FULLBODY_PREPARE_PD_ENTRY,BIPED_FULL_BODY_RL 请求启动，但当前姿态未进入该技能初始状态范围；准备轨迹起点仍在该 profile 可达范围。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_FULLBODY_PREPARE_PD:启动要求
+105,G_BIPED_FULLBODY_PREPARE_PD_EXIT,到达该技能声明的初始状态范围；下肢/躯干仍满足平衡基座安全接管条件，技能 Runner 可从实测状态初始化。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_FULLBODY_PREPARE_PD:退出要求
+106,G_BIPED_FULLBODY_PREPARE_PD_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_FULLBODY_PREPARE_PD:稳定判据(派生)
+107,G_BIPED_FULLBODY_TO_BALANCE_ENTRY,BIPED_FULL_BODY_RL 正常完成，但终态未进入 BIPED_RL_BALANCE_BASE 接管范围；终态位于该 skill_id 对应 RL 退出策略的初始化/训练域内。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_FULLBODY_TO_BALANCE:启动要求
+108,G_BIPED_FULLBODY_TO_BALANCE_EXIT,下肢/躯干姿态、角速度、轮速和关键关节状态进入平衡基座接管范围；基座以实测状态初始化并稳定；上肢再按需调用 UPPER_BODY_RETURN_HOME_PD。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_FULLBODY_TO_BALANCE:退出要求
+109,G_BIPED_FULLBODY_TO_BALANCE_STABLE,稳定/完成判据；当前设计未单独冻结，待运控补充（禁止用时间进度代替）。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_FULLBODY_TO_BALANCE:稳定判据(派生)
+110,G_EDGE_E001,站姿、轮速、机身速度满足入口,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E001
+111,G_EDGE_E003,源模式仍可受控；由站定序列负责减速/收尾，不要求请求时已站定,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E003
+112,G_EDGE_E005,站立允许包络及稳定窗口通过,"{""op"":""all"",""unknown_policy"":""fail_closed"",""predicates"":[{""op"":""compare"",""signal_id"":""stability.window_passed"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true},{""op"":""compare"",""signal_id"":""control.feedback_valid"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true}]}",fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E005
+113,G_EDGE_E036,四足源构型和支撑稳定,"{""op"":""all"",""unknown_policy"":""fail_closed"",""predicates"":[{""op"":""compare"",""signal_id"":""robot.form"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":""quad""},{""op"":""compare"",""signal_id"":""contact.support_valid"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true}]}",fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E036
+114,G_EDGE_E037,双轮支撑和目标平衡入口满足；完整控制输出连续,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E037
+115,G_EDGE_E041,源四足支撑可恢复,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E041
+116,G_EDGE_E042,目标双轮支撑可安全完成；源回退不优或不可行,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E042
+117,G_EDGE_E056,从 BASE 直接进入；HAND 交互已退出/外力映射未激活；零速平衡；上肢首帧兼容；不匹配则资源准备或拒绝,"{""op"":""all"",""unknown_policy"":""fail_closed"",""predicates"":[{""op"":""compare"",""signal_id"":""robot.form"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":""biped""},{""op"":""compare"",""signal_id"":""robot.active_action"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":""BIPED_RL_BALANCE_BASE""},{""op"":""compare"",""signal_id"":""input.hand_guidance_enabled"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":false},{""op"":""compare"",""signal_id"":""base.linear_velocity"",""comparator"":""norm_lte"",""unknown_policy"":""fail_closed"",""threshold"":{""value"":null,""unit"":""m/s"",""status"":""pending"",""owner"":""运控团队"",""validation_method"":""仿真/HIL 测量后冻结"",""evidence_ref"":null},""metric"":""norm""},{""op"":""compare"",""signal_id"":""resource.csv_asset_valid"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true}]}",fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E056
+118,G_EDGE_E060,关节跟踪/力矩残差持续异常或高风险阈值触发；底座可控,"{""op"":""all"",""unknown_policy"":""fail_closed"",""predicates"":[{""op"":""compare"",""signal_id"":""safety.external_force_blocked"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true},{""op"":""compare"",""signal_id"":""control.feedback_valid"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true},{""op"":""compare"",""signal_id"":""ownership.writer_map_valid"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true}]}",fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E060
+119,G_EDGE_E059,无阻挡；轨迹受控停止并捕获实际状态,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E059
+120,G_EDGE_E052,牵引映射禁用、速度归零；基础控制器覆盖全关节所需输出,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E052
+121,G_EDGE_E099,故障消除、人工授权、当前形态与目标一致且当前实测状态满足目标入口；否则维持锁存；不能直接从任意姿态启动,"{""op"":""all"",""unknown_policy"":""fail_closed"",""predicates"":[{""op"":""compare"",""signal_id"":""robot.form"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":""quad""},{""op"":""compare"",""signal_id"":""reset.authorized"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true},{""op"":""compare"",""signal_id"":""control.feedback_valid"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true},{""op"":""compare"",""signal_id"":""ownership.writer_map_valid"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true}]}",fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E099
+122,G_EDGE_HW_ANY_ACTIVE_TO_PASSIVE,独立硬件保护触发；不等待普通准入。,"{""op"":""all"",""unknown_policy"":""fail_closed"",""predicates"":[{""op"":""compare"",""signal_id"":""safety.hardware_protection_active"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true}]}",fail_closed,pending,安全管理器/运控团队,仿真/HIL 验证并签收后冻结,RecoveryRules:REC-05
+123,G_PROFILE_DIRECT,直接交接：条件通过后原子交接；目标初始化、首拍检查 约束：已提交输出与目标首拍需兼容；禁止双写,,fail_closed,pending,框架/运控团队,仿真/HIL 验证并签收后冻结,Profiles:DIRECT
+124,G_PROFILE_GATED,条件后交接：源持续可控；等待源退出与目标入口 约束：等待超时不撤销平衡输出,,fail_closed,pending,框架/运控团队,仿真/HIL 验证并签收后冻结,Profiles:GATED
+125,G_PROFILE_RAMP_CMD,命令渐变交接：目标初始化；对速度命令做变化率限制 约束：不是Actor输出混合,,fail_closed,pending,框架/运控团队,仿真/HIL 验证并签收后冻结,Profiles:RAMP_CMD
+126,G_PROFILE_OVERLAY,局部控制权交接：底座持续控制，原子交接指定关节或输入资源 约束：平衡相关关节不得被覆盖,,fail_closed,pending,框架/运控团队,仿真/HIL 验证并签收后冻结,Profiles:OVERLAY
+127,G_PROFILE_SEQUENCE,动作序列调度：请求序列接管调度；源控制器在安全交接前持续运行 约束：调度进入不等于PD立即接管,,fail_closed,pending,框架/运控团队,仿真/HIL 验证并签收后冻结,Profiles:SEQUENCE
+128,G_PROFILE_RECOVERY,异常接管：状态分类后选择验证范围内的恢复Action；保持必要支撑控制 约束：不能仅凭源Action名称回退,,fail_closed,pending,框架/运控团队,仿真/HIL 验证并签收后冻结,Profiles:RECOVERY
+129,G_PROFILE_HARDWARE,硬件安全响应：独立保护链选择已验证硬件响应 约束：不能等待普通Action完成,,fail_closed,pending,框架/运控团队,仿真/HIL 验证并签收后冻结,Profiles:HARDWARE
+130,G_REC-01,仍直立、可靠支撑、状态位于已验证恢复域；楼梯/半变身/承载示教排除,,fail_closed,pending,安全管理器/运控团队,仿真/HIL 验证并签收后冻结,RecoveryRules:REC-01
+131,G_REC-02,已经落地稳定、无严重机械故障；起身域匹配且有恢复授权；楼梯仅已到安全平地且验证覆盖,,fail_closed,pending,安全管理器/运控团队,仿真/HIL 验证并签收后冻结,RecoveryRules:REC-02
+132,G_REC-03,源过渡自身重规划不可行或异常升级；当前状态位于对应源锚点的回退包络,,fail_closed,pending,安全管理器/运控团队,仿真/HIL 验证并签收后冻结,RecoveryRules:REC-03
+133,G_REC-04,按故障与当前支撑评估，只有主动阻尼/局部接管确实降低风险且反馈可信时才允许；双足不得默认切全身阻尼,,fail_closed,pending,安全管理器/运控团队,仿真/HIL 验证并签收后冻结,RecoveryRules:REC-04
+134,G_REC-05,由独立硬件安全规则触发；具体断能/抱闸/局部通道语义待验证，不能等待软件动作,,fail_closed,pending,安全管理器/运控团队,仿真/HIL 验证并签收后冻结,RecoveryRules:REC-05
+135,G_EDGE_E002,站姿及可启动状态满足入口,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E002
+136,G_EDGE_E004,源模式仍可受控；由站定序列负责减速/收尾，不要求请求时已站定,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E004
+137,G_EDGE_E006,实际速度与支撑状态满足目标；有相位时需处于允许相位,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E006
+138,G_EDGE_E007,实际速度与支撑状态满足目标；有相位时需处于允许相位,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E007
+139,G_EDGE_E008,当前状态处于有向轨迹入口；直达站/趴需单独验证,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E008
+140,G_EDGE_E009,目标支撑/姿态稳定窗口通过,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E009
+141,G_EDGE_E010,当前状态处于有向轨迹入口；直达站/趴需单独验证,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E010
+142,G_EDGE_E011,目标支撑/姿态稳定窗口通过,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E011
+143,G_EDGE_E012,当前状态处于有向轨迹入口；直达站/趴需单独验证,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E012
+144,G_EDGE_E013,目标支撑/姿态稳定窗口通过,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E013
+145,G_EDGE_E014,当前状态处于有向轨迹入口；直达站/趴需单独验证,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E014
+146,G_EDGE_E015,目标支撑/姿态稳定窗口通过,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E015
+147,G_EDGE_E016,当前状态处于有向轨迹入口；直达站/趴需单独验证,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E016
+148,G_EDGE_E017,目标支撑/姿态稳定窗口通过,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E017
+149,G_EDGE_E018,当前状态处于有向轨迹入口；直达站/趴需单独验证,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E018
+150,G_EDGE_E019,目标支撑/姿态稳定窗口通过,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E019
+151,G_EDGE_E020,楼梯入口、速度、姿态及首阶接触满足,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E020
+152,G_EDGE_E021,楼梯入口、速度、姿态及首阶接触满足,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E021
+153,G_EDGE_E022,平地支撑稳定且步态接管范围满足,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E022
+154,G_EDGE_E023,到已验证稳定梯级停驻状态；继续需满足续爬入口；不是任意相位停机,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E023
+155,G_EDGE_E024,底层步态保持；牵引参考接管,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E024
+156,G_EDGE_E025,牵引参考归零；返回原底层移动模式；若请求停车后续调用STOP,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E025
+157,G_EDGE_E026,底层步态保持；牵引参考接管,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E026
+158,G_EDGE_E027,牵引参考归零；返回原底层移动模式；若请求停车后续调用STOP,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E027
+159,G_EDGE_E028,资源初态与控制范围相容,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E028
+160,G_EDGE_E029,仅资源明确声明该起始姿态并验证,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E029
+161,G_EDGE_E030,仅资源明确声明该起始姿态并验证,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E030
+162,G_EDGE_E031,资源末态匹配目标锚点且支撑稳定,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E031
+163,G_EDGE_E032,资源末态匹配目标锚点且支撑稳定,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E032
+164,G_EDGE_E033,资源末态匹配目标锚点且支撑稳定,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E033
+165,G_EDGE_E038,零速平衡；牵引禁用且上肢状态满足变身入口,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E038
+166,G_EDGE_E039,零速平衡；牵引禁用且上肢状态满足变身入口,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E039
+167,G_EDGE_E040,四足支撑与站立入口满足,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E040
+168,G_EDGE_E043,源双轮平衡可恢复,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E043
+169,G_EDGE_E044,目标四足支撑可安全完成；源回退不优或不可行,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E044
+170,G_EDGE_E047,目标构型、支撑与稳定窗口通过；故障仍锁存与否由安全规则决定,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E047
+171,G_EDGE_E048,目标构型、支撑与稳定窗口通过；故障仍锁存与否由安全规则决定,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E048
+172,G_EDGE_E049,目标构型、支撑与稳定窗口通过；故障仍锁存与否由安全规则决定,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E049
+173,G_EDGE_E050,目标构型、支撑与稳定窗口通过；故障仍锁存与否由安全规则决定,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E050
+174,G_EDGE_E051,上肢home兼容；牵引意图经授权，未授权仅柔顺零速,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E051
+175,G_EDGE_E053,速度参考受限归零，平衡持续；不退出Bundle,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E053
+176,G_EDGE_E054,基座稳定、上肢非承载、回位入口满足,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E054
+177,G_EDGE_E057,末态位于home接管范围，牵引重新授权,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E057
+178,G_EDGE_E058,无阻挡；上肢回位入口满足,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E058
+179,G_EDGE_E061,释放迟滞、回位可达，需确认空间无人阻挡,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E061
+180,G_EDGE_E062,仅双足上下文；底座可控,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E062
+181,G_EDGE_E063,双足平衡和home稳定；牵引映射重新授权,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E063
+182,G_EDGE_E067,技能初态匹配，退出牵引/上肢控制；完整控制范围交接,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E067
+183,G_EDGE_E068,技能初态不匹配且有已验证准备轨迹；持续动态平衡,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E068
+184,G_EDGE_E069,技能初态匹配，退出牵引/上肢控制；完整控制范围交接,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E069
+185,G_EDGE_E070,技能初态不匹配且有已验证准备轨迹；持续动态平衡,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E070
+186,G_EDGE_E071,技能初态满足且全部输出可接管,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E071
+187,G_EDGE_E072,当前状态已在基座接管域；不能盲目恢复,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E072
+188,G_EDGE_E073,下肢、躯干及全部关节输出能被接管；上肢后续按home处理,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E073
+189,G_EDGE_E074,终态不兼容但位于专用全身平衡 RL 退出策略训练域,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E074
+190,G_EDGE_E075,全身平衡 RL 退出策略完成；基座接管域与完整输出满足,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E075
+191,G_EDGE_E076,专用全身恢复包络匹配；未验证则禁止,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E076
+192,G_EDGE_E077,专用全身恢复包络匹配；未验证则禁止,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E077
+193,G_EDGE_E078,专用全身恢复包络匹配；未验证则禁止,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E078
+194,G_EDGE_E079,平衡基座接管域且全关节输出连续,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E079
+195,G_EDGE_E083,BIPED_RL_BALANCE_BASE 已稳定；仅已验证非承载上肢关节允许拖动；下肢平衡持续,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E083
+196,G_EDGE_E084,BIPED_RL_BALANCE_BASE 已稳定；牵手外力→速度映射已停用；仅已验证非承载上肢关节允许拖动,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E084
+197,G_EDGE_E085,双足；停止录制；外力已解除并稳定低于释放阈值；仅已验证非承载上肢,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E085
+198,G_EDGE_E086,双足；外力已解除；回位轨迹可达；仅已验证非承载上肢,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E086
+199,G_EDGE_E087,双足且 BIPED_RL_BALANCE_BASE 稳定；外力仍存在；不强拉,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E087
+200,G_EDGE_E091,双足；仅末态兼容 BIPED_HAND_GUIDED 上肢默认控制且不发生姿态突变；否则先回位或保持,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E091
+201,G_EDGE_E092,双足；仅末态兼容 BIPED_RL_BALANCE_BASE 上肢默认控制且不发生姿态突变；否则先回位或保持,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E092
+202,G_EDGE_E093,完整站立稳定窗口通过,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E093
+203,G_EDGE_E094,完整站立稳定窗口通过,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E094
+204,G_EDGE_E095,仅当该过渡的源锚点为当前状态；从实测状态规划回源轨迹；完成源锚点稳定窗口,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E095
+205,G_EDGE_E096,仅当该过渡的源锚点为当前状态；从实测状态规划回源轨迹；完成源锚点稳定窗口,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E096
+206,G_EDGE_E097,仅当该过渡的源锚点为当前状态；从实测状态规划回源轨迹；完成源锚点稳定窗口,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E097
+207,G_EDGE_E098,跌倒确认、起身域匹配且次数未超限,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E098
+208,G_EDGE_E100,故障消除、人工授权、当前形态与目标一致且当前实测状态满足目标入口；否则维持锁存；不能直接从任意姿态启动,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E100
+209,G_EDGE_E101,故障消除、人工授权、当前形态与目标一致且当前实测状态满足目标入口；否则维持锁存；不能直接从任意姿态启动,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E101
+210,G_EDGE_E102,故障消除、人工授权、当前形态与目标一致且当前实测状态满足目标入口；否则维持锁存；不能直接从任意姿态启动,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E102
+211,G_BIPED_CAMERA_MOVE_ENTRY,BIPED_RL_BALANCE_BASE 已稳定；优先从 BASE 直接进入；若当前处于 BIPED_HAND_GUIDED，先退出交互至 BASE（E052），不在 HAND 上直接叠加。运镜解算模块已建立目标流：首帧目标等于当前 HAL 保持目标，上肢 12 维、底盘 2 维，时间戳连续，目标流周期与框架运行周期一致；每轴前馈/刚度/阻尼（样例 30/1.0）已按载荷加载。带云台载荷的双轮直立标定与平衡参数已重辨识；云台安装位（背部/前轮腿末端）与当前形态一致，形态变化后的 90° 安装基准面反转已重置水平标定；FL/FR 关节映射与现网一致（样例中 FL 为持云台侧）。牵手外力→速度映射已停用；零速或受限速度平衡。前轮腿末端持拍变体仅在静止或低速、前轮腿不承载时开放。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_CAMERA_MOVE:启动要求
+212,G_BIPED_CAMERA_MOVE_EXIT,上游目标流结束或显式 stop，最后一帧目标已执行到位。若上肢末态落在 BASE 接管包络内，直接交回 BIPED_RL_BALANCE_BASE；否则调用 UPPER_BODY_RETURN_HOME_PD，完成后再交回 BASE 或 BIPED_HAND_GUIDED。底盘速度指令在退出时归零并交回速度源仲裁。末态不得跨形态，不得直接回四足。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_CAMERA_MOVE:退出要求
+213,G_BIPED_CAMERA_MOVE_STABLE,稳定/完成判据：目标流结束且末帧在位、上肢 PD 跟踪误差收敛、底盘速度指令归零；当前未冻结，禁止用时间进度代替。,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Actions:BIPED_CAMERA_MOVE:稳定判据(派生)
+214,G_EDGE_E103,从 BASE 直接进入；HAND 交互已退出/外力映射未激活；零速或受限速度平衡；目标流首帧等于 HAL 保持目标且时间戳连续；上肢 12 维、底盘 2 维；目标流周期与运行周期一致；gains 已按载荷加载；带云台载荷标定完成；FL/FR 关节映射一致,"{""op"":""all"",""unknown_policy"":""fail_closed"",""predicates"":[{""op"":""compare"",""signal_id"":""robot.form"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":""biped""},{""op"":""compare"",""signal_id"":""robot.active_action"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":""BIPED_RL_BALANCE_BASE""},{""op"":""compare"",""signal_id"":""input.hand_guidance_enabled"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":false},{""op"":""compare"",""signal_id"":""camera.payload_calibrated"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true},{""op"":""compare"",""signal_id"":""camera.target_stream_valid"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true},{""op"":""compare"",""signal_id"":""camera.gains_loaded"",""comparator"":""equals"",""unknown_policy"":""fail_closed"",""value"":true},{""op"":""compare"",""signal_id"":""base.linear_velocity"",""comparator"":""norm_lte"",""unknown_policy"":""fail_closed"",""threshold"":{""value"":null,""unit"":""m/s"",""status"":""pending"",""owner"":""运控团队"",""validation_method"":""仿真/HIL 测量后冻结"",""evidence_ref"":null},""metric"":""norm""}]}",fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E103
+215,G_EDGE_E104,上游目标流结束或显式 stop；最后一帧已执行到位；上肢末态位于 BASE 接管包络；底盘速度指令已归零并交回仲裁；平衡基座全程未中断；无持续外力,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E104
+216,G_EDGE_E105,目标流已结束但末态不在 BASE/HAND 接管包络；底盘速度指令已归零；无持续外力；回位路径可达且空间无人阻挡,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E105
+217,G_EDGE_E106,无持续外力；停止接收新目标并保持最后有效目标受控让位；底盘速度指令受控归零；捕获实际状态,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E106
+218,G_EDGE_E107,上肢 PD 跟踪残差/力矩或速度饱和持续超限、进度停滞或外力阻挡；下肢平衡基座仍可控,,fail_closed,pending,运控团队,仿真/HIL 验证并签收后冻结,Routes:E107

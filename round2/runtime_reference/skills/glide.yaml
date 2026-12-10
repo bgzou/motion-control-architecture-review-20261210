@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: GPL-3.0
+# Copyright (C) 2025-2026 starr6688
+#
+# glide：双轮滑行（A 工程 PolicyWalk；glide-26000，50 维观测 + 10 帧历史 + 3 维指令）。
+# 从起身或冻结态直切接管（腿 25/0.8，轮由发布端强制 0/0.5）。
+# Y（后仰门 + 零速门；长按 ≥ 1 s 可越过零速门）→ 落地；A → 下法；
+# 遥控 200 ms 无有效帧 → 受控刹车：指令立即清零、滑行策略照常运行，轮速 ≤ 0.5 rad/s 稳 0.3 s 后
+# 回站；刹车期间 Y 改为趴下、A 保持回站，没有回滑行的路（A 工程 State::Brake）。
+# 会话链上限到点 → 受控落地。后仰丢失持续 0.3 s → 急停。无时间上限。
+# 合同源：1127 归档 glide_controller.hpp + as2w_publish.cpp State::PolicyWalk / State::Brake
+
+name: glide
+type: persistent
+model: glide
+model_file: glide/glide_26000.onnx
+obs_size: 50
+action_size: 16
+history_size: 10
+transition_time: 0.0
+transition_min_time: 0.0
+transition_timeout: 0.5
+retire_time: 0.0
+max_duration: 0.0
+next_on_complete: descend
+allowed_from: [rise, rear_hold]
+on_key:
+  Y: land
+  A: descend
+auto_chain:
+  # A 工程遥控超时：刹车规则（brake）触发后留在 glide、指令清零，轮稳后再切到 next_skill
+  - condition: remote_lost
+    delay_seconds: 0.2
+    next_skill: return_stand
+    forced: true
+    brake: true
+    brake_wheel_dq: 0.5
+    brake_dwell_s: 0.3
+  # 会话链上限兜底（A 工程 kChainAbsoluteCapSeconds，从四足站定按 B 起算）：受控落地
+  - condition: chain_timeout
+    delay_seconds: 0.0
+    next_skill: land
+    forced: true
+joint_defaults: [0.022300254443661908, 0.0010959387589500017, -0.01616765607467977, 0.016124537067638785, 2.672890215452998, 2.6665951336772347, 2.313177796112949, 2.312564792047757, -2.2036210964492224, -2.1735224114602927, -0.9117400129045651, -0.9092577934980984, 0.0, 0.0, 0.0, 0.0]
+# 观测的 q 参考（PoseReference，配置序），与上面的 PD 目标 PdReference 不同
+# （1127 glide_controller.hpp PoseReference 经 Pol2Cfg 换到配置序）
+obs_q_reference: [0.02433396875858307, -0.0009527459042146802, -0.025268739089369774, 0.025268739089369774, 2.6373565196990967, 2.6302738189697266, 2.4260746240615845, 2.4260746240615845, -2.0972154140472412, -2.0684573650360107, -1.4783680438995361, -1.4783680438995361, 0.0, 0.0, 0.0, 0.0]
+# 交付的任务系（task_in_body_quaternion_wxyz）：陀螺与重力先换到该系再进观测
+task_in_body_wxyz: [0.7013292730609392, 4.9679412095188225e-05, 0.7128374610602146, 4.887737790755086e-05]
+# 交付的指令包装器：切入 2 s 内意图直通；之后直线行驶按入场航向修正（P=1，±1 rad/s），转向直通；
+# 松杆后按交付刹车曲线收转向，再航向保持（±0.20 rad/s）。泊车位置项需要里程计，本机恒 0
+glide_wrapper: true
+# A 工程 map_c1glide_joystick_command：LY → vx 落在 [0.30, 0.50] 窗口；RX → wz；无 vy。
+# 指令斜率限制 vx 0.2 m/s²（A 工程 command_accel 0.2 / decel 0.4）
+stick_map: glide
+vx_limit: 0.5
+vy_limit: 0.0
+wz_limit: 0.5
+vx_floor: 0.30
+cmd_accel: 0.2
+cmd_decel: 0.4
+# A 工程后轮站姿守卫：违规（gx > -0.45 或 |gy| > 0.65）须持续 0.3 s 才急停
+attitude_guard: true
+posture_guard_delay_s: 0.3
+posture_violation_dwell_s: 0.3
+reared_gravity_x: -0.45
+max_roll_gravity_y: 0.65
+leg_action_scale: [0.25]
+wheel_action_scale: [1.0]
+clip_actions: 100.0
+has_wheel_post_processor: false
+pol2cfg: [1, 5, 9, 0, 4, 8, 3, 7, 11, 2, 6, 10, 13, 12, 15, 14]
+masked_action_indices: [0, 1, 2, 3, 4, 5, 6, 9, 12, 13]
+limits:
+  leg_dq_warn: 20
+  leg_dq_hard: 25
+  wheel_dq_warn: 40
+  wheel_dq_hard: 48
+  leg_tau_warn: 60
+  leg_tau_hard: 70
+  wheel_tau_warn: 36
+  wheel_tau_hard: 45
+  leg_pd_warn: 60
+  leg_pd_hard: 70
+  wheel_pd_warn: 36
+  wheel_pd_hard: 45
+  leg_step_warn: 1.2
+  leg_step_hard: 1.5
+  wheel_step_warn: 30
+  wheel_step_hard: 40
+  warn_frames: 5
+  hard_frames: 3

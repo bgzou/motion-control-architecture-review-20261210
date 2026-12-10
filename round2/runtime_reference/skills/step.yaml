@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: GPL-3.0
+# Copyright (C) 2025-2026 starr6688
+#
+# step：四足踏步（A 工程 FlatstepWalk，start 键；FLATSTEP v9）。
+# 从四足站定直切接管（腿 55/2、轮 0/2；零动作 = 默认姿态 = 工厂站姿，所以目标连续）。
+# 出口：start（零速门）→ 回站混合；B（零速 + 站姿门）→ 后轮起身；Y → 趴下；
+# 180 s 上限自动回站；跌倒 → 急停。
+
+name: step
+type: persistent
+model: flatstep
+model_file: flatstep/policy.onnx
+obs_size: 57
+action_size: 16
+transition_time: 0.0
+transition_min_time: 0.0
+transition_timeout: 0.5
+retire_time: 0.0
+# 踏步上限（A 工程现场 180 s；HIL 用 --flatstep-cap-seconds 覆盖），到点只回站、不趴下
+max_duration: 180.0
+next_on_complete: return_stand
+allowed_from: [stand]
+joint_defaults: [-0.15, 0.15, -0.15, 0.15, 0.60, 0.60, 0.60, 0.60, -1.20, -1.20, -1.20, -1.20, 0.0, 0.0, 0.0, 0.0]
+on_key:
+  START: return_stand
+  B: rise
+  Y: squat
+auto_chain:
+  - condition: fall
+    delay_seconds: 0.0
+    next_skill: emergency
+    forced: true
+# A / start 门（A 工程同一道门）：站姿误差、轮速、腿安静窗、直立、杆回中、入站 ≥ 0.5 s
+admission_conditions:
+  - type: pose_error
+    threshold: 0.35
+    ref: stand
+  - type: zero_speed
+    threshold: 0.5
+    dwell_seconds: 0.0
+  - type: quiet_window
+    threshold: 0.15
+    dwell_seconds: 0.5
+  - type: upright
+    threshold: 0.9
+  - type: sticks_centered
+    threshold: 0.05
+  - type: hold_time
+    threshold: 0.5
+# 杆量：LY → vx、LX → vy、RX → wz，线性，死区 0.05、满量程 0.85（A 工程 map_flatstep_joystick_command）
+stick_map: linear
+vx_limit: 0.8
+vy_limit: 0.45
+wz_limit: 0.8
+attitude_guard: false
+has_wheel_post_processor: false
+pol2cfg: [0, 4, 8, 1, 5, 9, 2, 6, 10, 3, 7, 11, 12, 13, 14, 15]
+safety_profile:
+  # FLATSTEP 首测保护表（A 工程 kFlatstepFieldSafety，仅踏步状态使用）
+  leg_dq_warn: 15
+  leg_dq_hard: 20
+  wheel_dq_warn: 15
+  wheel_dq_hard: 20
+  leg_tau_warn: 55
+  leg_tau_hard: 65
+  wheel_tau_warn: 12
+  wheel_tau_hard: 18
+  leg_pd_warn: 55
+  leg_pd_hard: 68
+  wheel_pd_warn: 12
+  wheel_pd_hard: 18
+  leg_step_warn: 0.42
+  leg_step_hard: 0.55
+  wheel_step_warn: 6.0
+  wheel_step_hard: 9.0
+  warn_frames: 5
+  hard_frames: 3

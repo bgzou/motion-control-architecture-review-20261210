@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: GPL-3.0
+# Copyright (C) 2025-2026 starr6688
+#
+# squat：趴下（A 工程 FixSquat，Y 键）。
+# 非 ONNX：趴下脚本后端。起点取切换前最后一拍目标；收腿 1.5 s、下放 2.5 s 到趴姿，
+# 再 3 s 释放增益。7 s 走完状态机回 Idle（等待态发被动阻尼帧，随后会话结束）。
+# 可从任何运动态按 Y 进入。
+
+name: squat
+type: transition
+controller: squat
+obs_size: 0
+action_size: 0
+transition_time: 0.0
+transition_min_time: 0.0
+transition_timeout: 0.5
+retire_time: 0.0
+max_duration: 0.0
+# 走完回 Idle（空 = 不切下一个）
+next_on_complete: ""
+allowed_from: []
+attitude_guard: false
+safety_profile:
+  # 与站立档相同（A 工程的 FixSquat 不受动态包络保护）
+  check_pd: false
+  warn_to_soft_damp: true
+  leg_dq_warn: 16
+  leg_dq_hard: 20
+  wheel_dq_warn: 40
+  wheel_dq_hard: 48
+  leg_tau_warn: 55
+  leg_tau_hard: 65
+  wheel_tau_warn: 14
+  wheel_tau_hard: 18
+  leg_step_warn: 0.13
+  leg_step_hard: 0.19
+  wheel_step_warn: 15
+  wheel_step_hard: 30
+  warn_frames: 5
+  hard_frames: 3

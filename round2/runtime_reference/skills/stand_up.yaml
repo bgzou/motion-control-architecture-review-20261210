@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: GPL-3.0
+# Copyright (C) 2025-2026 starr6688
+#
+# stand_up：趴姿 → 四足站定（A 工程 FixStand，A 键起身，as2w_publish.cpp State::FixStand）。
+# 非 ONNX：回放 2026-11-19 实测的官方 ai_stand_up 起身磁带（131 帧 @50Hz），腿 200/4、
+# 轮 kp 0/kd 0.5。入场由后端做 0.5s（25 拍）实测姿态线性混合、增益全程不混合，逐拍
+# 语义与 A 工程一致；播满自动进入 stand（FixedStand）。
+#
+# 坐标系：磁带 hip 由 TapePlayer 按映射换算到本仓库模型坐标；准入门用的趴姿取自换算后
+# 的磁带首帧，不在此手工抄写。
+
+name: stand_up
+type: transition
+controller: tape
+tape_file: factorystand/stand_trajectory_official.csv
+obs_size: 0
+action_size: 0
+# 0 = 状态机不做入场混合：磁带后端自带 A 工程的实测姿态混合，再混合一次会拖慢起身前 0.5s
+transition_time: 0.0
+transition_min_time: 0.0
+transition_timeout: 0.5
+# 超时兜底：正常由"磁带播完"信号结束（131 拍 = 2.62s @50Hz），不以时间截断磁带
+max_duration: 5.0
+# 起身途中按 Y：受理的下一拍就切到趴下（A 工程 start_squat 同拍），不走 0.2 s 退站链
+retire_time: 0.0
+next_on_complete: stand
+allowed_from: []
+# A 工程 State::FixStand：起身途中按 Y → start_squat（从当前磁带目标受控趴下）；其余键忽略
+on_key:
+  Y: squat
+# A 工程 A 键只在 Passive 态受理。这里用姿态准入门表达同一前提：12 个腿关节与趴姿
+# （磁带首帧）的最大偏差不超过 threshold 才开始拉磁带，否则请求挂起、5s 后撤销。
+# 站着/悬吊腿姿不满足时按 A 不会以 200 增益把腿拉向趴姿。
+# ⚠️ 0.5 rad 为初值，待实机趴姿标定后调整
+admission_conditions:
+  - type: pose_error
+    threshold: 0.5
+    dwell_seconds: 0.0
+vx_limit: 0.0
+vy_limit: 0.0
+wz_limit: 0.0
+# 起身过程机体俯仰大幅变化，rise 类后仰门限不适用
+attitude_guard: false
+posture_guard_delay_s: 1.2
+reared_gravity_x: -0.50
+max_roll_gravity_y: 0.60
+safety_profile:
+  # 站立档（与 stand.yaml 相同，含义见该文件）
+  check_pd: false
+  warn_to_soft_damp: true
+  # ⚠️ dq/tau 带沿用 rise63 交付合同的放宽档，不是从磁带推导的；实机首次起身若误触发需重标
+  leg_dq_warn: 16
+  leg_dq_hard: 20
+  wheel_dq_warn: 40
+  wheel_dq_hard: 48
+  leg_tau_warn: 55
+  leg_tau_hard: 65
+  wheel_tau_warn: 14
+  wheel_tau_hard: 18
+  # 跳变带由磁带推导：131 帧最大单帧步长 0.0634 rad，warn ≈ 2x、hard ≈ 3x
+  leg_step_warn: 0.13
+  leg_step_hard: 0.19
+  wheel_step_warn: 15
+  wheel_step_hard: 30
+  warn_frames: 5
+  hard_frames: 3

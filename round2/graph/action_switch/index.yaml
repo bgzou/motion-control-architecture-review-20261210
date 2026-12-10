@@ -1,0 +1,64 @@
+# YAML 1.2 (JSON subset). Generated from Action_Design.xlsx.
+# All 88 explicit edges + REC-05 hardware contract; NOT runtime-loadable.
+{
+  "document_type": "index",
+  "schema_version": "1.0",
+  "config_version": "0.4.0-camera-move",
+  "release_state": "all_edges_blocked_not_runtime_loadable",
+  "source_snapshot": {
+    "workbook": "Action_Design.xlsx",
+    "baseline": "v1.4-requirement-params",
+    "counts": {
+      "actions": 37,
+      "explicit_routes": 93,
+      "candidate_edges": 186,
+      "profiles": 7,
+      "recovery_rules": 5
+    }
+  },
+  "files": [
+    "index.yaml",
+    "signals.yaml",
+    "contexts.yaml",
+    "guards.yaml",
+    "scopes.yaml",
+    "actions.yaml",
+    "profiles.yaml",
+    "transitions.yaml",
+    "recovery_rules.yaml",
+    "ownership.yaml",
+    "status_events.yaml"
+  ],
+  "review_page": "Action_Switch_Review.html",
+  "load_order": [
+    "schema/config version check",
+    "signals",
+    "contexts",
+    "guards",
+    "scopes/ownership",
+    "actions",
+    "profiles",
+    "transitions",
+    "recovery_rules",
+    "cross-file validation",
+    "release gate"
+  ],
+  "runtime_policy": {
+    "all_actions_blocked": true,
+    "all_transitions_blocked": true,
+    "all_recovery_rules_blocked": true,
+    "reason": "all explicit edges compiled: 88 + 1 hardware contract; 所有对象 under_review；阈值/Scope/Hook 未冻结"
+  },
+  "counts": {
+    "actions": 37,
+    "transitions": 94,
+    "explicit_transitions": 93,
+    "hardware_contracts": 1,
+    "profiles": 7,
+    "signals": 24,
+    "guard_sets": 217,
+    "scopes": 11,
+    "ownership_specs": 37,
+    "recovery_rules": 5
+  }
+}

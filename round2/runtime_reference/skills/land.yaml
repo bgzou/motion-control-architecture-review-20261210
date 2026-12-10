@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: GPL-3.0
+# Copyright (C) 2025-2026 starr6688
+#
+# land：两轮 → 四轮落地（A 工程 PolicyLand，Y 键；18b9-DR-hard-19000，53 维观测 / 16 维动作）。
+# 直切接管（腿 40/1、轮 0/1），历史由最后一帧目标播种。Y / A 在落地中忽略。
+# 落地锁存（投影重力 z ≤ -0.96 连续 3 帧）且 ≥ 3 s → 四轮站定；10 s 上限 → 四轮站定。
+# 只能从滑行或冻结态按 Y 进入：后仰门（gx ≤ -0.90、|gy| ≤ 0.30 持续 0.3 s）
+# 加零速门（杆回中 + 轮速 ≤ 2 rad/s 持续 0.3 s）；滑行中长按 Y ≥ 1 s 可越过零速门。
+# 合同源：1127 归档 land_controller.hpp + models/land/deploy.yaml
+
+name: land
+type: transition
+model: land
+model_file: land/actor.onnx
+obs_size: 53
+action_size: 16
+transition_time: 0.0
+transition_min_time: 0.0
+transition_timeout: 0.5
+retire_time: 0.0
+max_duration: 10.0
+next_on_complete: land_hold
+allowed_from: [glide, rear_hold]
+joint_defaults: [0, 0, 0, 0, 0.65, 0.65, 0.65, 0.65, -1.3, -1.3, -1.3, -1.3, 0, 0, 0, 0]
+auto_chain:
+  - condition: landed
+    delay_seconds: 3.0
+    next_skill: land_hold
+    forced: true
+# 后仰门 + 零速门（从 rear_hold 按 Y 同样适用）
+admission_conditions:
+  - type: reared
+    threshold: -0.90
+    threshold2: 0.30
+    dwell_seconds: 0.3
+  - type: zero_speed
+    threshold: 2.0
+    dwell_seconds: 0.3
+vx_limit: 0.0
+vy_limit: 0.0
+wz_limit: 0.0
+# A 工程落地态跌倒守卫在控制器里（land_controller.cpp，交付本身没有）：机体重力 z > 0.5（仰翻）
+# 或 |重力 y| > 0.60（滚转 ~37°）连续 10 帧（0.2 s）→ 紧急阻尼；切入即生效、无豁免
+attitude_guard: true
+upright_guard: true
+posture_guard_delay_s: 0.0
+lost_gravity_z: 0.5
+max_roll_gravity_y: 0.60
+posture_violation_dwell_s: 0.2
+leg_action_scale: [0.25]
+wheel_action_scale: [5.0]
+clip_actions: 100.0
+has_wheel_post_processor: false
+pol2cfg: [1, 5, 9, 0, 4, 8, 3, 7, 11, 2, 6, 10, 13, 12, 15, 14]
+# 动作合同序按腿 FR,FL,RR,RL（经 pol2cfg 落到配置轴）。腿目标 = Bias[p] + 0.25 × history[p]
+# （1127 land_controller.hpp Bias，与 b14000 的 SupportBias 数值相同）
+leg_bias: [0.187595397233963, 0.6661548614501953, -1.13314688205719, -0.186934694647789, 0.6661549210548401, -1.133676528930664, 0.16516348719596863, 0.6643236875534058, -1.1530039310455322, -0.16450278460979462, 0.6643238663673401, -1.153533697128296]
+# 交付首帧合同：动作历史由切换前最后一拍目标播种（腿 (q - bias) / 0.25、轮 dq / 5，裁 ±100），
+# 首个落地目标等于滑行已在发的目标（1127 Controller::arm(previous_target)）
+seed_history_from_entry: true
+# 四轮承载锁存前两个前轮原始动作钳到 ±0.4（即 ±2 rad/s）；锁存后放开
+front_raw_clip: 0.4
+# 交付的 Fz 锁存换不成（没有轮力传感器），用 IMU 姿态代理：重力 z ≤ -0.96 连续 3 帧（A 工程部署变体）
+landed_gravity_z: -0.96
+landed_dwell_frames: 3
+limits:
+  leg_dq_warn: 20
+  leg_dq_hard: 25
+  wheel_dq_warn: 40
+  wheel_dq_hard: 48
+  leg_tau_warn: 60
+  leg_tau_hard: 70
+  wheel_tau_warn: 36
+  wheel_tau_hard: 45
+  leg_pd_warn: 60
+  leg_pd_hard: 70
+  wheel_pd_warn: 36
+  wheel_pd_hard: 45
+  leg_step_warn: 1.2
+  leg_step_hard: 1.5
+  wheel_step_warn: 30
+  wheel_step_hard: 40
+  warn_frames: 5
+  hard_frames: 3

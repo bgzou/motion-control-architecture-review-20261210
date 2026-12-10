@@ -1,0 +1,62 @@
+[
+  {
+    "sheet": "Actions",
+    "published_path": "workbook_csv/Actions.csv",
+    "nonempty_rows_including_header": 38
+  },
+  {
+    "sheet": "Routes",
+    "published_path": "workbook_csv/Routes.csv",
+    "nonempty_rows_including_header": 94
+  },
+  {
+    "sheet": "Profiles",
+    "published_path": "workbook_csv/Profiles.csv",
+    "nonempty_rows_including_header": 8
+  },
+  {
+    "sheet": "RecoveryRules",
+    "published_path": "workbook_csv/RecoveryRules.csv",
+    "nonempty_rows_including_header": 6
+  },
+  {
+    "sheet": "Dependencies",
+    "published_path": "workbook_csv/Dependencies.csv",
+    "nonempty_rows_including_header": 9
+  },
+  {
+    "sheet": "Scenarios",
+    "published_path": "workbook_csv/Scenarios.csv",
+    "nonempty_rows_including_header": 11
+  },
+  {
+    "sheet": "OpenIssues",
+    "published_path": "workbook_csv/OpenIssues.csv",
+    "nonempty_rows_including_header": 15
+  },
+  {
+    "sheet": "V1.3原路由",
+    "published_path": "workbook_csv/V1.3原路由.csv",
+    "nonempty_rows_including_header": 28
+  },
+  {
+    "sheet": "Signals",
+    "published_path": "workbook_csv/Signals.csv",
+    "nonempty_rows_including_header": 25
+  },
+  {
+    "sheet": "Scopes",
+    "published_path": "workbook_csv/Scopes.csv",
+    "nonempty_rows_including_header": 12
+  },
+  {
+    "sheet": "ProfileParams",
+    "published_path": "workbook_csv/ProfileParams.csv",
+    "nonempty_rows_including_header": 33
+  },
+  {
+    "sheet": "Guards",
+    "published_path": "workbook_csv/Guards.csv",
+    "nonempty_rows_including_header": 218
+  }
+]

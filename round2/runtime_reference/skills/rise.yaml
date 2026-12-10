@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: GPL-3.0
+# Copyright (C) 2025-2026 starr6688
+#
+# rise：后轮起身（A 工程 PolicyRise，B 键；B14000 V6.6，53 维观测 / 16 维动作 / 前轮屏蔽）。
+# 从四足站定或踏步零速直切接管（腿 40/1，轮由发布端强制 0/0.5，零速度指令）。
+# 后仰站稳（gx ≤ -0.90、|gy| ≤ 0.30 持续 0.3 s）后 2 s 自动切滑行；B 可提前；
+# 10 s 上限 → 冻结；A → 下法；Y → 趴下。
+# 合同源：1127 归档 b14000_controller.hpp + models/b14000/deploy.yaml
+
+name: rise
+type: persistent
+model: b14000
+model_file: b14000/policy.onnx
+obs_size: 53
+action_size: 16
+transition_time: 0.0
+transition_min_time: 0.0
+transition_timeout: 0.5
+retire_time: 0.0
+max_duration: 10.0
+next_on_complete: rear_hold
+allowed_from: [stand, step]
+joint_defaults: [0, 0, 0, 0, 0.65, 0.65, 0.65, 0.65, -1.3, -1.3, -1.3, -1.3, 0, 0, 0, 0]
+on_key:
+  B: glide
+  A: descend
+  Y: squat
+auto_chain:
+  - condition: rise_settled
+    delay_seconds: 2.0
+    next_skill: glide
+    forced: true
+  # 会话链上限兜底（A 工程 kChainAbsoluteCapSeconds）：下法
+  - condition: chain_timeout
+    delay_seconds: 0.0
+    next_skill: descend
+    forced: true
+# A 工程会话链上限从"四足站定按 B"起算（从踏步按 B 不起算）
+chain_reset_from: [stand]
+# 从站定按 B：A 工程 B 门（站姿误差、轮速、安静窗、直立、杆回中、入站 ≥ 0.5 s）
+admission_conditions:
+  - type: pose_error
+    threshold: 0.35
+    ref: stand
+  - type: zero_speed
+    threshold: 0.5
+    dwell_seconds: 0.0
+  - type: quiet_window
+    threshold: 0.15
+    dwell_seconds: 0.5
+  - type: upright
+    threshold: 0.9
+  - type: sticks_centered
+    threshold: 0.05
+  - type: hold_time
+    threshold: 0.5
+# 从踏步按 B：只看零速门（杆回中 + 轮速）和站姿误差
+admission_from:
+  step:
+    - type: zero_speed
+      threshold: 0.5
+      dwell_seconds: 0.3
+    - type: pose_error
+      threshold: 0.35
+      ref: stand
+vx_limit: 0.0
+vy_limit: 0.0
+wz_limit: 0.0
+# A 工程起身态守卫在控制器里（b14000_controller.cpp）：切入 1.2 s（起身过程豁免）之后，
+# 机体须保持后仰域——重力 x ≤ -0.50（离后仰 ~30° 内）且 |重力 y| ≤ 0.60（滚转 ~37°），
+# 越界一拍即解除武装 → 紧急阻尼。另有 10 s 上限
+attitude_guard: true
+posture_guard_delay_s: 1.2
+reared_gravity_x: -0.50
+max_roll_gravity_y: 0.60
+posture_violation_dwell_s: 0.0
+# 1127 发布端对轮阻尼的覆盖（策略合同为 kd 1）
+wheel_kd: 0.5
+leg_action_scale: [0.25]
+wheel_action_scale: [5.0]
+clip_actions: 100.0
+has_wheel_post_processor: false
+pol2cfg: [1, 5, 9, 0, 4, 8, 3, 7, 11, 2, 6, 10, 13, 12, 15, 14]
+masked_action_indices: [12, 13]
+# 动作合同序按腿 FR,FL,RR,RL（经 pol2cfg 落到配置轴）。腿目标 = SupportBias[p] + 0.25 × wrapped[p]；
+# SupportBias 每条腿不同，不是观测参考的 0/0.65/-1.3（1127 b14000_controller.hpp SupportBias）
+leg_bias: [0.187595397233963, 0.6661548614501953, -1.13314688205719, -0.186934694647789, 0.6661549210548401, -1.133676528930664, 0.16516348719596863, 0.6643236875534058, -1.1530039310455322, -0.16450278460979462, 0.6643238663673401, -1.153533697128296]
+# B14000 首测保护表（A 工程 kFieldSafety；warn 只记日志，hard 连续 3 帧才急停）
+limits:
+  leg_dq_warn: 20
+  leg_dq_hard: 25
+  wheel_dq_warn: 40
+  wheel_dq_hard: 48
+  leg_tau_warn: 60
+  leg_tau_hard: 70
+  wheel_tau_warn: 36
+  wheel_tau_hard: 45
+  leg_pd_warn: 60
+  leg_pd_hard: 70
+  wheel_pd_warn: 36
+  wheel_pd_hard: 45
+  leg_step_warn: 1.2
+  leg_step_hard: 1.5
+  wheel_step_warn: 30
+  wheel_step_hard: 40
+  warn_frames: 5
+  hard_frames: 3

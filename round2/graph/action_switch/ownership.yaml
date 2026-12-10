@@ -1,0 +1,560 @@
+# YAML 1.2 (JSON subset). Generated from Action_Design.xlsx.
+# All 88 explicit edges + REC-05 hardware contract; NOT runtime-loadable.
+{
+  "document_type": "ownership",
+  "schema_version": "1.0",
+  "scopes": [
+    {
+      "scope_ref": "SCOPE_BIPED_BASE_BALANCE",
+      "form_scope": "biped",
+      "display_name": "双足下肢/躯干平衡基座",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_BIPED_FULLBODY",
+      "form_scope": "biped",
+      "display_name": "全身 RL 技能关节",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_BIPED_TRANSITION",
+      "form_scope": "transition_biped_to_quad",
+      "display_name": "B2Q 变身相关关节与机构",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_BIPED_UPPER_BODY",
+      "form_scope": "biped",
+      "display_name": "双足上肢非承载关节",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_HARDWARE_OUTPUTS",
+      "form_scope": "multi_form",
+      "display_name": "硬件保护输出通道",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_PENDING",
+      "form_scope": "unknown",
+      "display_name": "未映射/待确认 scope",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_QUAD_ACTION_RESOURCE",
+      "form_scope": "quad",
+      "display_name": "四足动作资源声明关节",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_QUAD_MOVING",
+      "form_scope": "quad",
+      "display_name": "四足移动/轮端/步态",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_QUAD_POSE",
+      "form_scope": "quad",
+      "display_name": "四足姿态/姿态过渡关节",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_QUAD_TRANSITION",
+      "form_scope": "transition_quad_to_biped",
+      "display_name": "Q2B 变身相关关节与机构",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    },
+    {
+      "scope_ref": "SCOPE_SAFETY_CONTROLLED_CHANNELS",
+      "form_scope": "multi_form",
+      "display_name": "安全接管可控通道",
+      "members": [],
+      "source_of_truth": "RobotProfile/HardwareIO (pending)",
+      "status": "pending",
+      "owner": "本体/运控团队"
+    }
+  ],
+  "ownership_specs": [
+    {
+      "ownership_spec_id": "OWN_QUAD_STAND",
+      "action_id": "QUAD_STAND",
+      "scope_refs": [
+        "SCOPE_QUAD_POSE"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_QUAD_SIT",
+      "action_id": "QUAD_SIT",
+      "scope_refs": [
+        "SCOPE_QUAD_POSE"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_QUAD_LIE_DOWN",
+      "action_id": "QUAD_LIE_DOWN",
+      "scope_refs": [
+        "SCOPE_QUAD_POSE"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_Q_STAND_TO_SIT_PD",
+      "action_id": "Q_STAND_TO_SIT_PD",
+      "scope_refs": [
+        "SCOPE_QUAD_POSE"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_Q_SIT_TO_STAND_PD",
+      "action_id": "Q_SIT_TO_STAND_PD",
+      "scope_refs": [
+        "SCOPE_QUAD_POSE"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_Q_STAND_TO_LIE_PD",
+      "action_id": "Q_STAND_TO_LIE_PD",
+      "scope_refs": [
+        "SCOPE_QUAD_POSE"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_Q_LIE_TO_STAND_PD",
+      "action_id": "Q_LIE_TO_STAND_PD",
+      "scope_refs": [
+        "SCOPE_QUAD_POSE"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_Q_SIT_TO_LIE_PD",
+      "action_id": "Q_SIT_TO_LIE_PD",
+      "scope_refs": [
+        "SCOPE_QUAD_POSE"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_Q_LIE_TO_SIT_PD",
+      "action_id": "Q_LIE_TO_SIT_PD",
+      "scope_refs": [
+        "SCOPE_QUAD_POSE"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_QUAD_ROLLING",
+      "action_id": "QUAD_ROLLING",
+      "scope_refs": [
+        "SCOPE_QUAD_MOVING"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_QUAD_STEPPING",
+      "action_id": "QUAD_STEPPING",
+      "scope_refs": [
+        "SCOPE_QUAD_MOVING"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_Q_MOVING_TO_STAND_PD",
+      "action_id": "Q_MOVING_TO_STAND_PD",
+      "scope_refs": [
+        "SCOPE_QUAD_MOVING"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_QUAD_STAIR_CLIMB",
+      "action_id": "QUAD_STAIR_CLIMB",
+      "scope_refs": [
+        "SCOPE_QUAD_MOVING"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_Q2B_TRANSITION",
+      "action_id": "Q2B_TRANSITION",
+      "scope_refs": [
+        "SCOPE_QUAD_TRANSITION"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_BIPED_RL_BALANCE_BASE",
+      "action_id": "BIPED_RL_BALANCE_BASE",
+      "scope_refs": [
+        "SCOPE_BIPED_BASE_BALANCE",
+        "SCOPE_BIPED_UPPER_BODY"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_B2Q_TRANSITION",
+      "action_id": "B2Q_TRANSITION",
+      "scope_refs": [
+        "SCOPE_BIPED_TRANSITION"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_BIPED_BALANCE_CSV_OVERLAY",
+      "action_id": "BIPED_BALANCE_CSV_OVERLAY",
+      "scope_refs": [
+        "SCOPE_BIPED_BASE_BALANCE",
+        "SCOPE_BIPED_UPPER_BODY"
+      ],
+      "ownership_mode": "overlay",
+      "base_action_id": "BIPED_RL_BALANCE_BASE",
+      "overlay_scope_ref": "SCOPE_BIPED_UPPER_BODY",
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_BIPED_FULL_BODY_RL",
+      "action_id": "BIPED_FULL_BODY_RL",
+      "scope_refs": [
+        "SCOPE_BIPED_FULLBODY"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_BIPED_HAND_GUIDED",
+      "action_id": "BIPED_HAND_GUIDED",
+      "scope_refs": [
+        "SCOPE_BIPED_BASE_BALANCE",
+        "SCOPE_BIPED_UPPER_BODY"
+      ],
+      "ownership_mode": "overlay",
+      "base_action_id": "BIPED_RL_BALANCE_BASE",
+      "overlay_scope_ref": "SCOPE_BIPED_UPPER_BODY",
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_QUAD_LEASH_FOLLOW",
+      "action_id": "QUAD_LEASH_FOLLOW",
+      "scope_refs": [
+        "SCOPE_QUAD_MOVING"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_QUAD_ACTION_PLAYBACK",
+      "action_id": "QUAD_ACTION_PLAYBACK",
+      "scope_refs": [
+        "SCOPE_QUAD_ACTION_RESOURCE"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_TEACH_DRAG",
+      "action_id": "TEACH_DRAG",
+      "scope_refs": [
+        "SCOPE_BIPED_BASE_BALANCE",
+        "SCOPE_BIPED_UPPER_BODY"
+      ],
+      "ownership_mode": "overlay",
+      "base_action_id": "BIPED_RL_BALANCE_BASE",
+      "overlay_scope_ref": "SCOPE_BIPED_UPPER_BODY",
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_QUAD_STAND_RECOVERY_PD",
+      "action_id": "QUAD_STAND_RECOVERY_PD",
+      "scope_refs": [
+        "SCOPE_SAFETY_CONTROLLED_CHANNELS"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_QUAD_FALL_RECOVERY",
+      "action_id": "QUAD_FALL_RECOVERY",
+      "scope_refs": [
+        "SCOPE_SAFETY_CONTROLLED_CHANNELS"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_QUAD_POSE_ABORT_TO_SUPPORT_PD",
+      "action_id": "QUAD_POSE_ABORT_TO_SUPPORT_PD",
+      "scope_refs": [
+        "SCOPE_SAFETY_CONTROLLED_CHANNELS"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_Q2B_ABORT_TO_QUAD_STAND",
+      "action_id": "Q2B_ABORT_TO_QUAD_STAND",
+      "scope_refs": [
+        "SCOPE_SAFETY_CONTROLLED_CHANNELS"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_B2Q_ABORT_TO_BIPED_BALANCE",
+      "action_id": "B2Q_ABORT_TO_BIPED_BALANCE",
+      "scope_refs": [
+        "SCOPE_SAFETY_CONTROLLED_CHANNELS"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_DAMPING_SAFE",
+      "action_id": "DAMPING_SAFE",
+      "scope_refs": [
+        "SCOPE_SAFETY_CONTROLLED_CHANNELS"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_Q2B_COMPLETE_TO_BIPED_BALANCE",
+      "action_id": "Q2B_COMPLETE_TO_BIPED_BALANCE",
+      "scope_refs": [
+        "SCOPE_SAFETY_CONTROLLED_CHANNELS"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_B2Q_COMPLETE_TO_QUAD_STAND",
+      "action_id": "B2Q_COMPLETE_TO_QUAD_STAND",
+      "scope_refs": [
+        "SCOPE_SAFETY_CONTROLLED_CHANNELS"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_UPPER_BODY_RETURN_HOME_PD",
+      "action_id": "UPPER_BODY_RETURN_HOME_PD",
+      "scope_refs": [
+        "SCOPE_BIPED_BASE_BALANCE",
+        "SCOPE_BIPED_UPPER_BODY"
+      ],
+      "ownership_mode": "overlay",
+      "base_action_id": "BIPED_RL_BALANCE_BASE",
+      "overlay_scope_ref": "SCOPE_BIPED_UPPER_BODY",
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_BIPED_UPPER_BODY_COMPLIANT_HOLD",
+      "action_id": "BIPED_UPPER_BODY_COMPLIANT_HOLD",
+      "scope_refs": [
+        "SCOPE_BIPED_BASE_BALANCE",
+        "SCOPE_BIPED_UPPER_BODY"
+      ],
+      "ownership_mode": "overlay",
+      "base_action_id": "BIPED_RL_BALANCE_BASE",
+      "overlay_scope_ref": "SCOPE_BIPED_UPPER_BODY",
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_BIPED_FULLBODY_ABORT_TO_BALANCE",
+      "action_id": "BIPED_FULLBODY_ABORT_TO_BALANCE",
+      "scope_refs": [
+        "SCOPE_BIPED_FULLBODY"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_PASSIVE_OUTPUT",
+      "action_id": "PASSIVE_OUTPUT",
+      "scope_refs": [
+        "SCOPE_HARDWARE_OUTPUTS"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_BIPED_FULLBODY_PREPARE_PD",
+      "action_id": "BIPED_FULLBODY_PREPARE_PD",
+      "scope_refs": [
+        "SCOPE_BIPED_FULLBODY"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_BIPED_FULLBODY_TO_BALANCE",
+      "action_id": "BIPED_FULLBODY_TO_BALANCE",
+      "scope_refs": [
+        "SCOPE_BIPED_FULLBODY"
+      ],
+      "ownership_mode": "exclusive",
+      "base_action_id": null,
+      "overlay_scope_ref": null,
+      "epoch_required": true,
+      "status": "pending"
+    },
+    {
+      "ownership_spec_id": "OWN_BIPED_CAMERA_MOVE",
+      "action_id": "BIPED_CAMERA_MOVE",
+      "scope_refs": [
+        "SCOPE_BIPED_BASE_BALANCE",
+        "SCOPE_BIPED_UPPER_BODY"
+      ],
+      "ownership_mode": "overlay",
+      "base_action_id": "BIPED_RL_BALANCE_BASE",
+      "overlay_scope_ref": "SCOPE_BIPED_UPPER_BODY",
+      "epoch_required": true,
+      "status": "pending"
+    }
+  ]
+}

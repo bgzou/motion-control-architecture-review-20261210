@@ -1,0 +1,26 @@
+excel_row,Excel A,Excel B,…
+1,signal_id,value_type,unit,frame,source,nominal_rate_hz,freshness_ms,missing_policy,status,owner,evidence_ref,description
+2,robot.form,enum,-,base,state snapshot,,,fail_closed,pending,运控/框架团队,,当前形态：quad / biped / transition_*
+3,robot.active_action,string,-,base,state snapshot,,,fail_closed,pending,运控/框架团队,,当前有效 Action ID
+4,robot.source_mode,enum,-,base,state snapshot,,,fail_closed,pending,运控/框架团队,,rolling / stepping / base / hand_guided；R 待解释
+5,input.hand_guidance_enabled,boolean,-,base,state snapshot,,,fail_closed,pending,运控/框架团队,,牵手外力→速度映射是否启用
+6,control.feedback_valid,boolean,-,n/a,state snapshot,,,fail_closed,pending,运控/框架团队,,关节/IMU/轮端反馈有效性汇总
+7,ownership.writer_map_valid,boolean,-,n/a,state snapshot,,,fail_closed,pending,运控/框架团队,,writer map 与 epoch 一致性
+8,safety.external_force_blocked,boolean,-,n/a,state snapshot,,,fail_closed,pending,运控/框架团队,,持续外力阻挡判定
+9,safety.upright_recoverable,boolean,-,n/a,state snapshot,,,fail_closed,pending,运控/框架团队,,仍直立且处于恢复域
+10,safety.hardware_protection_active,boolean,-,n/a,state snapshot,,,fail_closed,pending,运控/框架团队,,硬件保护/急停触发
+11,base.linear_velocity,float,m/s,base,state snapshot,,,fail_closed,pending,运控/框架团队,,机身线速度
+12,resource.csv_asset_valid,boolean,-,n/a,state snapshot,,,fail_closed,pending,运控/框架团队,,CSV 资源/首帧可用
+13,joint.tracking_error,float,rad,joint,state snapshot,,,fail_closed,pending,运控/框架团队,,关节跟踪误差
+14,joint.torque_residual,float,N*m,joint,state snapshot,,,fail_closed,pending,运控/框架团队,,力矩/电流残差
+15,contact.support_valid,boolean,-,base,state snapshot,,,fail_closed,pending,运控/框架团队,,支撑/接触有效性
+16,stability.window_passed,boolean,-,base,state snapshot,,,fail_closed,pending,运控/框架团队,,稳定窗口通过
+17,reset.authorized,boolean,-,n/a,state snapshot,,,fail_closed,pending,运控/框架团队,,复位已获上层请求与安全授权
+18,camera.payload_calibrated,boolean,-,n/a,state snapshot,,,fail_closed,pending,运控/框架团队,,带云台载荷的双轮直立标定与平衡参数已重辨识
+19,camera.link_ok,boolean,-,n/a,state snapshot,,,fail_closed,pending,运控/框架团队,,三方云台蓝牙/USB 链路可用
+20,camera.target_stream_valid,boolean,-,n/a,state snapshot,,,fail_closed,pending,运控/框架团队,,运镜目标流在位、序号连续、时间戳未超时
+21,camera.target_age_ms,float,ms,n/a,state snapshot,,,fail_closed,pending,运控/框架团队,,最新一帧运镜目标的年龄
+22,camera.target_rate_hz,float,Hz,n/a,state snapshot,,,fail_closed,pending,运控/框架团队,,观测到的目标流频率（样例约 100/50 Hz 来自另一台机器人；Collie 周期待统一）
+23,camera.gains_loaded,boolean,-,n/a,state snapshot,,,fail_closed,pending,运控/框架团队,,前馈/刚度/阻尼已按当前载荷加载
+24,upper.pd_tracking_error,float,rad,joint,state snapshot,,,fail_closed,pending,运控/框架团队,,上肢 PD 关节跟踪误差
+25,upper.pd_saturated,boolean,-,joint,state snapshot,,,fail_closed,pending,运控/框架团队,,上肢 PD 力矩或速度饱和

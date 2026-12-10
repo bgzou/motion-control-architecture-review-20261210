@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: GPL-3.0
+# Copyright (C) 2025-2026 starr6688
+#
+# land_hold：四轮站定（A 工程 LandHold）。
+# 非 ONNX：冻结最后一帧落地目标，轮速度目标 0.5 s 内斜降到 0，轮 kd 1。
+# 1 s 后自动回站；Y 在这 1 s 内 → 直接趴下；start / B → 先回站再到四足站定。
+# 落地姿态丢失（滚转超过约 37°，持续 0.5 s）→ 急停。
+
+name: land_hold
+type: transition
+controller: freeze
+wheel_ramp_s: 0.5
+freeze_wheel_kd: 1.0
+obs_size: 0
+action_size: 0
+transition_time: 0.0
+transition_min_time: 0.0
+transition_timeout: 0.5
+retire_time: 0.0
+max_duration: 1.0
+next_on_complete: return_stand
+allowed_from: [land]
+on_key:
+  Y: squat
+  START: return_stand
+  B: return_stand
+auto_chain:
+  # 会话链上限兜底（A 工程 kChainAbsoluteCapSeconds）：趴下
+  - condition: chain_timeout
+    delay_seconds: 0.0
+    next_skill: squat
+    forced: true
+# A 工程四轮站定姿态守卫（State::LandHold）：翻到背上（重力 z > 0.5）或侧翻约 37°（|重力 y| > 0.6）
+# 持续 0.5 s → 急停。没有切入豁免
+attitude_guard: true
+upright_guard: true
+lost_gravity_z: 0.5
+max_roll_gravity_y: 0.6
+posture_guard_delay_s: 0.0
+posture_violation_dwell_s: 0.5
+limits:
+  leg_dq_warn: 20
+  leg_dq_hard: 25
+  wheel_dq_warn: 40
+  wheel_dq_hard: 48
+  leg_tau_warn: 60
+  leg_tau_hard: 70
+  wheel_tau_warn: 36
+  wheel_tau_hard: 45
+  leg_pd_warn: 60
+  leg_pd_hard: 70
+  wheel_pd_warn: 36
+  wheel_pd_hard: 45
+  leg_step_warn: 1.2
+  leg_step_hard: 1.5
+  wheel_step_warn: 30
+  wheel_step_hard: 40
+  warn_frames: 5
+  hard_frames: 3

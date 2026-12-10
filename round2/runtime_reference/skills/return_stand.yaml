@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: GPL-3.0
+# Copyright (C) 2025-2026 starr6688
+#
+# return_stand：回站混合（A 工程 ReturnStand）。
+# 2.5 s 内把目标与 kp / kd 从最后一帧策略输出线性混合到工厂站姿 200/4（A 工程 blend_targets
+# 同式：q、dq、kp、kd 四元插值），轮速度目标随之降到 0。混合结束即进入四足站定。
+# 从踏步（start / 180 s 上限）或四轮站定（1 s 后自动、start、B）进入；Y → 趴下。
+
+name: return_stand
+type: transition
+controller: hold
+obs_size: 0
+action_size: 0
+transition_time: 2.5
+transition_min_time: 2.5
+transition_timeout: 3.0
+retire_time: 0.0
+# 混合一结束（Active 1 拍）就切 stand
+max_duration: 0.02
+next_on_complete: stand
+allowed_from: [land_hold, step]
+joint_defaults: [-0.15, 0.15, -0.15, 0.15, 0.60, 0.60, 0.60, 0.60, -1.20, -1.20, -1.20, -1.20, 0, 0, 0, 0]
+on_key:
+  Y: squat
+# 从踏步按 start 要过零速门（杆回中 + 轮速 ≤ 0.5 rad/s 持续 0.3 s）
+admission_from:
+  step:
+    - type: zero_speed
+      threshold: 0.5
+      dwell_seconds: 0.3
+attitude_guard: false
+safety_profile:
+  check_pd: false
+  warn_to_soft_damp: true
+  leg_dq_warn: 16
+  leg_dq_hard: 20
+  wheel_dq_warn: 40
+  wheel_dq_hard: 48
+  leg_tau_warn: 55
+  leg_tau_hard: 65
+  wheel_tau_warn: 14
+  wheel_tau_hard: 18
+  leg_step_warn: 0.13
+  leg_step_hard: 0.19
+  wheel_step_warn: 15
+  wheel_step_hard: 30
+  warn_frames: 5
+  hard_frames: 3

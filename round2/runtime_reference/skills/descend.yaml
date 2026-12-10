@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: GPL-3.0
+# Copyright (C) 2025-2026 starr6688
+#
+# descend：从后轮站姿下法回四足（A 工程 RiseDescend，A 键）。
+# 非 ONNX 脚本：前腿 1.5 s 先伸到站姿，轮速目标 -2.5 rad/s 在 1 s 内爬坡（机体受控俯冲），
+# 后腿按机体俯仰进度混合到站姿；腿 kp 随进度升到 200，kd 4，轮 0/2。
+# 完成（≥ 4 s 且俯仰回正）→ 四足站定；6.5 s 兜底。Y → 趴下。需后方 ≥ 1.5 m 净空。
+
+name: descend
+type: transition
+controller: descend
+obs_size: 0
+action_size: 0
+transition_time: 0.0
+transition_min_time: 0.0
+transition_timeout: 0.5
+retire_time: 0.0
+max_duration: 6.5
+next_on_complete: stand
+allowed_from: [rise, glide, rear_hold]
+joint_defaults: [-0.15, 0.15, -0.15, 0.15, 0.60, 0.60, 0.60, 0.60, -1.20, -1.20, -1.20, -1.20, 0, 0, 0, 0]
+on_key:
+  Y: squat
+attitude_guard: false
+limits:
+  leg_dq_warn: 20
+  leg_dq_hard: 25
+  wheel_dq_warn: 40
+  wheel_dq_hard: 48
+  leg_tau_warn: 60
+  leg_tau_hard: 70
+  wheel_tau_warn: 36
+  wheel_tau_hard: 45
+  leg_pd_warn: 60
+  leg_pd_hard: 70
+  wheel_pd_warn: 36
+  wheel_pd_hard: 45
+  leg_step_warn: 1.2
+  leg_step_hard: 1.5
+  wheel_step_warn: 30
+  wheel_step_hard: 40
+  warn_frames: 5
+  hard_frames: 3
